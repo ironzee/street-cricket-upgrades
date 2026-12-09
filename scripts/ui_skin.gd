@@ -1,6 +1,6 @@
 extends Control
 
-const BUILD_TAG := "batch-29"
+const BUILD_TAG := "batch-30"
 const TITLE_TIPS := [
 	"swipe early to drive straight",
 	"loft it over the parapet for six",
@@ -1149,10 +1149,12 @@ func build_hud():
 		hb.queue_redraw())
 	pp_chip = mk_pill(top_l, "POWERPLAY", Vector2(124, 174), Vector2(96, 26), GOLD, 13, Color(0.3, 0.15, 0.0), Color(1, 1, 1, 0.8))
 	pp_chip.visible = false
-	var cb = mk_btn(top_l, "BALL: RED", "teal_d", "", Vector2(14, 206), Vector2(104, 26), 12)
+	var cb = mk_btn(top_l, "BALL: RED", "teal_d", "", Vector2(14, 206), Vector2(120, 26), 12)
 	cb.pressed.connect(func():
-		m.set_cb_ball(not m.cb_ball)
-		cb.text = "BALL: HI-VIZ" if m.cb_ball else "BALL: RED"
+		var bk = m.cycle_ball()
+		cb.text = ["BALL: RED", "BALL: TENNIS", "BALL: TAPE"][bk]
+		return
+		pass  # ball text set by cycle_ball (#171)
 		cb.queue_redraw())
 	build_tutorial()
 	build_bowl()

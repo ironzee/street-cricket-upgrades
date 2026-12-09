@@ -422,6 +422,24 @@ static func make(i: int, cap: bool, hair_kind: String, skin: Color, hair: Color)
 	cba.add_child(cbm)
 	model.set_meta("hand_ball", cbm)
 	model.set_meta("glove_nodes", gl)
+	# batter pads (#98): light foam pads strapped on both shins
+	var padmat = StandardMaterial3D.new()
+	padmat.albedo_color = Color(0.92, 0.93, 0.9)
+	var pd = []
+	for side2 in ["knL", "knR"]:
+		var pa = BoneAttachment3D.new()
+		pa.bone_name = side2
+		sk.add_child(pa)
+		var pm = MeshInstance3D.new()
+		var pbx = BoxMesh.new()
+		pbx.size = Vector3(0.15, 0.32, 0.11)
+		pm.mesh = pbx
+		pm.position = Vector3(0, 0.08, 0.08)
+		pm.material_override = padmat
+		pm.visible = false
+		pa.add_child(pm)
+		pd.append(pm)
+	model.set_meta("pad_nodes", pd)
 	model.set_meta("bat_node", bat)
 	var ap = AnimationPlayer.new()
 	model.add_child(ap)

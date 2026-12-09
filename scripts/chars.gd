@@ -104,6 +104,9 @@ static func set_role(k: Node3D, role: String):
 		if bt0: bt0.visible = (role == "bat")
 		for g in tm.get_meta("glove_nodes"):
 			g.visible = (role == "keeper")
+		if tm.has_meta("pad_nodes"):
+			for p in tm.get_meta("pad_nodes"):
+				p.visible = (role == "bat")
 		if role == "bat":
 			k.set_meta("idle_alias", "bat_idle")
 			play(k, "idle")
