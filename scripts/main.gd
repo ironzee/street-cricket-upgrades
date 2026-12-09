@@ -93,6 +93,7 @@ var hud_score: Label
 var hud_target: Label
 var hud_callout: Label
 var hud_timing: Label
+var flash_rect: ColorRect
 var hud_aim: Array = []
 var tb_marker: ColorRect
 var btn_loft: Button
@@ -1408,6 +1409,13 @@ func build_hud():
 	hud_timing.size = Vector2(480, 40)
 	hud_timing.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hud_timing.modulate.a = 0.0
+	flash_rect = ColorRect.new()
+	flash_rect.color = COL.gold
+	flash_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	flash_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	flash_rect.modulate.a = 0.0
+	root.add_child(flash_rect)
+	root.move_child(flash_rect, 0)
 	chase_ticker = label("", 22, COL.cream, root)
 	chase_ticker.position = Vector2(187, 215)
 	chase_ticker.size = Vector2(480, 40)
@@ -1733,6 +1741,16 @@ func show_timing(text: String):
 	tw.tween_interval(1.0)
 	tw.tween_property(hud_timing, "modulate:a", 0.0, 0.3)
 
+# timing feedback flash (#42): a quick full-screen tint so early/perfect/late
+# reads without looking at the text
+func flash_screen(c: Color, strength: float):
+	if flash_rect == null:
+		return
+	flash_rect.color = c
+	flash_rect.modulate.a = strength
+	var tw = create_tween()
+	tw.tween_property(flash_rect, "modulate:a", 0.0, 0.28)
+
 func next_ball():
 	catcher = null
 	decided_runs = -1
@@ -1932,6 +1950,7 @@ func contact():
 		swing_missed = true
 		resolved = false
 		show_callout("PLAY AND MISS", COL.rust)
+		flash_screen(COL.rust, 0.10)
 		show_timing(res.label + "  %dms" % int(err * 1000))
 		print("  MISS err=%dms shot=%s h=%.2f x=%.2f" % [int(err * 1000), res.name, ball_pos.y, ball_pos.x])
 		return
@@ -1966,6 +1985,14 @@ func contact():
 		label_txt = res.label
 	elif res.label != "":
 		label_txt = res.label
+	if q == 1.0:
+		flash_screen(COL.gold, 0.30)
+		freeze_t = max(freeze_t, 0.07)
+	elif q > 0.5:
+		flash_screen(COL.teal, 0.20)
+		freeze_t = max(freeze_t, 0.03)
+	else:
+		flash_screen(COL.rust, 0.16)
 	release_flash(ball_pos)
 	show_timing(shot_name + "  " + label_txt)
 	if shot_contact_dir != "":
@@ -2032,7 +2059,9 @@ func end_ball(r: int, wicket: bool, note: String):
 	elif r >= 1 and contacted:
 		cam_rig.pickup()
 	if r >= 1 and r <= 3 and not run_out:
-		show_callout(["", "1 RUN", "2 RUNS", "3 RUNS"][r] if not cur_noball else "NB +%d" % (r + 1), COL.teal)
+		if r > 0 or cur_noball:
+			var run_cols = [COL.cream, COL.cream, COL.teal, COL.gold]
+			show_callout("NB +%d" % (r + 1) if cur_noball else "%d RUN%s" % [r, "S" if r > 1 else ""], run_cols[clamp(r, 0, 3)])
 		sfx("cheer", -16.0, 1.3)
 		if runs_started:
 			# the batters set off at contact; just finish the strike swap here
@@ -2705,6 +2734,7 @@ func step_ball(d: float):
 					freeze_t = 0.06
 					shake_t = 0.35
 					show_callout("SIX!", COL.gold)
+					cam_rig.big_hit_beat()
 					sfx("cheer", -6.0)
 					st_sixes += 1
 					st_best_dist = max(st_best_dist, Vector2(ball_pos.x, ball_pos.z - Z_CONTACT).length())

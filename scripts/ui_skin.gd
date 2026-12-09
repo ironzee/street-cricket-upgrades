@@ -1,4 +1,15 @@
 extends Control
+
+const BUILD_TAG := "batch-02"
+const TITLE_TIPS := [
+	"swipe early to drive straight",
+	"loft it over the parapet for six",
+	"timing beats power",
+	"watch the timing bar and tap in the middle",
+	"walls and tanks rebound - house rules",
+	"perfect hits freeze time for a beat",
+]
+
 # Rooftop XI UI skin (branch ui-mockup). Everything visual in the menus and HUD lives here,
 # so gameplay edits in main.gd do not collide with it. main.gd only calls setup() and show_banner().
 # Layout is drawn for an 854x480 stage that is centered; corner controls anchor to the screen corners.
@@ -1210,8 +1221,12 @@ func build_title():
 	tg.icon = "gear"
 	tg.pressed.connect(func(): m.meta.toggle_panel())
 	mk(st, tg, Vector2(796, 12), Vector2(44, 44))
-	var v = lab(st, "v1.1 build integration-25", 13, Color(1, 1, 1, 0.6))
+	var v = lab(st, "Rooftop XI " + BUILD_TAG, 13, Color(1, 1, 1, 0.6))
 	v.position = Vector2(14, 446)
+	var tip = lab(st, "TIP: " + TITLE_TIPS[randi() % TITLE_TIPS.size()], 13, Color(1, 1, 1, 0.75))
+	tip.position = Vector2(330, 446)
+	tip.size = Vector2(440, 20)
+	tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	s.gui_input.connect(func(e):
 		if ((e is InputEventMouseButton and e.pressed) or (e is InputEventScreenTouch and e.pressed)) and U.tap_ok("title_tap", 400):
 			goto("lobby"))

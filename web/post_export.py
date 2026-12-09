@@ -21,6 +21,19 @@ html, body { position: fixed; inset: 0; width: 100%; height: 100%; height: 100dv
 #canvas { position: fixed; inset: 0; width: 100vw; height: 100dvh; }
 </style>
 <script src="inject.js"></script>
+<div id="rx-tip" style="position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:40;color:#f5d68c;font:600 13px -apple-system,Arial,sans-serif;text-shadow:0 1px 4px rgba(0,0,0,.65);max-width:84%;text-align:center;pointer-events:none"></div>
+<script>
+(function () {
+  var tips = ['Tip: swipe early to drive straight','Tip: loft it over the parapet for six','Tip: timing beats power','Tip: walls and tanks rebound - house rules','Tip: install from the Share menu for full screen'];
+  var i = Math.floor(Math.random() * tips.length);
+  var show = function () { var e = document.getElementById('rx-tip'); if (e) e.textContent = tips[i++ % tips.length]; };
+  show();
+  var iv = setInterval(show, 4000);
+  var done = function () { clearInterval(iv); var e = document.getElementById('rx-tip'); if (e) e.remove(); };
+  window.addEventListener('pointerdown', done, { once: true });
+  setTimeout(done, 30000);
+})();
+</script>
 '''
 s = s.replace('</head>', head + '</head>', 1)
 open(p, 'w').write(s)

@@ -46,6 +46,17 @@ func catch_cut(fpos: Vector3, fwd: Vector3):
 	if tok == slow_token:
 		Engine.time_scale = 1.0
 
+# six (#44): a short slow-mo beat so the flight off the roof reads
+func big_hit_beat():
+	if m.fast:
+		return
+	slow_token += 1
+	var tok = slow_token
+	Engine.time_scale = 0.35
+	await get_tree().create_timer(0.7, true, false, true).timeout
+	if tok == slow_token:
+		Engine.time_scale = 1.0
+
 # bowled / run out: close cut on the broken stumps with a short slow-mo
 func stump_cut(base: Vector3, away: Vector3):
 	cine_t = 1.5

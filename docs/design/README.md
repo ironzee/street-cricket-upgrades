@@ -10,3 +10,4 @@ Index:
 | Doc | Item | Batch |
 |---|---|---|
 | (template) | #181 | batch-01 |
+| 002-game-feel.md | #42, #43, #44, #132, #134 | batch-02 |

@@ -31,5 +31,6 @@ not ship.
 ## 5. Paperwork
 
 - [ ] CHANGELOG.md entry with the batch tag.
+- [ ] BUILD_TAG in scripts/ui_skin.gd bumped to the batch tag.
 - [ ] LICENSES.md updated if any new asset or code came in.
 - [ ] PR lists the upgrade item numbers it lands, and any items skipped with the reason.

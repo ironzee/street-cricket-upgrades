@@ -1,5 +1,13 @@
 # Changelog (upgrade #185)
 
+## batch-02 (in progress)
+
+- feel: timing feedback flash, gold/teal/rust on contact (upgrade #42)
+- feel: hit-stop freeze on perfect and good contact (upgrade #43)
+- feel: slow-motion beat on sixes (upgrade #44)
+- ui: run callouts colored by value, no empty banner on dots (upgrade #132)
+- ui: rotating tips on the title and web loading screens, build tag now per-batch (upgrade #134)
+
 Numbered builds, newest first. On this repo builds are tagged `batch-N`
 (the upstream repo ironzee/street-cricket used `integration-N`, latest
 integration-30 at the fork point).
