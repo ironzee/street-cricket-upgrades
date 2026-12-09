@@ -298,3 +298,6 @@ integration-30 at the fork point).
 
 ## batch-42 (PR #42) - neighborhood backdrops
 - #163 neighborhood backdrops: three skylines built at startup and rotated per match - BROOKLYN (low brick and brownstone), MUMBAI (the original dense mixed skyline), DUBAI (tall glass towers) - each merges into its own batch group so only the active one draws; named in the VENUE callout
+
+## batch-43 (PR #43) - bowling challenge
+- #169 bowling challenge: BOWL: 3 STUMPS on the title screen drops you into the interactive bowling view - twelve balls, hit the stumps three times to win; the ticker tracks STUMPS x/3 and BALL x/12, and a win/lose callout ends it back at the title
