@@ -264,3 +264,11 @@ integration-30 at the fork point).
 - #89 shared animation library retargeted across all kids: VERIFIED - every kid shares the teen.gd skeleton and the chars.gd clip set; retargeting is identity because there is one rig
 - #124 animated team select with the four kits: VERIFIED - title TEAM button cycles all four teams with kit colors and story lines, lobby shows both kit panels with animated badges
 - #162 day/night/sunset/monsoon rooftop versions: VERIFIED - TODS has day, golden, sunset, dusk and night lighting rigs and the rain/monsoon layer toggles on top
+
+## batch-36 (PR #36) - documented skips: Blender pipeline, LODs, cloth maps, gltfpack
+- #46 shot-specific bat animations via Blender MCP: SKIP - every character is procedural (teen.gd rig); there is no Blender pipeline and building one for six swings contradicts the procedural approach and the size budget. Batting motion is covered by the existing procedural swing set
+- #47 bowling animations by type via Blender MCP: SKIP - same reasoning; pace/spin reads already differ through ball seam tilt, flight and the bowler's procedural action
+- #82 automated Blender rig script: SKIP - no Blender assets exist to rig; the procedural rig is already shared by every kid (#89)
+- #84 LOD versions of each character: SKIP - characters are low-poly procedural builds and at most a dozen render at once; LOD variants would add build weight for no measurable gain
+- #86 cloth and fabric detail via normal maps: SKIP - the game is flat-shaded neon with no texture maps at all; normal maps would fight the look and add download weight
+- #144 confirm Godot reads gltfpack output: SKIP - moot after the #142 decision (no glTF assets ship in the build; everything is generated in code)
