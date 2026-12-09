@@ -2,6 +2,7 @@
 
 ## batch-15 (in progress)
 
+- ui: worn patches on the pitch at both creases and good length (B46), slightly denser warm haze (D141)
 - fix: the bat vanished after a strike swap (odd runs). The new striker never got his bat and pads switched on. Added --swap-test flag
 - ui: balconies with AC units and laundry lines on mid-rise buildings (hash placed, layout unchanged)
 - qa: gdUnit4 tests (test/), Playwright+pixelmatch QA scripts (tools/qa), godot-ci workflow, export excludes; AGENTS.md documents all four tools
