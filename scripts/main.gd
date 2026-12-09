@@ -1125,6 +1125,18 @@ func _building(x: float, z: float, w: float, h: float, row: int, sgn: float):
 			vent_spots.append(Vector3(vx, top + 0.72, z))
 		if rng.randf() < 0.5:
 			_box_m(self, Vector3(0.1, 2.6, 0.1), Vector3(cx + 1.2, top + 1.3, z), iron_mat)
+	if row >= 1 and not glass and int(abs(x) * 1.7) % 3 == 0:
+		# UI pass: squat rooftop water tank (mockup rooftops are full of them), no rng so the skyline layout stays put
+		var tk = CylinderMesh.new()
+		tk.top_radius = 0.7
+		tk.bottom_radius = 0.7
+		tk.height = 1.1
+		tk.radial_segments = 10
+		var tkm = MeshInstance3D.new()
+		tkm.mesh = tk
+		tkm.material_override = mat(Color(0.30, 0.42, 0.44))
+		tkm.position = Vector3(cx - w * 0.2, top + 0.55, z)
+		add_child(tkm)
 	if row >= 1 and rng.randf() < 0.4 and h > 4.0:
 		# neon sign on the face that looks at the roof
 		var nc = [Color(1.0, 0.25, 0.55), Color(0.2, 0.9, 1.0), Color(1.0, 0.7, 0.2), Color(0.55, 1.0, 0.45)][rng.randi() % 4]
@@ -1377,6 +1389,9 @@ func build_roof():
 	mi.material_override = m
 	roof_mat = m
 	add_child(mi)
+	# UI pass: pale cap stone on top of the parapet, like the mockup wall
+	for cp in [[Vector3(43.4, 0.14, 1.3), Vector3(0, PARAPET_H + 0.07, -ROOF_HALF - 0.5)], [Vector3(43.4, 0.14, 1.3), Vector3(0, PARAPET_H + 0.07, ROOF_HALF + 0.5)], [Vector3(1.3, 0.14, 43.4), Vector3(-ROOF_HALF - 0.5, PARAPET_H + 0.07, 0)], [Vector3(1.3, 0.14, 43.4), Vector3(ROOF_HALF + 0.5, PARAPET_H + 0.07, 0)]]:
+		parapet_nodes.append(add_box(self, cp[0], cp[1], Color(0.78, 0.74, 0.68)))
 	parapet_nodes.append(add_box(self, Vector3(43, PARAPET_H, 1), Vector3(0, PARAPET_H / 2.0, -ROOF_HALF - 0.5), COL.parapet))
 	parapet_nodes.append(add_box(self, Vector3(43, PARAPET_H, 1), Vector3(0, PARAPET_H / 2.0, ROOF_HALF + 0.5), COL.parapet))
 	parapet_nodes.append(add_box(self, Vector3(1, PARAPET_H, 43), Vector3(-ROOF_HALF - 0.5, PARAPET_H / 2.0, 0), COL.parapet))

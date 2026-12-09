@@ -10,14 +10,14 @@ Target: `art/mockups/` (hero: warm hazy sunset, LOW skyline of mid-rise building
 5. [x] (glass retinted teal and ochre) Warm, desaturated facade palette (teal, ochre, cream, terracotta) like the mockup
 6. Fewer, larger window cells; stop the tiny noisy grid
 7. Window emission only at dusk and night, soft not flat
-8. Add water tanks, antennas, satellite dishes on mid-rise roofs
+8. [x] (tanks, partial) Add water tanks, antennas, satellite dishes on mid-rise roofs
 9. Add hanging laundry lines on near buildings
 10. Add a distant tall tower silhouette with a red beacon (mockup has one)
 11-45. Per-building variety (rooftop props, balconies, AC units, awnings), haze layering by distance, edge darkening, roof trim, parapet detail, facade dirt/streaks, neon sign shapes, rooftop gardens, billboards as flat signs, tower beacons, traffic glow tuning (tasks detailed when batch starts)
 
 ## B. Pitch, roof, props (46-85)
 46. Pitch surface: warm concrete with subtle wear, no tiling visible
-47. Parapet wall with cap and shadow like the mockup (grey, thick)
+47. [x] (cap added) Parapet wall with cap and shadow like the mockup (grey, thick)
 48. Potted plants larger and in the foreground corners
 49. Wooden stumps with warmer wood, thicker
 50. Crease and boundary chalk softer
