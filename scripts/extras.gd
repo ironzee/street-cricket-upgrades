@@ -85,6 +85,7 @@ const CATCH_MULT = [0.7, 1.0, 1.2]        # fielders hold more catches on hard
 const PACE_MULT = [1.12, 1.0, 0.9]        # delivery flight time scale (smaller = faster)
 var diff_i = 1
 var diff_btn: Button
+var assist := false
 
 func window_mult() -> float:
 	return WINDOW_MULT[diff_i] * dyn_mult()
@@ -171,12 +172,22 @@ func pick_delivery() -> Dictionary:
 		d.name = "SPIN"
 		d.pace = PACE_MULT[diff_i] * 1.18
 		d.turn = sgn * m.rng.randf_range(2.0, 3.6)
+		var vr = m.rng.randf()
+		if vr < 0.18:
+			d.name = "DOOSRA"
+			d.turn = -sgn * m.rng.randf_range(2.0, 3.2)
+		elif vr < 0.33:
+			d.name = "CARROM"
+			d.turn = sgn * m.rng.randf_range(2.6, 4.2)
 	elif r < spin_p + seam_p:
 		d.name = "SEAM"
 		d.turn = sgn * m.rng.randf_range(0.9, 1.7)
 	elif r < spin_p + seam_p + pace_p:
 		d.name = "FAST"
 		d.pace = PACE_MULT[diff_i] * 0.82
+		if m.rng.randf() < 0.25:
+			d.name = "KNUCKLE"
+			d.pace = PACE_MULT[diff_i] * 1.3
 	pending_turn = d.turn
 	if d.name != "":
 		m.show_timing(d.name + " BALL")

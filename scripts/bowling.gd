@@ -40,6 +40,13 @@ var field_home: Array = []
 var field_default: Array = []
 var pending_preset := ""
 var pending_panel := false
+const FIELD_ROLES = {
+	"ATTACK": ["SLIP", "GULLY", "POINT", "COVER", "MID-ON", "MID-OFF"],
+	"BALANCED": ["SLIP", "POINT", "COVER", "MID-ON", "DEEP SQ", "FINE LEG"],
+	"DEFENSIVE": ["DEEP PT", "DEEP COV", "LONG-ON", "LONG-OFF", "DEEP SQ", "FINE LEG"],
+	"BOUNDARY": ["DEEP PT", "DEEP COV", "LONG-ON", "LONG-OFF", "DEEP SQ", "THIRD"],
+}
+var cur_preset = "BALANCED"
 const FIELD_PRESETS = {
 	"ATTACK": [Vector2(-3, -1), Vector2(3, -1), Vector2(-2, 2), Vector2(2, 2), Vector2(-1, -4), Vector2(1, -4)],
 	"BALANCED": [Vector2(-8, -4), Vector2(8, -5), Vector2(-12, -2), Vector2(12, -1), Vector2(-3, -14), Vector2(6, -13)],
@@ -213,8 +220,9 @@ func deliver():
 	var p = pow_v
 	var key = sel_type
 	match sel_type:
+		"fast": key = "knuckle" if m.rng.randf() < 0.25 else "fast"
 		"swing": key = "swing_in" if m.rng.randf() < 0.5 else "swing_out"
-		"spin": key = ["offspin", "legspin", "googly"][pick3()]
+		"spin": key = ["offspin", "legspin", "googly", "doosra", "carrom"][m.rng.randi_range(0, 4)]
 	dd = m.ph.make_delivery(key)
 	# power sets pace inside the type's own range; direction sets the line
 	var tk = m.ph.TYPES[key]
@@ -299,6 +307,7 @@ func step_fly(d: float):
 			if not bounced:
 				vel = m.ph.on_bounce(dd, vel)
 				bounced = true
+				m.pitch_spots.append(Vector2(pos.x, pos.z))
 				m.dust_puff(pos)
 				m.sfx("bounce", -12.0, m.rng.randf_range(0.9, 1.1))
 			else:
@@ -539,9 +548,14 @@ func set_field_spot(i: int, w: Vector2):
 	if i < m.fielders.size():
 		m.fielders[i].position = field_home[i]
 
+func field_role(i: int) -> String:
+	var rr = FIELD_ROLES.get(cur_preset, [])
+	return rr[i] if i >= 0 and i < rr.size() else ""
+
 func set_field_preset(name: String):
 	if not FIELD_PRESETS.has(name):
 		return
+	cur_preset = name
 	var spots = FIELD_PRESETS[name]
 	for i in range(min(spots.size(), field_home.size())):
 		set_field_spot(i, spots[i])

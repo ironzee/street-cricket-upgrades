@@ -1,5 +1,13 @@
 # Changelog (upgrade #185)
 
+## batch-09 (in progress)
+
+- bowling: knuckle ball, doosra and carrom ball join the attack (upgrade #49)
+- ui: PITCH MAP on the result screen - every ball's bounce spot on a little strip (upgrade #50)
+- fielding: role names (SLIP, POINT, COVER, MID-ON, DEEP SQ, FINE LEG) on the field map (upgrade #23)
+- settings: ASSIST toggle - a kinder read of your timing so any skill level can enjoy it (upgrade #60)
+- verified already built: #25 (drag fielders on the top-down field map)
+
 ## batch-08 (in progress)
 
 - ui: shot wheel overlay under the finger while swiping - five aim wedges, active wedge lit, gold loft ring (upgrade #129)

@@ -17,3 +17,4 @@ Index:
 | (tools + docs only) | #184, #190, #194, #195 | batch-06 |
 | 006-fielding-settings.md | #27, #29, #32, #137 | batch-07 |
 | 007-shot-wheel-bowl-mark.md | #129, #48, #30 | batch-08 |
+| 008-variations-pitchmap-assist.md | #49, #50, #23, #60 | batch-09 |
