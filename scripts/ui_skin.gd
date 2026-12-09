@@ -1143,12 +1143,7 @@ func build_hud():
 		blk.queue_redraw())
 	var lvb = mk_btn(top_l, "LEAVE", "teal_d", "", Vector2(124, 138), Vector2(80, 30), 13)
 	lvb.pressed.connect(func(): m.try_leave())
-	var hb = mk_btn(top_l, "6=OUT: ON", "teal_d", "", Vector2(14, 174), Vector2(104, 26), 12)
-	hb.pressed.connect(func():
-		m.house_six_out = not m.house_six_out
-		hb.text = "6=OUT: ON" if m.house_six_out else "6=OUT: OFF"
-		hb.queue_redraw())
-	pp_chip = mk_pill(top_l, "POWERPLAY", Vector2(124, 174), Vector2(96, 26), GOLD, 13, Color(0.3, 0.15, 0.0), Color(1, 1, 1, 0.8))
+	pp_chip = mk_pill(top_l, "POWERPLAY", Vector2(14, 174), Vector2(96, 26), GOLD, 13, Color(0.3, 0.15, 0.0), Color(1, 1, 1, 0.8))
 	pp_chip.visible = false
 	var cb = mk_btn(top_l, "BALL: RED", "teal_d", "", Vector2(14, 206), Vector2(120, 26), 12)
 	# #100: emotes - celebrate, six pose, dejected
@@ -1913,7 +1908,7 @@ SLIP - behind the batter on the off side, catches edges. KEEPER - behind the stu
 DELIVERIES
 YORKER - at the toes, hardest to hit. FULL - up at the bat. GOOD - the classic length. SHORT - rises at the chest. BOUNCER - at the head. SPIN - slow, grips and turns off the roof.
 RULES
-SIX - over the rope on the full: 6 runs (or OUT if 6=OUT is on). FOUR - over the rope on the bounce. FREE HIT - after a no-ball, only a run out can get you. SUPER OVER - one over each to break a tie. POWERPLAY - fielders pulled in, gaps everywhere. WIDE / NO BALL - extra run, ball re-bowled."""
+SIX - over the rope on the full: 6 runs . FOUR - over the rope on the bounce. FREE HIT - after a no-ball, only a run out can get you. SUPER OVER - one over each to break a tie. POWERPLAY - fielders pulled in, gaps everywhere. WIDE / NO BALL - extra run, ball re-bowled."""
 
 func toggle_glossary():
 	if glossary_panel == null:

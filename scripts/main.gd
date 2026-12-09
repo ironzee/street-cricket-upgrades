@@ -48,7 +48,7 @@ var cam_rig: Node = null
 var cur_wide = false
 var cur_noball = false
 var free_hit = false
-var house_six_out := true
+var house_six_out := false   # six-and-out house rule removed: a six is just a six
 var daily_on := false
 var season_label := ""
 var season_nodes: Array = []
@@ -76,7 +76,6 @@ func apply_daily():
 		wet_shine.visible = rain_on
 	while ball_kind != c.ball:
 		cycle_ball()
-	house_six_out = c.sixout
 	if c.has("turn"):
 		ph.wx_turn = c.turn
 	if c.has("swing"):
@@ -952,17 +951,18 @@ func set_facade_glow(tod: String):
 		env_ref.glow_bloom = 0.08
 		env_ref.glow_hdr_threshold = 1.0
 
-# gentle window shimmer and neon flicker; ticks at ~8 Hz so it costs almost nothing
+# window glow and neon are held steady (no flicker); only the tower beacons blink. Ticks at ~8 Hz
 func _flicker(delta: float):
 	flick_t += delta
 	if flick_t < 0.12 or tod_glow < 0.2:
 		return
 	flick_t = 0.0
 	var t = Time.get_ticks_msec() / 1000.0
+	# windows and neon stay steady: the old 10% pulse made whole facades and signs visibly twitch on the back and side buildings
 	for i in range(facade_mats.size()):
-		facade_mats[i].emission_energy_multiplier = tod_glow * (1.0 + 0.10 * sin(t * 1.7 + i * 2.3) + 0.05 * sin(t * 5.3 + i))
+		facade_mats[i].emission_energy_multiplier = tod_glow
 	for j in range(neon_nodes.size()):
-		neon_nodes[j].visible = (fract2(sin(floor(t * 3.0) * 12.9 + j * 7.7) * 4375.5) > 0.12) and (tod_name != "day" and tod_name != "golden")
+		neon_nodes[j].visible = (tod_name != "day" and tod_name != "golden")
 	for b2 in range(beacon_nodes.size()):
 		if is_instance_valid(beacon_nodes[b2]):
 			beacon_nodes[b2].visible = tod_name == "day" or (int(t * 1.4 + b2 * 0.7) % 2 == 0)
@@ -3347,7 +3347,7 @@ func step_ball(d: float):
 				elif not bounced and (ball_pos.y > PARAPET_H + 0.4 or max_flight_h > 3.2):
 					freeze_t = 0.06
 					shake_t = 0.35
-					show_callout("SIX AND OUT!" if house_six_out else "SIX!", COL.red if house_six_out else COL.gold)
+					show_callout("SIX!", COL.gold)
 					cam_rig.big_hit_beat()
 					sfx("cheer", -6.0)
 					st_sixes += 1
@@ -3357,7 +3357,7 @@ func step_ball(d: float):
 					fireworks(Vector3(ball_pos.x, 2.0, ball_pos.z))
 					parapet_glow()
 					cancel_early_runs()
-					end_ball(6, house_six_out, "SIX AND OUT" if house_six_out else "SIX")
+					end_ball(6, false, "SIX")
 				else:
 					freeze_t = 0.06
 					shake_t = 0.2

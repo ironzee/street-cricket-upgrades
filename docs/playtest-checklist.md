@@ -8,7 +8,7 @@ batch touched UI or feel. Write pass/fail notes in the PR description.
 - [ ] Title: logo, TAP TO PLAY, PRACTICE, tips line, build tag matches the batch tag.
 - [ ] Lobby/team select: both kits shown, buttons respond on the first tap.
 - [ ] Toss: choices work, result shows.
-- [ ] HUD: score, overs, target/FREE HIT pill, players strip, BLOCK/LEAVE/6=OUT/BALL toggles, POWERPLAY chip in the first third of a match.
+- [ ] HUD: score, overs, target/FREE HIT pill, players strip, BLOCK/LEAVE/BALL toggles, POWERPLAY chip in the first third of a match.
 - [ ] Batting: timing bar moves, swipe line draws, callouts animate, commentary line fades.
 - [ ] Bowling mode: landing marker and type buttons respond.
 - [ ] Pause: quality choice works, resume works.

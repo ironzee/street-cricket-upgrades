@@ -311,3 +311,6 @@ integration-30 at the fork point).
 
 ## batch-46 (PR #46) - local 2-player pass-and-play
 - #174 local 2P: a "2P PASS & PLAY" button on the lobby starts a two-human match on one device - player 1 bats first, a PASS THE PHONE handoff screen shows player 1's score and the target, then player 2 bats the chase; the result screen names the winner (P1/P2/TIED). Same overs/wickets pickers as a normal match, same powerplay, extras and run-out rules; careers and stats stay untouched. Tested headless end-to-end with --2p
+
+- Six-and-out house rule and the 6=OUT HUD toggle removed: a six is just a six (daily challenge modifier no longer sets it).
+- Back and side buildings no longer twitch: the facade glow pulse and neon on/off flicker were removed (windows and neon hold steady; tower beacons still blink).
