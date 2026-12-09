@@ -226,3 +226,10 @@ integration-30 at the fork point).
 - #62 glass-tower facades as one tiny tileable texture: VERIFIED - facade windows live in one generated emission texture per kind
 - #85 four team kits as shared swaps, not four models: VERIFIED - kits are palette swaps on one shared character shader
 - #156 occlusion culling on the skyline: SKIP - open rooftop sightlines; engine frustum culling already drops off-camera towers, and occluders would add setup cost for no measurable win
+
+## batch-30 (PR #30)
+- #171 bat and ball variety: the BALL pill now cycles leather, tennis and tape - tennis floats and bounces higher, tape zips and skids low, each with its own color
+- #98 gear variants: batter now wears pads on both shins (caps and keeper gloves were already in)
+- #64 parapet, tar paper and wet reflections: VERIFIED - parapet and tar-paper roof texture in place, wet shine sheet appears in the rain
+- #91 foot IK on uneven roofs: SKIP - the roof is flat; there are no uneven surfaces for IK to solve
+- #143 mesh simplification for far buildings: SKIP - the skyline is already built from low-poly boxes; nothing to simplify

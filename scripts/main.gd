@@ -50,6 +50,7 @@ var cur_noball = false
 var free_hit = false
 var house_six_out := true
 var cb_ball := false
+var ball_kind := 0  # 0 leather (red), 1 tennis, 2 tape (#171)
 var sens_mult := 1.0
 var block_mode := false
 var leave_mode := false
@@ -2010,6 +2011,7 @@ func deliver():
 		keeper.position = Vector3(0.15, 0, Z_STUMPS + 0.7 if spin_type else Z_KEEPER - 1.4)
 		keeper_home = keeper.position
 	dd.kmh *= [0.9, 1.0, 1.08][ex.diff_i]
+	dd.kmh *= [1.0, 0.92, 1.03][ball_kind]  # #171: tennis floats, tape zips
 	if cur_wide:
 		dd.x_t = x_t
 		dd.swing = 0.0
@@ -2079,6 +2081,17 @@ func ball_look():
 
 func set_cb_ball(on: bool):
 	cb_ball = on
+
+func cycle_ball() -> int:
+	# #171: leather, tennis, tape - each plays differently
+	ball_kind = (ball_kind + 1) % 3
+	_apply_ball_look()
+	return ball_kind
+
+func _apply_ball_look():
+	var cols = [COL.ball, Color(0.75, 0.9, 0.25), Color(0.92, 0.92, 0.88)]
+	if ball:
+		ball.material_override = mat(cols[ball_kind], false, false)
 	ball_look()
 
 func try_leave():
@@ -3008,6 +3021,12 @@ func step_ball(d: float):
 			if state == FLIGHT:
 				ball_vel = ph.on_bounce(dd, ball_vel)
 				# #3: mat is the tuned baseline; grass deadens, concrete skids
+				# #171: tennis bounces higher, tape skids low
+				if ball_kind == 1:
+					ball_vel.y *= 1.14
+				elif ball_kind == 2:
+					ball_vel.y *= 0.88
+					ball_vel.z *= 1.05
 				if surf == "grass":
 					ball_vel.y *= 0.72
 					ball_vel.x *= 0.82
