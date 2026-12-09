@@ -1,6 +1,6 @@
 extends Control
 
-const BUILD_TAG := "batch-54"
+const BUILD_TAG := "batch-55"
 const Chars = preload("res://scripts/chars.gd")
 const TITLE_TIPS := [
 	"swipe early to drive straight",
@@ -1006,6 +1006,16 @@ func setup(main_node: Node, root: Control):
 	grade_rect.color = Color(0, 0, 0, 0)
 	gl.add_child(grade_rect)
 	add_child(gl)
+	# build tag in the corner of every screen so any screenshot self-identifies its build (Z request)
+	var vb = Label.new()
+	vb.text = BUILD_TAG.replace("batch-", "b")
+	vb.add_theme_font_override("font", U.F_BODY)
+	vb.add_theme_font_size_override("font_size", 12)
+	vb.add_theme_color_override("font_color", Color(1, 1, 1, 0.45))
+	vb.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	vb.position = Vector2(8, -22)
+	vb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	gl.add_child(vb)
 	set_team(team_kind())
 	for a in OS.get_cmdline_user_args():
 		if a == "--skin-art":

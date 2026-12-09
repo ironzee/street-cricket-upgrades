@@ -663,6 +663,8 @@ func build_world():
 	cam = Camera3D.new()
 	cam.position = cam_base
 	cam.fov = BAT_FOV
+	cam.near = 0.3  # default 0.05 made the depth buffer coarse at skyline distances on mobile (z-fighting patches)
+	cam.far = 600.0  # default 4000 wastes depth precision; the city ends around 120m
 	add_child(cam)
 	cam.look_at(BAT_LOOK, Vector3.UP)
 	build_stumps(Vector3(0, 0, Z_STUMPS))
@@ -828,8 +830,8 @@ func _skyline_edges():
 	for sx in [-1.0, 1.0]:
 		for row in range(2):
 			var x = [30.0, 46.0][row] * sx
-			var z = -64.0
-			while z < 64.0:
+			var z = -26.0  # past |z| ~30 the side rows own the space; overlapping rows z-fought on phones
+			while z < 26.0:
 				var w = rng.randf_range(5.0, 10.0)
 				var dep = rng.randf_range(6.0, 10.0)
 				var h = [rng.randf_range(6.0, 16.0), rng.randf_range(10.0, 26.0)][row]
@@ -1310,6 +1312,15 @@ func _street_glow(sgn: float):
 			_box_m(self, Vector3(sw, 0.5, 0.3), Vector3(sx2 + sw / 2.0, 0.6, sgn * zm), sg)
 			sx2 += sw + rng.randf_range(4.0, 10.0)
 
+func _hero_x_ranges(sgn: float, row: int) -> Array:
+	# x intervals the hero towers and billboard base occupy; row buildings must skip these or
+	# two textured towers share one footprint and z-fight into blue patches on phones (Z phone report)
+	if row == 1:
+		return [[-24.0, -8.0], [26.0, 42.0], [53.0, 63.0]] if sgn > 0.0 else [[-60.0, -50.0], [-43.0, -21.0], [10.0, 26.0], [40.0, 56.0], [61.0, 71.0]]
+	if row == 3 and sgn < 0.0:
+		return [[-16.0, 4.0]]  # times-square billboard base
+	return []
+
 func _skyline_side(sgn: float):
 	if facade_mats.is_empty():
 		build_facade_mats()
@@ -1333,7 +1344,13 @@ func _skyline_side(sgn: float):
 				h *= 0.7  # UI pass: more visible sky gradient over the far rows
 			if sgn < 0.0 and x > -16.0 and x < 34.0:
 				h *= 0.35  # UI pass D141: a low gap in the far skyline so the sun shows over it
-			_building(x, z, w, h, row, sgn)
+			var skip = false
+			for hx in _hero_x_ranges(sgn, row):
+				if x < hx[1] and x + w > hx[0]:
+					skip = true
+					break
+			if not skip:
+				_building(x, z, w, h, row, sgn)
 			x += w + rng.randf_range(0.3, 1.6)
 	# Manhattan heroes: Empire State style + Chrysler crown + WTC needle + pencil towers
 	if sgn < 0.0:
