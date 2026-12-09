@@ -36,7 +36,7 @@ Target: `art/mockups/` (hero: warm hazy sunset, LOW skyline of mid-rise building
 142. Sun-side rim light on characters
 143. Softer long shadows, lower contrast
 144. Atmospheric haze tinted orange toward the horizon
-145. Sky clouds (thin, warm)
+145. [x] Sky clouds (thin, warm)
 146-175. Time-of-day presets (day, golden, sunset, dusk, night) tuned to mockups, bloom, color grading, ambient tint, light shafts, lamp glow
 
 ## E. HUD (176-200)

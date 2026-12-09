@@ -2,6 +2,7 @@
 
 ## batch-15 (in progress)
 
+- batch-51: D145 sunset clouds thinner and warmer (cover 0.6 to 0.42, cirrus 0.7 to 0.5, peach base instead of pink-purple)
 - batch-50: side-face facade flicker round 3 - sky radiance map 32px to 256px (ambient/reflection source for the shaded sides), glass specular tamed (0.8 to 0.2, roughness 0.12 to 0.45), cornice lifted 4cm clear of roof faces (mobile z-fight)
 - batch-49: facades no longer receive sun shadows either (disable_receive_shadows on every skyline material) - second round of the phone shadow-stripe fix
 - batch-48: face details - bigger eyes and pupils, thicker brows clear of the cap brim, visible open smile with teeth (were embedded in the cheek geometry); new --face-test dev camera flag

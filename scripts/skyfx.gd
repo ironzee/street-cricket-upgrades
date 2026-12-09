@@ -12,7 +12,7 @@ const P = {
 		"moon": 0.0, "stars": 0.0, "lit": Color(1.0, 0.92, 0.66), "base": Color(1.0, 0.88, 0.76), "shadow": Color(0.62, 0.50, 0.62), "cover": 0.75, "cirrus": 0.6, "birds": true, "bird_col": Color(0.22, 0.14, 0.12), "kites": true},
 	"sunset": {"top": Color(0.10, 0.38, 0.62), "mid": Color(0.98, 0.50, 0.22), "hor": Color(1.0, 0.72, 0.26), "below": Color(0.42, 0.24, 0.52),
 		"sun_col": Color(1.0, 0.90, 0.50), "halo": Color(1.0, 0.52, 0.10), "sun_vis": 1.0, "halo_amt": 1.5, "sun_el": 11.0, "sun_az": 16.0, "sun_size": 0.125,
-		"moon": 0.0, "stars": 0.0, "lit": Color(1.0, 0.80, 0.45), "base": Color(0.98, 0.58, 0.50), "shadow": Color(0.52, 0.34, 0.50), "cover": 0.6, "cirrus": 0.7, "birds": true, "bird_col": Color(0.25, 0.12, 0.14), "kites": true},
+		"moon": 0.0, "stars": 0.0, "lit": Color(1.0, 0.84, 0.52), "base": Color(1.0, 0.70, 0.50), "shadow": Color(0.60, 0.38, 0.48), "cover": 0.42, "cirrus": 0.5, "birds": true, "bird_col": Color(0.25, 0.12, 0.14), "kites": true},  # UI pass D145: thinner, warmer sunset clouds
 	"dusk": {"top": Color(0.14, 0.12, 0.38), "mid": Color(0.62, 0.30, 0.55), "hor": Color(1.0, 0.50, 0.42), "below": Color(0.5, 0.25, 0.35),
 		"sun_col": Color(1.0, 0.55, 0.40), "halo": Color(1.0, 0.35, 0.30), "sun_vis": 0.9, "halo_amt": 1.35, "sun_el": 6.0, "sun_az": 14.0, "sun_size": 0.09,
 		"moon": 0.35, "stars": 0.25, "lit": Color(1.0, 0.60, 0.48), "base": Color(0.78, 0.40, 0.58), "shadow": Color(0.30, 0.20, 0.45), "cover": 0.55, "cirrus": 0.6, "birds": true, "bird_col": Color(0.12, 0.07, 0.15), "kites": false},
