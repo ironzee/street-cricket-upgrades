@@ -1,6 +1,6 @@
 extends Control
 
-const BUILD_TAG := "batch-25"
+const BUILD_TAG := "batch-26"
 const TITLE_TIPS := [
 	"swipe early to drive straight",
 	"loft it over the parapet for six",

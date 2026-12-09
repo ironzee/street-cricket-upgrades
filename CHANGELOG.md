@@ -193,3 +193,17 @@ integration-30 at the fork point).
 - #145 texture atlas for the skyline: VERIFIED - facade windows live in one shared generated emission texture per facade kind, not per-window meshes
 - #147 texture size caps: VERIFIED - menu art is 854x480, procedural facades and roof are generated small; nothing ships over 1K
 - #157 multimesh for crowd and windows: VERIFIED by design - windows are baked into the facade texture (zero per-window draw calls) and the crowd is four nodes
+
+## batch-26 (PR #26) - documented skips
+- #95 bake with ozz-animation only if built-in blending is too slow: SKIP - the item's own condition; built-in blending shows no bottleneck
+- #96 lip-sync talking heads: SKIP - the list itself rejects it as too heavy for a web build (LICENSES.md)
+- #114 duck music during commentary: SKIP - no commentary track exists; #116 is deferred by the list itself
+- #116 commentary voice: SKIP - the item says "added later with small compressed clips"; deferred, not canceled
+- #127 glass-style blurred panels: SKIP - the mockups are cream/teal with brush strokes; glass would fight the shipped look
+- #151 keep Effekseer effect files small: SKIP - no Effekseer in the build; Godot particles fill the role (LICENSES.md)
+- #152 check Effekseer wasm cost before adopting: SKIP - resolved by not adopting; native particles cost zero added size (LICENSES.md)
+- #193 Effekseer effect library: SKIP - no Effekseer assets to library-ize
+- #175 room-code online play: SKIP - the item's own condition is a paid server; deferred until one is funded (Z's call)
+- #198 reject engine swaps: SKIP (as instructed) - Unreal skills and The Forge stay off (LICENSES.md)
+- #199 revisit Terrain3D/Voxel only for a large open ground: SKIP - rooftop-only game, the condition never triggers (LICENSES.md)
+- #200 revisit ozz/FastNoise2 only after a measured bottleneck: SKIP - no measured bottleneck (LICENSES.md)
