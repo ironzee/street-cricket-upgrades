@@ -82,6 +82,7 @@ func load_all():
 		for k in stats.keys():
 			stats[k] = cfg.get_value("stats", k, stats[k])
 		unlocked = cfg.get_value("ach", "unlocked", [])
+		tourn = cfg.get_value("tournament", "state", tourn)
 		gear_unlocked = cfg.get_value("gear", "unlocked", [])
 		gear_bat = cfg.get_value("gear", "bat", "")
 		gear_kit = cfg.get_value("gear", "kit", "")
@@ -102,6 +103,7 @@ func save_all():
 	for k in stats.keys():
 		cfg.set_value("stats", k, stats[k])
 	cfg.set_value("ach", "unlocked", unlocked)
+	cfg.set_value("tournament", "state", tourn)
 	cfg.set_value("gear", "unlocked", gear_unlocked)
 	cfg.set_value("gear", "bat", gear_bat)
 	cfg.set_value("gear", "kit", gear_kit)
@@ -142,6 +144,35 @@ var GEAR = [
 	{"id": "kit_midnight", "name": "MIDNIGHT SILKS", "kind": "kit", "rule": "matches", "need": 25},
 ]
 var gear_unlocked: Array = []
+# #165: tournament bracket - semi then final against the other semi's winner
+const KIT_IDS = {"sun": "sun", "six": "six", "mon": "monsoon", "kite": "kites"}
+var tourn = {"on": false, "round": 0, "opp": "", "other": "", "other2": ""}
+
+func kit_id(k: String) -> String:
+	return KIT_IDS.get(k, "sun")
+
+func start_tournament():
+	var others = ["sun", "six", "mon", "kite"]
+	others.erase(team_kind)
+	others.shuffle()
+	tourn = {"on": true, "round": 0, "opp": others[0], "other": others[1], "other2": others[2]}
+	save_all()
+	show_toast("TOURNAMENT SEMI: vs " + KIT_IDS[tourn.opp].to_upper())
+
+func tournament_match_end(win: bool):
+	if not tourn.on:
+		return
+	if not win:
+		tourn.on = false
+		show_toast("KNOCKED OUT - back to friendlies")
+	elif tourn.round == 0:
+		tourn.round = 1
+		tourn.opp = [tourn.other, tourn.other2][randi() % 2]
+		show_toast("FINAL: vs " + KIT_IDS[tourn.opp].to_upper())
+	else:
+		tourn.on = false
+		show_toast("TOURNAMENT CHAMPIONS!")
+	save_all()
 var gear_bat := ""
 var gear_kit := ""
 
@@ -441,6 +472,7 @@ func on_match_end(win: bool, tie: bool, super_win := false):
 		stats.best_score = m.runs
 	if stats.total_runs >= 100:
 		unlock("career_100")
+	tournament_match_end(win)
 	check_gear()
 	save_all()
 	print("[meta] saved stats %s" % str(stats))

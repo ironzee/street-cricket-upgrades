@@ -301,3 +301,6 @@ integration-30 at the fork point).
 
 ## batch-43 (PR #43) - bowling challenge
 - #169 bowling challenge: BOWL: 3 STUMPS on the title screen drops you into the interactive bowling view - twelve balls, hit the stumps three times to win; the ticker tracks STUMPS x/3 and BALL x/12, and a win/lose callout ends it back at the title
+
+## batch-44 (PR #44) - tournament mode
+- #165 tournament mode: TOURNAMENT on the title screen seeds a four-team knockout - your team plus three others; you play the semi, the other semi is decided for you, and a win takes you to the FINAL. The bracket line lives under the title buttons, tournament matches use the bracket teams (a SIXAPPEAL kit joins KITS so all four teams have colors), and the bracket saves to the device so it survives a reload

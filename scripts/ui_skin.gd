@@ -1,6 +1,6 @@
 extends Control
 
-const BUILD_TAG := "batch-43"
+const BUILD_TAG := "batch-44"
 const Chars = preload("res://scripts/chars.gd")
 const TITLE_TIPS := [
 	"swipe early to drive straight",
@@ -1336,6 +1336,16 @@ func cycle_emote():
 func team_kind() -> String:
 	return m.meta.team_kind if m and m.meta else "sun"
 
+func _refresh_tourn():
+	# #165: bracket line on the title screen
+	if tourn_lbl == null or m == null or m.meta == null:
+		return
+	var t = m.meta.tourn
+	if t.get("on", false):
+		tourn_lbl.text = ("SEMI" if t.round == 0 else "FINAL") + ": vs " + m.meta.kit_id(t.opp).to_upper()
+	else:
+		tourn_lbl.text = ""
+
 func cycle_team():
 	# #164: switch teams from the title screen, badge and all
 	var i = (TEAM_ORDER.find(team_kind()) + 1) % TEAM_ORDER.size()
@@ -1462,7 +1472,15 @@ func build_title():
 	var play = mk_btn(st, "TAP TO PLAY", "orange", "bat", Vector2(287, 330), Vector2(280, 66), 28)
 	play.pressed.connect(func(): goto("lobby"))
 	var prac = mk_btn(st, "PRACTICE", "teal", "bat", Vector2(327, 410), Vector2(200, 46), 18)
+	var tb = mk_btn(st, "TOURNAMENT", "teal_d", "", Vector2(14, 288), Vector2(200, 34), 14)  # #165
+	tb.pressed.connect(func():
+		m.meta.start_tournament()
+		_refresh_tourn())
 	var bc = mk_btn(st, "BOWL: 3 STUMPS", "teal_d", "ball", Vector2(14, 330), Vector2(200, 36), 14)  # #169
+	tourn_lbl = lab(st, "", 12, Color(1, 1, 1, 0.85), false)
+	tourn_lbl.position = Vector2(14, 262)
+	tourn_lbl.size = Vector2(260, 24)
+	_refresh_tourn()
 	bc.pressed.connect(func():
 		goto("")
 		m.start_bowl_challenge())
@@ -1881,6 +1899,7 @@ var grade_rect: ColorRect = null
 var team_story: Label = null
 var team_btn: Btn = null
 var daily_btn: Btn = null  # #167
+var tourn_lbl: Label = null  # #165
 
 const GLOSSARY_TEXT = """SHOTS
 DEFENCE - dead bat, no run. DRIVES (STRAIGHT/COVER/ON) - along the ground through the V, covers or leg side. SQUARE CUT - hard behind point. PULL / HOOK - cross-bat against the short ball. LEG GLANCE - fine off the pads. SWEEP - down on one knee against spin. UPPER CUT - over the slips. LOFTED - over the infield.

@@ -310,6 +310,8 @@ func _apply_limits():
 
 func launch_match():
 	super_over = false
+	if m.meta and m.meta.tourn.get("on", false):  # #165: tournament matches use the bracket teams
+		m.set_team_kits(m.meta.kit_id(m.meta.team_kind), m.meta.kit_id(m.meta.tourn.opp))
 	_apply_limits()
 	chasing = false
 	chase_target = 0

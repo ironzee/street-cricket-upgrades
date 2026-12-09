@@ -3759,6 +3759,7 @@ const KITS = {
 	"sun": {"shirt": Color(0.13, 0.62, 0.60), "pants": Color(0.14, 0.17, 0.30), "cap": Color(0.96, 0.90, 0.78), "stripe": Color(1.0, 0.85, 0.3), "badge": Color(1.0, 0.8, 0.25)},
 	"kites": {"shirt": Color(0.40, 0.25, 0.62), "pants": Color(0.30, 0.20, 0.48), "cap": Color(0.40, 0.25, 0.62), "stripe": Color(0.55, 0.9, 0.75), "badge": Color(0.55, 0.9, 0.75)},
 	"monsoon": {"shirt": Color(0.20, 0.42, 0.88), "pants": Color(0.12, 0.16, 0.45), "cap": Color(0.96, 0.80, 0.25), "stripe": Color(0.98, 0.8, 0.25), "badge": Color(0.98, 0.85, 0.3)},
+	"six": {"shirt": Color(0.85, 0.25, 0.35), "pants": Color(0.30, 0.12, 0.20), "cap": Color(0.85, 0.25, 0.35), "stripe": Color(1.0, 0.9, 0.5), "badge": Color(1.0, 0.9, 0.5)},
 }
 
 func build_scene_looks():
