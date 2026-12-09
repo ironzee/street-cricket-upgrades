@@ -1139,6 +1139,24 @@ func _building(x: float, z: float, w: float, h: float, row: int, sgn: float):
 		tkm.material_override = mat(Color(0.30, 0.42, 0.44))
 		tkm.position = Vector3(cx - w * 0.2, top + 0.55, z)
 		add_child(tkm)
+	if row >= 1 and h > 7.0 and not glass:
+		# UI pass: balconies with AC units on the roof-facing wall, laundry on some. Hash of x, no rng, so the layout stays put
+		var hx = int(abs(x) * 3.1 + h * 1.3)
+		var fz2 = z - sgn * (d / 2.0 + 0.2)
+		for bi in range(1 + hx % 3):
+			var by = 2.4 + bi * 2.6 + float(hx % 2) * 0.4
+			if by > h - 1.0:
+				break
+			var bx = cx + (float((hx + bi * 5) % 5) - 2.0) * w * 0.15
+			_box_m(self, Vector3(1.7, 0.1, 0.8), Vector3(bx, by, fz2), mat(Color(0.74, 0.70, 0.62)), false)
+			_box_m(self, Vector3(1.7, 0.45, 0.06), Vector3(bx, by + 0.28, fz2 - sgn * 0.37), mat(Color(0.35, 0.40, 0.42)), false)
+			if (hx + bi) % 2 == 0:
+				_box_m(self, Vector3(0.7, 0.5, 0.45), Vector3(bx + 0.45, by + 0.3, fz2), mat(Color(0.88, 0.86, 0.82)), false)
+			else:
+				var lc = [Color(0.95, 0.55, 0.45), Color(0.45, 0.75, 0.80), Color(0.95, 0.85, 0.50)][(hx + bi) % 3]
+				_box_m(self, Vector3(1.3, 0.04, 0.04), Vector3(bx, by + 1.2, fz2), mat(Color(0.3, 0.3, 0.3)), false)
+				_box_m(self, Vector3(0.4, 0.6, 0.03), Vector3(bx - 0.3, by + 0.88, fz2), mat(lc), false)
+				_box_m(self, Vector3(0.4, 0.6, 0.03), Vector3(bx + 0.3, by + 0.88, fz2), mat(lc.lightened(0.3)), false)
 	if row >= 1 and rng.randf() < 0.4 and h > 4.0:
 		# neon sign on the face that looks at the roof
 		var nc = [Color(1.0, 0.25, 0.55), Color(0.2, 0.9, 1.0), Color(1.0, 0.7, 0.2), Color(0.55, 1.0, 0.45)][rng.randi() % 4]
