@@ -2,6 +2,7 @@
 
 ## batch-15 (in progress)
 
+- ui: contrast raglan sleeves (kit stripe colour) and chunkier sneakers on players
 - ui: parapet cap stone, rooftop water tanks on mid-rise roofs
 - ui: lower skyline (0.72x) and warm teal/ochre glass facades instead of blue-purple
 - ui: UI pass task list (docs/design/ui-pass-200.md); billboard slabs only lit at sunset/dusk/night

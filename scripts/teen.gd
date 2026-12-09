@@ -141,8 +141,8 @@ static func build_mesh(kind: String) -> ArrayMesh:
 		var el = JOINT["el" + side]
 		var wr = V(0.25 * sx, 0.95, 0.0)
 		var sl = sh.lerp(el, 0.45)
-		sphere(g, sh, V(0.065, 0.07, 0.065), 2, "sh" + side)
-		tube(g, sh, sl, V(0.058, 0, 0.058), 2, "sh" + side, false)
+		sphere(g, sh, V(0.065, 0.07, 0.065), 3, "sh" + side)  # UI pass: contrast raglan sleeves like the kit sheets
+		tube(g, sh, sl, V(0.058, 0, 0.058), 3, "sh" + side, false)
 		tube(g, sh.lerp(el, 0.40), sh.lerp(el, 0.50), V(0.060, 0, 0.060), 3, "sh" + side, false)
 		tube(g, sl, el, V(0.045, 0, 0.045), 0, "sh" + side)
 		tube(g, el, wr, V(0.040, 0, 0.040), 0, "el" + side)
@@ -155,8 +155,8 @@ static func build_mesh(kind: String) -> ArrayMesh:
 		var an = V(0.10 * sx, 0.10, 0.0)
 		tube(g, hp, kn, V(0.078, 0, 0.078), 4, "hip" + side)
 		tube(g, kn, an, V(0.060, 0, 0.060), 4, "kn" + side)
-		sphere(g, V(0.10 * sx, 0.055, 0.055), V(0.056, 0.05, 0.125), 5, "kn" + side)
-		sphere(g, V(0.10 * sx, 0.018, 0.055), V(0.058, 0.014, 0.13), 3, "kn" + side)
+		sphere(g, V(0.10 * sx, 0.055, 0.055), V(0.062, 0.056, 0.135), 5, "kn" + side)  # chunkier sneakers
+		sphere(g, V(0.10 * sx, 0.018, 0.055), V(0.064, 0.014, 0.14), 3, "kn" + side)
 	var hb = BONES.find("head")
 	var pivot = Vector3(0, 1.58, 0)
 	for vi in range(g.v.size()):
