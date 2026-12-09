@@ -1,0 +1,48 @@
+# UI pass (200 tasks) against art/mockups
+
+Target: `art/mockups/` (hero: warm hazy sunset, LOW skyline of mid-rise buildings, clean pitch, chunky readable characters, slim HUD). Work in batches on branches `ui-pass-N`; each batch: regression, screenshot, PR, merge, republish, report. Tick items as they land.
+
+## A. Buildings and skyline (1-45)
+1. [x] Mipmaps and anisotropic filter on facade textures (shimmer) (#58)
+2. [x] Billboard slabs only light up at sunset/dusk/night (no rainbow blocks by day)
+3. Lower the skyline: cap tower height so the horizon reads mid-rise like the hero mockup
+4. Remove the dense blue-purple glass towers from the camera-facing band
+5. Warm, desaturated facade palette (teal, ochre, cream, terracotta) like the mockup
+6. Fewer, larger window cells; stop the tiny noisy grid
+7. Window emission only at dusk and night, soft not flat
+8. Add water tanks, antennas, satellite dishes on mid-rise roofs
+9. Add hanging laundry lines on near buildings
+10. Add a distant tall tower silhouette with a red beacon (mockup has one)
+11-45. Per-building variety (rooftop props, balconies, AC units, awnings), haze layering by distance, edge darkening, roof trim, parapet detail, facade dirt/streaks, neon sign shapes, rooftop gardens, billboards as flat signs, tower beacons, traffic glow tuning (tasks detailed when batch starts)
+
+## B. Pitch, roof, props (46-85)
+46. Pitch surface: warm concrete with subtle wear, no tiling visible
+47. Parapet wall with cap and shadow like the mockup (grey, thick)
+48. Potted plants larger and in the foreground corners
+49. Wooden stumps with warmer wood, thicker
+50. Crease and boundary chalk softer
+51-85. Chairs, laundry, tank, crates, bunting, bikes, cats, grass patch, crowd on neighbouring roofs, rooftop shade structure, string lights
+
+## C. Players and kits (86-140)
+86. Head and hair: bigger head, hair volume, per-character hair style (Aarav, Kabir, Rehan and the rest from characters-the-boys)
+87. Four team kits: Sun Chasers, Monsoon Strikers, Sunset Sixers, Midnight Kites colours and trim
+88. Shoes: chunky sneakers like the mockup
+89. Trousers/shorts shape, shirt wrinkles via normal-free shading
+90. Face: simple eyes, brows, expression on celebrate/out
+91-140. Pose polish, bat model (flat blade, handle grip), pads and gloves, caps, skin tones, fielder stances (crouch, hands ready), celebrations, name badges
+
+## D. Lighting and sky (141-175)
+141. Warm sunset gradient with large soft sun disc in view like the hero
+142. Sun-side rim light on characters
+143. Softer long shadows, lower contrast
+144. Atmospheric haze tinted orange toward the horizon
+145. Sky clouds (thin, warm)
+146-175. Time-of-day presets (day, golden, sunset, dusk, night) tuned to mockups, bloom, color grading, ambient tint, light shafts, lamp glow
+
+## E. HUD (176-200)
+176. Score bar: dark teal pill with team name, big score, overs (mockup 24/1, 2.3 ov)
+177. LIVE pill and player count top right, ping badge below
+178. Player list with avatars top left (name, crown for you)
+179. Shot timing bar: PERFECT! callout above bar, label SHOT TIMING under it
+180. Hide the left debug-style buttons behind a menu
+181-200. Fonts, spacing, safe areas on iPhone, pause menu, result screens, team select, match setup pages (ui-pages, ui-more)
