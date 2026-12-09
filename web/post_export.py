@@ -6,7 +6,7 @@ out = sys.argv[1] if len(sys.argv) > 1 else 'out'
 here = os.path.dirname(os.path.abspath(__file__))
 for f in ['manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'inject.js']:
     shutil.copy(os.path.join(here, f), os.path.join(out, f))
-# service worker (#158): cache-first repeat loads and offline play
+# service worker (#158): network-first with cache fallback for offline play. Cache-first made the first load after each publish run the PREVIOUS build while the new worker installed in the background (Z phone report: stale build after reopen)
 import re as _re
 _tag = 'dev'
 try:
@@ -24,7 +24,7 @@ sw = """const V = 'rxi-""" + _tag + """';
 const FILES = ['./', 'index.html', 'index.js', 'index.wasm', 'index.pck', 'index.audio.worklet.js', 'index.audio.position.worklet.js', 'manifest.webmanifest', 'inject.js', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(V).then(function (c) { return Promise.allSettled(FILES.map(function (f) { return c.add(f); })); }).then(function () { return self.skipWaiting(); })); });
 self.addEventListener('activate', function (e) { e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k !== V; }).map(function (k) { return caches.delete(k); })); }).then(function () { return self.clients.claim(); })); });
-self.addEventListener('fetch', function (e) { if (e.request.method !== 'GET') return; e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(function (r) { return r || fetch(e.request).then(function (resp) { var cp = resp.clone(); caches.open(V).then(function (c) { c.put(e.request, cp); }); return resp; }); })); });
+self.addEventListener('fetch', function (e) { if (e.request.method !== 'GET') return; e.respondWith(fetch(e.request).then(function (resp) { var cp = resp.clone(); caches.open(V).then(function (c) { c.put(e.request, cp); }); return resp; }).catch(function () { return caches.match(e.request, { ignoreSearch: true }); })); });
 """
 open(os.path.join(out, 'sw.js'), 'w').write(sw)
 p = os.path.join(out, 'index.html')

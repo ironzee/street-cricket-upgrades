@@ -2,6 +2,7 @@
 
 ## batch-15 (in progress)
 
+- batch-53: service worker now network-first with cache fallback - cache-first was serving the PREVIOUS build on the first load after each publish (stale-by-one-load), which is why phone verdicts lagged a reopen behind
 - batch-52: nuclear facade flicker fix - all skyline facade materials unshaded (flat albedo + window emission, no lighting math for the phone GPU to flip), sun-facing sides get a baked warm albedo boost instead of the old darker anti-blow-out copy
 - batch-51: D145 sunset clouds thinner and warmer (cover 0.6 to 0.42, cirrus 0.7 to 0.5, peach base instead of pink-purple)
 - batch-50: side-face facade flicker round 3 - sky radiance map 32px to 256px (ambient/reflection source for the shaded sides), glass specular tamed (0.8 to 0.2, roughness 0.12 to 0.45), cornice lifted 4cm clear of roof faces (mobile z-fight)
