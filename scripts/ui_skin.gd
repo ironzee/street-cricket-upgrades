@@ -1121,6 +1121,10 @@ func build_hud():
 	timing = TimingBar.new()
 	mk(hud_c, timing, Vector2(214, 436), Vector2(426, 34))
 	timing.name = "timing"
+	var st_lbl = lab(hud_c, "SHOT TIMING", 9, Color(0.97, 0.92, 0.80, 0.9), false, 2)  # UI pass: label under the bar like the mockup
+	st_lbl.position = Vector2(214, 468)
+	st_lbl.size = Vector2(426, 12)
+	st_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	comm_lbl = lab(hud_c, "", 15, Color(1, 1, 1, 0.92), false, 3)
 	comm_lbl.position = Vector2(214, 406)
 	comm_lbl.size = Vector2(426, 22)
