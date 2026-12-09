@@ -15,6 +15,7 @@ not ship.
 - [ ] out/index.pck under 3 MB.
 - [ ] out/ total under 45 MB.
 - [ ] tools/size_check.sh passes. Numbers recorded in the PR description.
+- [ ] tools/physics_test.gd passes when physics.gd changed.
 
 ## 3. Look and feel
 

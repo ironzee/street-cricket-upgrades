@@ -1,5 +1,13 @@
 # Changelog (upgrade #185)
 
+## batch-06 (in progress)
+
+- workflow: tools/physics_test.gd - standalone ball-physics harness with 9 regression checks (upgrades #194, #195)
+- workflow: tools/gltfpack.sh - one-command meshoptimizer pass on models before import (upgrade #190)
+- workflow: docs/bug-triage.md template (upgrade #184)
+- fix: size_check.sh no longer needs bc (prints real numbers)
+- verified already built: bat crack varies with timing (#58, meta.play_bat picks crack/thwack/thud by quality)
+
 ## batch-05 (in progress)
 
 - audio: text commentary line after every ball (upgrade #115; voice is #116, later)
