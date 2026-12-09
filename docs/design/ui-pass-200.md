@@ -44,5 +44,5 @@ Target: `art/mockups/` (hero: warm hazy sunset, LOW skyline of mid-rise building
 177. LIVE pill and player count top right, ping badge below
 178. Player list with avatars top left (name, crown for you)
 179. [x] (label added) Shot timing bar: PERFECT! callout above bar, label SHOT TIMING under it
-180. Hide the left debug-style buttons behind a menu
+180. [x] Hide the left debug-style buttons behind a menu
 181-200. Fonts, spacing, safe areas on iPhone, pause menu, result screens, team select, match setup pages (ui-pages, ui-more)
