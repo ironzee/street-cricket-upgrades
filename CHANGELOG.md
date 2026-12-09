@@ -1,5 +1,13 @@
 # Changelog (upgrade #185)
 
+## batch-13 (in progress)
+
+- audio: ambient city bed under the match - traffic, horns, wind (upgrade #113)
+- visuals: sixes launch fireworks - rockets rise and burst into confetti (upgrade #66)
+- visuals: the parapet glows gold on fours and sixes (upgrade #71)
+- visuals: bowled wickets kick up dust with the bails (upgrade #68)
+- verified already built: #4 (stumps and bails break apart, bails fly one by one)
+
 ## batch-12 (in progress)
 
 - feel: the ball shows a seam that spins and tilts with the turn - read the spinner out of the hand (upgrade #56)
