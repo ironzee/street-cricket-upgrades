@@ -2,6 +2,7 @@
 
 ## batch-15 (in progress)
 
+- batch-47: CHOOSE YOUR TEAM picker on the title screen (four team chips with a check on the current one, replaces tap-to-cycle), result screen stats font/box fit so the career line stays inside the panel
 - ui: more hair volume (back and crown) and a trim stripe down the trouser legs (C86, C87)
 - fix: skyline buildings no longer cast sun shadows and shadow range cut to 50 (wedge/stripe artifacts on facades with the low sun, Z phone report)
 - ui: sunset sky gradient from Z reference photo (teal top, orange band, purple below, yellow-white sun), fog warmth toned down, far skyline lower so more sky shows
