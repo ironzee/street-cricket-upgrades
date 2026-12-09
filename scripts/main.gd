@@ -79,6 +79,7 @@ var arm_pivot: Node3D
 var keeper: Node3D
 var fielders: Array = []
 var ball: MeshInstance3D
+var ball_seam: MeshInstance3D
 var ball_shadow: MeshInstance3D
 var rain_nodes: Array = []
 var rain_on := false
@@ -554,6 +555,16 @@ func build_world():
 	for f in fielders:
 		fielder_home.append(f.position)
 	ball = add_sphere(self, 0.16, Vector3(0, 1.5, -8), COL.ball)
+	var seam = MeshInstance3D.new()
+	var tm = TorusMesh.new()
+	tm.inner_radius = 0.145
+	tm.outer_radius = 0.168
+	var smat = StandardMaterial3D.new()
+	smat.albedo_color = Color(0.88, 0.86, 0.78)
+	seam.mesh = tm
+	seam.material_override = smat
+	ball.add_child(seam)
+	ball_seam = seam
 	ball_shadow = add_sphere(self, 0.20, Vector3(0, 0.02, -8), Color(0, 0, 0))
 	ball_shadow.scale = Vector3(1, 0.06, 1)
 	ball_shadow.material_override = mat(Color(0, 0, 0), false, true, 0.3)
@@ -2905,6 +2916,7 @@ func step_ball(d: float):
 					freeze_t = 0.06
 					shake_t = 0.2
 					show_callout("FOUR!", COL.teal)
+					spawn_reaction(["FOUR!", "YES!", "SHABASH!"][randi() % 3])
 					sfx("cheer", -12.0, 1.15)
 					st_fours += 1
 					st_best_dist = max(st_best_dist, Vector2(ball_pos.x, ball_pos.z - Z_CONTACT).length())
@@ -2923,6 +2935,9 @@ func step_ball(d: float):
 			end_ball(0, false, "lost ball")
 			return
 	ball.position = ball_pos
+	if ball_seam != null and ball_live:
+		ball_seam.rotation.z = sign(dd.get("turn", 0.0)) * 0.6 if abs(dd.get("turn", 0.0)) > 0.01 else 0.0
+		ball.rotate_x(ball_vel.length() * d * 1.5)
 	if bat_trail_t > 0.0:
 		bat_trail_t -= d
 		var sa = clamp((0.45 - bat_trail_t) / 0.45, 0.0, 1.0)

@@ -20,3 +20,4 @@ Index:
 | 008-variations-pitchmap-assist.md | #49, #50, #23, #60 | batch-09 |
 | 009-weather-wear-power.md | #15, #16, #52, #33 | batch-10 |
 | 010-walls-scuff-trail.md | #5, #59, #57, #45 | batch-11 |
+| 011-seam-reactions.md | #56, #117 | batch-12 |
