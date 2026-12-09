@@ -40,7 +40,7 @@ func setup(env: Environment, cam_pos: Vector3):
 	var sky = Sky.new()
 	sky.sky_material = mat
 	sky.process_mode = Sky.PROCESS_MODE_INCREMENTAL
-	sky.radiance_size = Sky.RADIANCE_SIZE_32
+	sky.radiance_size = Sky.RADIANCE_SIZE_256  # 32px radiance made ambient/reflections crawl on facades (Z phone report)
 	env.sky = sky
 	env.fog_sky_affect = 0.0
 	env.background_mode = Environment.BG_SKY

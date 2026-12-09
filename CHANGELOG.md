@@ -2,6 +2,7 @@
 
 ## batch-15 (in progress)
 
+- batch-50: side-face facade flicker round 3 - sky radiance map 32px to 256px (ambient/reflection source for the shaded sides), glass specular tamed (0.8 to 0.2, roughness 0.12 to 0.45), cornice lifted 4cm clear of roof faces (mobile z-fight)
 - batch-49: facades no longer receive sun shadows either (disable_receive_shadows on every skyline material) - second round of the phone shadow-stripe fix
 - batch-48: face details - bigger eyes and pupils, thicker brows clear of the cap brim, visible open smile with teeth (were embedded in the cheek geometry); new --face-test dev camera flag
 - batch-47: CHOOSE YOUR TEAM picker on the title screen (four team chips with a check on the current one, replaces tap-to-cycle), result screen stats font/box fit so the career line stays inside the panel
