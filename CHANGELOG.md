@@ -280,3 +280,11 @@ integration-30 at the fork point).
 ## batch-38 (PR #38) - unlockables + character turntable
 - #170 unlockable kits and bats: GOLD BAT (25 career sixes), NEON BAT (75 sixes), GHOST WHITES (10 wins), MIDNIGHT SILKS (25 matches) - unlocked from career stats with a toast, equipped from BAT/KIT buttons in settings, saved to the device
 - #99 character select turntable: while the title screen is up, the batter slowly rotates under a warm spotlight
+
+## batch-39 (PR #39) - music items disposition
+- #102 night-mode soundtrack: SKIP for now - the #109 gate stands (ACE-Step weights/output terms unconfirmed), so no AI track can ship; the prompt is ready in docs/music-prompts.md the moment terms confirm. The ambient night city bed already plays at night
+- #103 victory stingers per team: SKIP for now - same gate; wins already fire the confetti shower, cheer sfx and player-of-the-match
+- #104 wicket and six stingers: SKIP for now - same gate; wickets and sixes already have distinct event sounds (stump hit, fireworks, crowd)
+- #105 crowd chant loops: SKIP for now - same gate; neighbor kids already shout on fours, sixes and wickets (#117)
+- #106 match intro theme under the toss: SKIP for now - same gate
+- #107 results music: SKIP for now - same gate; the result screen already plays the win/loss moment with sfx and visuals
