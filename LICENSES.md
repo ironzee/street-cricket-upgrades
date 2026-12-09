@@ -1,0 +1,41 @@
+# License log (upgrade #197)
+
+Every repo, tool, engine and asset used by Rooftop XI, with its terms.
+Update this in the same PR that brings anything new in.
+
+## Engine
+
+| What | License | Notes |
+|---|---|---|
+| Godot Engine 4.7.2 | MIT | Engine and official export templates. |
+
+## Reviewed repos (from the 2026-12-09 review of Z's 15 repos)
+
+| Repo | License | Verdict | How it is used here |
+|---|---|---|---|
+| meshoptimizer (zeux) | MIT | Use | Offline gltfpack step on models before import (#83, #142). Tool only, nothing bundled. |
+| Effekseer | MIT | Use | Particle effects via its Godot 4 web plugin (#45, #66-73). Check wasm size before adopting (#152). |
+| Jolt Physics | MIT | Use | Built into Godot 4.4+ as a physics option; settings toggle (#2, #160). |
+| ACE-Step 1.5 | MIT (code) | Use, check terms | Local music generation (#101-107). Confirm weights/output terms before shipping any track (#109). |
+| Material Maker | MIT | Use | Offline procedural textures (#61-65, #85-87). Tool only. |
+| MCP for Blender | GPL v3 (tool) | Maybe | Drives Blender for asset work (#81-82, #88-89). GPL covers the tool; never bundle its code in the game (#187). Exported models are unaffected. |
+| Claude Code Game Studios | MIT | Mine for ideas | QA gates, design docs, playtest checklists (#40, #181-185). No code imported. |
+| Recast Navigation | zlib | Built in | Ships inside Godot's NavigationServer (#21, #26, #37, #39, #196). Nothing to install. |
+| ozz-animation | MIT | Later | Only if built-in animation blending is measured too slow (#95, #200). |
+| FastNoise2 | MIT | Later | Only after a measured need (#200). |
+| Terrain3D | MIT | Skip | No web need on a rooftop (#199). |
+| godot_voxel (Voxel Tools) | MIT | Skip | No web support (#199). |
+| The Forge | Custom (evaluation) | Skip | No web target; would mean leaving Godot (#198). |
+| Unreal Engine Skills | MIT | Skip | Unreal-only (#198). |
+| NVIDIA Audio2Face-3D | NVIDIA license | Skip | GPU talking heads, too heavy for web (#96). |
+
+## Game assets
+
+| What | Source | Status |
+|---|---|---|
+| Game code and scenes | Written for this project | Original, ours |
+| character/rooftop-char.glb | Z's art via AI image-to-3D + Blender scripts in character/ | Ours; re-verify if regenerated |
+| sounds/*.wav | Created for this project | Ours |
+| art/menu_bg_*.jpg | Created for this project | Ours |
+| fonts/ | Bundled fonts | Verify per-font license before release |
+| Z's mockups and art sheets | Z | His, the target look |

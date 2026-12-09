@@ -55,3 +55,12 @@ Work happens on numbered `integration-N` branches and matching tags, never on
 `main`. Tags mark published builds; `integration-14` and later are kept as
 rollback points. The Surge preview is published only after a build passes the
 desktop regression and a web pass, and is checksum-verified after upload.
+
+## Upgrade line (this repo)
+
+This repo is the upgrade duplicate: all 200 upgrades from the numbered list
+land here in batches (`batch-N` branches, PRs into `dev`), while the live game
+keeps shipping from ironzee/street-cricket. Process docs live in docs/:
+design docs (docs/design/), the QA gate (docs/qa-checklist.md), the build-size
+baseline (docs/build-size-baseline.md), the changelog (CHANGELOG.md) and the
+license log (LICENSES.md).

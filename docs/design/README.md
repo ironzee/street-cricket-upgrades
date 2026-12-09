@@ -1,0 +1,12 @@
+# Design docs (upgrade #181)
+
+Every feature gets a short design doc before it is coded. Copy TEMPLATE.md,
+fill it in, and commit it under docs/design/ in the same PR as the feature.
+Short is fine - one screen of text is enough. The point is that the next agent
+(or Z) can see what a feature was supposed to do without reading the code.
+
+Index:
+
+| Doc | Item | Batch |
+|---|---|---|
+| (template) | #181 | batch-01 |
