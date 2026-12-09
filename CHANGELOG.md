@@ -304,3 +304,6 @@ integration-30 at the fork point).
 
 ## batch-44 (PR #44) - tournament mode
 - #165 tournament mode: TOURNAMENT on the title screen seeds a four-team knockout - your team plus three others; you play the semi, the other semi is decided for you, and a win takes you to the FINAL. The bracket line lives under the title buttons, tournament matches use the bracket teams (a SIXAPPEAL kit joins KITS so all four teams have colors), and the bracket saves to the device so it survives a reload
+
+## batch-45 (PR #45) - career mode
+- #166 career mode: the kid grows across seasons - the settings panel now leads with SEASON n and a career level (ROOKIE, STREET REGULAR, GULLY STAR, ROOFTOP LEGEND at 100/500/2000 career runs), and the batters physically grow up to 12% taller as career runs pile up, re-applied with the kits every match

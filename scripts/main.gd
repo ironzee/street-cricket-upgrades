@@ -4189,6 +4189,10 @@ func apply_gear():
 	# #170: equip unlocked bats and kits over the team defaults
 	if not meta:
 		return
+	var cs = meta.career_scale()  # #166: the kid grows across seasons
+	for k0 in [batter, nonstriker]:
+		if k0:
+			k0.scale = Vector3.ONE * cs
 	var bcols = {"bat_gold": Color(1.0, 0.8, 0.25), "bat_neon": Color(0.3, 1.0, 0.9)}
 	if bat_mesh:
 		var bid = meta.gear_bat
