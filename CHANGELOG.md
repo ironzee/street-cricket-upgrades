@@ -247,3 +247,10 @@ integration-30 at the fork point).
 - #186 Blender sessions driven by MCP: SKIP - characters are procedural in code; no Blender asset sessions needed for this codebase
 - #188 Material Maker project files in the repo: SKIP - no Material Maker assets are used; textures are generated in code (nothing to store)
 - #189 Material Maker export presets: SKIP - same reason as #188
+
+## batch-33 (PR #33) - navigation decisions + captain AI
+- #34 captain AI: VERIFIED with note - the field re-sets from the user's hitting zones (extras adapt_field) and the bowling re-plans after boundaries (#36); the format has one bowler, so bowler rotation does not apply
+- #21 fielders path around obstacles with the nav mesh: SKIP - the roof is open with fixed fielding spots; fielders run to intercept points, and a Recast bake would add build weight without changing play
+- #26 fielders avoid bumping with crowd avoidance: SKIP - fielding spots are pre-spaced and a single chaser goes for the ball; collisions do not occur in play
+- #37 live nav obstacles: SKIP - nothing moves on the roof during play except players and the ball
+- #196 nav mesh bake step in the build: SKIP - no nav mesh after the #21 decision
