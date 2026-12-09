@@ -381,6 +381,8 @@ func _ready():
 		if a == "--auto": auto_play = true
 		elif a == "--fast": fast = true
 		elif a == "--wicket-test": wicket_test = true
+		elif a == "--replay-test": replay_test = true
+		elif a.begins_with("--replay-shots="): replay_shot_dir = a.get_slice("=", 1)
 		elif a == "--bowl-first": bowl_first_test = true
 		elif a == "--practice": practice_test = true
 		elif a == "--2p": twop_test = true
@@ -448,6 +450,8 @@ func _ready():
 	cam_rig = load("res://scripts/camera_rig.gd").new()
 	add_child(cam_rig)
 	cam_rig.setup(self)
+	rp = load("res://scripts/replay.gd").new()
+	rp.setup(self)
 	ex.add_difficulty_button(flow.panel_setup)
 	if level_arg != "":
 		ex.set_difficulty(level_arg)
@@ -2155,6 +2159,8 @@ func finish_practice():
 		get_tree().quit()
 
 func deliver():
+	if rp != null:
+		rp.mark_release()
 	if held_hb:
 		held_hb.visible = false
 		held_hb = null
@@ -2338,6 +2344,8 @@ func contact():
 		print("  MISS err=%dms shot=%s h=%.2f x=%.2f" % [int(err * 1000), res.name, ball_pos.y, ball_pos.x])
 		return
 	contacted = true
+	if rp != null:
+		rp.mark_contact()
 	spawn_confetti(ball_pos, 5, COL.gold)  # bat-on-ball sparks (#67)
 	if aim_ring:
 		aim_ring.visible = false
@@ -2405,6 +2413,9 @@ func end_ball(r: int, wicket: bool, note: String):
 		show_callout("BOWLED!", COL.red)
 	ball_live = false
 	trail_on = false
+	# auto broadcast replay after a six, four or wicket (match mode, not the fast sim)
+	if flow.mode == "match" and not fast and rp != null and (r == 4 or r == 6 or wicket) and (contacted or wicket) and (not auto_play or replay_test):
+		rp.request("wicket" if wicket else "boundary", note)
 	var extra = 0
 	var legal = true
 	var run_out = false
@@ -2975,6 +2986,11 @@ func _spawn_vent_smoke():
 
 func _process(delta):
 	_debug_update()
+	if rp != null:
+		if rp.tick(delta):
+			return
+		if flow.mode == "match" and not fast:
+			rp.record(delta)
 	_replay_update(delta)
 	# #99: title-screen turntable - the batter slowly rotates under a spotlight
 	var _tt = ui != null and ui.screens.has("title") and ui.screens["title"].visible
@@ -3656,6 +3672,12 @@ func update_aim_hud():
 	for i in range(hud_aim.size()):
 		hud_aim[i].add_theme_color_override("font_color", COL.gold if i == aim_idx else Color(1, 1, 1, 0.35))
 
+func _input(event):
+	if rp != null and rp.playing:
+		if (event is InputEventMouseButton and event.pressed) or (event is InputEventScreenTouch and event.pressed) or (event is InputEventKey and event.pressed):
+			rp.finish()
+			get_viewport().set_input_as_handled()
+
 func _unhandled_input(event):
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F3:
 		debug_on = not debug_on
@@ -3964,6 +3986,9 @@ func _cheer_neighbors():
 
 var walk_pending := false
 var wicket_test := false
+var rp = null
+var replay_test := false
+var replay_shot_dir := ""
 var wt_n := 0
 
 func _deject(k: Node3D):
