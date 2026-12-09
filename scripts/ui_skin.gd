@@ -1145,19 +1145,29 @@ func build_hud():
 	banner.visible = false
 	banner.pivot_offset = Vector2(165, 44)
 	# batting options (#53), house rule (#7) and powerplay chip (#13)
-	var blk = mk_btn(top_l, "BLOCK: OFF", "teal_d", "", Vector2(14, 138), Vector2(104, 30), 13)
+	# UI pass: the option buttons live behind one MENU button so the field stays clean like the mockup
+	var opts = Control.new()
+	opts.position = Vector2(0, 34)
+	opts.visible = false
+	top_l.add_child(opts)
+	var menu_btn = mk_btn(top_l, "MENU", "teal_d", "", Vector2(14, 138), Vector2(80, 28), 13)
+	menu_btn.pressed.connect(func():
+		opts.visible = not opts.visible
+		menu_btn.text = "CLOSE" if opts.visible else "MENU"
+		menu_btn.queue_redraw())
+	var blk = mk_btn(opts, "BLOCK: OFF", "teal_d", "", Vector2(14, 0), Vector2(104, 30), 13)
 	blk.pressed.connect(func():
 		m.block_mode = not m.block_mode
 		blk.text = "BLOCK: ON" if m.block_mode else "BLOCK: OFF"
 		blk.queue_redraw())
-	var lvb = mk_btn(top_l, "LEAVE", "teal_d", "", Vector2(124, 138), Vector2(80, 30), 13)
+	var lvb = mk_btn(opts, "LEAVE", "teal_d", "", Vector2(124, 0), Vector2(80, 30), 13)
 	lvb.pressed.connect(func(): m.try_leave())
-	pp_chip = mk_pill(top_l, "POWERPLAY", Vector2(14, 174), Vector2(96, 26), GOLD, 13, Color(0.3, 0.15, 0.0), Color(1, 1, 1, 0.8))
+	pp_chip = mk_pill(top_l, "POWERPLAY", Vector2(104, 140), Vector2(96, 26), GOLD, 13, Color(0.3, 0.15, 0.0), Color(1, 1, 1, 0.8))
 	pp_chip.visible = false
-	var cb = mk_btn(top_l, "BALL: RED", "teal_d", "", Vector2(14, 206), Vector2(120, 26), 12)
+	var cb = mk_btn(opts, "BALL: RED", "teal_d", "", Vector2(14, 36), Vector2(120, 26), 12)
 	# #100: emotes - celebrate, six pose, dejected
-	var em = mk_btn(top_l, "EMOTE", "teal_d", "", Vector2(14, 238), Vector2(120, 26), 12)
-	var rv = mk_btn(top_l, "REVIEW", "teal_d", "", Vector2(14, 270), Vector2(120, 26), 12)  # #9
+	var em = mk_btn(opts, "EMOTE", "teal_d", "", Vector2(14, 68), Vector2(120, 26), 12)
+	var rv = mk_btn(opts, "REVIEW", "teal_d", "", Vector2(14, 100), Vector2(120, 26), 12)  # #9
 	rv.pressed.connect(func(): m.start_review())
 	em.pressed.connect(func(): cycle_emote())
 	cb.pressed.connect(func():

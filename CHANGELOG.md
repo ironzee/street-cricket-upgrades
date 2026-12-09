@@ -2,6 +2,7 @@
 
 ## batch-15 (in progress)
 
+- ui: BLOCK, LEAVE, BALL, EMOTE, REVIEW tucked behind one MENU button (Z: clean the screen)
 - ui: SHOT TIMING label under the timing bar
 - ui: contrast raglan sleeves (kit stripe colour) and chunkier sneakers on players
 - ui: parapet cap stone, rooftop water tanks on mid-rise roofs
