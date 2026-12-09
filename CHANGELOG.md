@@ -2,6 +2,7 @@
 
 ## batch-15 (in progress)
 
+- docs: AGENTS.md section on using Forma/Sculta for 3D props
 - ui: removed floating crowd reaction text (WOW/HUGE/OUT) over the field
 - ui: bigger foreground flower pots with fuller foliage
 - ui: fix opened MENU position (was overlapping the avatars), SHOT TIMING label spacing, softer sun shadows
