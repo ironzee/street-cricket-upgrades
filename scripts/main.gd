@@ -51,7 +51,12 @@ var free_hit = false
 var house_six_out := true
 var daily_on := false
 var season_label := ""
-var season_nodes: Array = []  # #167: a deterministic challenge per calendar day
+var season_nodes: Array = []
+# #161: rooftop venues - one roof, four dressings, rotating per match
+const VENUES = ["home", "school", "warehouse", "penthouse"]
+const VENUE_NAMES = {"home": "HOME ROOF", "school": "SCHOOL ROOF", "warehouse": "WAREHOUSE", "penthouse": "PENTHOUSE"}
+var venue_i := 0
+var venue_groups := {}  # #167: a deterministic challenge per calendar day
 const DAILY = [
 	{"name": "MONSOON SIX-FEST", "tod": "sunset", "rain": true, "ball": 2, "sixout": false},
 	{"name": "MIDNIGHT TAPE", "tod": "night", "rain": false, "ball": 2, "sixout": true},
@@ -77,6 +82,40 @@ func apply_daily():
 	if c.has("swing"):
 		ph.wx_swing = c.swing
 	show_callout("DAILY: " + c.name, COL.gold)
+
+func build_venues():
+	# #161: school, warehouse and penthouse dressings; home is the plain roof
+	var school: Array = []
+	# basketball hoop on the school roof edge
+	school.append(add_cyl(self, 0.06, 3.0, Vector3(-17.5, 1.5, -14.0), Color(0.7, 0.7, 0.72)))
+	school.append(add_box(self, Vector3(1.4, 0.9, 0.06), Vector3(-17.5, 3.1, -14.0), Color(0.95, 0.95, 0.95)))
+	school.append(add_cyl(self, 0.22, 0.04, Vector3(-17.2, 2.8, -14.0), Color(0.9, 0.4, 0.1)))
+	# bench
+	school.append(add_box(self, Vector3(2.4, 0.1, 0.5), Vector3(16.5, 0.5, 12.0), COL.wood))
+	school.append(add_box(self, Vector3(0.15, 0.5, 0.5), Vector3(15.5, 0.25, 12.0), COL.wood))
+	school.append(add_box(self, Vector3(0.15, 0.5, 0.5), Vector3(17.5, 0.25, 12.0), COL.wood))
+	var warehouse: Array = []
+	# AC units and a pipe run
+	for i in range(3):
+		warehouse.append(add_box(self, Vector3(1.6, 1.0, 1.2), Vector3(-16.0, 0.5, -6.0 + i * 2.2), Color(0.55, 0.58, 0.60)))
+		warehouse.append(add_cyl(self, 0.4, 0.1, Vector3(-16.0, 1.05, -6.0 + i * 2.2), Color(0.35, 0.38, 0.40)))
+	var pipe = add_cyl(self, 0.09, 18.0, Vector3(17.5, 0.15, 0.0), Color(0.5, 0.45, 0.40))
+	pipe.rotation_degrees.x = 90
+	warehouse.append(pipe)
+	var penthouse: Array = []
+	# planters and deck loungers
+	for i in range(4):
+		penthouse.append(add_box(self, Vector3(1.0, 0.5, 1.0), Vector3(-16.5, 0.25, 4.0 + i * 3.0), Color(0.6, 0.45, 0.35)))
+		penthouse.append(add_sphere(self, 0.55, Vector3(-16.5, 0.9, 4.0 + i * 3.0), Color(0.25, 0.5, 0.25)))
+	for i in range(2):
+		penthouse.append(add_box(self, Vector3(0.8, 0.25, 2.0), Vector3(16.0, 0.15, -8.0 + i * 3.0), Color(0.9, 0.85, 0.7)))
+	venue_groups = {"school": school, "warehouse": warehouse, "penthouse": penthouse}
+	apply_venue()
+
+func apply_venue():
+	for v in venue_groups:
+		for n in venue_groups[v]:
+			n.visible = VENUES[venue_i] == v
 
 func build_season():
 	# #179: seasonal rooftop dressing, picked from the calendar month
@@ -586,6 +625,7 @@ func build_world():
 	sunball.visible = false
 	build_skyline()
 	build_season()  # #179
+	build_venues()  # #161
 	merge_on = true
 	build_palms()
 	merge_flush()
@@ -1755,6 +1795,10 @@ func begin_innings():
 		apply_daily()
 	if season_label != "":
 		show_callout("SEASON: " + season_label, COL.teal)
+	venue_i = (venue_i + 1) % VENUES.size()  # #161
+	apply_venue()
+	if VENUES[venue_i] != "home":
+		show_callout("VENUE: " + VENUE_NAMES[VENUES[venue_i]], COL.teal)
 	cam_rig.reset()
 	meta.on_innings_start()
 	ex.reset_card()
