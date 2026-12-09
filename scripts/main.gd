@@ -380,6 +380,7 @@ func _ready():
 	for a in args:
 		if a == "--auto": auto_play = true
 		elif a == "--fast": fast = true
+		elif a == "--wicket-test": wicket_test = true
 		elif a == "--bowl-first": bowl_first_test = true
 		elif a == "--practice": practice_test = true
 		elif a == "--2p": twop_test = true
@@ -2378,6 +2379,11 @@ func contact():
 	print("  contact err=%dms q=%.2f aim=%.2f loft=%s shot=%s %s h=%.2f" % [int(err * 1000), q, ang, str(loft), res.name, res.type, ball_pos.y])
 
 func end_ball(r: int, wicket: bool, note: String):
+	wt_n += 1
+	if wicket_test and not wicket and wt_n == 2:
+		wicket = true
+		r = 0
+		show_callout("BOWLED!", COL.red)
 	ball_live = false
 	trail_on = false
 	var extra = 0
@@ -2435,6 +2441,9 @@ func end_ball(r: int, wicket: bool, note: String):
 	meta.on_ball(r, wicket)
 	state = BETWEEN
 	between_t = 0.0
+	if walk_pending:
+		walk_pending = false
+		between_t = -2.95 if not flow.innings_done() else -0.8   # time for the walk off and the next batter walking in
 	if cur_wide and not contacted:
 		show_callout("WIDE!", COL.yellow)
 		show_timing("umpire signals: arms out - +1 run")
@@ -3934,14 +3943,35 @@ func _cheer_neighbors():
 		tw.tween_interval(2.2 + randf())
 		tw.tween_callback(Chars.play.bind(k, "idle", 0.9, randf()))
 
+var walk_pending := false
+var wicket_test := false
+var wt_n := 0
+
 func _deject(k: Node3D):
 	if k == null or not is_instance_valid(k) or not k.has_meta("chars"):
 		return
+	if fast or flow.mode != "match" or k != batter:
+		Chars.play(k, "dejected", 0.85)
+		return
+	# dismissed batter: head down, walks off to the left, then the next batter walks in from the right
+	walk_pending = true
 	Chars.play(k, "dejected", 0.85)
 	if deject_tw and deject_tw.is_valid():
 		deject_tw.kill()
 	deject_tw = create_tween()
-	deject_tw.tween_property(k, "position", k.position + Vector3(2.4, 0, 2.4), 2.5).set_trans(Tween.TRANS_SINE)
+	deject_tw.tween_interval(0.6)
+	deject_tw.tween_callback(func():
+		k.rotation.y = -PI / 2.0
+		Chars.play(k, "run", 0.5))
+	deject_tw.tween_property(k, "position", Vector3(-10.0, 0.0, 8.5), 1.8)
+	deject_tw.tween_callback(func():
+		k.position = Vector3(10.0, 0.0, 8.5)
+		k.rotation.y = -PI / 2.0
+		Chars.play(k, "run", 0.5))
+	deject_tw.tween_property(k, "position", Vector3(0.55, 0.0, 7.0), 1.6)
+	deject_tw.tween_callback(func():
+		k.rotation = Vector3(0, PI, 0)
+		Chars.play(k, "bat_idle"))
 
 
 var cat_node: Node3D
