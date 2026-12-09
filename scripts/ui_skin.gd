@@ -1,6 +1,6 @@
 extends Control
 
-const BUILD_TAG := "batch-27"
+const BUILD_TAG := "batch-28"
 const TITLE_TIPS := [
 	"swipe early to drive straight",
 	"loft it over the parapet for six",
@@ -994,6 +994,15 @@ func setup(main_node: Node, root: Control):
 	build_toss()
 	build_info()
 	build_result_pause()
+	var gl = CanvasLayer.new()
+	gl.layer = 2
+	grade_rect = ColorRect.new()
+	grade_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	grade_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	grade_rect.color = Color(0, 0, 0, 0)
+	gl.add_child(grade_rect)
+	add_child(gl)
+	set_team(team_kind())
 	for a in OS.get_cmdline_user_args():
 		if a == "--skin-art":
 			use_art = true
@@ -1289,12 +1298,41 @@ func hide_shot_wheel():
 		shot_wheel.visible = false
 
 # public bowling HUD API for the gameplay agent
+# #164: a one-line story for each of the four teams
+const STORIES = {
+	"sun": "SUN CHASERS - rooftop kings. Any target, any over: sunset is their hour.",
+	"six": "SIXAPPEAL - every ball is meant for the street below.",
+	"mon": "MONSOON STRIKERS - they learned cricket in the rain. Wet roofs are home.",
+	"kite": "MIDNIGHT KITES - neon nights, kite strings, and teasing slow spin.",
+}
+const TEAM_ORDER = ["sun", "six", "mon", "kite"]
+
 const TEAMS = {
 	"sun": ["SUN", Color(0.06, 0.29, 0.31)],
 	"six": ["SIX", Color(0.31, 0.16, 0.42)],
 	"mon": ["MON", Color(0.10, 0.17, 0.42)],
 	"kite": ["KITE", Color(0.30, 0.17, 0.42)],
 }
+func team_kind() -> String:
+	return m.meta.team_kind if m and m.meta else "sun"
+
+func cycle_team():
+	# #164: switch teams from the title screen, badge and all
+	var i = (TEAM_ORDER.find(team_kind()) + 1) % TEAM_ORDER.size()
+	if m and m.meta:
+		m.meta.team_kind = TEAM_ORDER[i]
+		m.meta.save_all()
+	set_team(TEAM_ORDER[i])
+	if team_btn:
+		team_btn.text = "TEAM: " + STORIES[TEAM_ORDER[i]].get_slice(" -", 0)
+	if team_story:
+		team_story.text = STORIES[TEAM_ORDER[i]]
+	if shield_s:
+		var tw = create_tween()
+		shield_s.scale = Vector2(1.15, 1.15)
+		tw.tween_property(shield_s, "scale", Vector2.ONE, 0.18)
+	m.sfx("tap", -10.0)
+
 func set_team(kind: String):
 	if not TEAMS.has(kind):
 		return
@@ -1303,6 +1341,10 @@ func set_team(kind: String):
 	s_team.text = TEAMS[kind][0]
 	pill_back.bg = TEAMS[kind][1]
 	pill_back.queue_redraw()
+	# #77: color grading follows the team kit (tod grading is separate, via env)
+	if grade_rect:
+		var gc2 = TEAMS[kind][1]
+		grade_rect.color = Color(gc2.r, gc2.g, gc2.b, 0.07)
 
 func show_bowl_hud(on: bool):
 	bowl_group.visible = on
@@ -1410,9 +1452,16 @@ func build_title():
 	tg.pressed.connect(func(): m.meta.toggle_panel())
 	mk(st, tg, Vector2(796, 12), Vector2(44, 44))
 	var v = lab(st, "Rooftop XI " + BUILD_TAG, 13, Color(1, 1, 1, 0.6))
-	v.position = Vector2(14, 446)
+	v.position = Vector2(14, 462)
 	var tip = lab(st, "TIP: " + TITLE_TIPS[randi() % TITLE_TIPS.size()], 13, Color(1, 1, 1, 0.75))
 	tip.position = Vector2(330, 446)
+	# #164: team stories, cycled from the title screen
+	team_btn = mk_btn(st, "TEAM: " + STORIES[team_kind()].get_slice(" -", 0), "teal", "", Vector2(14, 378), Vector2(270, 38), 15)
+	team_btn.pressed.connect(func(): cycle_team())
+	team_story = lab(st, STORIES[team_kind()], 11, Color(1, 1, 1, 0.8), false)
+	team_story.position = Vector2(14, 420)
+	team_story.size = Vector2(300, 40)
+	team_story.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	tip.size = Vector2(440, 20)
 	tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	s.gui_input.connect(func(e):
@@ -1794,6 +1843,9 @@ func build_result_pause():
 	_build_glossary(ps)
 
 var glossary_panel: Control = null
+var grade_rect: ColorRect = null
+var team_story: Label = null
+var team_btn: Btn = null
 
 const GLOSSARY_TEXT = """SHOTS
 DEFENCE - dead bat, no run. DRIVES (STRAIGHT/COVER/ON) - along the ground through the V, covers or leg side. SQUARE CUT - hard behind point. PULL / HOOK - cross-bat against the short ball. LEG GLANCE - fine off the pads. SWEEP - down on one knee against spin. UPPER CUT - over the slips. LOFTED - over the infield.

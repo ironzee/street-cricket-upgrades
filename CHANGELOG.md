@@ -214,3 +214,8 @@ integration-30 at the fork point).
 - #123 analog stick plus round bat button as drawn in the mockup: VERIFIED - stick bottom-left, big round bat button bottom-right
 - #176 photo-real AI imagery for menu art: VERIFIED - lobby and setup screens use the generated menu_bg art
 - #121 HUD rebuilt to the mockups with team kit colors: VERIFIED - the whole mockup skin renders the HUD, team pill recolors per kit
+
+## batch-28 (PR #28)
+- #164 team stories: one-line intros for all four teams, cycled from a TEAM pill on the title screen; the choice persists and the badge pops
+- #77 color grading per team kit: a subtle full-screen tint follows the selected kit (time-of-day grading stays on the environment)
+- #125 players strip with AARAV, KABIR, REHAN: VERIFIED - the strip sits top-left per the mockup, with kit-colored portraits

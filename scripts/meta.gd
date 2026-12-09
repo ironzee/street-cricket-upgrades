@@ -85,6 +85,7 @@ func load_all():
 		print("[meta] loaded stats %s unlocked=%d" % [str(stats), unlocked.size()])
 		m.ex.set_difficulty(cfg.get_value("settings", "level", "NORMAL")) if m.ex else null
 		tod_mode = cfg.get_value("settings", "tod", "auto")
+		team_kind = cfg.get_value("settings", "team", "sun")
 		weather_mode = cfg.get_value("settings", "weather", "auto")
 		call_deferred("_apply_modes")
 
@@ -93,6 +94,7 @@ func save_all():
 	cfg.set_value("settings", "music", music_vol)
 	cfg.set_value("settings", "level", m.ex.DIFFS[m.ex.diff_i] if m.ex else "NORMAL")
 	cfg.set_value("settings", "tod", tod_mode)
+	cfg.set_value("settings", "team", team_kind)
 	cfg.set_value("settings", "weather", weather_mode)
 	for k in stats.keys():
 		cfg.set_value("stats", k, stats[k])
@@ -119,6 +121,7 @@ func play_bat(q: float):
 	m.sfx(nm, -4.0, m.rng.randf_range(0.94, 1.08))
 
 var tod_mode := "auto"      # auto, day, sunset, night
+var team_kind := "sun"
 var weather_mode := "auto"  # auto (team-based), clear, rain
 var session_tod := "sunset"
 var tod_btn: Button = null
