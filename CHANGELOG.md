@@ -2,6 +2,7 @@
 
 ## batch-15 (in progress)
 
+- ui: softer shadows, shadow opacity 0.82 to 0.7 (D143)
 - ui: billboard signs get a dark frame and text bars (E)
 - ui: skyline rows 18% lower, more sky like the mockup (A)
 - ui: worn patches on the pitch at both creases and good length (B46), slightly denser warm haze (D141)

@@ -611,7 +611,7 @@ func build_world():
 	e.sky = sky
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	e.ambient_light_color = Color(0.86, 0.74, 0.62)
-	e.ambient_light_energy = 0.42
+	e.ambient_light_energy = 0.46
 	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	e.tonemap_exposure = 1.0
 	e.tonemap_white = 1.05
@@ -631,7 +631,7 @@ func build_world():
 	sun.light_energy = 0.85
 	sun.shadow_enabled = true
 	sun.shadow_blur = 2.2  # UI pass: softer, painterly shadows like the mockups
-	sun.shadow_opacity = 0.82
+	sun.shadow_opacity = 0.7  # UI pass D143: lower contrast shadows
 	sun.rotation_degrees = Vector3(-28, 178, 0)
 	add_child(sun)
 	sun_light = sun
