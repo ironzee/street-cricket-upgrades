@@ -925,6 +925,7 @@ func make_facade_tex(kind: int, emit: bool) -> ImageTexture:
 				else:
 					out = (Color(0.84, 0.80, 0.70) * (0.96 + n * 0.06)) if not emit else Color(0, 0, 0)
 			img.set_pixel(x, y, out)
+	img.generate_mipmaps()   # without mipmaps distant windows alias and shimmer as the camera moves
 	return ImageTexture.create_from_image(img)
 
 func build_facade_mats():
@@ -946,6 +947,7 @@ func build_facade_mats():
 				m.disable_fog = true
 			m.uv1_triplanar = true
 			m.uv1_scale = Vector3(0.125, 0.125, 0.125)
+			m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 			m.emission_enabled = true
 			m.emission_texture = em
 			m.emission_energy_multiplier = 0.0
@@ -1360,6 +1362,7 @@ func make_roof_texture() -> ImageTexture:
 			data[i + 2] = int(clamp(b * 255.0, 0, 255))
 			data[i + 3] = 255
 	var img = Image.create_from_data(w, h, false, Image.FORMAT_RGBA8, data)
+	img.generate_mipmaps()
 	return ImageTexture.create_from_image(img)
 
 func build_roof():
@@ -4500,6 +4503,7 @@ func make_surface_tex(kind: String) -> ImageTexture:
 				if (x % 64 < 2) or (y % 64 < 2):
 					c = c * 0.78
 			img.set_pixel(x, y, c)
+	img.generate_mipmaps()
 	var t = ImageTexture.create_from_image(img)
 	tex_cache[kind] = t
 	return t
@@ -4545,6 +4549,7 @@ func make_strip_tex() -> ImageTexture:
 			if abs(abs(u) - 0.90) < 0.035:
 				c = Color(0.97, 0.95, 0.90, 0.9)
 			img.set_pixel(x, y, c)
+	img.generate_mipmaps()
 	return ImageTexture.create_from_image(img)
 
 func build_pitch_strip():
