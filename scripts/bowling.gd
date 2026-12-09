@@ -659,23 +659,32 @@ func anim_reset():
 		m.fielders[i].rotate_y(PI)
 		m.Chars.play(m.fielders[i], "keeper_ready", 0.6, m.rng.randf() * 0.5)
 
+var bstyle: Dictionary = {}
+
 func anim_bowler_run(rt: float):
 	if rt < 0.06:
-		m.Chars.play(m.bowler, "run", 1.4)
+		# run-up and delivery action follow the chosen type (pace, swing, spin, yorker, bouncer)
+		var ty = "fast"
+		if sel_type == "spin": ty = "offspin"
+		elif sel_type == "swing": ty = "swing_in"
+		elif sel_type in m.ph.TYPES: ty = sel_type
+		bstyle = m.Chars.Teen.bowl_style(ty)
+		m.Chars.play(m.bowler, bstyle.run, bstyle.rs)
 	var st = clamp(rt / 0.9, 0.0, 1.0)
-	m.bowler.position.z = lerp(-13.5, -8.8, st)
-	m.bowler.position.y = abs(sin(rt * 14.0)) * 0.12
+	m.bowler.position.z = lerp(float(bstyle.get("z0", -13.5)), -8.8, st * (2.0 - st) * 0.5 + st * 0.5)
 
 func anim_bowler_arm(at: float):
 	if at < 0.03:
-		m.Chars.play(m.bowler, "bowl", 1.8)
-	m.arm_pivot.rotation_degrees.x = lerp(0.0, 260.0, clamp(at / 0.45, 0.0, 1.0))
+		m.Chars.play(m.bowler, bstyle.get("bowl", "bowl_fast"), 1.0)
+	if m.arm_pivot.visible:
+		m.arm_pivot.rotation_degrees.x = lerp(0.0, 260.0, clamp(at / 0.45, 0.0, 1.0))
 
 func anim_bowler_follow():
-	# after release the bowler steps off the line so the batter stays in view
+	# after release the bowler carries on and steps off the line so the batter stays in view
 	m.bowler.position.y = 0.0
 	var tw = create_tween()
-	tw.tween_property(m.bowler, "position:x", -1.6, 0.5)
+	tw.tween_property(m.bowler, "position:x", -1.6, 0.6).set_trans(Tween.TRANS_SINE)
+	tw.parallel().tween_property(m.bowler, "position:z", -7.4, 0.6).set_trans(Tween.TRANS_SINE)
 	move_tweens.append(tw)
 
 func anim_bat_swing(ang: float, lofted: bool):

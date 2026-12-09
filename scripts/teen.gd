@@ -209,6 +209,77 @@ static func _pose_dict(d: Dictionary) -> Dictionary:
 		o[b] = d.get(b, Vector3.ZERO)
 	return o
 
+# ---- per-shot bat clips (bat_<kind>): every shot has its own body and arm movement ----
+# fields: cy/hy/fy spine yaw (coil, at impact, follow), sl spine pitch at impact, lh/hh/fh shoulder pitch
+# (load, impact, follow), sy/sf shoulder yaw at impact and follow, el elbow at impact, kf/kb front/back knee,
+# st front hip stride, dy crouch drop
+const SHOT_CLIPS = {
+	"drive": {"cy": 0.5, "hy": -0.3, "fy": -0.9, "sl": 0.3, "lh": -1.0, "hh": -1.45, "fh": -2.1, "sy": -0.3, "sf": -0.9, "el": -0.35, "kf": 0.6, "kb": 0.4, "st": -0.6, "dy": -0.12},
+	"straight_drive": {"cy": 0.3, "hy": -0.05, "fy": -0.3, "sl": 0.3, "lh": -1.1, "hh": -1.5, "fh": -2.7, "sy": -0.1, "sf": -0.2, "el": -0.25, "kf": 0.8, "kb": 0.3, "st": -0.85, "dy": -0.12},
+	"cover_drive": {"cy": 0.6, "hy": -0.55, "fy": -1.25, "sl": 0.25, "lh": -1.0, "hh": -1.4, "fh": -2.3, "sy": -0.7, "sf": -1.3, "el": -0.35, "kf": 0.85, "kb": 0.35, "st": -0.9, "dy": -0.14},
+	"on_drive": {"cy": -0.1, "hy": 0.45, "fy": 0.95, "sl": 0.3, "lh": -1.0, "hh": -1.45, "fh": -2.4, "sy": 0.45, "sf": 1.1, "el": -0.35, "kf": 0.75, "kb": 0.3, "st": -0.7, "dy": -0.12},
+	"cut": {"cy": 0.9, "hy": -0.55, "fy": -1.0, "sl": -0.1, "lh": -2.0, "hh": -1.3, "fh": -0.9, "sy": -0.6, "sf": -1.1, "el": -0.25, "kf": 0.3, "kb": 0.75, "st": 0.3, "dy": -0.1},
+	"upper_cut": {"cy": 0.8, "hy": -0.4, "fy": -0.9, "sl": -0.25, "lh": -2.6, "hh": -1.9, "fh": -1.2, "sy": -0.5, "sf": -1.0, "el": -0.2, "kf": 0.2, "kb": 0.4, "st": 0.35, "dy": 0.05},
+	"pull": {"cy": 0.7, "hy": 0.85, "fy": 1.6, "sl": -0.05, "lh": -1.4, "hh": -1.5, "fh": -1.6, "sy": 0.6, "sf": 1.4, "el": -0.3, "kf": 0.3, "kb": 0.7, "st": 0.2, "dy": -0.12},
+	"hook": {"cy": 0.9, "hy": 0.9, "fy": 1.75, "sl": -0.3, "lh": -1.8, "hh": -2.3, "fh": -2.0, "sy": 0.7, "sf": 1.6, "el": -0.25, "kf": 0.3, "kb": 0.5, "st": 0.35, "dy": -0.05},
+	"glance": {"cy": 0.1, "hy": 0.6, "fy": 0.85, "sl": 0.3, "lh": -1.1, "hh": -1.3, "fh": -1.1, "sy": 0.4, "sf": 0.6, "el": -0.6, "kf": 0.7, "kb": 0.3, "st": -0.6, "dy": -0.13},
+	"sweep": {"cy": 0.4, "hy": 0.6, "fy": 1.3, "sl": 1.0, "lh": -0.7, "hh": -0.9, "fh": -1.2, "sy": 0.8, "sf": 1.5, "el": -0.4, "kf": 1.6, "kb": 1.45, "st": -1.2, "dy": -0.5},
+	"reverse_sweep": {"cy": -0.2, "hy": -0.7, "fy": -1.4, "sl": 1.0, "lh": -0.7, "hh": -0.9, "fh": -1.1, "sy": -0.9, "sf": -1.6, "el": -0.4, "kf": 1.6, "kb": 1.45, "st": -1.2, "dy": -0.5},
+	"scoop": {"cy": 0.0, "hy": 0.2, "fy": 0.4, "sl": -0.7, "lh": -0.6, "hh": -0.9, "fh": -2.9, "sy": 0.1, "sf": 0.3, "el": -0.3, "kf": 0.9, "kb": 1.15, "st": -0.4, "dy": -0.32},
+	"helicopter": {"cy": 1.2, "hy": 0.0, "fy": -2.2, "sl": 0.1, "lh": -1.6, "hh": -1.5, "fh": -2.9, "sy": 0.0, "sf": -1.5, "el": -0.2, "kf": 0.6, "kb": 0.5, "st": -0.5, "dy": -0.12},
+	"slog": {"cy": 0.9, "hy": 0.9, "fy": 1.55, "sl": 0.2, "lh": -2.4, "hh": -1.5, "fh": -2.0, "sy": 0.8, "sf": 1.5, "el": -0.2, "kf": 0.9, "kb": 0.5, "st": -0.8, "dy": -0.22},
+	"loft": {"cy": 0.4, "hy": -0.2, "fy": -0.5, "sl": 0.1, "lh": -2.3, "hh": -1.6, "fh": -3.0, "sy": -0.2, "sf": -0.5, "el": -0.2, "kf": 0.5, "kb": 0.3, "st": -0.5, "dy": -0.08},
+	"loft_cover": {"cy": 0.6, "hy": -0.6, "fy": -1.0, "sl": 0.1, "lh": -2.3, "hh": -1.5, "fh": -2.8, "sy": -0.6, "sf": -1.1, "el": -0.2, "kf": 0.5, "kb": 0.3, "st": -0.5, "dy": -0.08},
+	"late_cut": {"cy": 0.5, "hy": -0.8, "fy": -1.2, "sl": 0.4, "lh": -1.2, "hh": -1.0, "fh": -0.8, "sy": -0.9, "sf": -1.2, "el": -0.5, "kf": 0.5, "kb": 0.7, "st": 0.1, "dy": -0.2},
+	"fine_glance": {"cy": 0.1, "hy": 0.9, "fy": 1.2, "sl": 0.3, "lh": -1.1, "hh": -1.2, "fh": -1.0, "sy": 0.8, "sf": 1.0, "el": -0.7, "kf": 0.8, "kb": 0.3, "st": -0.6, "dy": -0.14},
+	"flick": {"cy": 0.2, "hy": 0.8, "fy": 1.4, "sl": 0.1, "lh": -1.8, "hh": -1.6, "fh": -2.2, "sy": 0.5, "sf": 1.2, "el": -0.3, "kf": 0.6, "kb": 0.4, "st": -0.5, "dy": -0.1},
+	"ramp": {"cy": -0.3, "hy": -0.1, "fy": 0.3, "sl": -0.35, "lh": -0.9, "hh": -1.1, "fh": -2.4, "sy": 0.0, "sf": 0.2, "el": -0.6, "kf": 0.5, "kb": 0.9, "st": -0.3, "dy": -0.28},
+	"dab": {"cy": 0.0, "hy": 0.0, "fy": 0.0, "sl": 0.45, "lh": -0.8, "hh": -0.9, "fh": -0.9, "sy": 0.0, "sf": 0.0, "el": -0.8, "kf": 0.4, "kb": 0.4, "st": -0.2, "dy": -0.1},
+	"lofted_on": {"cy": -0.1, "hy": 0.5, "fy": 1.0, "sl": 0.1, "lh": -2.3, "hh": -1.6, "fh": -2.9, "sy": 0.5, "sf": 1.0, "el": -0.2, "kf": 0.5, "kb": 0.3, "st": -0.5, "dy": -0.1},
+	"defend": {"cy": 0.2, "hy": -0.05, "fy": -0.1, "sl": 0.55, "lh": -0.9, "hh": -1.2, "fh": -1.2, "sy": 0.0, "sf": 0.0, "el": -0.9, "kf": 0.9, "kb": 0.3, "st": -0.7, "dy": -0.18},
+}
+
+static func _shot_clip(p: Dictionary) -> Animation:
+	var keys = []
+	var tt = [0.0, 0.12, 0.30, 0.50, 0.75]
+	for i in range(5):
+		var spy: float
+		var shx: float
+		var shy: float
+		var lean: float
+		var el: float
+		var kf: float
+		var dyy: float
+		match i:
+			0:
+				spy = p.cy * 0.8; shx = p.lh * 0.9; shy = 0.15; lean = 0.22; el = -1.2; kf = 0.65; dyy = -0.14
+			1:
+				spy = p.cy; shx = p.lh; shy = 0.25; lean = 0.25; el = -1.3; kf = 0.7; dyy = -0.16
+			2:
+				spy = p.hy; shx = p.hh; shy = p.sy; lean = p.sl; el = p.el; kf = p.kf; dyy = p.dy
+			3:
+				spy = lerpf(p.hy, p.fy, 0.7); shx = lerpf(p.hh, p.fh, 0.6); shy = lerpf(p.sy, p.sf, 0.7); lean = p.sl * 0.7; el = -0.7; kf = p.kf * 0.8; dyy = p.dy * 0.8
+			_:
+				spy = p.fy; shx = p.fh; shy = p.sf; lean = p.sl * 0.5; el = -1.0; kf = p.kf * 0.6; dyy = p.dy * 0.6
+		keys.append([tt[i], {"spine": V(lean, spy), "head": V(-0.1, -spy * 0.5), "shL": V(shx, shy + 0.15, 0.15), "shR": V(shx - 0.05, shy, -0.1), "elL": V(el), "elR": V(el - 0.05), "hipL": V(p.st * (0.4 if i < 2 else 1.0), spy * 0.2, -0.1), "hipR": V(0.15, spy * 0.2, 0.1), "knL": V(kf), "knR": V(p.kb), "y": dyy}])
+	return _clip(keys, 0.75, false)
+
+# bowler style by delivery type: which run-up loop, which delivery clip, run-up length (s) and start z
+static func bowl_style(t: String) -> Dictionary:
+	match t:
+		"offspin", "legspin", "googly", "doosra", "carrom":
+			return {"run": "runup_spin", "bowl": "bowl_spin", "dur": 0.8, "z0": -11.6, "rs": 1.0}
+		"slower", "knuckle":
+			return {"run": "runup_fast", "bowl": "bowl_slow", "dur": 1.0, "z0": -13.0, "rs": 0.85}
+		"bouncer":
+			return {"run": "runup_fast", "bowl": "bowl_bounce", "dur": 1.2, "z0": -13.8, "rs": 1.0}
+		"yorker":
+			return {"run": "runup_fast", "bowl": "bowl_yorker", "dur": 1.2, "z0": -13.8, "rs": 1.05}
+		"fast":
+			return {"run": "runup_fast", "bowl": "bowl_fast", "dur": 1.2, "z0": -13.8, "rs": 1.0}
+		_:
+			return {"run": "runup_fast", "bowl": "bowl_fast", "dur": 1.1, "z0": -13.3, "rs": 0.95}
+
 static func _clip(keys: Array, length: float, loop: bool) -> Animation:
 	# keys: [[t, {bone: euler, "y": hips_y_delta}], ...]
 	var a = Animation.new()
@@ -266,6 +337,8 @@ static func build_anims() -> AnimationLibrary:
 		[0.75, {"spine": V(0.05, -1.15), "head": V(0, 0.7), "shL": V(-2.2, -1.0, 0.1), "shR": V(-2.0, -1.1, -0.1), "elL": V(-1.1), "elR": V(-1.2), "hipL": V(-0.45, 0.5, -0.1), "hipR": V(0.2, 0.6, 0.1), "knL": V(0.35), "knR": V(0.25), "y": -0.08}],
 	]
 	lib.add_animation("swing", _clip(sk, 0.75, false))
+	for sk_kind in SHOT_CLIPS:
+		lib.add_animation("bat_" + sk_kind, _shot_clip(SHOT_CLIPS[sk_kind]))
 	# bowl (one shot): run-up stride into a high windmill release
 	var wk = [
 		[0.0, {"spine": V(0.15), "shR": V(0.1), "shL": V(-0.4, 0, 0.2), "elR": V(-0.2), "hipL": V(-0.5), "hipR": V(0.3), "knL": V(0.4), "knR": V(0.3), "y": -0.05}],
@@ -323,6 +396,76 @@ static func build_anims() -> AnimationLibrary:
 		var jump2 = absf(sin(i / 4.0 * PI * 2.0)) * 0.14
 		sp.append([i * 0.2, {"spine": V(-0.22), "head": V(-0.35), "shR": V(-3.1, 0, -0.15), "shL": V(-3.1, 0, 0.15), "elR": V(-0.1), "elL": V(-0.1), "hipL": V(-0.05), "hipR": V(-0.05), "knL": V(0.2), "knR": V(0.2), "y": -0.04 + jump2}])
 	lib.add_animation("six_pose", _clip(sp, 0.8, true))
+
+	# ---- bowler clips (bowler-anim): run-ups and delivery strides per bowling style. Release is at 0.32s in every bowl_* clip. ----
+	var rf = []
+	for i in range(9):
+		var p3 = i / 8.0 * TAU
+		var c3 = cos(p3)
+		var s3 = sin(p3)
+		rf.append([i * 0.0625, {"hipL": V(-1.15 * s3), "hipR": V(1.15 * s3), "knL": V(0.3 + 1.3 * maxf(0.0, c3)), "knR": V(0.3 + 1.3 * maxf(0.0, -c3)), "shL": V(0.9 * s3, 0, 0.1), "shR": V(-0.5 - 0.15 * s3, 0, -0.1), "elL": V(-1.3), "elR": V(-1.5), "spine": V(0.3, 0.12 * s3), "head": V(-0.2, -0.1 * s3), "y": -0.08 + 0.05 * absf(c3)}])
+	lib.add_animation("runup_fast", _clip(rf, 0.5, true))
+	var rs = []
+	for i in range(9):
+		var p4 = i / 8.0 * TAU
+		var c4 = cos(p4)
+		var s4 = sin(p4)
+		rs.append([i * 0.06, {"hipL": V(-0.55 * s4), "hipR": V(0.55 * s4), "knL": V(0.15 + 0.6 * maxf(0.0, c4)), "knR": V(0.15 + 0.6 * maxf(0.0, -c4)), "shL": V(0.45 * s4, 0, 0.12), "shR": V(-0.35, 0, -0.1), "elL": V(-1.0), "elR": V(-1.3), "spine": V(0.12, 0.08 * s4), "head": V(-0.08), "y": -0.04 + 0.03 * absf(c4)}])
+	lib.add_animation("runup_spin", _clip(rs, 0.48, true))
+	# fast: gather jump, side-on load, over-the-top release at 0.32, heavy follow-through
+	var bf = [
+		[0.0, {"spine": V(0.25), "shR": V(-0.6), "shL": V(-1.0, 0, 0.1), "elL": V(-1.2), "elR": V(-1.4), "hipL": V(-0.9), "hipR": V(0.5), "knL": V(0.9), "knR": V(0.4), "y": 0.02}],
+		[0.1, {"spine": V(0.0, 0.3), "shR": V(-0.9), "shL": V(-1.9, 0, 0.15), "elL": V(-0.2), "elR": V(-0.8), "hipL": V(-1.2), "hipR": V(0.3), "knL": V(1.3), "knR": V(0.6), "y": 0.1}],
+		[0.2, {"spine": V(0.05, 0.6), "head": V(-0.1, -0.5), "shR": V(1.0, 0, -0.2), "shL": V(-2.3, 0, 0.2), "elR": V(-0.1), "elL": V(-0.1), "hipL": V(-0.9), "hipR": V(0.4), "knL": V(0.4), "knR": V(0.5), "y": -0.1}],
+		[0.32, {"spine": V(0.55, -0.1), "head": V(0.1), "shR": V(-3.2, 0, -0.1), "shL": V(0.6, 0, 0.3), "elR": V(-0.05), "elL": V(-0.9), "hipL": V(-0.55), "hipR": V(0.5), "knL": V(0.12), "knR": V(0.5), "y": -0.12}],
+		[0.55, {"spine": V(1.0, -0.2), "head": V(0.2), "shR": V(-4.4, 0, -0.1), "shL": V(0.9, 0, 0.3), "elR": V(-0.3), "elL": V(-0.7), "hipL": V(-0.3), "hipR": V(0.9), "knL": V(0.3), "knR": V(1.0), "y": -0.2}],
+		[0.8, {"spine": V(0.6), "shR": V(-4.9), "shL": V(0.4, 0, 0.2), "elR": V(-0.5), "elL": V(-0.6), "hipL": V(0.4), "hipR": V(-0.5), "knL": V(0.5), "knR": V(0.6), "y": -0.1}],
+		[1.0, {"spine": V(0.3), "shR": V(-6.2), "shL": V(0.1, 0, 0.12), "elR": V(-0.3), "elL": V(-0.3), "hipL": V(-0.2), "hipR": V(-0.1), "knL": V(0.2), "knR": V(0.2), "y": -0.04}],
+	]
+	lib.add_animation("bowl_fast", _clip(bf, 1.0, false))
+	# bouncer: bigger gather, more upright high release, snap forward, glare down the pitch
+	var bb = [
+		[0.0, {"spine": V(0.2), "shR": V(-0.7), "shL": V(-1.1, 0, 0.1), "elL": V(-1.2), "elR": V(-1.4), "hipL": V(-1.0), "hipR": V(0.5), "knL": V(1.0), "knR": V(0.4), "y": 0.04}],
+		[0.1, {"spine": V(-0.05, 0.3), "shR": V(-1.0), "shL": V(-2.2, 0, 0.15), "elL": V(-0.2), "elR": V(-0.8), "hipL": V(-1.3), "hipR": V(0.3), "knL": V(1.4), "knR": V(0.6), "y": 0.14}],
+		[0.2, {"spine": V(-0.1, 0.6), "head": V(-0.15, -0.5), "shR": V(1.2, 0, -0.2), "shL": V(-2.6, 0, 0.2), "elR": V(-0.1), "elL": V(-0.1), "hipL": V(-0.9), "hipR": V(0.4), "knL": V(0.4), "knR": V(0.5), "y": -0.1}],
+		[0.32, {"spine": V(0.25, -0.1), "head": V(-0.1), "shR": V(-3.3, 0, -0.1), "shL": V(0.9, 0, 0.3), "elR": V(-0.05), "hipL": V(-0.6), "hipR": V(0.5), "knL": V(0.1), "knR": V(0.5), "y": -0.1}],
+		[0.55, {"spine": V(1.05, -0.2), "head": V(0.0), "shR": V(-4.5, 0, -0.1), "shL": V(1.0, 0, 0.3), "elR": V(-0.3), "hipL": V(-0.3), "hipR": V(0.9), "knL": V(0.3), "knR": V(1.0), "y": -0.2}],
+		[0.85, {"spine": V(0.5), "shR": V(-5.2), "shL": V(0.3, 0, 0.2), "elR": V(-0.4), "hipL": V(0.3), "hipR": V(-0.4), "knL": V(0.4), "knR": V(0.5), "y": -0.08}],
+		[1.0, {"spine": V(0.25), "shR": V(-6.2), "shL": V(0.1, 0, 0.12), "elR": V(-0.3), "elL": V(-0.3), "hipL": V(-0.2), "hipR": V(-0.1), "knL": V(0.2), "knR": V(0.2), "y": -0.04}],
+	]
+	lib.add_animation("bowl_bounce", _clip(bb, 1.0, false))
+	# spin: short skip and gather, side-on, quick arm with a wrist flick, follow across the body
+	var bs = [
+		[0.0, {"spine": V(0.12), "shR": V(-0.5), "shL": V(-0.6, 0, 0.1), "elL": V(-1.0), "elR": V(-1.2), "hipL": V(-0.6), "hipR": V(0.25), "knL": V(0.6), "knR": V(0.25), "y": 0.0}],
+		[0.15, {"spine": V(0.1, 0.6), "head": V(-0.05, -0.5), "shR": V(0.4, 0, -0.2), "shL": V(-1.7, 0, 0.2), "elR": V(-0.2), "elL": V(-0.2), "hipL": V(-0.7), "hipR": V(0.3), "knL": V(0.6), "knR": V(0.3), "y": -0.08}],
+		[0.32, {"spine": V(0.35, -0.5), "head": V(0.0, 0.3), "shR": V(-3.0, 0, 0.35), "shL": V(0.3, 0, 0.4), "elR": V(-0.15), "hipL": V(-0.55), "hipR": V(0.35), "knL": V(0.2), "knR": V(0.4), "y": -0.1}],
+		[0.5, {"spine": V(0.6, -0.9), "head": V(0.1, 0.6), "shR": V(-3.9, -0.5, 0.3), "shL": V(-0.4, 0, 0.5), "elR": V(-0.3), "hipL": V(-0.4), "hipR": V(0.6), "knL": V(0.3), "knR": V(0.7), "y": -0.14}],
+		[0.75, {"spine": V(0.3, -0.3), "shR": V(-5.0, 0, 0.1), "shL": V(0.1, 0, 0.2), "elR": V(-0.4), "hipL": V(-0.1), "hipR": V(0.1), "knL": V(0.2), "knR": V(0.3), "y": -0.06}],
+		[0.9, {"spine": V(0.15), "shR": V(-6.2), "shL": V(0.1, 0, 0.12), "elR": V(-0.3), "elL": V(-0.3), "hipL": V(-0.1), "hipR": V(-0.05), "knL": V(0.15), "knR": V(0.15), "y": -0.03}],
+	]
+	lib.add_animation("bowl_spin", _clip(bs, 0.9, false))
+	# slower ball: same action but a loose bent arm (knuckle / back-of-hand), rolls out of the hand late
+	var bw = [
+		[0.0, {"spine": V(0.25), "shR": V(-0.6), "shL": V(-1.0, 0, 0.1), "elL": V(-1.2), "elR": V(-1.4), "hipL": V(-0.9), "hipR": V(0.5), "knL": V(0.9), "knR": V(0.4), "y": 0.02}],
+		[0.12, {"spine": V(0.0, 0.3), "shR": V(-0.8), "shL": V(-1.7, 0, 0.15), "elL": V(-0.3), "elR": V(-1.0), "hipL": V(-1.0), "hipR": V(0.3), "knL": V(1.1), "knR": V(0.6), "y": 0.06}],
+		[0.22, {"spine": V(0.1, 0.5), "head": V(-0.1, -0.4), "shR": V(0.9, 0, -0.2), "shL": V(-2.0, 0, 0.2), "elR": V(-0.5), "elL": V(-0.2), "hipL": V(-0.8), "hipR": V(0.4), "knL": V(0.5), "knR": V(0.5), "y": -0.1}],
+		[0.32, {"spine": V(0.4, -0.2), "shR": V(-3.0, 0, 0.1), "shL": V(0.4, 0, 0.3), "elR": V(-0.7), "elL": V(-0.7), "hipL": V(-0.5), "hipR": V(0.4), "knL": V(0.2), "knR": V(0.5), "y": -0.1}],
+		[0.6, {"spine": V(0.8, -0.2), "shR": V(-4.2), "shL": V(0.7, 0, 0.3), "elR": V(-0.4), "elL": V(-0.6), "hipL": V(-0.2), "hipR": V(0.7), "knL": V(0.3), "knR": V(0.8), "y": -0.16}],
+		[1.0, {"spine": V(0.25), "shR": V(-6.2), "shL": V(0.1, 0, 0.12), "elR": V(-0.3), "elL": V(-0.3), "hipL": V(-0.2), "hipR": V(-0.1), "knL": V(0.2), "knR": V(0.2), "y": -0.04}],
+	]
+	lib.add_animation("bowl_slow", _clip(bw, 1.0, false))
+
+	# yorker: low skiddy release, long stride, arm slung through lower and later, big dive forward
+	var by = [
+		[0.0, {"spine": V(0.3), "shR": V(-0.6), "shL": V(-1.0, 0, 0.1), "elL": V(-1.2), "elR": V(-1.4), "hipL": V(-1.0), "hipR": V(0.5), "knL": V(1.0), "knR": V(0.4), "y": 0.0}],
+		[0.12, {"spine": V(0.1, 0.35), "shR": V(-0.8), "shL": V(-1.8, 0, 0.15), "elL": V(-0.3), "elR": V(-0.9), "hipL": V(-1.3), "hipR": V(0.3), "knL": V(1.4), "knR": V(0.7), "y": 0.05}],
+		[0.22, {"spine": V(0.3, 0.5), "head": V(-0.2, -0.4), "shR": V(1.3, 0, -0.2), "shL": V(-2.0, 0, 0.2), "elR": V(-0.1), "elL": V(-0.2), "hipL": V(-1.1), "hipR": V(0.5), "knL": V(0.9), "knR": V(0.6), "y": -0.2}],
+		[0.32, {"spine": V(0.9, -0.1), "head": V(0.2), "shR": V(-2.6, 0, -0.1), "shL": V(0.5, 0, 0.3), "elR": V(-0.05), "hipL": V(-0.9), "hipR": V(0.6), "knL": V(0.7), "knR": V(0.7), "y": -0.28}],
+		[0.55, {"spine": V(1.2, -0.2), "head": V(0.3), "shR": V(-3.9, 0, -0.1), "shL": V(0.9, 0, 0.3), "elR": V(-0.3), "hipL": V(-0.5), "hipR": V(0.9), "knL": V(0.6), "knR": V(1.0), "y": -0.3}],
+		[0.85, {"spine": V(0.6), "shR": V(-5.0), "shL": V(0.4, 0, 0.2), "elR": V(-0.5), "hipL": V(0.2), "hipR": V(-0.3), "knL": V(0.4), "knR": V(0.5), "y": -0.12}],
+		[1.0, {"spine": V(0.3), "shR": V(-6.2), "shL": V(0.1, 0, 0.12), "elR": V(-0.3), "elL": V(-0.3), "hipL": V(-0.2), "hipR": V(-0.1), "knL": V(0.2), "knR": V(0.2), "y": -0.04}],
+	]
+	lib.add_animation("bowl_yorker", _clip(by, 1.0, false))
 
 	# Dejected walk: slow trudge, head down, shoulders slumped, arms hanging.
 	var jk = []
@@ -387,6 +530,7 @@ static func make(i: int, cap: bool, hair_kind: String, skin: Color, hair: Color)
 	bm2.material_override = bmat
 	bat.add_child(bm2)
 	bat.position = Vector3(0.0, -0.30, 0.0)
+	bat.rotation = Vector3(PI, 0, 0)   # blade hangs down from the hands, like a real cricket grip
 	ba.add_child(bat)
 	bat.visible = false
 	# keeper gloves

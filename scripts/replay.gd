@@ -71,7 +71,10 @@ func snap() -> Array:
 			for i in s.get_bone_count():
 				a.append(s.get_bone_pose(i))
 		bp.append(a)
-	return [tf, bp, m.ball.visible]
+	var blade = Vector3.INF
+	if m.batter != null and m.batter.has_meta("bat") and m.batter.get_meta("bat") != null:
+		blade = (m.batter.get_meta("bat") as Node3D).global_transform * Vector3(0, 0, 0.34)
+	return [tf, bp, m.ball.visible, blade]
 
 func apply(fa: Array, fb, f: float):
 	var tfa: Array = fa[0]
@@ -115,6 +118,32 @@ func mark_release():
 func mark_contact():
 	contact_frame = frame
 
+# the ball meets the bat face: around the contact frame the recorded ball is pulled onto the bat blade
+# (gameplay keeps its own numbers; this only changes what the replay shows)
+func _close_contact_gap(ci: int):
+	if ci < 1 or ci >= clip.size() or m.ball == null:
+		return
+	var bi = nodes.find(m.ball)
+	if bi >= 0 and ci < clip.size() and clip[ci].size() >= 4 and clip[ci][3] != Vector3.INF:
+		print("  [replay-contact] ball-to-bat gap %.2f m closed" % ((clip[ci][0][bi] as Transform3D).origin.distance_to(clip[ci][3])))
+	if bi < 0:
+		return
+	for k in range(-7, 5):
+		var i = ci + k
+		if i < 0 or i >= clip.size():
+			continue
+		var fr: Array = clip[i]
+		if fr.size() < 4 or fr[3] == Vector3.INF:
+			continue
+		var w = 0.0
+		if k <= 0:
+			w = pow((k + 7) / 7.0, 2.0)
+		else:
+			w = 1.0 - k / 5.0
+		var tf: Transform3D = fr[0][bi]
+		tf.origin = tf.origin.lerp(fr[3], w)
+		fr[0][bi] = tf
+
 func request(kind: String, note: String):
 	if playing or pending or m.fast or buf.size() < 20:
 		return
@@ -133,6 +162,7 @@ func begin(kind: String):
 	else:
 		a = clamp(rel_frame - first_frame + 20, 0, buf.size() - 1)
 	clip = buf.slice(a)
+	_close_contact_gap(contact_frame - first_frame - a)
 	if clip.size() < 6:
 		return
 	live = snap()
@@ -200,7 +230,7 @@ func tick(delta: float) -> bool:
 	_camera(clip[idx], dt)
 	if m.replay_shot_dir != "":
 		shot_acc += dt
-		if shot_acc >= 0.45:
+		if shot_acc >= (0.12 if m.replay_shot_dir.ends_with("_fine") else 0.45):
 			shot_acc = 0.0
 			shot_n += 1
 			m.save_shot("%s/p%02d.png" % [m.replay_shot_dir, shot_n])

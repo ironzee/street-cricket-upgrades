@@ -95,6 +95,15 @@ static func play(k: Node3D, clip: String, speed := 1.0, start := 0.0):
 		if start > 0.0:
 			ap.seek(start, true)
 
+# play a one-shot clip at its impact moment (crossfade in), used when the ball meets the bat
+static func play_at(k: Node3D, clip: String, speed: float, start: float):
+	if not k or not k.has_meta("anim"):
+		return
+	var ap: AnimationPlayer = k.get_meta("anim")
+	if ap.has_animation(clip):
+		ap.play(clip, 0.07, speed)
+		ap.seek(start, true)
+
 static func set_role(k: Node3D, role: String):
 	if not k.has_meta("chars"):
 		return
