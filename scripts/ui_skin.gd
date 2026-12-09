@@ -1,6 +1,6 @@
 extends Control
 
-const BUILD_TAG := "batch-08"
+const BUILD_TAG := "batch-09"
 const TITLE_TIPS := [
 	"swipe early to drive straight",
 	"loft it over the parapet for six",
@@ -679,6 +679,8 @@ var comm_lbl: Label = null
 var comm_tw: Tween = null
 var wheel = null
 var shot_wheel: ShotWheel
+var pitch_map: PitchMap
+var assist_btn: Btn
 var _wheel_was := false
 var art_btn: Btn
 var wk_pill: Pill
@@ -715,6 +717,11 @@ const SENS_VALS = [0.8, 1.0, 1.25]
 var sens_i := 1
 
 # swipe sensitivity (#137)
+func toggle_assist():
+	m.ex.assist = not m.ex.assist
+	if assist_btn != null:
+		assist_btn.text = "ASSIST: ON" if m.ex.assist else "ASSIST: OFF"
+
 func cycle_sens():
 	sens_i = (sens_i + 1) % SENS_NAMES.size()
 	m.sens_mult = SENS_VALS[sens_i]
@@ -782,6 +789,23 @@ class WagonWheel extends Control:
 			elif sh.r >= 6: col = Color(0.98, 0.78, 0.30)
 			elif sh.r >= 4: col = Color(0.20, 0.80, 0.78)
 			draw_line(c, c + dir * r * sh.d, col, 3.0, true)
+
+
+# pitch map of bounce spots on the result screen (#50)
+class PitchMap extends Control:
+	var spots: Array = []
+	func _draw():
+		var w = size.x
+		var h = size.y
+		draw_style_box(U.sbox(Color(0.93, 0.88, 0.72, 0.9), Color(0.82, 0.62, 0.30), 8, 2), Rect2(0, 0, w, h))
+		# crease lines: stumps top, contact lower
+		draw_line(Vector2(w*0.15, h*0.12), Vector2(w*0.85, h*0.12), Color(0.6, 0.5, 0.4), 2.0)
+		draw_line(Vector2(w*0.15, h*0.88), Vector2(w*0.85, h*0.88), Color(0.6, 0.5, 0.4), 2.0)
+		for p in spots:
+			# world x in [-2.5, 2.5] -> width; world z in [8.0, 0.0] -> top..bottom
+			var px = clamp((p.x + 2.5) / 5.0, 0.0, 1.0) * w
+			var py = clamp((8.0 - p.y) / 8.0, 0.0, 1.0) * h
+			draw_circle(Vector2(px, py), 4.0, Color(0.62, 0.20, 0.12, 0.85))
 
 func mk_btn(parent: Node, text: String, kind: String, icon: String, pos: Vector2, sz: Vector2, fsize := 24) -> Btn:
 	var b = Btn.new()
@@ -1664,6 +1688,10 @@ func build_result_pause():
 	wl.position = Vector2(66, 92)
 	wheel = WagonWheel.new()
 	mk(st, wheel, Vector2(18, 112), Vector2(190, 190))
+	var pl = lab(st, "PITCH MAP", 14, Color(0.95, 0.89, 0.78, 0.9), false, 3)
+	pl.position = Vector2(66, 308)
+	pitch_map = PitchMap.new()
+	mk(st, pitch_map, Vector2(18, 328), Vector2(190, 130))
 	m.result_panel = rs
 	result_brush = rb
 	# pause
@@ -1709,6 +1737,8 @@ func build_result_pause():
 		lefty_btn.text = "LEFTY: ON"
 	quality_btn = mk_btn(st2, "QUALITY: HIGH", "teal_d", "", Vector2(307, 414), Vector2(240, 54), 20)
 	quality_btn.pressed.connect(func(): cycle_quality())
+	assist_btn = mk_btn(st2, "ASSIST: OFF", "teal_d", "", Vector2(307, 478), Vector2(240, 54), 20)
+	assist_btn.pressed.connect(func(): toggle_assist())
 	sync_quality_btn()
 	var pg = RoundBtn.new()
 	pg.icon = "gear"
@@ -1772,6 +1802,9 @@ func _process(delta):
 		if vis and not _wheel_was and wheel != null:
 			wheel.shots = m.ex.shots
 			wheel.queue_redraw()
+		if vis and not _wheel_was and pitch_map != null:
+			pitch_map.spots = m.pitch_spots
+			pitch_map.queue_redraw()
 		_wheel_was = vis
 	# result screen text mirror
 	if result_brush != null and m.result_title != null:
@@ -1867,6 +1900,10 @@ class FieldMap extends Control:
 			draw_circle(dp, 11.0, TEAL if i != drag_i else ORANGE)
 			draw_arc(dp, 11.0, 0, TAU, 24, CREAM, 2.0, true)
 			U.ctext(self, U.F_HEAD, str(i + 1), Rect2(dp.x - 11, dp.y - 9, 22, 18), 13, CREAM, Color(0, 0, 0, 0.5), 2)
+			if owner_ui != null and owner_ui.has_method("field_role"):
+				var rn = owner_ui.field_role(i)
+				if rn != "":
+					U.ctext(self, U.F_HEAD, rn, Rect2(dp.x - 30, dp.y + 12, 60, 12), 9, CREAM, Color(0, 0, 0, 0.5), 2)
 
 func field_spots() -> Array:
 	var out: Array = []

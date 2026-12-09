@@ -175,6 +175,7 @@ var swipe_ang = 0.0
 var use_swipe_ang = false
 var swipe_line: Line2D
 var bowl_mark: MeshInstance3D
+var pitch_spots: Array = []
 var swipe_test = ""
 var swipe_test_done = false
 var nonstriker: Node3D
@@ -2006,6 +2007,8 @@ func quality_of(err: float) -> float:
 func contact():
 	resolved = true
 	var err = (ball_pos.z - Z_CONTACT) / max(ball_vel.z, 0.01)
+	if ex.assist:
+		err *= 0.55  # aim assist (#60): a friendlier read of the moment
 	var q = quality_of(err)
 	var ang = swipe_ang if use_swipe_ang else AIM_ANGLES[aim_idx]
 	var tapped = not use_swipe_ang
@@ -2026,6 +2029,7 @@ func contact():
 	edge_flag = res.type == "edge"
 	shot_name = res.name
 	catch_rolls.clear()
+	pitch_spots.clear()
 	bounced = false
 	trail_on = true
 	state = HITBALL
@@ -2739,6 +2743,7 @@ func step_ball(d: float):
 				ball_vel.z *= 0.86
 			if state == FLIGHT:
 				bounced = true
+				pitch_spots.append(Vector2(ball_pos.x, ball_pos.z))
 				if aim_ring:
 					aim_ring.visible = false
 				dust_puff(ball_pos)

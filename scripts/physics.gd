@@ -54,6 +54,12 @@ const TYPES = {
 		"len": {"full": 0.35, "good": 0.45, "short": 0.2}, "line": {"stumps": 0.3, "leg": 0.4, "off": 0.3}},
 	"googly": {"label": "GOOGLY", "kmh": [80, 90], "g": 10.5, "grip": 0.78, "swing": 0.0, "seam": 0.0, "turn": -1.7,
 		"len": {"full": 0.3, "good": 0.5, "short": 0.2}, "line": {"stumps": 0.35, "off": 0.45, "leg": 0.2}},
+	"knuckle": {"label": "KNUCKLE", "kmh": [96, 106], "g": 9.5, "grip": 0.84, "swing": 0.0, "seam": 0.0, "turn": 0.0,
+		"len": {"good": 0.4, "full": 0.4, "short": 0.2}, "line": {"stumps": 0.35, "off": 0.45, "leg": 0.2}},
+	"doosra": {"label": "DOOSRA", "kmh": [78, 88], "g": 10.0, "grip": 0.78, "swing": 0.0, "seam": 0.0, "turn": 1.5,
+		"len": {"full": 0.35, "good": 0.45, "short": 0.2}, "line": {"stumps": 0.4, "off": 0.35, "leg": 0.25}},
+	"carrom": {"label": "CARROM", "kmh": [84, 94], "g": 10.5, "grip": 0.76, "swing": 0.0, "seam": 0.0, "turn": -1.9,
+		"len": {"full": 0.3, "good": 0.5, "short": 0.2}, "line": {"stumps": 0.35, "off": 0.45, "leg": 0.2}},
 }
 
 # which types a bowling phase uses: first third = pace/swing/seam, middle = spin, last = death
