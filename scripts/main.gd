@@ -48,6 +48,11 @@ var cam_rig: Node = null
 var cur_wide = false
 var cur_noball = false
 var free_hit = false
+var house_six_out := true
+var block_mode := false
+var leave_mode := false
+var pp_balls := 6
+var pp_active := false
 var force_extra = ""
 var level_arg = ""
 var super_test = false
@@ -1752,6 +1757,17 @@ func flash_screen(c: Color, strength: float):
 	tw.tween_property(flash_rect, "modulate:a", 0.0, 0.28)
 
 func next_ball():
+	leave_mode = false
+	pp_balls = max(6, TOTAL_BALLS / 3)
+	if flow.mode == "match":
+		if not pp_active and balls < pp_balls:
+			pp_active = true
+			bowl.set_field_preset("ATTACK")
+			if ui != null and ui.pp_chip: ui.pp_chip.visible = true
+		elif pp_active and balls >= pp_balls:
+			pp_active = false
+			bowl.reset_field_default()
+			if ui != null and ui.pp_chip: ui.pp_chip.visible = false
 	catcher = null
 	decided_runs = -1
 	runs_started = false
@@ -1856,7 +1872,8 @@ func deliver():
 			x_t = rng.randf_range(1.5, 2.1) * (1.0 if rng.randf() < 0.5 else -1.0)
 		elif er < 0.12:
 			cur_noball = true
-			show_callout("NO BALL", COL.rust)
+			show_callout("NO BALL!", COL.yellow)
+			show_timing("umpire signals: arm out - free hit next")
 			ex.react("extra")
 	# PHYSICS: real delivery types (pace, swing, seam, spin) with line and length
 	if flow.mode == "practice":
@@ -1923,7 +1940,14 @@ func deliver():
 	show_timing("%s  %d km/h  %s" % [dd.label, int(dd.kmh), ph.LENGTH_NAMES[dd.length]])
 	print("[ball %d] line_x=%.2f len_z=%.1f tp=%.2f stump_bound=%s type=%s kmh=%d len=%s ws=%s sa=%.2f res=%s" % [balls + 1, x_t, z_t, T, str(stump_bound), dd.type, int(dd.kmh), dd.length, str(will_swing), swing_age, str(resolved)])
 
+func try_leave():
+	if state == FLIGHT and not resolved:
+		leave_mode = true
+		show_timing("LEAVE")
+
 func _on_swing():
+	if leave_mode:
+		return
 	if state == FLIGHT and swing_age > 0.45:
 		swing_age = 0.0
 		Chars.play(batter, "swing", 2.2)
@@ -1965,6 +1989,10 @@ func contact():
 	trail_on = true
 	state = HITBALL
 	shot_kind = pick_shot_kind()
+	if block_mode:
+		shot_kind = "defend"
+		ball_vel *= 0.45
+		ball_vel.y = clamp(ball_vel.y, 0.5, 3.0)
 	if not edge_flag:
 		var pred = predict_shot_runs()
 		if pred >= 1:
@@ -2046,7 +2074,8 @@ func end_ball(r: int, wicket: bool, note: String):
 	state = BETWEEN
 	between_t = 0.0
 	if cur_wide and not contacted:
-		show_callout("WIDE +1", COL.rust)
+		show_callout("WIDE!", COL.yellow)
+		show_timing("umpire signals: arms out - +1 run")
 		ex.react("extra")
 	elif wicket:
 		ex.react("wicket")
@@ -2674,6 +2703,15 @@ func step_ball(d: float):
 			if ball_pos.z >= Z_CONTACT - 0.9 and ball_pos.z <= Z_CONTACT + 1.6:
 				contact()
 				break
+		if state == FLIGHT and not resolved and swing_age > 0.45 and stump_bound and ball_pos.z >= 7.0 and ball_pos.z < Z_STUMPS and abs(ball_pos.x - 0.2) < 0.45 and ball_pos.y < 0.62:
+			resolved = true
+			freeze_t = 0.06
+			shake_t = 0.3
+			show_callout("LBW!", COL.red)
+			sfx("ooh", -7.0)
+			print("  LBW: left a stump-bound ball into the pads")
+			end_ball(0, true, "lbw")
+			return
 		if state == FLIGHT and not resolved and ball_pos.z >= Z_STUMPS:
 			resolved = true
 			if stump_bound and abs(ball_pos.x) < 0.42 and ball_pos.y < 1.05:
@@ -2733,7 +2771,7 @@ func step_ball(d: float):
 				if not bounced and (ball_pos.y > PARAPET_H + 0.4 or max_flight_h > 3.2):
 					freeze_t = 0.06
 					shake_t = 0.35
-					show_callout("SIX!", COL.gold)
+					show_callout("SIX AND OUT!" if house_six_out else "SIX!", COL.red if house_six_out else COL.gold)
 					cam_rig.big_hit_beat()
 					sfx("cheer", -6.0)
 					st_sixes += 1
@@ -2741,7 +2779,7 @@ func step_ball(d: float):
 					pigeon_flutter()
 					spawn_confetti(Vector3(ball_pos.x, 4, ball_pos.z), 24)
 					cancel_early_runs()
-					end_ball(6, false, "SIX")
+					end_ball(6, house_six_out, "SIX AND OUT" if house_six_out else "SIX")
 				else:
 					freeze_t = 0.06
 					shake_t = 0.2
