@@ -11,3 +11,4 @@ Index:
 |---|---|---|
 | (template) | #181 | batch-01 |
 | 002-game-feel.md | #42, #43, #44, #132, #134 | batch-02 |
+| 003-real-rules.md | #7, #8, #12, #13, #53 | batch-03 |

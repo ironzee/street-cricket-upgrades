@@ -1,5 +1,13 @@
 # Changelog (upgrade #185)
 
+## batch-03 (in progress)
+
+- rules: six over the parapet is six AND out (house rule, toggle on the HUD) (upgrade #7)
+- rules: LBW when a stump-bound ball is left into the pads; prediction line deferred to the #48 batch (upgrade #8)
+- rules: umpire-signal banners for wides and no-balls (upgrade #12)
+- rules: powerplay - first third of a match brings the field in, with a HUD chip (upgrade #13)
+- feel: BLOCK and LEAVE buttons (upgrade #53)
+
 ## batch-02 (in progress)
 
 - feel: timing feedback flash, gold/teal/rust on contact (upgrade #42)

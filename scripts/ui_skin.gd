@@ -1,6 +1,6 @@
 extends Control
 
-const BUILD_TAG := "batch-02"
+const BUILD_TAG := "batch-03"
 const TITLE_TIPS := [
 	"swipe early to drive straight",
 	"loft it over the parapet for six",
@@ -649,6 +649,7 @@ var screens := {}
 var cur_screen = ""
 var preview = ""
 var use_art = false
+var pp_chip: Pill = null
 var art_btn: Btn
 var wk_pill: Pill
 var pill_back: Pill
@@ -990,6 +991,21 @@ func build_hud():
 	banner = mk_brush(hud_c, "", Vector2(400, 70), Vector2(330, 88), 44)
 	banner.visible = false
 	banner.pivot_offset = Vector2(165, 44)
+	# batting options (#53), house rule (#7) and powerplay chip (#13)
+	var blk = mk_btn(top_l, "BLOCK: OFF", "teal_d", "", Vector2(14, 138), Vector2(104, 30), 13)
+	blk.pressed.connect(func():
+		m.block_mode = not m.block_mode
+		blk.text = "BLOCK: ON" if m.block_mode else "BLOCK: OFF"
+		blk.queue_redraw())
+	var lvb = mk_btn(top_l, "LEAVE", "teal_d", "", Vector2(124, 138), Vector2(80, 30), 13)
+	lvb.pressed.connect(func(): m.try_leave())
+	var hb = mk_btn(top_l, "6=OUT: ON", "teal_d", "", Vector2(14, 174), Vector2(104, 26), 12)
+	hb.pressed.connect(func():
+		m.house_six_out = not m.house_six_out
+		hb.text = "6=OUT: ON" if m.house_six_out else "6=OUT: OFF"
+		hb.queue_redraw())
+	pp_chip = mk_pill(top_l, "POWERPLAY", Vector2(124, 174), Vector2(96, 26), GOLD, 13, Color(0.3, 0.15, 0.0), Color(1, 1, 1, 0.8))
+	pp_chip.visible = false
 	build_tutorial()
 	build_bowl()
 	load_lefty()
