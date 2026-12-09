@@ -209,6 +209,61 @@ static func _pose_dict(d: Dictionary) -> Dictionary:
 		o[b] = d.get(b, Vector3.ZERO)
 	return o
 
+# ---- per-shot bat clips (bat_<kind>): every shot has its own body and arm movement ----
+# fields: cy/hy/fy spine yaw (coil, at impact, follow), sl spine pitch at impact, lh/hh/fh shoulder pitch
+# (load, impact, follow), sy/sf shoulder yaw at impact and follow, el elbow at impact, kf/kb front/back knee,
+# st front hip stride, dy crouch drop
+const SHOT_CLIPS = {
+	"drive": {"cy": 0.5, "hy": -0.3, "fy": -0.9, "sl": 0.3, "lh": -1.0, "hh": -1.45, "fh": -2.1, "sy": -0.3, "sf": -0.9, "el": -0.35, "kf": 0.6, "kb": 0.4, "st": -0.6, "dy": -0.12},
+	"straight_drive": {"cy": 0.3, "hy": -0.05, "fy": -0.3, "sl": 0.3, "lh": -1.1, "hh": -1.5, "fh": -2.7, "sy": -0.1, "sf": -0.2, "el": -0.25, "kf": 0.8, "kb": 0.3, "st": -0.85, "dy": -0.12},
+	"cover_drive": {"cy": 0.6, "hy": -0.55, "fy": -1.25, "sl": 0.25, "lh": -1.0, "hh": -1.4, "fh": -2.3, "sy": -0.7, "sf": -1.3, "el": -0.35, "kf": 0.85, "kb": 0.35, "st": -0.9, "dy": -0.14},
+	"on_drive": {"cy": -0.1, "hy": 0.45, "fy": 0.95, "sl": 0.3, "lh": -1.0, "hh": -1.45, "fh": -2.4, "sy": 0.45, "sf": 1.1, "el": -0.35, "kf": 0.75, "kb": 0.3, "st": -0.7, "dy": -0.12},
+	"cut": {"cy": 0.9, "hy": -0.55, "fy": -1.0, "sl": -0.1, "lh": -2.0, "hh": -1.3, "fh": -0.9, "sy": -0.6, "sf": -1.1, "el": -0.25, "kf": 0.3, "kb": 0.75, "st": 0.3, "dy": -0.1},
+	"upper_cut": {"cy": 0.8, "hy": -0.4, "fy": -0.9, "sl": -0.25, "lh": -2.6, "hh": -1.9, "fh": -1.2, "sy": -0.5, "sf": -1.0, "el": -0.2, "kf": 0.2, "kb": 0.4, "st": 0.35, "dy": 0.05},
+	"pull": {"cy": 0.7, "hy": 0.85, "fy": 1.6, "sl": -0.05, "lh": -1.4, "hh": -1.5, "fh": -1.6, "sy": 0.6, "sf": 1.4, "el": -0.3, "kf": 0.3, "kb": 0.7, "st": 0.2, "dy": -0.12},
+	"hook": {"cy": 0.9, "hy": 0.9, "fy": 1.75, "sl": -0.3, "lh": -1.8, "hh": -2.3, "fh": -2.0, "sy": 0.7, "sf": 1.6, "el": -0.25, "kf": 0.3, "kb": 0.5, "st": 0.35, "dy": -0.05},
+	"glance": {"cy": 0.1, "hy": 0.6, "fy": 0.85, "sl": 0.3, "lh": -1.1, "hh": -1.3, "fh": -1.1, "sy": 0.4, "sf": 0.6, "el": -0.6, "kf": 0.7, "kb": 0.3, "st": -0.6, "dy": -0.13},
+	"sweep": {"cy": 0.4, "hy": 0.6, "fy": 1.3, "sl": 1.0, "lh": -0.7, "hh": -0.9, "fh": -1.2, "sy": 0.8, "sf": 1.5, "el": -0.4, "kf": 1.6, "kb": 1.45, "st": -1.2, "dy": -0.5},
+	"reverse_sweep": {"cy": -0.2, "hy": -0.7, "fy": -1.4, "sl": 1.0, "lh": -0.7, "hh": -0.9, "fh": -1.1, "sy": -0.9, "sf": -1.6, "el": -0.4, "kf": 1.6, "kb": 1.45, "st": -1.2, "dy": -0.5},
+	"scoop": {"cy": 0.0, "hy": 0.2, "fy": 0.4, "sl": -0.7, "lh": -0.6, "hh": -0.9, "fh": -2.9, "sy": 0.1, "sf": 0.3, "el": -0.3, "kf": 0.9, "kb": 1.15, "st": -0.4, "dy": -0.32},
+	"helicopter": {"cy": 1.2, "hy": 0.0, "fy": -2.2, "sl": 0.1, "lh": -1.6, "hh": -1.5, "fh": -2.9, "sy": 0.0, "sf": -1.5, "el": -0.2, "kf": 0.6, "kb": 0.5, "st": -0.5, "dy": -0.12},
+	"slog": {"cy": 0.9, "hy": 0.9, "fy": 1.55, "sl": 0.2, "lh": -2.4, "hh": -1.5, "fh": -2.0, "sy": 0.8, "sf": 1.5, "el": -0.2, "kf": 0.9, "kb": 0.5, "st": -0.8, "dy": -0.22},
+	"loft": {"cy": 0.4, "hy": -0.2, "fy": -0.5, "sl": 0.1, "lh": -2.3, "hh": -1.6, "fh": -3.0, "sy": -0.2, "sf": -0.5, "el": -0.2, "kf": 0.5, "kb": 0.3, "st": -0.5, "dy": -0.08},
+	"loft_cover": {"cy": 0.6, "hy": -0.6, "fy": -1.0, "sl": 0.1, "lh": -2.3, "hh": -1.5, "fh": -2.8, "sy": -0.6, "sf": -1.1, "el": -0.2, "kf": 0.5, "kb": 0.3, "st": -0.5, "dy": -0.08},
+	"late_cut": {"cy": 0.5, "hy": -0.8, "fy": -1.2, "sl": 0.4, "lh": -1.2, "hh": -1.0, "fh": -0.8, "sy": -0.9, "sf": -1.2, "el": -0.5, "kf": 0.5, "kb": 0.7, "st": 0.1, "dy": -0.2},
+	"fine_glance": {"cy": 0.1, "hy": 0.9, "fy": 1.2, "sl": 0.3, "lh": -1.1, "hh": -1.2, "fh": -1.0, "sy": 0.8, "sf": 1.0, "el": -0.7, "kf": 0.8, "kb": 0.3, "st": -0.6, "dy": -0.14},
+	"flick": {"cy": 0.2, "hy": 0.8, "fy": 1.4, "sl": 0.1, "lh": -1.8, "hh": -1.6, "fh": -2.2, "sy": 0.5, "sf": 1.2, "el": -0.3, "kf": 0.6, "kb": 0.4, "st": -0.5, "dy": -0.1},
+	"ramp": {"cy": -0.3, "hy": -0.1, "fy": 0.3, "sl": -0.35, "lh": -0.9, "hh": -1.1, "fh": -2.4, "sy": 0.0, "sf": 0.2, "el": -0.6, "kf": 0.5, "kb": 0.9, "st": -0.3, "dy": -0.28},
+	"dab": {"cy": 0.0, "hy": 0.0, "fy": 0.0, "sl": 0.45, "lh": -0.8, "hh": -0.9, "fh": -0.9, "sy": 0.0, "sf": 0.0, "el": -0.8, "kf": 0.4, "kb": 0.4, "st": -0.2, "dy": -0.1},
+	"lofted_on": {"cy": -0.1, "hy": 0.5, "fy": 1.0, "sl": 0.1, "lh": -2.3, "hh": -1.6, "fh": -2.9, "sy": 0.5, "sf": 1.0, "el": -0.2, "kf": 0.5, "kb": 0.3, "st": -0.5, "dy": -0.1},
+	"defend": {"cy": 0.2, "hy": -0.05, "fy": -0.1, "sl": 0.55, "lh": -0.9, "hh": -1.2, "fh": -1.2, "sy": 0.0, "sf": 0.0, "el": -0.9, "kf": 0.9, "kb": 0.3, "st": -0.7, "dy": -0.18},
+}
+
+static func _shot_clip(p: Dictionary) -> Animation:
+	var keys = []
+	var tt = [0.0, 0.12, 0.30, 0.50, 0.75]
+	for i in range(5):
+		var spy: float
+		var shx: float
+		var shy: float
+		var lean: float
+		var el: float
+		var kf: float
+		var dyy: float
+		match i:
+			0:
+				spy = p.cy * 0.8; shx = p.lh * 0.9; shy = 0.15; lean = 0.22; el = -1.2; kf = 0.65; dyy = -0.14
+			1:
+				spy = p.cy; shx = p.lh; shy = 0.25; lean = 0.25; el = -1.3; kf = 0.7; dyy = -0.16
+			2:
+				spy = p.hy; shx = p.hh; shy = p.sy; lean = p.sl; el = p.el; kf = p.kf; dyy = p.dy
+			3:
+				spy = lerpf(p.hy, p.fy, 0.7); shx = lerpf(p.hh, p.fh, 0.6); shy = lerpf(p.sy, p.sf, 0.7); lean = p.sl * 0.7; el = -0.7; kf = p.kf * 0.8; dyy = p.dy * 0.8
+			_:
+				spy = p.fy; shx = p.fh; shy = p.sf; lean = p.sl * 0.5; el = -1.0; kf = p.kf * 0.6; dyy = p.dy * 0.6
+		keys.append([tt[i], {"spine": V(lean, spy), "head": V(-0.1, -spy * 0.5), "shL": V(shx, shy + 0.15, 0.15), "shR": V(shx - 0.05, shy, -0.1), "elL": V(el), "elR": V(el - 0.05), "hipL": V(p.st * (0.4 if i < 2 else 1.0), spy * 0.2, -0.1), "hipR": V(0.15, spy * 0.2, 0.1), "knL": V(kf), "knR": V(p.kb), "y": dyy}])
+	return _clip(keys, 0.75, false)
+
 # bowler style by delivery type: which run-up loop, which delivery clip, run-up length (s) and start z
 static func bowl_style(t: String) -> Dictionary:
 	match t:
@@ -282,6 +337,8 @@ static func build_anims() -> AnimationLibrary:
 		[0.75, {"spine": V(0.05, -1.15), "head": V(0, 0.7), "shL": V(-2.2, -1.0, 0.1), "shR": V(-2.0, -1.1, -0.1), "elL": V(-1.1), "elR": V(-1.2), "hipL": V(-0.45, 0.5, -0.1), "hipR": V(0.2, 0.6, 0.1), "knL": V(0.35), "knR": V(0.25), "y": -0.08}],
 	]
 	lib.add_animation("swing", _clip(sk, 0.75, false))
+	for sk_kind in SHOT_CLIPS:
+		lib.add_animation("bat_" + sk_kind, _shot_clip(SHOT_CLIPS[sk_kind]))
 	# bowl (one shot): run-up stride into a high windmill release
 	var wk = [
 		[0.0, {"spine": V(0.15), "shR": V(0.1), "shL": V(-0.4, 0, 0.2), "elR": V(-0.2), "hipL": V(-0.5), "hipR": V(0.3), "knL": V(0.4), "knR": V(0.3), "y": -0.05}],
@@ -473,6 +530,7 @@ static func make(i: int, cap: bool, hair_kind: String, skin: Color, hair: Color)
 	bm2.material_override = bmat
 	bat.add_child(bm2)
 	bat.position = Vector3(0.0, -0.30, 0.0)
+	bat.rotation = Vector3(PI, 0, 0)   # blade hangs down from the hands, like a real cricket grip
 	ba.add_child(bat)
 	bat.visible = false
 	# keeper gloves
