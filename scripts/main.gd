@@ -306,6 +306,7 @@ func _ready():
 	build_world()
 	# keep the world-building seed fixed for stable visuals, then re-seed for gameplay
 	_build_grass_patch()
+	_build_practice_targets()
 	_spawn_vent_smoke()
 	rng.seed = seed_arg if seed_arg >= 0 else randi()
 	build_hud()
@@ -1625,6 +1626,8 @@ func start_match():
 
 # ---- FLOW SECTION hooks: one innings of the user's batting starts here ----
 func begin_innings():
+	if practice_targets:
+		practice_targets.visible = flow.mode == "practice"
 	# weather (#15): one condition per match, picked as the first innings starts
 	weather_name = ["DEW", "WIND", "DRY", "CALM"][rng.randi_range(0, 3)]
 	match weather_name:
@@ -2092,6 +2095,8 @@ func contact():
 	if stepped_out:
 		err *= 0.72
 	var res = ph.resolve_shot({"err": err, "aim": ang, "loft": loft, "tapped": tapped, "ball_pos": ball_pos, "ball_vel": ball_vel, "d": dd, "window": ex.window_mult()})
+	if res.type != "miss" and flow.mode == "practice":
+		_practice_target_check(res.vel)
 	if res.type == "miss":
 		swing_missed = true
 		charge = 0.0
@@ -2576,6 +2581,13 @@ func finish_user_chase():
 
 func apply_quality(q: int):
 	quality = clamp(q, 0, 2)
+	# screen-space reflections on glass towers, HIGH only (#75): cheap and optional
+	if env_ref != null:
+		env_ref.ssr_enabled = quality == 2
+		if quality == 2:
+			env_ref.ssr_max_steps = 16
+			env_ref.ssr_fade_in = 0.2
+			env_ref.ssr_fade_out = 1.6
 	# shadows tuned for phones (#154): off on LOW, shorter range on MEDIUM
 	if sun_light != null:
 		sun_light.shadow_enabled = quality >= 1
@@ -2632,6 +2644,28 @@ func _debug_update():
 		debug_im.surface_set_color(COL.gold)
 		debug_im.surface_add_vertex(tgt + Vector3(0, 0.1, 0))
 	debug_im.surface_end()
+
+func _practice_target_check(v: Vector3):
+	# #168: solve the landing point from the hit and score ring hits
+	var g = 18.0
+	var y0 = ball_pos.y
+	var disc = v.y * v.y + 2.0 * g * max(0.0, y0)
+	if disc <= 0.0:
+		return
+	var t = (v.y + sqrt(disc)) / g
+	var land = ball_pos + v * t
+	if practice_targets == null:
+		return
+	for ring in practice_targets.get_children():
+		if not ring is MeshInstance3D:
+			continue
+		var d2 = Vector2(land.x - ring.position.x, land.z - ring.position.z).length()
+		var key = ring.get_instance_id()
+		if d2 < 2.3 and target_cool.get(key, -99.0) < Time.get_ticks_msec() / 1000.0 - 6.0:
+			target_cool[key] = Time.get_ticks_msec() / 1000.0
+			show_callout("TARGET SMASHED!", COL.gold)
+			sfx("cheer", -6.0)
+			spawn_confetti(ring.position + Vector3(0, 1.0, 0), 14, COL.gold)
 
 func surface_at(p: Vector3) -> String:
 	# #3: the rubber pitch mat, a grass patch by the east planters, concrete elsewhere
@@ -3637,6 +3671,27 @@ func _cat_wander():
 func _cat_face(dst: Vector3):
 	if cat_node != null and is_instance_valid(cat_node) and cat_node.position.distance_to(dst) > 0.05:
 		cat_node.look_at(Vector3(dst.x, 0, dst.z))
+
+var practice_targets: Node3D = null
+var target_cool := {}
+
+func _build_practice_targets():
+	# #168: target practice - smash the tank ring, smash the neon ring
+	practice_targets = Node3D.new()
+	add_child(practice_targets)
+	for spec in [[Vector3(-10, 0.12, -12), COL.teal, "TANK"], [Vector3(12, 0.12, -10), Color(1.0, 0.25, 0.55), "NEON"]]:
+		var ring = MeshInstance3D.new()
+		var tm = TorusMesh.new()
+		tm.inner_radius = 1.6
+		tm.outer_radius = 2.3
+		ring.mesh = tm
+		ring.rotation_degrees.x = 90
+		ring.position = spec[0]
+		ring.material_override = glow_mat(spec[1])
+		practice_targets.add_child(ring)
+		var pole = add_sphere(practice_targets, 0.3, spec[0] + Vector3(0, 1.2, 0), spec[1], true)
+		pole.material_override = glow_mat(spec[1])
+	practice_targets.visible = false
 
 func _build_grass_patch():
 	# #3: the visible grass patch that matches the physics zone in surface_at

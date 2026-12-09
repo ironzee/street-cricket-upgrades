@@ -168,3 +168,8 @@ integration-30 at the fork point).
 - #6 real edge detection: VERIFIED - physics.gd resolve_shot decides outside/inside edges by contact timing with edge_side, caught behind exists
 - #2 continuous collision: VERIFIED - stump line, pads and bat are plane-crossing tests over per-frame travel with a 2.5m contact window, so fast balls cannot tunnel through
 - #178 achievements and badges: VERIFIED - meta.unlock with ACH names, toast, whistle, persistence; 10+ achievement hooks
+
+## batch-22 (PR #22)
+- #168 target practice mode: glowing tank and neon rings appear in practice; landing a hit inside a ring scores TARGET SMASHED with confetti (6s cooldown)
+- #75 screen-space reflections on glass towers as a mobile-safe setting: SSR enabled only on HIGH quality
+- #18 tutorial match with prompts for timing, swipe direction and loft: VERIFIED - practice tutorial walks three steps with live progress
