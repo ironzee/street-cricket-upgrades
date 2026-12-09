@@ -242,6 +242,7 @@ const SFX = {
 	"ambient": preload("res://sounds/ambient.ogg"),
 }
 var sfx_pool := []
+var ambient_player: AudioStreamPlayer
 var sfx_i = 0
 
 func sfx(name: String, vol_db := 0.0, pitch := 1.0):
@@ -328,6 +329,12 @@ func _ready():
 		var ap = AudioStreamPlayer.new()
 		add_child(ap)
 		sfx_pool.append(ap)
+	# ambient city bed (#113): traffic, horns and wind under everything
+	ambient_player = AudioStreamPlayer.new()
+	ambient_player.stream = SFX["ambient"]
+	ambient_player.volume_db = -16.0
+	add_child(ambient_player)
+	ambient_player.play()
 	if shot_dir != "":
 		shot_times = [1.2, 2.3, 5.2, 7.2, 9.2, 11.2]
 		if custom_shot_times.size() > 0:
@@ -1195,6 +1202,7 @@ func build_stumps(base: Vector3):
 func break_stumps(zkey: float, away: Vector3):
 	if not stump_sets.has(zkey):
 		return
+	dust_puff(Vector3(0, 0.2, zkey))  # wicket explosion dust (#68)
 	var parts: Array = stump_sets[zkey][0]
 	for i in range(parts.size()):
 		var pn: Node3D = parts[i]
@@ -2606,6 +2614,8 @@ func _process(delta):
 	if banner_test and elapsed > 2.0:
 		banner_test = false
 		show_callout("SIX!", COL.gold)
+		fireworks(Vector3(ball_pos.x, 2.0, ball_pos.z))
+		parapet_glow()
 	if pause_at > 0.0 and not pause_done and elapsed >= pause_at:
 		pause_done = true
 		_on_pause()
@@ -2910,6 +2920,8 @@ func step_ball(d: float):
 					st_best_dist = max(st_best_dist, Vector2(ball_pos.x, ball_pos.z - Z_CONTACT).length())
 					pigeon_flutter()
 					spawn_confetti(Vector3(ball_pos.x, 4, ball_pos.z), 24)
+					fireworks(Vector3(ball_pos.x, 2.0, ball_pos.z))
+					parapet_glow()
 					cancel_early_runs()
 					end_ball(6, house_six_out, "SIX AND OUT" if house_six_out else "SIX")
 				else:
@@ -2917,6 +2929,7 @@ func step_ball(d: float):
 					shake_t = 0.2
 					show_callout("FOUR!", COL.teal)
 					spawn_reaction(["FOUR!", "YES!", "SHABASH!"][randi() % 3])
+					parapet_glow()
 					sfx("cheer", -12.0, 1.15)
 					st_fours += 1
 					st_best_dist = max(st_best_dist, Vector2(ball_pos.x, ball_pos.z - Z_CONTACT).length())
@@ -3035,6 +3048,20 @@ func spawn_ghost(p: Vector3):
 
 
 
+# boundary light-up (#71): the parapet glows gold for a moment
+func parapet_glow():
+	for pn in parapet_nodes:
+		if pn == null or not is_instance_valid(pn):
+			continue
+		var m0 = pn.material_override
+		if m0 == null:
+			continue
+		m0.emission_enabled = true
+		m0.emission = COL.gold
+		m0.emission_energy_multiplier = 1.4
+		var tw = create_tween()
+		tw.tween_property(m0, "emission_energy_multiplier", 0.0, 0.7)
+
 func spawn_reaction(text: String):
 	var pool = neighbor_kids.filter(func(k): return k != null and is_instance_valid(k))
 	if pool.is_empty():
@@ -3086,6 +3113,19 @@ func dust_puff(p: Vector3):
 	var g = add_sphere(self, 0.18, p, COL.cream)
 	g.material_override = mat(COL.cream, false, true, 0.6)
 	ghosts.append(g)
+
+# six fireworks (#66): rockets rise, then burst into confetti
+func fireworks(o: Vector3):
+	if quality == 0:
+		spawn_confetti(o, 16)
+		return
+	for i in range(3):
+		var r0 = add_sphere(self, 0.1, o + Vector3(rng.randf_range(-2.0, 2.0), 0.0, rng.randf_range(-2.0, 2.0)), COL.gold, true)
+		var apex = o + Vector3(rng.randf_range(-4.0, 4.0), rng.randf_range(6.0, 9.0), rng.randf_range(-4.0, 4.0))
+		var tw = create_tween()
+		tw.tween_property(r0, "position", apex, 0.5 + i * 0.18)
+		tw.tween_callback(func(): spawn_confetti(apex, 14))
+		tw.tween_callback(r0.queue_free)
 
 func spawn_confetti(origin: Vector3, n: int):
 	n = max(1, int(n * (1.0 if quality == 2 else (0.65 if quality == 1 else 0.35))))
