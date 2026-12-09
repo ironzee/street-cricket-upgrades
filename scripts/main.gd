@@ -3741,6 +3741,7 @@ func parapet_glow():
 		tw.tween_property(m0, "emission_energy_multiplier", 0.0, 0.7)
 
 func spawn_reaction(text: String):
+	return  # UI pass: no floating crowd text over the field (Z: clean field, commentary is audio only)
 	var pool = neighbor_kids.filter(func(k): return k != null and is_instance_valid(k))
 	if pool.is_empty():
 		return
