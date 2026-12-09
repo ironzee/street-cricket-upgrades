@@ -14,6 +14,12 @@ try:
     if _m: _tag = _m.group(1)
 except Exception:
     pass
+# cache name carries a hash of the game data, so every new build replaces the phone's old cache
+import hashlib
+try:
+    _tag += '-' + hashlib.md5(open(os.path.join(out, 'index.pck'), 'rb').read()).hexdigest()[:8]
+except Exception:
+    pass
 sw = """const V = 'rxi-""" + _tag + """';
 const FILES = ['./', 'index.html', 'index.js', 'index.wasm', 'index.pck', 'index.audio.worklet.js', 'index.audio.position.worklet.js', 'manifest.webmanifest', 'inject.js', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(V).then(function (c) { return Promise.allSettled(FILES.map(function (f) { return c.add(f); })); }).then(function () { return self.skipWaiting(); })); });
