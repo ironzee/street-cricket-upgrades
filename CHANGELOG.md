@@ -295,3 +295,6 @@ integration-30 at the fork point).
 
 ## batch-41 (PR #41) - rooftop venues
 - #161 more rooftops: the roof rotates through four venues per match - HOME ROOF, SCHOOL ROOF (basketball hoop and bench), WAREHOUSE (AC units and a pipe run), PENTHOUSE (planters and loungers) - announced with a VENUE callout at innings start
+
+## batch-42 (PR #42) - neighborhood backdrops
+- #163 neighborhood backdrops: three skylines built at startup and rotated per match - BROOKLYN (low brick and brownstone), MUMBAI (the original dense mixed skyline), DUBAI (tall glass towers) - each merges into its own batch group so only the active one draws; named in the VENUE callout
