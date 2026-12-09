@@ -627,6 +627,8 @@ func build_world():
 	sun.light_color = COL.sun
 	sun.light_energy = 0.85
 	sun.shadow_enabled = true
+	sun.shadow_blur = 2.2  # UI pass: softer, painterly shadows like the mockups
+	sun.shadow_opacity = 0.82
 	sun.rotation_degrees = Vector3(-28, 178, 0)
 	add_child(sun)
 	sun_light = sun

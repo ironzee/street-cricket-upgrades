@@ -1121,8 +1121,8 @@ func build_hud():
 	timing = TimingBar.new()
 	mk(hud_c, timing, Vector2(214, 436), Vector2(426, 34))
 	timing.name = "timing"
-	var st_lbl = lab(hud_c, "SHOT TIMING", 9, Color(0.97, 0.92, 0.80, 0.9), false, 2)  # UI pass: label under the bar like the mockup
-	st_lbl.position = Vector2(214, 468)
+	var st_lbl = lab(hud_c, "SHOT  TIMING", 10, Color(0.97, 0.92, 0.80, 0.9), false, 2)  # UI pass: label under the bar like the mockup
+	st_lbl.position = Vector2(214, 466)
 	st_lbl.size = Vector2(426, 12)
 	st_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	comm_lbl = lab(hud_c, "", 15, Color(1, 1, 1, 0.92), false, 3)
@@ -1147,7 +1147,7 @@ func build_hud():
 	# batting options (#53), house rule (#7) and powerplay chip (#13)
 	# UI pass: the option buttons live behind one MENU button so the field stays clean like the mockup
 	var opts = Control.new()
-	opts.position = Vector2(0, 34)
+	opts.position = Vector2(0, 172)
 	opts.visible = false
 	top_l.add_child(opts)
 	var menu_btn = mk_btn(top_l, "MENU", "teal_d", "", Vector2(14, 138), Vector2(80, 28), 13)
