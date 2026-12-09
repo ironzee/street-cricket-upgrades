@@ -2,6 +2,7 @@
 
 ## batch-15 (in progress)
 
+- docs: AGENTS.md with the standing development rules (GitHub repo, branches, PRs onto dev, original repo and live build untouched)
 - removed the floating delivery text (type, km/h, length) on every ball; stale bowling camera/controls are cleared before batting starts (could leave bowl view stuck on a new match); replay side camera moved inside the field so walls and trees do not block it
 - Full 360-degree shot direction and v1 shot variety: 17 batter poses (straight/cover/on drive, hook, glance, sweep, reverse sweep, scoop, helicopter, upper cut...), shots picked by name, plus behind-the-wicket shots (late cut, fine glance, ramp, dab), bat swish trail. Stick/swipe angle no longer clamped to the front 4 buckets.
 - bowling view: the opponent score ticker no longer floats mid-screen, it shows in the top scoreboard (MON 2/0, over count, target/need); the batting-lineup strip refreshes while bowling
