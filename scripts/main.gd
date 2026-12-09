@@ -1042,6 +1042,32 @@ func _billboards(x: float, zm: float, sgn: float):
 	var nb = _box_m(self, Vector3(4.6, 2.2, 0.2), Vector3(x, 13.5, fz), glow_mat(Color(1.0, 0.85, 0.3)), false)
 	neon_nodes.append(nb)
 
+func _build_traffic(sgn: float):
+	# #79: live traffic far below - headlights one way, taillights the other
+	var whites = glow_c(Color(1.0, 0.95, 0.8))
+	var reds = glow_c(Color(1.0, 0.2, 0.15))
+	for zm in [70.0, 54.0, 40.0]:
+		for i in range(6):
+			var dir = 1.0 if (i + int(zm)) % 2 == 0 else -1.0
+			var car = MeshInstance3D.new()
+			var bm = BoxMesh.new()
+			bm.size = Vector3(1.4, 0.22, 0.28)
+			car.mesh = bm
+			car.material_override = whites if dir > 0 else reds
+			car.position = Vector3(randf_range(-100.0, 100.0), 0.95, sgn * zm)
+			car.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			add_child(car)
+			traffic.append({"n": car, "v": dir * randf_range(5.0, 10.0)})
+
+func _traffic_update(delta: float):
+	for c in traffic:
+		var n: Node3D = c.n
+		n.position.x += c.v * delta
+		if n.position.x > 112.0:
+			n.position.x = -112.0
+		elif n.position.x < -112.0:
+			n.position.x = 112.0
+
 func _street_glow(sgn: float):
 	# warm lit streets between the rows, below the towers
 	var sg = glow_c(Color(1.0, 0.62, 0.25))
@@ -1085,6 +1111,7 @@ func _skyline_side(sgn: float):
 		_hero_chrysler(34.0, 64.0, sgn)
 		_hero_pencil(58.0, 62.0, sgn, rng.randf_range(40.0, 50.0))
 	_street_glow(sgn)
+	_build_traffic(sgn)
 	if sgn < 0.0:
 		for sx in [-30.0, 30.0]:
 			var h = rng.randf_range(5.0, 7.0)
@@ -2709,6 +2736,7 @@ func _spawn_vent_smoke():
 
 func _process(delta):
 	_debug_update()
+	_traffic_update(delta)
 	# step-out (#54): press LOFT against a spinner and the batter advances
 	if state == FLIGHT and loft and not stepped_out and dd.get("name", "") == "SPIN" and batter:
 		stepped_out = true
@@ -3677,6 +3705,7 @@ func _cat_face(dst: Vector3):
 
 var practice_targets: Node3D = null
 var crowd: Array = []
+var traffic: Array = []
 var crowd_3d: AudioStreamPlayer3D = null
 var target_cool := {}
 
