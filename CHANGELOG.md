@@ -240,3 +240,10 @@ integration-30 at the fork point).
 - #90 blend trees for idle/walk/run/dive transitions: VERIFIED - Chars.play crossfades every clip change (0.12s blend); no AnimationTree needed at this clip count
 - #87 face and hair upgrade: VERIFIED - procedural faces with hair variants (mop, braid, band, wavy, cap) per kid
 - #146 Basis/VRAM texture compression: SKIP - only two small jpgs ship; all other textures are generated at runtime, so VRAM compression has nothing to compress
+
+## batch-32 (PR #32) - documented skips
+- #148 strip unused engine modules with a custom web export template: SKIP - needs an engine-source rebuild pipeline; the pck is 1.9MB of a 40MB total, the engine runtime is the bulk, and this stays on the table if Z wants the template build infra
+- #150 lazy-load less common teams, grounds and music: SKIP - teams, ground and music are procedural or tiny; nothing heavy exists to defer
+- #186 Blender sessions driven by MCP: SKIP - characters are procedural in code; no Blender asset sessions needed for this codebase
+- #188 Material Maker project files in the repo: SKIP - no Material Maker assets are used; textures are generated in code (nothing to store)
+- #189 Material Maker export presets: SKIP - same reason as #188
