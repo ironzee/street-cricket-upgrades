@@ -147,3 +147,9 @@ integration-30 at the fork point).
 - #138 haptic-style screen shake: VERIFIED - shake_t camera shake on wickets, boundaries and impacts (iOS Safari has no vibration API)
 - #159 per-build size report with budget that fails the build: VERIFIED - tools/size_check.sh prints per-build sizes and exits 1 over budget
 - #160 keep Jolt physics: SKIP - the game runs a custom deterministic physics library (scripts/physics.gd) for web size; Jolt is not in the build and adding it would grow the download, against the item's own no-added-size premise
+
+## batch-19 (PR #19) - verification sweep 2
+- #135 designed landscape rotate prompt: VERIFIED - _build_rotate_overlay shows a styled portrait prompt, wired to viewport size_changed
+- #128 pause menu quality choice: VERIFIED - pause panel quality button cycles LOW/MED/HIGH via apply_quality
+- #112 stump hit and bail clatter: VERIFIED - stumps impact sound with break_stumps visual on bowled
+- #108 music as short OGG loops at 64 kbps or lower: VERIFIED - ambient loop is an 8s OGG at ~40 kbps; sfx are sub-second one-shots
