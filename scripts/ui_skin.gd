@@ -1,6 +1,6 @@
 extends Control
 
-const BUILD_TAG := "batch-05"
+const BUILD_TAG := "batch-07"
 const TITLE_TIPS := [
 	"swipe early to drive straight",
 	"loft it over the parapet for six",
@@ -683,6 +683,17 @@ var bat_btn: BatBtn
 var stick: Stick
 var lefty := false
 var lefty_btn: Btn
+var sens_btn: Btn
+const SENS_NAMES = ["LOW", "NORMAL", "HIGH"]
+const SENS_VALS = [0.8, 1.0, 1.25]
+var sens_i := 1
+
+# swipe sensitivity (#137)
+func cycle_sens():
+	sens_i = (sens_i + 1) % SENS_NAMES.size()
+	m.sens_mult = SENS_VALS[sens_i]
+	if sens_btn:
+		sens_btn.text = "SENS: " + SENS_NAMES[sens_i]
 var banner: Brush
 var banner_tw: Tween
 var tut_group: Control
@@ -1645,6 +1656,8 @@ func build_result_pause():
 		m.sfx("tap", -10.0)
 		m.flow.hide_hud()
 		m.flow.open_setup())
+	sens_btn = mk_btn(st2, "SENS: NORMAL", "teal_d", "", Vector2(307, 286), Vector2(240, 54), 20)
+	sens_btn.pressed.connect(func(): cycle_sens())
 	lefty_btn = mk_btn(st2, "LEFTY: OFF", "teal_d", "", Vector2(307, 350), Vector2(240, 54), 20)
 	lefty_btn.pressed.connect(func(): set_lefty(not lefty))
 	if lefty:

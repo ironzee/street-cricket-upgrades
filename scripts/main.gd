@@ -50,6 +50,7 @@ var cur_noball = false
 var free_hit = false
 var house_six_out := true
 var cb_ball := false
+var sens_mult := 1.0
 var block_mode := false
 var leave_mode := false
 var pp_balls := 6
@@ -1644,6 +1645,8 @@ var keeper_home := Vector3.ZERO
 
 # full-body horizontal dive, ball in both hands, dust, short slow-mo and a closer side camera
 func catch_cinematic(f: Node3D):
+	if randi() % 5 < 2:
+		spawn_call(f, "MINE!")
 	catcher = f
 	var fwd = Vector3(ball_vel.x, 0, ball_vel.z)
 	if fwd.length() < 0.1:
@@ -1908,6 +1911,10 @@ func deliver():
 		dd = ph.make_delivery("fast", "good", "off")
 	else:
 		dd = ph.roll_delivery(balls / 6, max(1, TOTAL_BALLS / 6), ex.diff_i)
+		# keeper stands up to spin, back to pace (#29)
+		var spin_type = ["offspin", "legspin", "googly"].has(dd.type)
+		keeper.position = Vector3(0.15, 0, Z_STUMPS + 0.7 if spin_type else Z_KEEPER - 1.4)
+		keeper_home = keeper.position
 	dd.kmh *= [0.9, 1.0, 1.08][ex.diff_i]
 	if cur_wide:
 		dd.x_t = x_t
@@ -2070,7 +2077,7 @@ func end_ball(r: int, wicket: bool, note: String):
 	var extra = 0
 	var legal = true
 	var run_out = false
-	if flow.mode == "match" and not wicket and ex.run_out_roll(r, note):
+	if flow.mode == "match" and not wicket and ex.run_out_roll(r, note, Vector2(ball_pos.x, ball_pos.z - Z_STUMPS).length()):
 		run_out = true
 		wicket = true
 		r -= 1
@@ -2930,6 +2937,25 @@ func spawn_reaction(text: String):
 	tw.tween_property(l, "modulate:a", 0.0, 1.4)
 	tw.chain().tween_callback(l.queue_free)
 
+# fielder calls (#32): a quick "MINE!" bubble over the fielder going for it
+func spawn_call(f: Node3D, text: String):
+	if f == null or not is_instance_valid(f):
+		return
+	var l = Label3D.new()
+	l.text = text
+	l.font_size = 72
+	l.pixel_size = 0.012
+	l.outline_size = 16
+	l.modulate = Color(0.8, 1.0, 0.9)
+	l.outline_modulate = Color(0.05, 0.2, 0.1)
+	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	l.position = f.position + Vector3(0, 2.2, 0)
+	add_child(l)
+	var tw2 = create_tween().set_parallel(true)
+	tw2.tween_property(l, "position:y", l.position.y + 0.8, 1.0).set_trans(Tween.TRANS_SINE)
+	tw2.tween_property(l, "modulate:a", 0.0, 1.0)
+	tw2.chain().tween_callback(l.queue_free)
+
 func release_flash(p: Vector3):
 	var f = add_sphere(self, 0.16, p, Color(1.0, 0.95, 0.7), true)
 	f.material_override = mat(Color(1.0, 0.95, 0.7), true, true, 0.85)
@@ -3020,7 +3046,7 @@ func _unhandled_input(event):
 
 func swipe_apply(vec: Vector2):
 	# up the screen = straight; sideways = square; down = behind. Long swipe = loft.
-	var a = clamp(atan2(vec.x, -vec.y), -1.45, 1.45)
+	var a = clamp(atan2(vec.x, -vec.y) * sens_mult, -1.45, 1.45)
 	swipe_ang = a
 	use_swipe_ang = true
 	if a < -0.7: aim_idx = 0
@@ -3029,7 +3055,7 @@ func swipe_apply(vec: Vector2):
 	elif a <= 0.7: aim_idx = 3
 	else: aim_idx = 4
 	update_aim_hud()
-	loft = vec.length() >= SWIPE_LOFT
+	loft = vec.length() >= SWIPE_LOFT / sens_mult
 	if btn_loft:
 		btn_loft.set_pressed_no_signal(loft)
 
