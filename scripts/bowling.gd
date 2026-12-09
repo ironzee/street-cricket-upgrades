@@ -333,12 +333,22 @@ func arrive():
 	# AI batter: timing error grows with movement and threat, shrinks with skill
 	var skill = [1.0, 0.88, 0.72, 0.55, 0.45][min(r_wkts, 4)]
 	var sigma = 0.085 + 0.05 * dd.moves + 0.08 * (1.0 - skill)
+	# attack or defend from the required run rate (#35)
+	var aggro = 0.0
+	if kind == "chase" and target > 0:
+		var left = max(1, m.TOTAL_BALLS - r_balls)
+		var need = float(max(0, target - r_runs)) / left
+		aggro = clamp((need - 1.0) / 1.5, -0.5, 1.0)
+	if aggro > 0.0:
+		sigma *= 1.0 - 0.2 * aggro
+	else:
+		sigma *= 1.0 - 0.3 * aggro  # negative aggro: defend, tighter
 	var err = m.rng.randfn(0.0, sigma)
 	var aim = 0.0
 	if dd.x_t > 0.4: aim = m.rng.randf_range(0.2, 0.95)
 	elif dd.x_t < -0.4: aim = m.rng.randf_range(-0.95, -0.2)
 	else: aim = m.rng.randf_range(-0.5, 0.5)
-	var loft = m.rng.randf() < (0.12 + 0.2 * skill) * (0.5 if dd.length == "yorker" else 1.0)
+	var loft = m.rng.randf() < clamp((0.12 + 0.2 * skill) * (1.0 + 1.3 * aggro), 0.02, 0.75) * (0.5 if dd.length == "yorker" else 1.0)
 	var res = m.ph.resolve_shot({"err": err, "aim": aim, "loft": loft, "tapped": false, "ball_pos": pos, "ball_vel": vel, "d": dd, "window": 1.0, "bounced": bounced})
 	print("  shot %s %s err=%dms Q=%.2f" % [res.name, res.type, int(err * 1000), res.quality])
 	if res.type == "miss":

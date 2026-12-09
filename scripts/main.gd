@@ -2475,6 +2475,12 @@ func finish_match():
 	result_title.add_theme_color_override("font_color", COL.gold if win else COL.rust)
 	result_lines.text = "Sun Chasers %d/%d (%s)\nMonsoon Strikers %d/%d (%s)" % [runs, wickets, over_text(balls), ai_runs, ai_wickets, over_text(ai_balls)]
 	result_stats.text = "SIXES %d   FOURS %d   PERFECT %d   BEST HIT %dm\n" % [st_sixes, st_fours, st_perfect, int(st_best_dist)] + ex.scorecard_text()
+	# player of the match (#130): your bat and your wickets, weighed
+	var potm_impact = runs + 20 * ai_wickets
+	var potm = "AARAV (YOU) - %d off %d, %d wkts" % [ex.c_runs_bat, ex.c_balls, ai_wickets]
+	if not win or potm_impact < 15:
+		potm = "THE OPPOSITION" if not win else "AARAV (YOU)"
+	result_stats.text += "\nPLAYER OF THE MATCH: " + potm
 	result_panel.visible = true
 	_pop_result(win)
 	ex.show_summary()
