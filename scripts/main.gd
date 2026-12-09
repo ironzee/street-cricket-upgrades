@@ -1308,6 +1308,8 @@ func _skyline_side(sgn: float):
 			elif row == 2 and vr < 0.2:
 				h *= 1.6
 			h *= 0.82  # UI pass A: lower the skyline toward the mockup (no rng change)
+			if sgn < 0.0 and x > -12.0 and x < 30.0:
+				h *= 0.3  # UI pass D141: a low gap in the far skyline so the sun shows over it
 			_building(x, z, w, h, row, sgn)
 			x += w + rng.randf_range(0.3, 1.6)
 	# Manhattan heroes: Empire State style + Chrysler crown + WTC needle + pencil towers
