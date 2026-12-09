@@ -466,10 +466,12 @@ func ai_mult() -> float:
 	return AI_MULT[diff_i]
 
 # ---------- run-out chance on risky runs ----------
-func run_out_roll(r: int, note: String, dist := 10.0) -> bool:
+func run_out_roll(r: int, note: String, dist := 10.0, crease_prog := 0.5) -> bool:
 	if r < 2 or not (note == "fielded" or note == "runs"):
 		return false
 	var p = (0.08 if r == 2 else 0.22) * [0.6, 1.0, 1.4][diff_i]
+	# crease position (#14): short of your ground is trouble, home safe is safe
+	p *= clamp(1.5 - crease_prog, 0.55, 1.35)
 	# throw accuracy by distance (#27): long throws from the deep are less deadly
 	p *= clamp(1.7 - dist * 0.09, 0.4, 1.3)
 	# relay throws from the deep (#28): a teammate halfway keeps the chance alive

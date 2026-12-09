@@ -160,3 +160,11 @@ integration-30 at the fork point).
 - #10 super over tiebreaker: VERIFIED - finish_super_over plays a deciding over with its own result screen
 - #69 neon glow pulses at night: VERIFIED - _flicker pulses facade emission and flickers neon, gated off day/golden
 - #136 large touch targets: VERIFIED - 84px stick, oversized round bat button and padded pill buttons (checked against the mockup HUD)
+
+## batch-21 (PR #21)
+- #3 surfaces: rubber pitch mat (tuned baseline), skiddy concrete, dead grass patch with a visible lawn by the east planters; bounce liveliness and grip differ per surface
+- #111 ball bounce sound per surface: bounce pitch shifts mat/concrete/grass
+- #14 run-outs decided by throw distance AND crease position: batters short of their ground are run out more, home-safe less
+- #6 real edge detection: VERIFIED - physics.gd resolve_shot decides outside/inside edges by contact timing with edge_side, caught behind exists
+- #2 continuous collision: VERIFIED - stump line, pads and bat are plane-crossing tests over per-frame travel with a 2.5m contact window, so fast balls cannot tunnel through
+- #178 achievements and badges: VERIFIED - meta.unlock with ACH names, toast, whistle, persistence; 10+ achievement hooks
