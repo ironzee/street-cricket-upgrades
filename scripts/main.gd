@@ -621,7 +621,7 @@ func build_world():
 	e.adjustment_saturation = 1.16
 	e.fog_enabled = true
 	e.fog_light_color = COL.sky_horizon
-	e.fog_density = 0.006
+	e.fog_density = 0.0075
 	we.environment = e
 	add_child(we)
 	env_ref = e
@@ -1372,6 +1372,14 @@ func make_roof_texture() -> ImageTexture:
 				r = lerp(r, sr, edge * 0.85)
 				gg = lerp(gg, sg, edge * 0.85)
 				b = lerp(b, sb, edge * 0.85)
+			# UI pass B46: worn patches at both creases and the good-length spot, dusty edge scuffs
+			if abs(wx) < 1.2 and wz > -8.4 and wz < 8.8:
+				var crz = max(exp(-pow((wz - 6.2) / 1.1, 2.0)), exp(-pow((wz + 6.6) / 1.1, 2.0)))
+				var gl = exp(-pow((wz - 1.2) / 0.9, 2.0)) * 0.7
+				var sc = clamp(crz * 0.9 + gl, 0.0, 1.0) * (0.55 + 0.45 * n) * clamp((1.2 - abs(wx)) / 0.5, 0.0, 1.0)
+				r = lerp(r, r * 0.74, sc * 0.6)
+				gg = lerp(gg, gg * 0.72, sc * 0.6)
+				b = lerp(b, b * 0.70, sc * 0.6)
 			# faded painted ring and scuff arcs around the pitch
 			var pd = sqrt(wx * wx + (wz - 0.2) * (wz - 0.2))
 			if abs(pd - 6.5) < 0.15 and n > 0.40:
