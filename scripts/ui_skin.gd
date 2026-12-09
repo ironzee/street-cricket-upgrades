@@ -1,6 +1,6 @@
 extends Control
 
-const BUILD_TAG := "batch-10"
+const BUILD_TAG := "batch-11"
 const TITLE_TIPS := [
 	"swipe early to drive straight",
 	"loft it over the parapet for six",
@@ -681,6 +681,7 @@ var wheel = null
 var shot_wheel: ShotWheel
 var pitch_map: PitchMap
 var assist_btn: Btn
+var walls_btn: Btn
 var _wheel_was := false
 var art_btn: Btn
 var wk_pill: Pill
@@ -717,6 +718,11 @@ const SENS_VALS = [0.8, 1.0, 1.25]
 var sens_i := 1
 
 # swipe sensitivity (#137)
+func toggle_walls():
+	m.walls_on = not m.walls_on
+	if walls_btn != null:
+		walls_btn.text = "WALLS: ON" if m.walls_on else "WALLS: OFF"
+
 func toggle_assist():
 	m.ex.assist = not m.ex.assist
 	if assist_btn != null:
@@ -1714,31 +1720,33 @@ func build_result_pause():
 	st2.offset_bottom = 240
 	ps.add_child(st2)
 	var pn2 = Panel2.new()
-	mk(st2, pn2, Vector2(277, 90), Vector2(300, 378))
-	mk_brush(st2, "PAUSED", Vector2(292, 60), Vector2(270, 66), 36, TEAL_D)
+	mk(st2, pn2, Vector2(217, 60), Vector2(420, 400))
+	mk_brush(st2, "PAUSED", Vector2(227, 64), Vector2(400, 60), 36, TEAL_D)
 	m.pause_score = lab(st2, "", 17, Color(0.14, 0.2, 0.22), false)
-	m.pause_score.position = Vector2(287, 150)
-	m.pause_score.size = Vector2(280, 40)
+	m.pause_score.position = Vector2(227, 128)
+	m.pause_score.size = Vector2(400, 40)
 	m.pause_score.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var pr = mk_btn(st2, "RESUME", "orange", "", Vector2(307, 210), Vector2(240, 54), 22)
+	var pr = mk_btn(st2, "RESUME", "orange", "", Vector2(237, 180), Vector2(200, 46), 22)
 	pr.pressed.connect(func(): m._on_pause())
-	var prs = mk_btn(st2, "MENU", "teal", "", Vector2(307, 280), Vector2(240, 54), 22)
+	var prs = mk_btn(st2, "MENU", "teal", "", Vector2(457, 180), Vector2(200, 46), 22)
 	prs.pressed.connect(func():
 		m.pause_panel.visible = false
 		m.state = m.prev_state
 		m.sfx("tap", -10.0)
 		m.flow.hide_hud()
 		m.flow.open_setup())
-	sens_btn = mk_btn(st2, "SENS: NORMAL", "teal_d", "", Vector2(307, 286), Vector2(240, 54), 20)
+	sens_btn = mk_btn(st2, "SENS: NORMAL", "teal_d", "", Vector2(237, 240), Vector2(200, 46), 20)
 	sens_btn.pressed.connect(func(): cycle_sens())
-	lefty_btn = mk_btn(st2, "LEFTY: OFF", "teal_d", "", Vector2(307, 350), Vector2(240, 54), 20)
+	lefty_btn = mk_btn(st2, "LEFTY: OFF", "teal_d", "", Vector2(457, 240), Vector2(200, 46), 20)
 	lefty_btn.pressed.connect(func(): set_lefty(not lefty))
 	if lefty:
 		lefty_btn.text = "LEFTY: ON"
-	quality_btn = mk_btn(st2, "QUALITY: HIGH", "teal_d", "", Vector2(307, 414), Vector2(240, 54), 20)
+	quality_btn = mk_btn(st2, "QUALITY: HIGH", "teal_d", "", Vector2(237, 296), Vector2(200, 46), 20)
 	quality_btn.pressed.connect(func(): cycle_quality())
-	assist_btn = mk_btn(st2, "ASSIST: OFF", "teal_d", "", Vector2(307, 478), Vector2(240, 54), 20)
+	assist_btn = mk_btn(st2, "ASSIST: OFF", "teal_d", "", Vector2(457, 296), Vector2(200, 46), 20)
 	assist_btn.pressed.connect(func(): toggle_assist())
+	walls_btn = mk_btn(st2, "WALLS: ON", "teal_d", "", Vector2(237, 352), Vector2(200, 46), 20)
+	walls_btn.pressed.connect(func(): toggle_walls())
 	sync_quality_btn()
 	var pg = RoundBtn.new()
 	pg.icon = "gear"

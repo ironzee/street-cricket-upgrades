@@ -177,6 +177,11 @@ var swipe_line: Line2D
 var bowl_mark: MeshInstance3D
 var pitch_spots: Array = []
 var weather_name := ""
+var walls_on := true
+var wall_hit := false
+var wall_bonus := 0
+var ball_scuff := 0.0
+var bat_trail_t := 0.0
 var charge := 0.0
 var charge_start := -1
 var swipe_test = ""
@@ -1804,6 +1809,7 @@ func flash_screen(c: Color, strength: float):
 
 func next_ball():
 	leave_mode = false
+	wall_hit = false
 	pp_balls = max(6, TOTAL_BALLS / 3)
 	if flow.mode == "match":
 		if not pp_active and balls < pp_balls:
@@ -1990,10 +1996,17 @@ func deliver():
 	show_timing("%s  %d km/h  %s" % [dd.label, int(dd.kmh), ph.LENGTH_NAMES[dd.length]])
 	print("[ball %d] line_x=%.2f len_z=%.1f tp=%.2f stump_bound=%s type=%s kmh=%d len=%s ws=%s sa=%.2f res=%s" % [balls + 1, x_t, z_t, T, str(stump_bound), dd.type, int(dd.kmh), dd.length, str(will_swing), swing_age, str(resolved)])
 
+func ball_look():
+	if ball == null:
+		return
+	if cb_ball:
+		ball.material_override = mat(Color(1.0, 0.95, 0.10), true, false)
+	else:
+		ball.material_override = mat(COL.ball.darkened(ball_scuff), false, false)
+
 func set_cb_ball(on: bool):
 	cb_ball = on
-	if ball:
-		ball.material_override = mat(Color(1.0, 0.95, 0.10), true, false) if on else mat(COL.ball, false, false)
+	ball_look()
 
 func try_leave():
 	if state == FLIGHT and not resolved:
@@ -2012,6 +2025,7 @@ func _on_swing():
 		if charge > 0.35:
 			show_timing("POWER SHOT")
 		Chars.play(batter, "swing", 2.2)
+		bat_trail_t = 0.45  # neon bat trail (#45)
 		sfx("whoosh", -10.0, rng.randf_range(0.95, 1.05))
 		shot_kind = pick_shot_kind()
 
@@ -2055,6 +2069,8 @@ func contact():
 	shot_name = res.name
 	catch_rolls.clear()
 	pitch_spots.clear()
+	ball_scuff = 0.0
+	ball_look()
 	bounced = false
 	trail_on = true
 	state = HITBALL
@@ -2116,6 +2132,10 @@ func end_ball(r: int, wicket: bool, note: String):
 		cam_rig.stump_cut(Vector3(0, 0, -8.6), Vector3(0, 0, -1))
 	r += ex.overthrow_bonus  # #33: overthrow runs when nobody backed up
 	ex.overthrow_bonus = 0
+	r += wall_bonus  # #59: wall rebound bonus
+	wall_bonus = 0
+	ball_scuff = min(0.45, ball_scuff + 0.03)  # #57: the ball darkens as the innings goes on
+	ball_look()
 	if cur_wide and not contacted:
 		extra = 1
 		legal = false
@@ -2853,7 +2873,23 @@ func step_ball(d: float):
 					return
 			# boundary
 			if abs(ball_pos.x) > ROOF_HALF or abs(ball_pos.z) > ROOF_HALF:
-				if not bounced and (ball_pos.y > PARAPET_H + 0.4 or max_flight_h > 3.2):
+				# street walls (#5, #59): a low aerial ball rebounds off the parapet for +2
+				if walls_on and not bounced and not wall_hit and ball_pos.y <= PARAPET_H + 0.4 and max_flight_h <= 3.2:
+					wall_hit = true
+					wall_bonus = 2
+					bounced = true
+					if abs(ball_pos.x) > ROOF_HALF:
+						ball_vel.x = -ball_vel.x * 0.55
+						ball_pos.x = sign(ball_pos.x) * (ROOF_HALF - 0.05)
+					else:
+						ball_vel.z = -ball_vel.z * 0.55
+						ball_pos.z = sign(ball_pos.z) * (ROOF_HALF - 0.05)
+					ball_vel.y = abs(ball_vel.y) * 0.4
+					show_callout("OFF THE WALL! +2", COL.gold)
+					sfx("bounce", -8.0, 0.7)
+					shake_t = 0.15
+					spawn_confetti(Vector3(ball_pos.x, 1.2, ball_pos.z), 8)
+				elif not bounced and (ball_pos.y > PARAPET_H + 0.4 or max_flight_h > 3.2):
 					freeze_t = 0.06
 					shake_t = 0.35
 					show_callout("SIX AND OUT!" if house_six_out else "SIX!", COL.red if house_six_out else COL.gold)
@@ -2887,6 +2923,11 @@ func step_ball(d: float):
 			end_ball(0, false, "lost ball")
 			return
 	ball.position = ball_pos
+	if bat_trail_t > 0.0:
+		bat_trail_t -= d
+		var sa = clamp((0.45 - bat_trail_t) / 0.45, 0.0, 1.0)
+		var ba = lerp(-1.2, 1.6, sa)
+		spawn_ghost(batter.position + Vector3(sin(ba) * 1.0, 1.1, -cos(ba) * 1.0))
 	if trail_on:
 		trail_t += d
 		if trail_t >= 0.014:

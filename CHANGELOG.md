@@ -1,5 +1,13 @@
 # Changelog (upgrade #185)
 
+## batch-11 (in progress)
+
+- street rules: low aerials rebound OFF THE WALL for +2; over the top stays a six (upgrades #5, #59)
+- settings: WALLS on/off toggle for the street rebound rule
+- visuals: the ball scuffs and darkens as the innings goes on (upgrade #57)
+- feel: neon bat trail sweeps through every swing (upgrade #45)
+- fix: pause menu re-stacked - buttons no longer overlap, settings in two columns
+
 ## batch-10 (in progress)
 
 - match: weather per match - DEW skids the ball on, WIND helps swing, DRY turns (upgrade #15)
