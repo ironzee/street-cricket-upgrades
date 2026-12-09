@@ -1,6 +1,6 @@
 extends Control
 
-const BUILD_TAG := "batch-39"
+const BUILD_TAG := "batch-40"
 const Chars = preload("res://scripts/chars.gd")
 const TITLE_TIPS := [
 	"swipe early to drive straight",
@@ -1153,6 +1153,8 @@ func build_hud():
 	var cb = mk_btn(top_l, "BALL: RED", "teal_d", "", Vector2(14, 206), Vector2(120, 26), 12)
 	# #100: emotes - celebrate, six pose, dejected
 	var em = mk_btn(top_l, "EMOTE", "teal_d", "", Vector2(14, 238), Vector2(120, 26), 12)
+	var rv = mk_btn(top_l, "REVIEW", "teal_d", "", Vector2(14, 270), Vector2(120, 26), 12)  # #9
+	rv.pressed.connect(func(): m.start_review())
 	em.pressed.connect(func(): cycle_emote())
 	cb.pressed.connect(func():
 		var bk = m.cycle_ball()

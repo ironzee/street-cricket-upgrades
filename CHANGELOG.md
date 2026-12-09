@@ -288,3 +288,7 @@ integration-30 at the fork point).
 - #105 crowd chant loops: SKIP for now - same gate; neighbor kids already shout on fours, sixes and wickets (#117)
 - #106 match intro theme under the toss: SKIP for now - same gate
 - #107 results music: SKIP for now - same gate; the result screen already plays the win/loss moment with sfx and visuals
+
+## batch-40 (PR #40) - review replay + replay depth of field
+- #9 review button: REVIEW in the HUD replays the last delivery - every ball's flight is recorded, and a glowing guide ball retraces the full path with a gold marker trail, once per innings (REVIEW USED after)
+- #78 depth of field on replays: a far-blur camera attribute applies during the replay only and is removed the moment it ends; normal play is untouched
