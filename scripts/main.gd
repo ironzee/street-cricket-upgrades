@@ -283,6 +283,8 @@ var quit_at_result = false
 var shot_dir = ""
 var banner_test = false
 var pose_test = ""
+var swap_test = false
+var swap_done = false
 var shot_times := []
 var shot_i = 0
 var result_printed = false
@@ -410,6 +412,7 @@ func _ready():
 		elif a.begins_with("--tod="): tod_name = a.get_slice("=", 1)
 		elif a.begins_with("--bat-team="): bat_team = a.get_slice("=", 1)
 		elif a.begins_with("--field-team="): field_team = a.get_slice("=", 1)
+		elif a == "--swap-test": swap_test = true
 		elif a.begins_with("--pose="): pose_test = a.get_slice("=", 1)
 		elif a.begins_with("--shots="): shot_dir = a.get_slice("=", 1)
 		elif a.begins_with("--shot-times="):
@@ -2724,6 +2727,7 @@ func swap_strike():
 	batter = nonstriker
 	nonstriker = old
 	bat_pivot.reparent(batter, false)
+	Chars.set_role(batter, "bat")  # fix: the new striker's real bat and pads were never switched on after a swap (bat vanished after odd runs)
 	batter.position = Vector3(0.55, 0.0, 7.0)
 	nonstriker.position = Vector3(-1.2, 0.0, -8.0)
 	nonstriker.rotation_degrees.y = 0.0
@@ -3108,6 +3112,10 @@ func _process(delta):
 	_flicker(delta)
 	if pose_test != "" and state == TITLE and elapsed > 0.4:
 		start_match()
+	if swap_test and not swap_done and state != TITLE and elapsed > (0.6 if pose_test != "" else 2.0):
+		swap_done = true  # test flag: force one strike swap, as after an odd run
+		swap_strike()
+		print("swap-test: new striker bat visible=", batter.get_meta("bat").visible if batter.has_meta("bat") else "n/a")
 	if pose_test != "" and elapsed > 1.0 and swing_age >= 1.0 and elapsed < 1.2:
 		shot_kind = pose_test
 		swing_age = 0.0
