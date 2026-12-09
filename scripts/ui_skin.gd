@@ -1,6 +1,6 @@
 extends Control
 
-const BUILD_TAG := "batch-36"
+const BUILD_TAG := "batch-37"
 const Chars = preload("res://scripts/chars.gd")
 const TITLE_TIPS := [
 	"swipe early to drive straight",
@@ -1787,8 +1787,10 @@ func build_result_pause():
 	m.result_stats.position = Vector2(257, 236)
 	m.result_stats.size = Vector2(340, 90)
 	m.result_stats.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var rm = mk_btn(st, "REMATCH", "orange", "bat", Vector2(297, 340), Vector2(260, 60), 24)
+	var rm = mk_btn(st, "REMATCH", "orange", "bat", Vector2(257, 340), Vector2(180, 60), 24)
 	rm.pressed.connect(func(): m._on_rematch())
+	var sh = mk_btn(st, "SHARE", "teal_d", "", Vector2(447, 340), Vector2(150, 60), 20)  # #180
+	sh.pressed.connect(func(): m.share_card())
 	var rg = RoundBtn.new()
 	rg.icon = "gear"
 	rg.pressed.connect(func(): m.meta.toggle_panel())

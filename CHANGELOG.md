@@ -272,3 +272,7 @@ integration-30 at the fork point).
 - #84 LOD versions of each character: SKIP - characters are low-poly procedural builds and at most a dozen render at once; LOD variants would add build weight for no measurable gain
 - #86 cloth and fabric detail via normal maps: SKIP - the game is flat-shaded neon with no texture maps at all; normal maps would fight the look and add download weight
 - #144 confirm Godot reads gltfpack output: SKIP - moot after the #142 decision (no glTF assets ship in the build; everything is generated in code)
+
+## batch-37 (PR #37) - share card + seasonal dressing
+- #180 share card: SHARE button on the result screen captures the scorecard as a PNG and downloads it in the browser (rooftop-xi-scorecard.png), with a SCORECARD SAVED callout
+- #179 seasonal events: the rooftop dresses itself by calendar month - winter lights (Dec/Jan), holi colours (Mar), monsoon pennants (Jul/Aug), festive lanterns (Oct/Nov) - an emissive string along both side parapets, announced with a SEASON callout at innings start
