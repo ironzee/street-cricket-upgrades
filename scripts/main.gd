@@ -812,6 +812,13 @@ func _no_shadow_tree(from_idx: int):
 func _no_shadow_node(n: Node):
 	if n is GeometryInstance3D:
 		n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if n is MeshInstance3D and n.mesh:
+		# facades must not sample the sun shadow map at all: low sun + coarse mobile
+		# shadow map made stripes crawl on the buildings (Z phone report, round 2)
+		for si in range(n.mesh.get_surface_count()):
+			var m2 = n.get_active_material(si)
+			if m2 is BaseMaterial3D:
+				m2.disable_receive_shadows = true
 	for c in n.get_children():
 		_no_shadow_node(c)
 

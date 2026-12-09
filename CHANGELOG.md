@@ -2,6 +2,7 @@
 
 ## batch-15 (in progress)
 
+- batch-49: facades no longer receive sun shadows either (disable_receive_shadows on every skyline material) - second round of the phone shadow-stripe fix
 - batch-48: face details - bigger eyes and pupils, thicker brows clear of the cap brim, visible open smile with teeth (were embedded in the cheek geometry); new --face-test dev camera flag
 - batch-47: CHOOSE YOUR TEAM picker on the title screen (four team chips with a check on the current one, replaces tap-to-cycle), result screen stats font/box fit so the career line stays inside the panel
 - ui: more hair volume (back and crown) and a trim stripe down the trouser legs (C86, C87)
