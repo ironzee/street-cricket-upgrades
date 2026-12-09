@@ -292,3 +292,6 @@ integration-30 at the fork point).
 ## batch-40 (PR #40) - review replay + replay depth of field
 - #9 review button: REVIEW in the HUD replays the last delivery - every ball's flight is recorded, and a glowing guide ball retraces the full path with a gold marker trail, once per innings (REVIEW USED after)
 - #78 depth of field on replays: a far-blur camera attribute applies during the replay only and is removed the moment it ends; normal play is untouched
+
+## batch-41 (PR #41) - rooftop venues
+- #161 more rooftops: the roof rotates through four venues per match - HOME ROOF, SCHOOL ROOF (basketball hoop and bench), WAREHOUSE (AC units and a pipe run), PENTHOUSE (planters and loungers) - announced with a VENUE callout at innings start
