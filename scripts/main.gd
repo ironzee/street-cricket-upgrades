@@ -308,6 +308,7 @@ var bat_trail_t := 0.0
 var charge := 0.0
 var charge_start := -1
 var swipe_test = ""
+var aim_test = ""   # --aim-test=ANGLE_RAD[,loft]: force a swipe angle at contact (360 check)
 var swipe_test_done = false
 var nonstriker: Node3D
 var run_t = 0.0
@@ -416,6 +417,7 @@ func _ready():
 		elif a.begins_with("--shot-contact="): shot_contact_dir = a.get_slice("=", 1)
 		elif a.begins_with("--run-shots="): run_shot_dir = a.get_slice("=", 1)
 		elif a.begins_with("--swipe-test="): swipe_test = a.get_slice("=", 1)
+		elif a.begins_with("--aim-test="): aim_test = a.get_slice("=", 1)
 		elif a.begins_with("--aim="): force_aim = a.get_slice("=", 1).to_int()
 		elif a.begins_with("--loft="): force_loft = a.get_slice("=", 1).to_int()
 	if OS.has_feature("web"):
@@ -2335,6 +2337,10 @@ func contact():
 	if charge > 0.35:
 		err *= 1.0 + 0.5 * charge  # power shot risk (#52)
 	var q = quality_of(err)
+	if aim_test != "":
+		swipe_ang = aim_test.get_slice(",", 0).to_float()
+		use_swipe_ang = true
+		loft = aim_test.contains(",loft")
 	var ang = swipe_ang if use_swipe_ang else AIM_ANGLES[aim_idx]
 	if lefty:
 		ang = -ang  # #51
@@ -2374,8 +2380,8 @@ func contact():
 	bounced = false
 	trail_on = true
 	state = HITBALL
-	shot_kind = pick_shot_kind()
-	if shot_kind == "loft":
+	shot_kind = pick_shot_kind(true)
+	if shot_kind == "loft" or shot_kind == "slog":
 		cam_rig.loft_cut()
 	if block_mode:
 		shot_kind = "defend"
@@ -3228,9 +3234,54 @@ const SHOT_POSES = {
 	"cut": {"y": 30.0, "z": -65.0, "body_yaw": -30.0, "lean": -8.0, "hop": 0.0, "dur": 0.2},
 	"loft": {"y": 25.0, "z": 125.0, "body_yaw": -20.0, "lean": -14.0, "hop": 0.12, "dur": 0.3},
 	"defend": {"y": 20.0, "z": 12.0, "body_yaw": -5.0, "lean": 10.0, "hop": 0.0, "dur": 0.18},
+	"straight_drive": {"y": 92.0, "z": -4.0, "body_yaw": -4.0, "lean": 9.0, "hop": 0.0, "dur": 0.27},
+	"cover_drive": {"y": 128.0, "z": 18.0, "body_yaw": -38.0, "lean": 6.0, "hop": 0.0, "dur": 0.28},
+	"on_drive": {"y": 78.0, "z": -28.0, "body_yaw": 28.0, "lean": 6.0, "hop": 0.0, "dur": 0.25},
+	"hook": {"y": 178.0, "z": -100.0, "body_yaw": 62.0, "lean": 14.0, "hop": 0.1, "dur": 0.2},
+	"glance": {"y": 58.0, "z": -34.0, "body_yaw": 36.0, "lean": -2.0, "hop": 0.0, "dur": 0.2},
+	"sweep": {"y": 150.0, "z": -42.0, "body_yaw": 34.0, "lean": 28.0, "hop": -0.06, "dur": 0.26},
+	"reverse_sweep": {"y": 20.0, "z": -48.0, "body_yaw": -34.0, "lean": 30.0, "hop": -0.07, "dur": 0.26},
+	"scoop": {"y": 175.0, "z": 150.0, "body_yaw": 20.0, "lean": 24.0, "hop": -0.04, "dur": 0.24},
+	"helicopter": {"y": 330.0, "z": 120.0, "body_yaw": 90.0, "lean": -10.0, "hop": 0.14, "dur": 0.34},
+	"slog": {"y": 200.0, "z": 145.0, "body_yaw": 55.0, "lean": -18.0, "hop": 0.16, "dur": 0.3},
+	"loft_cover": {"y": 112.0, "z": 122.0, "body_yaw": -34.0, "lean": -12.0, "hop": 0.12, "dur": 0.3},
+	"upper_cut": {"y": 12.0, "z": 150.0, "body_yaw": -36.0, "lean": -10.0, "hop": 0.1, "dur": 0.24},
 }
 
-func pick_shot_kind() -> String:
+func kind_from_name(n: String) -> String:
+	n = n.replace("SOFT ", "").replace("POWER ", "")
+	match n:
+		"STRAIGHT DRIVE": return "straight_drive"
+		"COVER DRIVE": return "cover_drive"
+		"ON DRIVE": return "on_drive"
+		"SQUARE CUT": return "cut"
+		"PULL": return "pull"
+		"HOOK": return "hook"
+		"LEG GLANCE": return "glance"
+		"SWEEP": return "sweep"
+		"REVERSE SWEEP": return "reverse_sweep"
+		"SCOOP": return "scoop"
+		"HELICOPTER": return "helicopter"
+		"DEFENCE": return "defend"
+		"LOFTED DRIVE": return "loft"
+		"LOFTED COVER": return "loft_cover"
+		"LOFTED ON": return "slog"
+		"LOFTED PULL": return "slog"
+		"UPPER CUT": return "upper_cut"
+		"LATE CUT": return "cut"
+		"FINE GLANCE": return "glance"
+		"LOFTED FLICK": return "glance"
+		"RAMP": return "scoop"
+		"DAB": return "defend"
+	return ""
+
+func pick_shot_kind(use_name := false) -> String:
+	if block_mode:
+		return "defend"
+	if use_name:
+		var kn = kind_from_name(shot_name)
+		if kn != "" and SHOT_POSES.has(kn):
+			return kn
 	if loft:
 		return "loft"
 	if aim_idx == 0:
@@ -3238,6 +3289,31 @@ func pick_shot_kind() -> String:
 	if aim_idx == 4:
 		return "cut"
 	return "drive"
+
+var trail_mat: StandardMaterial3D = null
+func _trail_dot(ay: float, az: float, st: float, life := 0.22):
+	if batter == null:
+		return
+	if trail_mat == null:
+		trail_mat = StandardMaterial3D.new()
+		trail_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		trail_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		trail_mat.albedo_color = Color(1.0, 0.95, 0.65, 0.75)
+	var a = deg_to_rad(ay)
+	var loc = Vector3(0.30 + 1.35 * sin(a), 1.25 + 0.35 * sin(deg_to_rad(az)), -0.15 - 1.35 * cos(a))
+	var mi = MeshInstance3D.new()
+	var sph = SphereMesh.new()
+	sph.radius = 0.13
+	sph.height = 0.26
+	mi.mesh = sph
+	mi.material_override = trail_mat.duplicate()
+	add_child(mi)
+	mi.global_position = batter.to_global(loc)
+	var tw = create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(mi, "scale", Vector3(0.2, 0.2, 0.2), life)
+	tw.tween_property(mi.material_override, "albedo_color:a", 0.0, life)
+	tw.chain().tween_callback(mi.queue_free)
 
 func update_batter_pose(d: float):
 	if swing_age >= 1.0:
@@ -3257,6 +3333,8 @@ func update_batter_pose(d: float):
 	var k = st * (1.0 - back)
 	bat_pivot.rotation_degrees.y = lerp(-55.0, p["y"], k)
 	bat_pivot.rotation_degrees.z = lerp(30.0, p["z"], k)
+	if k > 0.06 and back <= 0.0 and swing_age < 0.5 and not fast:
+		_trail_dot(bat_pivot.rotation_degrees.y, bat_pivot.rotation_degrees.z, st)
 	if batter:
 		batter.rotation_degrees.y = 180.0 + p["body_yaw"] * k
 		batter.rotation_degrees.x = p["lean"] * k
@@ -3753,8 +3831,9 @@ func _unhandled_input(event):
 
 func swipe_apply(vec: Vector2):
 	# up the screen = straight; sideways = square; down = behind. Long swipe = loft.
-	var a = clamp(atan2(vec.x, -vec.y) * sens_mult, -1.45, 1.45)
+	var a = atan2(vec.x, -vec.y)   # full 360: 0 straight, + off side, +-PI behind the batter
 	swipe_ang = a
+	a = clamp(a, -1.45, 1.45)   # bucket only for the 5-way HUD
 	use_swipe_ang = true
 	if a < -0.7: aim_idx = 0
 	elif a < -0.2: aim_idx = 1

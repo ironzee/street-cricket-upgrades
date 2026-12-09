@@ -224,7 +224,7 @@ func predict_at_stumps(d: Dictionary, release: Vector3) -> Vector3:
 # ---------- shot choice ----------
 # kinds: DEFENCE, STRAIGHT DRIVE, COVER DRIVE, ON DRIVE, SQUARE CUT, PULL, HOOK, LEG GLANCE, SWEEP,
 # LOFTED DRIVE, LOFTED COVER, LOFTED ON, LOFTED PULL, UPPER CUT
-func choose_shot(aim: float, loft: bool, tapped: bool, d: Dictionary, h: float) -> String:
+func choose_shot(aim: float, loft: bool, tapped: bool, d: Dictionary, h: float, power := 1.0) -> String:
 	var spin = abs(d.turn) > 0.5
 	var high = h > 1.3
 	var very_high = h > 1.8
@@ -233,12 +233,22 @@ func choose_shot(aim: float, loft: bool, tapped: bool, d: Dictionary, h: float) 
 		if h < 0.7 and d.length in ["full"]:
 			return "STRAIGHT DRIVE"
 		return "DEFENCE"
+	# behind the batter (beyond square): late cut / fine glance / ramp / dab
+	if abs(aim) > 1.45:
+		if abs(aim) > 2.45:
+			return "RAMP" if loft else "DAB"
+		if aim > 0.0:
+			return "UPPER CUT" if loft else "LATE CUT"
+		return "LOFTED FLICK" if loft else "FINE GLANCE"
 	if loft:
+		if power > 1.6 and h < 0.9 and d.length in ["yorker", "full"] and abs(aim) <= 0.35: return "HELICOPTER"
+		if h < 0.5 and aim < -0.2 and aim >= -0.9: return "SCOOP"
 		if aim < -0.7: return "LOFTED PULL"
 		if aim < -0.2: return "LOFTED ON"
 		if aim <= 0.2: return "LOFTED DRIVE"
 		if aim <= 0.7: return "LOFTED COVER"
 		return "UPPER CUT"
+	if aim > 0.7 and spin and h < 1.1 and not high: return "REVERSE SWEEP"
 	if aim < -0.7:
 		if very_high: return "HOOK"
 		if high: return "PULL"
@@ -268,6 +278,14 @@ const SHOTS = {
 	"LOFTED COVER": {"p": 1.0, "h": [0.1, 1.0], "x": [0.15, 1.3], "ang": 0.5, "lift": 1.0, "risk": 1.35, "air": true},
 	"LOFTED ON": {"p": 1.0, "h": [0.1, 0.95], "x": [-1.0, 0.35], "ang": -0.5, "lift": 1.0, "risk": 1.35, "air": true},
 	"LOFTED PULL": {"p": 1.0, "h": [0.95, 1.9], "x": [-0.9, 0.5], "ang": -1.0, "lift": 1.0, "risk": 1.45, "air": true},
+	"REVERSE SWEEP": {"p": 0.75, "h": [0.1, 1.0], "x": [-0.2, 0.9], "ang": 1.3, "lift": 0.45, "risk": 1.5, "air": false},
+	"SCOOP": {"p": 0.8, "h": [0.0, 0.6], "x": [-0.7, 0.4], "ang": -1.7, "lift": 1.0, "risk": 1.5, "air": true},
+	"HELICOPTER": {"p": 1.05, "h": [0.0, 0.9], "x": [-0.3, 0.5], "ang": -0.35, "lift": 1.1, "risk": 1.6, "air": true},
+	"LATE CUT": {"p": 0.7, "h": [0.1, 1.3], "x": [0.4, 1.9], "ang": 1.9, "lift": 0.4, "risk": 1.3, "air": false},
+	"FINE GLANCE": {"p": 0.65, "h": [0.1, 1.2], "x": [-1.0, 0.2], "ang": -1.9, "lift": 0.35, "risk": 1.0, "air": false},
+	"LOFTED FLICK": {"p": 0.9, "h": [0.1, 1.3], "x": [-1.0, 0.3], "ang": -1.9, "lift": 1.0, "risk": 1.45, "air": true},
+	"RAMP": {"p": 0.85, "h": [0.0, 0.9], "x": [-0.6, 0.6], "ang": 3.0, "lift": 1.1, "risk": 1.7, "air": true},
+	"DAB": {"p": 0.4, "h": [0.0, 1.0], "x": [-0.6, 1.0], "ang": 3.0, "lift": 0.3, "risk": 1.0, "air": false},
 	"UPPER CUT": {"p": 0.95, "h": [0.9, 2.1], "x": [0.5, 1.9], "ang": 1.15, "lift": 1.1, "risk": 1.6, "air": true},
 }
 
@@ -286,7 +304,7 @@ func resolve_shot(ctx: Dictionary) -> Dictionary:
 	var err: float = ctx.err
 	var h: float = ctx.ball_pos.y
 	var bx: float = ctx.ball_pos.x
-	var name = choose_shot(ctx.aim, ctx.loft, ctx.tapped, d, h)
+	var name = choose_shot(ctx.aim, ctx.loft, ctx.tapped, d, h, ctx.get("power", 1.0))
 	var spec = SHOTS[name]
 	# timing: smooth bell, scaled by the level window; perfect inside ~0.08 s
 	var sigma = 0.11 * ctx.window
@@ -342,7 +360,7 @@ func resolve_shot(ctx: Dictionary) -> Dictionary:
 	if ctx.tapped and ctx.aim == 0.0:
 		ang = spec.ang * 0.35
 	var off = clamp(1.9 * err, -0.65, 0.65) * (1.0 - 0.3 * qt)
-	ang = clamp(ang + off, -1.45, 1.45)
+	ang = wrapf(ang + off, -PI, PI) if abs(ang) > 1.45 else clamp(ang + off, -1.45, 1.45)
 	var pace_bonus = 0.12 * clamp(ctx.ball_vel.z, 0.0, 14.0)
 	var speed = spec.p * (5.0 + 17.0 * Q * Q + pace_bonus) + 2.0
 	if name == "DEFENCE":
