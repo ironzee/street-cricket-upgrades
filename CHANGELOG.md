@@ -2,6 +2,7 @@
 
 ## batch-15 (in progress)
 
+- Full 360-degree shot direction and v1 shot variety: 17 batter poses (straight/cover/on drive, hook, glance, sweep, reverse sweep, scoop, helicopter, upper cut...), shots picked by name, plus behind-the-wicket shots (late cut, fine glance, ramp, dab), bat swish trail. Stick/swipe angle no longer clamped to the front 4 buckets.
 - bowling view: the opponent score ticker no longer floats mid-screen, it shows in the top scoreboard (MON 2/0, over count, target/need); the batting-lineup strip refreshes while bowling
 - replay: automatic broadcast-style slow-mo replay (side angle, then high or stumps cam) after a six, four or wicket in match mode; tap to skip; not in fast sim or auto-play (ported from the live rooftopxi replay.gd; --replay-test to force it headless)
 - batter walk-off: an out batter trudges off the field and the next batter walks in to the crease (match mode; fast sim unchanged); --wicket-test debug flag
