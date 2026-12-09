@@ -137,6 +137,9 @@ var cam_base := Vector3(-2.15, 4.64, 16.6)
 const BAT_FOV = 64.0
 const BAT_LOOK = Vector3(0.4, 3.0, -4.0)
 var batter: Node3D
+var bat_mesh: MeshInstance3D = null
+var turntable_spot: SpotLight3D = null
+var on_title := false
 var bat_pivot: Node3D
 var bowler: Node3D
 var arm_pivot: Node3D
@@ -601,6 +604,15 @@ func build_world():
 	bat_pivot.position = Vector3(0.30, 0.95, -0.15)
 	batter.add_child(bat_pivot)
 	var bat = add_box(bat_pivot, Vector3(0.10, 1.0, 0.30), Vector3(0.15, -0.45, -0.10), COL.wood)
+	bat_mesh = bat
+	turntable_spot = SpotLight3D.new()  # #99
+	turntable_spot.position = batter_home + Vector3(1.8, 4.2, 3.0)
+	turntable_spot.light_energy = 4.0
+	turntable_spot.spot_angle = 28.0
+	turntable_spot.light_color = Color(1.0, 0.9, 0.7)
+	turntable_spot.visible = false
+	add_child(turntable_spot)
+	turntable_spot.look_at(batter_home + Vector3(0, 1.0, 0))
 	bat.rotation_degrees.x = 20
 	bat_pivot.rotation_degrees = Vector3(0, -55, 30)
 	nonstriker = build_kid(COL.teal, true)
@@ -2827,6 +2839,19 @@ func _spawn_vent_smoke():
 
 func _process(delta):
 	_debug_update()
+	# #99: title-screen turntable - the batter slowly rotates under a spotlight
+	var _tt = ui != null and ui.screens.has("title") and ui.screens["title"].visible
+	if _tt:
+		if turntable_spot:
+			turntable_spot.visible = true
+		if batter:
+			batter.rotation.y += delta * 0.7
+	elif on_title:
+		if turntable_spot:
+			turntable_spot.visible = false
+		if batter:
+			batter.rotation.y = PI
+	on_title = _tt
 	_traffic_update(delta)
 	# step-out (#54): press LOFT against a spinner and the batter advances
 	if state == FLIGHT and loft and not stepped_out and dd.get("name", "") == "SPIN" and batter:
@@ -4030,6 +4055,26 @@ func set_team_kits(bat: String, field: String):
 	for k in [bowler, keeper] + fielders:
 		if k:
 			_apply_kit(k, KITS.get(field, KITS["kites"]))
+	apply_gear()
+
+func apply_gear():
+	# #170: equip unlocked bats and kits over the team defaults
+	if not meta:
+		return
+	var bcols = {"bat_gold": Color(1.0, 0.8, 0.25), "bat_neon": Color(0.3, 1.0, 0.9)}
+	if bat_mesh:
+		var bid = meta.gear_bat
+		bat_mesh.material_override = mat(bcols.get(bid, COL.wood), bid == "bat_neon", false)
+	var kcols = {"kit_ghost": Color(0.92, 0.94, 0.97), "kit_midnight": Color(0.15, 0.1, 0.35)}
+	if kcols.has(meta.gear_kit):
+		for k in [batter, nonstriker]:
+			if k and k.has_meta("mat") and k.has_meta("pal"):
+				var pal = k.get_meta("pal")
+				pal[2] = kcols[meta.gear_kit]
+				k.set_meta("pal", pal)
+				k.get_meta("mat").set_shader_parameter("pal", pal)
+			elif k and k.has_meta("torso"):
+				k.get_meta("torso").material_override = mat(kcols[meta.gear_kit])
 
 func _apply_kit(k: Node3D, kit: Dictionary):
 	if k.has_meta("torso"):

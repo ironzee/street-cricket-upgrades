@@ -82,6 +82,9 @@ func load_all():
 		for k in stats.keys():
 			stats[k] = cfg.get_value("stats", k, stats[k])
 		unlocked = cfg.get_value("ach", "unlocked", [])
+		gear_unlocked = cfg.get_value("gear", "unlocked", [])
+		gear_bat = cfg.get_value("gear", "bat", "")
+		gear_kit = cfg.get_value("gear", "kit", "")
 		print("[meta] loaded stats %s unlocked=%d" % [str(stats), unlocked.size()])
 		m.ex.set_difficulty(cfg.get_value("settings", "level", "NORMAL")) if m.ex else null
 		tod_mode = cfg.get_value("settings", "tod", "auto")
@@ -99,6 +102,9 @@ func save_all():
 	for k in stats.keys():
 		cfg.set_value("stats", k, stats[k])
 	cfg.set_value("ach", "unlocked", unlocked)
+	cfg.set_value("gear", "unlocked", gear_unlocked)
+	cfg.set_value("gear", "bat", gear_bat)
+	cfg.set_value("gear", "kit", gear_kit)
 	cfg.save(PATH)
 
 # ---------- audio ----------
@@ -126,6 +132,43 @@ var weather_mode := "auto"  # auto (team-based), clear, rain
 var session_tod := "sunset"
 var tod_btn: Button = null
 var wx_btn: Button = null
+var bat_btn: Button = null
+var kit_btn: Button = null
+# #170: unlockable bats and kits earned through career stats
+var GEAR = [
+	{"id": "bat_gold", "name": "GOLD BAT", "kind": "bat", "rule": "sixes", "need": 25},
+	{"id": "bat_neon", "name": "NEON BAT", "kind": "bat", "rule": "sixes", "need": 75},
+	{"id": "kit_ghost", "name": "GHOST WHITES", "kind": "kit", "rule": "wins", "need": 10},
+	{"id": "kit_midnight", "name": "MIDNIGHT SILKS", "kind": "kit", "rule": "matches", "need": 25},
+]
+var gear_unlocked: Array = []
+var gear_bat := ""
+var gear_kit := ""
+
+func gear_name(id: String, fallback: String) -> String:
+	for g in GEAR:
+		if g.id == id:
+			return g.name
+	return fallback
+
+func check_gear():
+	for g in GEAR:
+		if not gear_unlocked.has(g.id) and stats.get(g.rule, 0) >= g.need:
+			gear_unlocked.append(g.id)
+			show_toast("UNLOCKED: " + g.name + " - settings to equip")
+
+func cycle_gear(kind: String):
+	var owned = [""]
+	for g in GEAR:
+		if g.kind == kind and gear_unlocked.has(g.id):
+			owned.append(g.id)
+	if kind == "bat":
+		gear_bat = owned[(owned.find(gear_bat) + 1) % owned.size()]
+	else:
+		gear_kit = owned[(owned.find(gear_kit) + 1) % owned.size()]
+	m.apply_gear()
+	save_all()
+	refresh_panel()
 
 # ---------- settings UI ----------
 func _style(b: Button, col: Color):
@@ -204,11 +247,13 @@ func _build_panel():
 	row += 52
 	tod_btn = _btn(box, "", 16, Vector2(40, row), Vector2(170, 40), func(): _cycle_tod(), Color(0.16, 0.28, 0.52))
 	wx_btn = _btn(box, "", 16, Vector2(230, row), Vector2(170, 40), func(): _cycle_wx(), Color(0.20, 0.42, 0.50))
-	lbl_stats = _lab("", 15, Color(0.06, 0.27, 0.29), box)
-	lbl_stats.position = Vector2(20, row + 50)
-	lbl_stats.size = Vector2(400, 76)
+	bat_btn = _btn(box, "", 15, Vector2(40, row + 106), Vector2(170, 36), func(): cycle_gear("bat"), Color(0.55, 0.38, 0.10))
+	kit_btn = _btn(box, "", 15, Vector2(230, row + 106), Vector2(170, 36), func(): cycle_gear("kit"), Color(0.30, 0.30, 0.34))
+	lbl_stats = _lab("", 13, Color(0.06, 0.27, 0.29), box)
+	lbl_stats.position = Vector2(20, row + 48)
+	lbl_stats.size = Vector2(400, 54)
 	lbl_stats.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_btn(box, "CLOSE", 20, Vector2(150, 346), Vector2(140, 40), toggle_panel, Color(0.95, 0.48, 0.09))
+	_btn(box, "CLOSE", 20, Vector2(150, 360), Vector2(140, 36), toggle_panel, Color(0.95, 0.48, 0.09))
 
 func toggle_panel():
 	m.sfx("tap", -12.0)
@@ -296,6 +341,10 @@ func refresh_panel():
 		tod_btn.text = "TIME: " + tod_mode.to_upper()
 	if wx_btn:
 		wx_btn.text = "WEATHER: " + weather_mode.to_upper()
+	if bat_btn:
+		bat_btn.text = "BAT: " + gear_name(gear_bat, "CLASSIC")
+	if kit_btn:
+		kit_btn.text = "KIT: " + gear_name(gear_kit, "TEAM")
 	lbl_stats.text = "MATCHES %d   WINS %d   WIN STREAK %d (BEST %d)\nBEST SCORE %d   CAREER RUNS %d\nSIXES %d   FOURS %d\nACHIEVEMENTS %d / %d" % [stats.matches, stats.wins, stats.streak, stats.best_streak, stats.best_score, stats.total_runs, stats.sixes, stats.fours, unlocked.size(), ACH.size()]
 
 # ---------- toasts ----------
@@ -392,5 +441,6 @@ func on_match_end(win: bool, tie: bool, super_win := false):
 		stats.best_score = m.runs
 	if stats.total_runs >= 100:
 		unlock("career_100")
+	check_gear()
 	save_all()
 	print("[meta] saved stats %s" % str(stats))
