@@ -207,3 +207,10 @@ integration-30 at the fork point).
 - #198 reject engine swaps: SKIP (as instructed) - Unreal skills and The Forge stay off (LICENSES.md)
 - #199 revisit Terrain3D/Voxel only for a large open ground: SKIP - rooftop-only game, the condition never triggers (LICENSES.md)
 - #200 revisit ozz/FastNoise2 only after a measured bottleneck: SKIP - no measured bottleneck (LICENSES.md)
+
+## batch-27 (PR #27)
+- #122 scoreboard: chase pill now shows the required rate per over, not just runs and balls
+- #172 rooftop props: completed - clotheslines, water tank and kites already in; added the satellite dish on the parapet corner
+- #123 analog stick plus round bat button as drawn in the mockup: VERIFIED - stick bottom-left, big round bat button bottom-right
+- #176 photo-real AI imagery for menu art: VERIFIED - lobby and setup screens use the generated menu_bg art
+- #121 HUD rebuilt to the mockups with team kit colors: VERIFIED - the whole mockup skin renders the HUD, team pill recolors per kit
