@@ -9,7 +9,7 @@ const PATH = "user://rooftopxi.cfg"
 var cfg := ConfigFile.new()
 var sfx_vol = 1.0
 var music_vol = 0.5
-var stats = {"matches": 0, "wins": 0, "streak": 0, "best_streak": 0, "best_score": 0, "total_runs": 0, "sixes": 0, "fours": 0, "super_wins": 0}
+var stats = {"matches": 0, "wins": 0, "streak": 0, "best_streak": 0, "best_score": 0, "total_runs": 0, "balls": 0, "sixes": 0, "fours": 0, "super_wins": 0}
 var unlocked: Array = []
 
 var layer: CanvasLayer
@@ -367,6 +367,7 @@ func on_practice():
 func on_match_end(win: bool, tie: bool, super_win := false):
 	stats.matches += 1
 	stats.total_runs += m.runs
+	stats.balls += m.ex.c_balls if m.ex else 0
 	stats.sixes += m.st_sixes
 	stats.fours += m.st_fours
 	if win:

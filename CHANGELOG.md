@@ -153,3 +153,10 @@ integration-30 at the fork point).
 - #128 pause menu quality choice: VERIFIED - pause panel quality button cycles LOW/MED/HIGH via apply_quality
 - #112 stump hit and bail clatter: VERIFIED - stumps impact sound with break_stumps visual on bowled
 - #108 music as short OGG loops at 64 kbps or lower: VERIFIED - ambient loop is an 8s OGG at ~40 kbps; sfx are sub-second one-shots
+
+## batch-20 (PR #20)
+- #76 volumetric-style light shafts: cheap additive cards under the wall lamps, night only
+- #20 match stats saved on device: VERIFIED + completed - stats persist via ConfigFile (matches, wins, streaks, best, runs); added balls-faced tracking and a career strike-rate line on the result screen
+- #10 super over tiebreaker: VERIFIED - finish_super_over plays a deciding over with its own result screen
+- #69 neon glow pulses at night: VERIFIED - _flicker pulses facade emission and flickers neon, gated off day/golden
+- #136 large touch targets: VERIFIED - 84px stick, oversized round bat button and padded pill buttons (checked against the mockup HUD)

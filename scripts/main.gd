@@ -2505,6 +2505,9 @@ func finish_match():
 	if not win or potm_impact < 15:
 		potm = "THE OPPOSITION" if not win else "AARAV (YOU)"
 	result_stats.text += "\nPLAYER OF THE MATCH: " + potm
+	# career line from saved stats (#20)
+	var cb = max(1, meta.stats.get("balls", 0))
+	result_stats.text += "\nCAREER: %d MATCHES   BEST %d   STRIKE RATE %d" % [meta.stats.matches, meta.stats.best_score, int(100.0 * meta.stats.total_runs / cb)]
 	result_panel.visible = true
 	_pop_result(win)
 	ex.show_summary()
@@ -3628,6 +3631,23 @@ func build_night_props():
 		var halo = add_sphere(self, 0.34, lp + Vector3(0, -0.12, 0), Color(1.0, 0.82, 0.45), true)
 		halo.material_override = mat(Color(1.0, 0.82, 0.45), true, true, 0.22)
 		night_nodes.append(halo)
+		# #76: cheap volumetric-style shaft card under the lamp
+		var shaft = MeshInstance3D.new()
+		var sq = QuadMesh.new()
+		sq.size = Vector2(1.7, 2.4)
+		shaft.mesh = sq
+		var shmat = StandardMaterial3D.new()
+		shmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		shmat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		shmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		shmat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		shmat.albedo_color = Color(1.0, 0.86, 0.5, 0.09)
+		shaft.material_override = shmat
+		shaft.position = lp + Vector3(0, -1.2, 0)
+		add_child(shaft)
+		shaft.look_at(Vector3(0, 0.6, 0), Vector3.UP)
+		shaft.rotate_object_local(Vector3(1, 0, 0), 0.18)
+		night_nodes.append(shaft)
 	var glow = Color(1.0, 0.85, 0.5)
 	var lantern_cols = [Color(1.0, 0.85, 0.45), Color(1.0, 0.6, 0.35), Color(1.0, 0.92, 0.7)]
 	for i in range(34):
