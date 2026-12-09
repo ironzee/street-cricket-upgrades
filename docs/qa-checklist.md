@@ -14,7 +14,7 @@ not ship.
 
 - [ ] out/index.pck under 3 MB.
 - [ ] out/ total under 45 MB.
-- [ ] Numbers recorded in the PR description.
+- [ ] tools/size_check.sh passes. Numbers recorded in the PR description.
 
 ## 3. Look and feel
 
@@ -27,6 +27,10 @@ not ship.
 - [ ] gl_compatibility renderer still used (no mobile-breaking features).
 - [ ] No new blocking loads at startup; game still reaches the title screen offline
       after first load (service worker intact).
+
+## 4b. Playtest
+
+- [ ] docs/playtest-checklist.md screens pass (phone-sized landscape when UI or feel changed).
 
 ## 5. Paperwork
 

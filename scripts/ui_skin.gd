@@ -1,6 +1,6 @@
 extends Control
 
-const BUILD_TAG := "batch-04"
+const BUILD_TAG := "batch-05"
 const TITLE_TIPS := [
 	"swipe early to drive straight",
 	"loft it over the parapet for six",
@@ -650,6 +650,10 @@ var cur_screen = ""
 var preview = ""
 var use_art = false
 var pp_chip: Pill = null
+var comm_lbl: Label = null
+var comm_tw: Tween = null
+var wheel = null
+var _wheel_was := false
 var art_btn: Btn
 var wk_pill: Pill
 var pill_back: Pill
@@ -725,6 +729,22 @@ func mk_brush(parent: Node, text: String, pos: Vector2, sz: Vector2, fsize: int,
 	b.tcol = tcol
 	mk(parent, b, pos, sz)
 	return b
+
+class WagonWheel extends Control:
+	var shots: Array = []
+	func _draw():
+		var c = size / 2
+		var r = min(size.x, size.y) * 0.46
+		draw_arc(c, r, 0, TAU, 48, Color(0.95, 0.89, 0.78, 0.85), 2.0)
+		draw_arc(c, r * 0.5, 0, TAU, 32, Color(0.95, 0.89, 0.78, 0.35), 1.0)
+		draw_circle(c, 3.0, Color(0.95, 0.89, 0.78))
+		for sh in shots:
+			var dir = Vector2(sin(sh.a), -cos(sh.a))
+			var col = Color(0.95, 0.89, 0.78, 0.9)
+			if sh.w: col = Color(0.85, 0.25, 0.22)
+			elif sh.r >= 6: col = Color(0.98, 0.78, 0.30)
+			elif sh.r >= 4: col = Color(0.20, 0.80, 0.78)
+			draw_line(c, c + dir * r * sh.d, col, 3.0, true)
 
 func mk_btn(parent: Node, text: String, kind: String, icon: String, pos: Vector2, sz: Vector2, fsize := 24) -> Btn:
 	var b = Btn.new()
@@ -896,6 +916,19 @@ func _apply_preview():
 			pass
 		"mon", "kite", "six":
 			set_team(preview)
+		"result":
+			# dev preview with sample shots so the wagon wheel (#131) can be eyeballed
+			goto("")
+			m.result_title.text = "VICTORY!"
+			m.ex.shots = [
+				{"a": 0.0, "d": 1.0, "r": 6, "w": false},
+				{"a": 0.6, "d": 0.7, "r": 4, "w": false},
+				{"a": -0.9, "d": 0.5, "r": 2, "w": false},
+				{"a": 2.2, "d": 1.0, "r": 6, "w": false},
+				{"a": -2.6, "d": 0.4, "r": 1, "w": false},
+				{"a": 0.2, "d": 0.6, "r": 0, "w": true},
+			]
+			m.result_panel.visible = true
 		"bowl":
 			show_bowl_hud(true)
 		"six", "four", "perfect", "runs", "out":
@@ -977,6 +1010,11 @@ func build_hud():
 	timing = TimingBar.new()
 	mk(hud_c, timing, Vector2(214, 436), Vector2(426, 34))
 	timing.name = "timing"
+	comm_lbl = lab(hud_c, "", 15, Color(1, 1, 1, 0.92), false, 3)
+	comm_lbl.position = Vector2(214, 406)
+	comm_lbl.size = Vector2(426, 22)
+	comm_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	comm_lbl.modulate.a = 0.0
 	# stick (bottom-left), bat button (bottom-right)
 	stick = Stick.new()
 	stick.main_node = m
@@ -1168,6 +1206,18 @@ func exit_practice():
 	m.state = m.FLOWMENU
 	m.flow.mode = "match"
 	goto("lobby")
+
+# commentary line (#115): one faded line under the score area, per ball
+func set_comm(t: String):
+	if comm_lbl == null or t == "":
+		return
+	comm_lbl.text = t
+	comm_lbl.modulate.a = 1.0
+	if comm_tw and comm_tw.is_valid():
+		comm_tw.kill()
+	comm_tw = create_tween()
+	comm_tw.tween_interval(2.6)
+	comm_tw.tween_property(comm_lbl, "modulate:a", 0.0, 0.4)
 
 func show_banner(text: String, _c: Color):
 	var fill = PURPLE
@@ -1554,6 +1604,10 @@ func build_result_pause():
 	rg.icon = "gear"
 	rg.pressed.connect(func(): m.meta.toggle_panel())
 	mk(st, rg, Vector2(560, 84), Vector2(36, 36))
+	var wl = lab(st, "SHOT MAP", 14, Color(0.95, 0.89, 0.78, 0.9), false, 3)
+	wl.position = Vector2(66, 92)
+	wheel = WagonWheel.new()
+	mk(st, wheel, Vector2(18, 112), Vector2(190, 190))
 	m.result_panel = rs
 	result_brush = rb
 	# pause
@@ -1654,6 +1708,13 @@ func _process(delta):
 	timing.marker = clamp((m.tb_marker.offset_left + 2.0) / 128.0, -1.0, 1.0)
 	timing.marker_a = clamp(m.tb_marker.modulate.a, 0.35, 1.0)
 	timing.queue_redraw()
+	# wagon wheel refresh (#131): redraw once when the result screen opens
+	if m.result_panel != null:
+		var vis = m.result_panel.visible
+		if vis and not _wheel_was and wheel != null:
+			wheel.shots = m.ex.shots
+			wheel.queue_redraw()
+		_wheel_was = vis
 	# result screen text mirror
 	if result_brush != null and m.result_title != null:
 		result_brush.text = m.result_title.text
