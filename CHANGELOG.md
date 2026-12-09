@@ -2,6 +2,7 @@
 
 ## batch-15 (in progress)
 
+- batch-48: face details - bigger eyes and pupils, thicker brows clear of the cap brim, visible open smile with teeth (were embedded in the cheek geometry); new --face-test dev camera flag
 - batch-47: CHOOSE YOUR TEAM picker on the title screen (four team chips with a check on the current one, replaces tap-to-cycle), result screen stats font/box fit so the career line stays inside the panel
 - ui: more hair volume (back and crown) and a trim stripe down the trouser legs (C86, C87)
 - fix: skyline buildings no longer cast sun shadows and shadow range cut to 50 (wedge/stripe artifacts on facades with the low sun, Z phone report)

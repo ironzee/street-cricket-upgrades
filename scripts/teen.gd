@@ -104,12 +104,12 @@ static func build_mesh(kind: String) -> ArrayMesh:
 	sphere(g, V(0, 1.72, 0.095), V(0.075, 0.07, 0.04), 0, "head")  # soft cheeks and chin
 	sphere(g, V(0, 1.735, 0.122), V(0.018, 0.02, 0.02), 0, "head")  # nose
 	for sx in [-1.0, 1.0]:
-		sphere(g, V(0.042 * sx, 1.765, 0.100), V(0.024, 0.028, 0.014), 9, "head")  # eye whites
-		sphere(g, V(0.044 * sx, 1.763, 0.112), V(0.013, 0.017, 0.008), 6, "head")  # pupils
-		tube(g, V(0.022 * sx, 1.803, 0.105), V(0.066 * sx, 1.813, 0.096), V(0.011, 0, 0.007), 1, "head", false)  # brows
+		sphere(g, V(0.046 * sx, 1.765, 0.098), V(0.030, 0.036, 0.016), 9, "head")  # eye whites, bigger like the mockup
+		sphere(g, V(0.048 * sx, 1.762, 0.112), V(0.016, 0.022, 0.010), 6, "head")  # pupils
+		tube(g, V(0.020 * sx, 1.798, 0.114), V(0.070 * sx, 1.810, 0.106), V(0.015, 0, 0.009), 1, "head", false)  # brows, thicker, clear of the cap brim
 		sphere(g, V(0.106 * sx, 1.745, 0.0), V(0.02, 0.03, 0.022), 0, "head")  # ears
-	sphere(g, V(0, 1.69, 0.108), V(0.04, 0.011, 0.012), 6, "head")  # smile
-	sphere(g, V(0, 1.687, 0.112), V(0.026, 0.006, 0.006), 9, "head")  # teeth
+	sphere(g, V(0, 1.69, 0.131), V(0.042, 0.011, 0.012), 6, "head")  # smile, proud of the cheeks
+	sphere(g, V(0, 1.6935, 0.142), V(0.024, 0.005, 0.005), 9, "head")  # teeth at the top of the open smile
 	# hair / cap
 	match kind:
 		"cap":

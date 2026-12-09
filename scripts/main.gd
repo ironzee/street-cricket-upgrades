@@ -283,6 +283,8 @@ var quit_at_result = false
 var shot_dir = ""
 var banner_test = false
 var pose_test = ""
+var face_test = false
+var face_done = false
 var swap_test = false
 var swap_done = false
 var shot_times := []
@@ -414,6 +416,7 @@ func _ready():
 		elif a.begins_with("--field-team="): field_team = a.get_slice("=", 1)
 		elif a == "--swap-test": swap_test = true
 		elif a.begins_with("--pose="): pose_test = a.get_slice("=", 1)
+		elif a == "--face-test": face_test = true
 		elif a.begins_with("--shots="): shot_dir = a.get_slice("=", 1)
 		elif a.begins_with("--shot-times="):
 			for t in a.get_slice("=", 1).split(","):
@@ -3143,6 +3146,16 @@ func _process(delta):
 	_flicker(delta)
 	if pose_test != "" and state == TITLE and elapsed > 0.4:
 		start_match()
+	if face_test and state == TITLE and elapsed > 0.4:
+		start_match()
+	if face_test and not face_done and state != TITLE and elapsed > 1.5:
+		face_done = true  # test flag: park the camera in front of the striker's face
+		if ui: ui.goto("")
+		var head = batter.global_position + Vector3(0, 2.2, 0)
+		var fwd = batter.global_transform.basis.z.normalized()
+		cam.global_position = head + fwd * 1.1 + Vector3(0.1, -0.06, 0)
+		cam.look_at(head + Vector3(0, -0.04, 0), Vector3.UP)
+		freeze_t = 99.0
 	if swap_test and not swap_done and state != TITLE and elapsed > (0.6 if pose_test != "" else 2.0):
 		swap_done = true  # test flag: force one strike swap, as after an odd run
 		swap_strike()
