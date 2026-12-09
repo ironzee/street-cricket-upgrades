@@ -267,6 +267,8 @@ var loft = false
 
 var anim_t = 0.0
 var runup_t = 0.0
+var bstyle: Dictionary = {"run": "run", "bowl": "bowl_fast", "dur": 1.15, "z0": -13.5, "rs": 1.0}
+var pending_dd: Dictionary = {}
 var arm_t = 0.0
 var between_t = 0.0
 var chase_t = 0.0
@@ -308,6 +310,8 @@ var bat_trail_t := 0.0
 var charge := 0.0
 var charge_start := -1
 var swipe_test = ""
+var bowler_test = ""   # --bowler-test=clip[,yaw]: park the bowler near the camera playing a clip
+var bowler_test_done = false
 var aim_test = ""   # --aim-test=ANGLE_RAD[,loft]: force a swipe angle at contact (360 check)
 var swipe_test_done = false
 var nonstriker: Node3D
@@ -417,6 +421,7 @@ func _ready():
 		elif a.begins_with("--shot-contact="): shot_contact_dir = a.get_slice("=", 1)
 		elif a.begins_with("--run-shots="): run_shot_dir = a.get_slice("=", 1)
 		elif a.begins_with("--swipe-test="): swipe_test = a.get_slice("=", 1)
+		elif a.begins_with("--bowler-test="): bowler_test = a.get_slice("=", 1)
 		elif a.begins_with("--aim-test="): aim_test = a.get_slice("=", 1)
 		elif a.begins_with("--aim="): force_aim = a.get_slice("=", 1).to_int()
 		elif a.begins_with("--loft="): force_loft = a.get_slice("=", 1).to_int()
@@ -2138,6 +2143,16 @@ func next_ball():
 		ex.react("extra")
 	state = BOWL_RUNUP
 	runup_t = 0.0
+	# the delivery is chosen now so the bowler's run-up and action match it
+	if flow.mode == "practice":
+		pending_dd = ph.make_delivery("fast", "good", "off")
+	else:
+		pending_dd = ph.roll_delivery(balls / 6, max(1, TOTAL_BALLS / 6), ex.diff_i)
+	bstyle = Chars.Teen.bowl_style(String(pending_dd.get("type", "fast")))
+	if String(pending_dd.get("length", "")) == "bouncer" and bstyle.bowl == "bowl_fast":
+		bstyle.bowl = "bowl_bounce"
+	bowler.position = Vector3(0, 0, bstyle.z0)
+	Chars.play(bowler, bstyle.run, bstyle.rs)
 
 func innings_end():
 	flow.hide_hud()
@@ -2211,7 +2226,8 @@ func deliver():
 	if flow.mode == "practice":
 		dd = ph.make_delivery("fast", "good", "off")
 	else:
-		dd = ph.roll_delivery(balls / 6, max(1, TOTAL_BALLS / 6), ex.diff_i)
+		dd = pending_dd if not pending_dd.is_empty() else ph.roll_delivery(balls / 6, max(1, TOTAL_BALLS / 6), ex.diff_i)
+		pending_dd = {}
 		# keeper stands up to spin, back to pace (#29)
 		var spin_type = ["offspin", "legspin", "googly"].has(dd.type)
 		keeper.position = Vector3(0.15, 0, Z_STUMPS + 0.7 if spin_type else Z_KEEPER - 1.4)
@@ -3045,6 +3061,13 @@ func _process(delta):
 	if pose_test != "" and elapsed > 1.0 and swing_age >= 1.0 and elapsed < 1.2:
 		shot_kind = pose_test
 		swing_age = 0.0
+	if bowler_test != "" and elapsed > 1.0 and not bowler_test_done:
+		bowler_test_done = true
+		var bt = bowler_test.split(",")
+		bowler.position = Vector3(0, 0, 1.5)
+		bowler.rotation_degrees.y = float(bt[1]) if bt.size() > 1 else 0.0
+		Chars.play(bowler, bt[0], 0.45)
+		freeze_t = 99.0
 	if swipe_test != "" and state == FLIGHT and ball_live and ball_pos.z > 3.6 and not resolved and swing_age > 0.45 and not swipe_test_done:
 		swipe_test_done = true
 		var sv = swipe_test.split(",")
@@ -3146,17 +3169,23 @@ func _process(delta):
 	match state:
 		BOWL_RUNUP:
 			runup_t += d
-			var st = clamp(runup_t / 1.15, 0.0, 1.0)
-			bowler.position.z = lerp(-13.5, -8.8, st)
-			bowler.position.y = abs(sin(runup_t * 14.0)) * 0.12
-			if runup_t >= 1.15:
+			var st = clamp(runup_t / bstyle.dur, 0.0, 1.0)
+			# ease in then hold pace into the crease
+			bowler.position.z = lerp(float(bstyle.z0), -8.8, st * (2.0 - st) * 0.5 + st * 0.5)
+			if runup_t >= bstyle.dur:
 				state = BOWL_ARM
 				arm_t = 0.0
+				Chars.play(bowler, bstyle.bowl, 1.0)
 		BOWL_ARM:
 			arm_t += d
-			arm_pivot.rotation_degrees.x = lerp(0.0, 260.0, clamp(arm_t / 0.45, 0.0, 1.0))
+			if arm_pivot.visible:
+				arm_pivot.rotation_degrees.x = lerp(0.0, 260.0, clamp(arm_t / 0.45, 0.0, 1.0))
 			if arm_t >= 0.32 and not ball_live:
 				deliver()
+				# follow-through: carry on a couple of strides, off the line of the ball
+				var twf = create_tween()
+				twf.tween_property(bowler, "position:x", -1.5, 0.6).set_trans(Tween.TRANS_SINE)
+				twf.parallel().tween_property(bowler, "position:z", -7.4, 0.6).set_trans(Tween.TRANS_SINE)
 			if arm_t >= 0.9 and state == BOWL_ARM:
 				state = FLIGHT
 		FLIGHT:

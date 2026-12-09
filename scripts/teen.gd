@@ -209,6 +209,22 @@ static func _pose_dict(d: Dictionary) -> Dictionary:
 		o[b] = d.get(b, Vector3.ZERO)
 	return o
 
+# bowler style by delivery type: which run-up loop, which delivery clip, run-up length (s) and start z
+static func bowl_style(t: String) -> Dictionary:
+	match t:
+		"offspin", "legspin", "googly", "doosra", "carrom":
+			return {"run": "runup_spin", "bowl": "bowl_spin", "dur": 0.8, "z0": -11.6, "rs": 1.0}
+		"slower", "knuckle":
+			return {"run": "runup_fast", "bowl": "bowl_slow", "dur": 1.0, "z0": -13.0, "rs": 0.85}
+		"bouncer":
+			return {"run": "runup_fast", "bowl": "bowl_bounce", "dur": 1.2, "z0": -13.8, "rs": 1.0}
+		"yorker":
+			return {"run": "runup_fast", "bowl": "bowl_yorker", "dur": 1.2, "z0": -13.8, "rs": 1.05}
+		"fast":
+			return {"run": "runup_fast", "bowl": "bowl_fast", "dur": 1.2, "z0": -13.8, "rs": 1.0}
+		_:
+			return {"run": "runup_fast", "bowl": "bowl_fast", "dur": 1.1, "z0": -13.3, "rs": 0.95}
+
 static func _clip(keys: Array, length: float, loop: bool) -> Animation:
 	# keys: [[t, {bone: euler, "y": hips_y_delta}], ...]
 	var a = Animation.new()
@@ -323,6 +339,76 @@ static func build_anims() -> AnimationLibrary:
 		var jump2 = absf(sin(i / 4.0 * PI * 2.0)) * 0.14
 		sp.append([i * 0.2, {"spine": V(-0.22), "head": V(-0.35), "shR": V(-3.1, 0, -0.15), "shL": V(-3.1, 0, 0.15), "elR": V(-0.1), "elL": V(-0.1), "hipL": V(-0.05), "hipR": V(-0.05), "knL": V(0.2), "knR": V(0.2), "y": -0.04 + jump2}])
 	lib.add_animation("six_pose", _clip(sp, 0.8, true))
+
+	# ---- bowler clips (bowler-anim): run-ups and delivery strides per bowling style. Release is at 0.32s in every bowl_* clip. ----
+	var rf = []
+	for i in range(9):
+		var p3 = i / 8.0 * TAU
+		var c3 = cos(p3)
+		var s3 = sin(p3)
+		rf.append([i * 0.0625, {"hipL": V(-1.15 * s3), "hipR": V(1.15 * s3), "knL": V(0.3 + 1.3 * maxf(0.0, c3)), "knR": V(0.3 + 1.3 * maxf(0.0, -c3)), "shL": V(0.9 * s3, 0, 0.1), "shR": V(-0.5 - 0.15 * s3, 0, -0.1), "elL": V(-1.3), "elR": V(-1.5), "spine": V(0.3, 0.12 * s3), "head": V(-0.2, -0.1 * s3), "y": -0.08 + 0.05 * absf(c3)}])
+	lib.add_animation("runup_fast", _clip(rf, 0.5, true))
+	var rs = []
+	for i in range(9):
+		var p4 = i / 8.0 * TAU
+		var c4 = cos(p4)
+		var s4 = sin(p4)
+		rs.append([i * 0.06, {"hipL": V(-0.55 * s4), "hipR": V(0.55 * s4), "knL": V(0.15 + 0.6 * maxf(0.0, c4)), "knR": V(0.15 + 0.6 * maxf(0.0, -c4)), "shL": V(0.45 * s4, 0, 0.12), "shR": V(-0.35, 0, -0.1), "elL": V(-1.0), "elR": V(-1.3), "spine": V(0.12, 0.08 * s4), "head": V(-0.08), "y": -0.04 + 0.03 * absf(c4)}])
+	lib.add_animation("runup_spin", _clip(rs, 0.48, true))
+	# fast: gather jump, side-on load, over-the-top release at 0.32, heavy follow-through
+	var bf = [
+		[0.0, {"spine": V(0.25), "shR": V(-0.6), "shL": V(-1.0, 0, 0.1), "elL": V(-1.2), "elR": V(-1.4), "hipL": V(-0.9), "hipR": V(0.5), "knL": V(0.9), "knR": V(0.4), "y": 0.02}],
+		[0.1, {"spine": V(0.0, 0.3), "shR": V(-0.9), "shL": V(-1.9, 0, 0.15), "elL": V(-0.2), "elR": V(-0.8), "hipL": V(-1.2), "hipR": V(0.3), "knL": V(1.3), "knR": V(0.6), "y": 0.1}],
+		[0.2, {"spine": V(0.05, 0.6), "head": V(-0.1, -0.5), "shR": V(1.0, 0, -0.2), "shL": V(-2.3, 0, 0.2), "elR": V(-0.1), "elL": V(-0.1), "hipL": V(-0.9), "hipR": V(0.4), "knL": V(0.4), "knR": V(0.5), "y": -0.1}],
+		[0.32, {"spine": V(0.55, -0.1), "head": V(0.1), "shR": V(-3.2, 0, -0.1), "shL": V(0.6, 0, 0.3), "elR": V(-0.05), "elL": V(-0.9), "hipL": V(-0.55), "hipR": V(0.5), "knL": V(0.12), "knR": V(0.5), "y": -0.12}],
+		[0.55, {"spine": V(1.0, -0.2), "head": V(0.2), "shR": V(-4.4, 0, -0.1), "shL": V(0.9, 0, 0.3), "elR": V(-0.3), "elL": V(-0.7), "hipL": V(-0.3), "hipR": V(0.9), "knL": V(0.3), "knR": V(1.0), "y": -0.2}],
+		[0.8, {"spine": V(0.6), "shR": V(-4.9), "shL": V(0.4, 0, 0.2), "elR": V(-0.5), "elL": V(-0.6), "hipL": V(0.4), "hipR": V(-0.5), "knL": V(0.5), "knR": V(0.6), "y": -0.1}],
+		[1.0, {"spine": V(0.3), "shR": V(-6.2), "shL": V(0.1, 0, 0.12), "elR": V(-0.3), "elL": V(-0.3), "hipL": V(-0.2), "hipR": V(-0.1), "knL": V(0.2), "knR": V(0.2), "y": -0.04}],
+	]
+	lib.add_animation("bowl_fast", _clip(bf, 1.0, false))
+	# bouncer: bigger gather, more upright high release, snap forward, glare down the pitch
+	var bb = [
+		[0.0, {"spine": V(0.2), "shR": V(-0.7), "shL": V(-1.1, 0, 0.1), "elL": V(-1.2), "elR": V(-1.4), "hipL": V(-1.0), "hipR": V(0.5), "knL": V(1.0), "knR": V(0.4), "y": 0.04}],
+		[0.1, {"spine": V(-0.05, 0.3), "shR": V(-1.0), "shL": V(-2.2, 0, 0.15), "elL": V(-0.2), "elR": V(-0.8), "hipL": V(-1.3), "hipR": V(0.3), "knL": V(1.4), "knR": V(0.6), "y": 0.14}],
+		[0.2, {"spine": V(-0.1, 0.6), "head": V(-0.15, -0.5), "shR": V(1.2, 0, -0.2), "shL": V(-2.6, 0, 0.2), "elR": V(-0.1), "elL": V(-0.1), "hipL": V(-0.9), "hipR": V(0.4), "knL": V(0.4), "knR": V(0.5), "y": -0.1}],
+		[0.32, {"spine": V(0.25, -0.1), "head": V(-0.1), "shR": V(-3.3, 0, -0.1), "shL": V(0.9, 0, 0.3), "elR": V(-0.05), "hipL": V(-0.6), "hipR": V(0.5), "knL": V(0.1), "knR": V(0.5), "y": -0.1}],
+		[0.55, {"spine": V(1.05, -0.2), "head": V(0.0), "shR": V(-4.5, 0, -0.1), "shL": V(1.0, 0, 0.3), "elR": V(-0.3), "hipL": V(-0.3), "hipR": V(0.9), "knL": V(0.3), "knR": V(1.0), "y": -0.2}],
+		[0.85, {"spine": V(0.5), "shR": V(-5.2), "shL": V(0.3, 0, 0.2), "elR": V(-0.4), "hipL": V(0.3), "hipR": V(-0.4), "knL": V(0.4), "knR": V(0.5), "y": -0.08}],
+		[1.0, {"spine": V(0.25), "shR": V(-6.2), "shL": V(0.1, 0, 0.12), "elR": V(-0.3), "elL": V(-0.3), "hipL": V(-0.2), "hipR": V(-0.1), "knL": V(0.2), "knR": V(0.2), "y": -0.04}],
+	]
+	lib.add_animation("bowl_bounce", _clip(bb, 1.0, false))
+	# spin: short skip and gather, side-on, quick arm with a wrist flick, follow across the body
+	var bs = [
+		[0.0, {"spine": V(0.12), "shR": V(-0.5), "shL": V(-0.6, 0, 0.1), "elL": V(-1.0), "elR": V(-1.2), "hipL": V(-0.6), "hipR": V(0.25), "knL": V(0.6), "knR": V(0.25), "y": 0.0}],
+		[0.15, {"spine": V(0.1, 0.6), "head": V(-0.05, -0.5), "shR": V(0.4, 0, -0.2), "shL": V(-1.7, 0, 0.2), "elR": V(-0.2), "elL": V(-0.2), "hipL": V(-0.7), "hipR": V(0.3), "knL": V(0.6), "knR": V(0.3), "y": -0.08}],
+		[0.32, {"spine": V(0.35, -0.5), "head": V(0.0, 0.3), "shR": V(-3.0, 0, 0.35), "shL": V(0.3, 0, 0.4), "elR": V(-0.15), "hipL": V(-0.55), "hipR": V(0.35), "knL": V(0.2), "knR": V(0.4), "y": -0.1}],
+		[0.5, {"spine": V(0.6, -0.9), "head": V(0.1, 0.6), "shR": V(-3.9, -0.5, 0.3), "shL": V(-0.4, 0, 0.5), "elR": V(-0.3), "hipL": V(-0.4), "hipR": V(0.6), "knL": V(0.3), "knR": V(0.7), "y": -0.14}],
+		[0.75, {"spine": V(0.3, -0.3), "shR": V(-5.0, 0, 0.1), "shL": V(0.1, 0, 0.2), "elR": V(-0.4), "hipL": V(-0.1), "hipR": V(0.1), "knL": V(0.2), "knR": V(0.3), "y": -0.06}],
+		[0.9, {"spine": V(0.15), "shR": V(-6.2), "shL": V(0.1, 0, 0.12), "elR": V(-0.3), "elL": V(-0.3), "hipL": V(-0.1), "hipR": V(-0.05), "knL": V(0.15), "knR": V(0.15), "y": -0.03}],
+	]
+	lib.add_animation("bowl_spin", _clip(bs, 0.9, false))
+	# slower ball: same action but a loose bent arm (knuckle / back-of-hand), rolls out of the hand late
+	var bw = [
+		[0.0, {"spine": V(0.25), "shR": V(-0.6), "shL": V(-1.0, 0, 0.1), "elL": V(-1.2), "elR": V(-1.4), "hipL": V(-0.9), "hipR": V(0.5), "knL": V(0.9), "knR": V(0.4), "y": 0.02}],
+		[0.12, {"spine": V(0.0, 0.3), "shR": V(-0.8), "shL": V(-1.7, 0, 0.15), "elL": V(-0.3), "elR": V(-1.0), "hipL": V(-1.0), "hipR": V(0.3), "knL": V(1.1), "knR": V(0.6), "y": 0.06}],
+		[0.22, {"spine": V(0.1, 0.5), "head": V(-0.1, -0.4), "shR": V(0.9, 0, -0.2), "shL": V(-2.0, 0, 0.2), "elR": V(-0.5), "elL": V(-0.2), "hipL": V(-0.8), "hipR": V(0.4), "knL": V(0.5), "knR": V(0.5), "y": -0.1}],
+		[0.32, {"spine": V(0.4, -0.2), "shR": V(-3.0, 0, 0.1), "shL": V(0.4, 0, 0.3), "elR": V(-0.7), "elL": V(-0.7), "hipL": V(-0.5), "hipR": V(0.4), "knL": V(0.2), "knR": V(0.5), "y": -0.1}],
+		[0.6, {"spine": V(0.8, -0.2), "shR": V(-4.2), "shL": V(0.7, 0, 0.3), "elR": V(-0.4), "elL": V(-0.6), "hipL": V(-0.2), "hipR": V(0.7), "knL": V(0.3), "knR": V(0.8), "y": -0.16}],
+		[1.0, {"spine": V(0.25), "shR": V(-6.2), "shL": V(0.1, 0, 0.12), "elR": V(-0.3), "elL": V(-0.3), "hipL": V(-0.2), "hipR": V(-0.1), "knL": V(0.2), "knR": V(0.2), "y": -0.04}],
+	]
+	lib.add_animation("bowl_slow", _clip(bw, 1.0, false))
+
+	# yorker: low skiddy release, long stride, arm slung through lower and later, big dive forward
+	var by = [
+		[0.0, {"spine": V(0.3), "shR": V(-0.6), "shL": V(-1.0, 0, 0.1), "elL": V(-1.2), "elR": V(-1.4), "hipL": V(-1.0), "hipR": V(0.5), "knL": V(1.0), "knR": V(0.4), "y": 0.0}],
+		[0.12, {"spine": V(0.1, 0.35), "shR": V(-0.8), "shL": V(-1.8, 0, 0.15), "elL": V(-0.3), "elR": V(-0.9), "hipL": V(-1.3), "hipR": V(0.3), "knL": V(1.4), "knR": V(0.7), "y": 0.05}],
+		[0.22, {"spine": V(0.3, 0.5), "head": V(-0.2, -0.4), "shR": V(1.3, 0, -0.2), "shL": V(-2.0, 0, 0.2), "elR": V(-0.1), "elL": V(-0.2), "hipL": V(-1.1), "hipR": V(0.5), "knL": V(0.9), "knR": V(0.6), "y": -0.2}],
+		[0.32, {"spine": V(0.9, -0.1), "head": V(0.2), "shR": V(-2.6, 0, -0.1), "shL": V(0.5, 0, 0.3), "elR": V(-0.05), "hipL": V(-0.9), "hipR": V(0.6), "knL": V(0.7), "knR": V(0.7), "y": -0.28}],
+		[0.55, {"spine": V(1.2, -0.2), "head": V(0.3), "shR": V(-3.9, 0, -0.1), "shL": V(0.9, 0, 0.3), "elR": V(-0.3), "hipL": V(-0.5), "hipR": V(0.9), "knL": V(0.6), "knR": V(1.0), "y": -0.3}],
+		[0.85, {"spine": V(0.6), "shR": V(-5.0), "shL": V(0.4, 0, 0.2), "elR": V(-0.5), "hipL": V(0.2), "hipR": V(-0.3), "knL": V(0.4), "knR": V(0.5), "y": -0.12}],
+		[1.0, {"spine": V(0.3), "shR": V(-6.2), "shL": V(0.1, 0, 0.12), "elR": V(-0.3), "elL": V(-0.3), "hipL": V(-0.2), "hipR": V(-0.1), "knL": V(0.2), "knR": V(0.2), "y": -0.04}],
+	]
+	lib.add_animation("bowl_yorker", _clip(by, 1.0, false))
 
 	# Dejected walk: slow trudge, head down, shoulders slumped, arms hanging.
 	var jk = []
