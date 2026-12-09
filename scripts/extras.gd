@@ -87,7 +87,29 @@ var diff_i = 1
 var diff_btn: Button
 
 func window_mult() -> float:
-	return WINDOW_MULT[diff_i]
+	return WINDOW_MULT[diff_i] * dyn_mult()
+
+# ---------- dynamic difficulty (#38): reacts within the current level ----------
+var dyn_hist: Array = []
+
+func dyn_note(r: int, w: bool):
+	dyn_hist.append({"r": r, "w": w})
+	if dyn_hist.size() > 12:
+		dyn_hist.pop_front()
+
+func dyn_mult() -> float:
+	if dyn_hist.size() < 6:
+		return 1.0
+	var outs = 0
+	var bounds = 0
+	for h in dyn_hist:
+		if h.w: outs += 1
+		if h.r >= 4: bounds += 1
+	if outs >= 3 or (outs >= 2 and bounds == 0):
+		return 1.15  # struggling: a friendlier window
+	if bounds >= 4 and outs == 0:
+		return 0.90  # cruising: tighten up
+	return 1.0
 
 func add_difficulty_button(parent: Control):
 	diff_btn = Button.new()

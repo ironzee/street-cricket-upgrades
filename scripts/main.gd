@@ -49,6 +49,7 @@ var cur_wide = false
 var cur_noball = false
 var free_hit = false
 var house_six_out := true
+var cb_ball := false
 var block_mode := false
 var leave_mode := false
 var pp_balls := 6
@@ -212,21 +213,21 @@ var st_best_dist = 0.0
 
 # gameplay-screens: procedural sound effects (self-made WAVs, no licensing issues)
 const SFX = {
-	"bat": preload("res://sounds/bat.wav"),
-	"whoosh": preload("res://sounds/whoosh.wav"),
-	"bounce": preload("res://sounds/bounce.wav"),
-	"stumps": preload("res://sounds/stumps.wav"),
-	"cheer": preload("res://sounds/cheer.wav"),
-	"ooh": preload("res://sounds/ooh.wav"),
-	"tap": preload("res://sounds/tap.wav"),
-	"roar": preload("res://sounds/roar.wav"),
-	"groan": preload("res://sounds/groan.wav"),
-	"clap": preload("res://sounds/clap.wav"),
-	"whistle": preload("res://sounds/whistle.wav"),
-	"bat_crack": preload("res://sounds/bat_crack.wav"),
-	"bat_thwack": preload("res://sounds/bat_thwack.wav"),
-	"bat_thud": preload("res://sounds/bat_thud.wav"),
-	"ambient": preload("res://sounds/ambient.wav"),
+	"bat": preload("res://sounds/bat.ogg"),
+	"whoosh": preload("res://sounds/whoosh.ogg"),
+	"bounce": preload("res://sounds/bounce.ogg"),
+	"stumps": preload("res://sounds/stumps.ogg"),
+	"cheer": preload("res://sounds/cheer.ogg"),
+	"ooh": preload("res://sounds/ooh.ogg"),
+	"tap": preload("res://sounds/tap.ogg"),
+	"roar": preload("res://sounds/roar.ogg"),
+	"groan": preload("res://sounds/groan.ogg"),
+	"clap": preload("res://sounds/clap.ogg"),
+	"whistle": preload("res://sounds/whistle.ogg"),
+	"bat_crack": preload("res://sounds/bat_crack.ogg"),
+	"bat_thwack": preload("res://sounds/bat_thwack.ogg"),
+	"bat_thud": preload("res://sounds/bat_thud.ogg"),
+	"ambient": preload("res://sounds/ambient.ogg"),
 }
 var sfx_pool := []
 var sfx_i = 0
@@ -1940,6 +1941,11 @@ func deliver():
 	show_timing("%s  %d km/h  %s" % [dd.label, int(dd.kmh), ph.LENGTH_NAMES[dd.length]])
 	print("[ball %d] line_x=%.2f len_z=%.1f tp=%.2f stump_bound=%s type=%s kmh=%d len=%s ws=%s sa=%.2f res=%s" % [balls + 1, x_t, z_t, T, str(stump_bound), dd.type, int(dd.kmh), dd.length, str(will_swing), swing_age, str(resolved)])
 
+func set_cb_ball(on: bool):
+	cb_ball = on
+	if ball:
+		ball.material_override = mat(Color(1.0, 0.95, 0.10), true, false) if on else mat(COL.ball, false, false)
+
 func try_leave():
 	if state == FLIGHT and not resolved:
 		leave_mode = true
@@ -1989,6 +1995,8 @@ func contact():
 	trail_on = true
 	state = HITBALL
 	shot_kind = pick_shot_kind()
+	if shot_kind == "loft":
+		cam_rig.loft_cut()
 	if block_mode:
 		shot_kind = "defend"
 		ball_vel *= 0.45
@@ -2053,7 +2061,12 @@ func end_ball(r: int, wicket: bool, note: String):
 		wicket = false
 		note = "free hit, not out"
 		show_timing("FREE HIT: NOT OUT")
+	var prev_runs = runs
 	runs += r + extra
+	for mark in [50, 100]:
+		if prev_runs < mark and runs >= mark:
+			show_callout("%d UP!" % mark, COL.gold)
+			sfx("cheer", -8.0)
 	if legal:
 		balls += 1
 	if cur_noball:
@@ -2062,6 +2075,7 @@ func end_ball(r: int, wicket: bool, note: String):
 		free_hit = false
 	flow.set_free_hit(free_hit)
 	ex.record(r, legal, extra, wicket, cur_wide and not contacted, cur_noball)
+	ex.dyn_note(r, wicket)
 	ex.record_ball_token(r, legal, wicket, cur_wide and not contacted, cur_noball)
 	if contacted:
 		ex.record_shot(r, wicket, ball_pos)

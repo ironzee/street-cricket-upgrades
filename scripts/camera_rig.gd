@@ -46,6 +46,12 @@ func catch_cut(fpos: Vector3, fwd: Vector3):
 	if tok == slow_token:
 		Engine.time_scale = 1.0
 
+# lofted shots (#55): a quick wide cut so the flight reads against the skyline
+func loft_cut():
+	cine_t = 1.1
+	cine_pos = m.cam_base + Vector3(-10.0, 4.5, 6.0)
+	cine_look = Vector3(0, 3.0, -2.0)
+
 # six (#44): a short slow-mo beat so the flight off the roof reads
 func big_hit_beat():
 	if m.fast:
