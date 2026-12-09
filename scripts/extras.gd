@@ -145,9 +145,9 @@ func set_difficulty(name: String):
 		diff_i = i
 		_refresh_diff()
 
-func catch_prob(base: float, ball_speed: float) -> float:
-	# faster hits are harder to hold
-	return clamp(base * CATCH_MULT[diff_i] - 0.004 * max(ball_speed - 14.0, 0.0), 0.15, 0.97)
+func catch_prob(base: float, ball_speed: float, reach := 0.0) -> float:
+	# faster hits are harder to hold; a stretched fielder holds less (#30)
+	return clamp(base * CATCH_MULT[diff_i] - 0.004 * max(ball_speed - 14.0, 0.0) - 0.30 * reach, 0.15, 0.97)
 
 func on_drop():
 	m.show_callout("DROPPED!", m.COL.gold)

@@ -178,14 +178,17 @@ func _process(delta):
 		"dir":
 			dir_v = sin(t * 2.1)
 			m.ui.set_bowl_dir(dir_v)
+			m.set_bowl_mark(true, dir_v * 1.6, m.Z_STUMPS - mark_off(), t)
 			if bot and t >= 0.5 + bot_timer and abs(dir_v - bot_dir) < 0.12:
 				bowl_release()
 		"power":
 			pow_v = abs(fmod(t * 1.15, 2.0) - 1.0)
 			m.ui.set_bowl_power(pow_v)
+			m.set_bowl_mark(true, locked_dir * 1.6, m.Z_STUMPS - mark_off(), t * 2.0)
 			if bot and abs(pow_v - bot_pow) < 0.06 and t > 0.3:
 				bowl_release()
 		"run":
+			m.set_bowl_mark(false)
 			anim_bowler_run(t)
 			if shots_dir != "" and r_balls == 2 and t > 0.55 and not run_shot:
 				run_shot = true
@@ -645,3 +648,13 @@ func touch_step():
 		tap_control(m.ui.bowl_release)
 	if phase == "fly":
 		touched_phase = ""
+
+# estimated bounce spot for the landing marker (#48), by chosen delivery type
+func mark_off() -> float:
+	match sel_type:
+		"yorker": return 0.7
+		"bouncer": return 4.5
+		"fast": return 2.6
+		"swing": return 2.4
+		"spin": return 2.2
+	return 2.4

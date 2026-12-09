@@ -1,6 +1,6 @@
 extends Control
 
-const BUILD_TAG := "batch-07"
+const BUILD_TAG := "batch-08"
 const TITLE_TIPS := [
 	"swipe early to drive straight",
 	"loft it over the parapet for six",
@@ -573,6 +573,31 @@ class DirSlider extends Deco:
 		draw_circle(Vector2(kx, h * 0.5), h * 0.36, CREAM)
 		draw_arc(Vector2(kx, h * 0.5), h * 0.36, 0, TAU, 20, TEAL, 2.5, true)
 
+
+# live shot wheel under the finger while swiping (#129)
+class ShotWheel extends Control:
+	var ang := 0.0
+	var loft := false
+	func _draw():
+		var c = size / 2
+		var r = min(size.x, size.y) * 0.44
+		var cream = Color(0.95, 0.89, 0.78)
+		draw_arc(c, r, 0, TAU, 48, Color(cream, 0.45), 2.0)
+		draw_arc(c, r * 0.45, 0, TAU, 36, Color(cream, 0.2), 1.0)
+		for a in [-1.45, -0.7, -0.2, 0.2, 0.7, 1.45]:
+			var d = Vector2(sin(a), -cos(a))
+			draw_line(c + d * r * 0.45, c + d * r, Color(cream, 0.3), 1.5)
+		var a0 := -1.45
+		for b in [-0.7, -0.2, 0.2, 0.7, 1.45]:
+			if ang >= a0 and ang < b:
+				draw_arc(c, r * 0.94, PI * -0.5 + a0, PI * -0.5 + b, 16, Color(0.20, 0.80, 0.78, 0.85), 6.0)
+			a0 = b
+		if loft:
+			draw_arc(c, r + 4.0, 0, TAU, 48, Color(0.98, 0.78, 0.30, 0.9), 3.0)
+		var pd = Vector2(sin(ang), -cos(ang))
+		draw_line(c, c + pd * r * 0.9, Color(0.98, 0.78, 0.30), 4.0, true)
+		draw_circle(c, 4.0, cream)
+
 # speech bubble
 class Bubble extends Deco:
 	var text = ""
@@ -653,6 +678,7 @@ var pp_chip: Pill = null
 var comm_lbl: Label = null
 var comm_tw: Tween = null
 var wheel = null
+var shot_wheel: ShotWheel
 var _wheel_was := false
 var art_btn: Btn
 var wk_pill: Pill
@@ -1181,6 +1207,25 @@ class BowlRelease extends Control:
 		draw_circle(c + Vector2(0, -R * 0.18), R * 0.36, Color(0.82, 0.16, 0.12))
 		draw_arc(c + Vector2(-R * 0.36, -R * 0.18), R * 0.34, -0.8, 0.8, 8, Color(1, 1, 1, 0.6), 2.0)
 		U.ctext(self, U.F_HEAD, "RELEASE", Rect2(0, R * 0.9, size.x, R * 0.7), 15, CREAM, Color(0, 0, 0, 0.6), 3)
+
+
+# shot wheel API (#129): shown under the finger during a swipe
+func show_shot_wheel(at: Vector2):
+	if shot_wheel == null:
+		shot_wheel = ShotWheel.new()
+		mk(self, shot_wheel, Vector2.ZERO, Vector2(260, 260))
+	shot_wheel.position = at - shot_wheel.size * 0.5
+	shot_wheel.visible = true
+	shot_wheel.queue_redraw()
+func aim_shot_wheel(a: float, l: bool):
+	if shot_wheel == null or not shot_wheel.visible:
+		return
+	shot_wheel.ang = a
+	shot_wheel.loft = l
+	shot_wheel.queue_redraw()
+func hide_shot_wheel():
+	if shot_wheel != null:
+		shot_wheel.visible = false
 
 # public bowling HUD API for the gameplay agent
 const TEAMS = {

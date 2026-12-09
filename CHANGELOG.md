@@ -1,5 +1,12 @@
 # Changelog (upgrade #185)
 
+## batch-08 (in progress)
+
+- ui: shot wheel overlay under the finger while swiping - five aim wedges, active wedge lit, gold loft ring (upgrade #129)
+- bowling: teal landing marker on the pitch, slides with the direction slider, pulses with power (upgrade #48)
+- fielding: catch reach extended, but stretched catches stick less often - chance model now includes a reach factor (upgrade #30)
+- verified already built: #41 (360 swipe shots), #22 (fielders predict landing and run early)
+
 ## batch-07 (in progress)
 
 - fielding: run-out throws scale with distance - the deep arm is less deadly (upgrade #27)

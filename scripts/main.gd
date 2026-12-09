@@ -174,6 +174,7 @@ var ptr_swiping = false
 var swipe_ang = 0.0
 var use_swipe_ang = false
 var swipe_line: Line2D
+var bowl_mark: MeshInstance3D
 var swipe_test = ""
 var swipe_test_done = false
 var nonstriker: Node3D
@@ -2795,10 +2796,11 @@ func step_ball(d: float):
 				var dx = ball_pos.x - f.position.x
 				var dz = ball_pos.z - f.position.z
 				var d2 = dx * dx + dz * dz
-				if not bounced and d2 < 1.5 and ball_pos.y < 2.6 and ball_pos.y > 0.3:
+				if not bounced and d2 < 4.4 and ball_pos.y < 2.6 and ball_pos.y > 0.3:
 					var fid = f.get_instance_id()
 					if not catch_rolls.has(fid):
-						catch_rolls[fid] = rng.randf() < ex.catch_prob((0.62 if ball_pos.y > 1.7 else 0.85), ball_vel.length())
+						var reach = clamp((sqrt(d2) - 1.1) / 1.1, 0.0, 1.0)
+						catch_rolls[fid] = rng.randf() < ex.catch_prob((0.62 if ball_pos.y > 1.7 else 0.85), ball_vel.length(), reach)
 						if not catch_rolls[fid]:
 							ex.on_drop()
 					if catch_rolls[fid]:
@@ -2897,6 +2899,33 @@ func move_fielders(d: float):
 				f.position.z += stepv.y
 				f.position.y = abs(sin(anim_t * 16.0)) * 0.1
 				f.rotation.y = lerp_angle(f.rotation.y, atan2(to.x, to.y), 0.3)
+
+
+# landing marker for the bowling aim (#48): teal disc on the pitch, moves with
+# the direction slider and pulses with the power meter
+func _make_bowl_mark():
+	var cm = CylinderMesh.new()
+	cm.top_radius = 0.45
+	cm.bottom_radius = 0.45
+	cm.height = 0.02
+	var mat = StandardMaterial3D.new()
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_color = Color(0.20, 0.80, 0.78, 0.55)
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	cm.material = mat
+	bowl_mark = MeshInstance3D.new()
+	bowl_mark.mesh = cm
+	bowl_mark.visible = false
+	add_child(bowl_mark)
+
+func set_bowl_mark(on: bool, x := 0.0, z := 5.0, pulse := 0.0):
+	if bowl_mark == null:
+		_make_bowl_mark()
+	bowl_mark.visible = on
+	if on:
+		bowl_mark.position = Vector3(x, 0.03, z)
+		var sc = 1.0 + 0.12 * sin(pulse * 6.0)
+		bowl_mark.scale = Vector3(sc, 1.0, sc)
 
 func reset_fielders():
 	for i in range(fielders.size()):
@@ -3029,6 +3058,8 @@ func _unhandled_input(event):
 		ptr_down = true
 		ptr_swiping = false
 		ptr_start = pos
+		if state != BOWLING and state in [BOWL_RUNUP, BOWL_ARM, FLIGHT]:
+			ui.show_shot_wheel(pos)
 	elif is_move and ptr_down:
 		var vec = pos - ptr_start
 		if vec.length() >= SWIPE_MIN:
@@ -3036,9 +3067,11 @@ func _unhandled_input(event):
 			swipe_apply(vec)
 			swipe_line.points = PackedVector2Array([ptr_start, pos])
 			swipe_line.visible = true
+			ui.aim_shot_wheel(swipe_ang, loft)
 	elif is_release and ptr_down:
 		ptr_down = false
 		swipe_line.visible = false
+		ui.hide_shot_wheel()
 		if ptr_swiping:
 			swipe_apply(pos - ptr_start)
 		ptr_swiping = false
