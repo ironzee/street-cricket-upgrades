@@ -1308,8 +1308,10 @@ func _skyline_side(sgn: float):
 			elif row == 2 and vr < 0.2:
 				h *= 1.6
 			h *= 0.82  # UI pass A: lower the skyline toward the mockup (no rng change)
-			if sgn < 0.0 and x > -12.0 and x < 30.0:
-				h *= 0.3  # UI pass D141: a low gap in the far skyline so the sun shows over it
+			if sgn < 0.0:
+				h *= 0.7  # UI pass: more visible sky gradient over the far rows
+			if sgn < 0.0 and x > -16.0 and x < 34.0:
+				h *= 0.35  # UI pass D141: a low gap in the far skyline so the sun shows over it
 			_building(x, z, w, h, row, sgn)
 			x += w + rng.randf_range(0.3, 1.6)
 	# Manhattan heroes: Empire State style + Chrysler crown + WTC needle + pencil towers
@@ -4027,9 +4029,9 @@ const TODS = {
 	"golden": {"top": Color(0.42, 0.60, 0.82), "hor": Color(1.0, 0.86, 0.58), "gh": Color(0.85, 0.64, 0.40), "gb": Color(0.30, 0.20, 0.22),
 		"sun_col": Color(1.0, 0.90, 0.68), "sun_e": 0.95, "amb": Color(0.70, 0.74, 0.92), "amb_e": 0.45, "fog": Color(1.0, 0.84, 0.58), "fog_d": 0.005,
 		"disc": true, "disc_col": Color(1.0, 0.9, 0.6), "cloud": Color(1.0, 0.88, 0.78), "cloud_a": 0.5, "night": false, "sun_rot": Vector3(-38, 178, 0)},
-	"sunset": {"top": Color(0.36, 0.52, 0.64), "hor": Color(1.00, 0.56, 0.24), "gh": Color(0.80, 0.55, 0.34), "gb": Color(0.22, 0.12, 0.24),
-		"sun_col": Color(1.0, 0.72, 0.45), "sun_e": 0.85, "amb": Color(0.70, 0.64, 0.82), "amb_e": 0.42, "fog": Color(1.0, 0.58, 0.26), "fog_d": 0.006,
-		"disc": true, "disc_col": Color(1.0, 0.55, 0.15), "cloud": Color(1.0, 0.80, 0.72), "cloud_a": 0.55, "night": false, "sun_rot": Vector3(-28, 178, 0)},
+	"sunset": {"top": Color(0.36, 0.52, 0.64), "hor": Color(1.00, 0.66, 0.34), "gh": Color(0.80, 0.55, 0.34), "gb": Color(0.22, 0.12, 0.24),
+		"sun_col": Color(1.0, 0.80, 0.55), "sun_e": 0.85, "amb": Color(0.62, 0.64, 0.84), "amb_e": 0.44, "fog": Color(0.98, 0.66, 0.42), "fog_d": 0.006,
+		"disc": true, "disc_col": Color(1.0, 0.92, 0.6), "cloud": Color(1.0, 0.80, 0.72), "cloud_a": 0.55, "night": false, "sun_rot": Vector3(-28, 178, 0)},
 	"dusk": {"top": Color(0.30, 0.22, 0.52), "hor": Color(1.0, 0.52, 0.52), "gh": Color(0.70, 0.40, 0.50), "gb": Color(0.15, 0.10, 0.22),
 		"sun_col": Color(1.0, 0.62, 0.58), "sun_e": 0.6, "amb": Color(0.62, 0.48, 0.70), "amb_e": 0.5, "fog": Color(0.95, 0.52, 0.58), "fog_d": 0.007,
 		"disc": true, "disc_col": Color(1.0, 0.62, 0.45), "cloud": Color(0.95, 0.55, 0.65), "cloud_a": 0.6, "night": false, "sun_rot": Vector3(-14, 178, 0)},
