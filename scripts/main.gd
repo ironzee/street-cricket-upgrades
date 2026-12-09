@@ -49,6 +49,33 @@ var cur_wide = false
 var cur_noball = false
 var free_hit = false
 var house_six_out := true
+var daily_on := false  # #167: a deterministic challenge per calendar day
+const DAILY = [
+	{"name": "MONSOON SIX-FEST", "tod": "sunset", "rain": true, "ball": 2, "sixout": false},
+	{"name": "MIDNIGHT TAPE", "tod": "night", "rain": false, "ball": 2, "sixout": true},
+	{"name": "DRY TURNER", "tod": "day", "rain": false, "ball": 0, "sixout": true, "turn": 1.5},
+	{"name": "WINDY LEATHER", "tod": "dusk", "rain": false, "ball": 0, "sixout": true, "swing": 1.8},
+]
+
+func daily_challenge() -> Dictionary:
+	var d = Time.get_date_dict_from_system()
+	return DAILY[(d.year + d.month * 31 + d.day) % DAILY.size()]
+
+func apply_daily():
+	var c = daily_challenge()
+	set_time_of_day(c.tod)
+	rain_on = c.rain
+	if wet_shine:
+		wet_shine.visible = rain_on
+	while ball_kind != c.ball:
+		cycle_ball()
+	house_six_out = c.sixout
+	if c.has("turn"):
+		ph.wx_turn = c.turn
+	if c.has("swing"):
+		ph.wx_swing = c.swing
+	show_callout("DAILY: " + c.name, COL.gold)
+
 var cb_ball := false
 var ball_kind := 0  # 0 leather (red), 1 tennis, 2 tape (#171)
 var sens_mult := 1.0
@@ -1668,6 +1695,8 @@ func begin_innings():
 	if weather_name != "CALM":
 		var note = {"DEW": "DEW - BALL SKIDS ON", "WIND": "WIND - SWING ABOUT", "DRY": "DRY - TURNING PITCH"}[weather_name]
 		show_callout("WEATHER: " + note, COL.teal)
+	if daily_on:
+		apply_daily()
 	cam_rig.reset()
 	meta.on_innings_start()
 	ex.reset_card()

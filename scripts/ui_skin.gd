@@ -1,6 +1,6 @@
 extends Control
 
-const BUILD_TAG := "batch-33"
+const BUILD_TAG := "batch-34"
 const Chars = preload("res://scripts/chars.gd")
 const TITLE_TIPS := [
 	"swipe early to drive straight",
@@ -1480,6 +1480,11 @@ func build_title():
 	team_story.position = Vector2(14, 420)
 	team_story.size = Vector2(300, 40)
 	team_story.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	# #167: daily challenge toggle, same challenge for everyone on a given day
+	daily_btn = mk_btn(st, "DAILY: OFF", "teal_d", "", Vector2(600, 388), Vector2(240, 38), 13)
+	daily_btn.pressed.connect(func():
+		m.daily_on = not m.daily_on
+		daily_btn.text = ("DAILY: " + m.daily_challenge().name) if m.daily_on else "DAILY: OFF")
 	tip.size = Vector2(440, 20)
 	tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	s.gui_input.connect(func(e):
@@ -1867,6 +1872,7 @@ var glossary_panel: Control = null
 var grade_rect: ColorRect = null
 var team_story: Label = null
 var team_btn: Btn = null
+var daily_btn: Btn = null  # #167
 
 const GLOSSARY_TEXT = """SHOTS
 DEFENCE - dead bat, no run. DRIVES (STRAIGHT/COVER/ON) - along the ground through the V, covers or leg side. SQUARE CUT - hard behind point. PULL / HOOK - cross-bat against the short ball. LEG GLANCE - fine off the pads. SWEEP - down on one knee against spin. UPPER CUT - over the slips. LOFTED - over the infield.
