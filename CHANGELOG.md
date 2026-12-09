@@ -1,5 +1,14 @@
 # Changelog (upgrade #185)
 
+## batch-15 (in progress)
+
+- fielding: catches picked from the ball path - high = jump, low = slide, else the dive (upgrade #31)
+- settings: MUSIC and SFX volume buttons, 100/75/50/25, saved (upgrade #119)
+- visuals: gold sparks at bat contact (upgrade #67)
+- visuals: monsoon bounce splashes on the pitch (upgrade #73)
+- fix: removed a duplicate ambient player from batch-13 - meta.gd already owns the ambient loop
+- verified already built: #113 (ambient loop in meta), #74 (day/night/sunset lighting presets)
+
 ## batch-14 (in progress)
 
 - web: service worker caches the game - fast repeat loads, offline play (upgrade #158)

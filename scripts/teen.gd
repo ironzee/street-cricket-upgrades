@@ -289,6 +289,20 @@ static func build_anims() -> AnimationLibrary:
 		[0.40, {"hips": V(1.4), "spine": V(0.15), "head": V(-1.1), "shL": V(-2.9, 0, -0.08), "shR": V(-2.9, 0, 0.08), "elL": V(-0.05), "elR": V(-0.05), "hipL": V(0.1), "hipR": V(0.2), "knL": V(0.5), "knR": V(0.8), "y": -0.55, "z": 0.45}],
 	]
 	lib.add_animation("dive", _clip(dk, 0.4, false))
+	# jump catch: spring up, arms overhead
+	var jpk = [
+		[0.0, {"spine": V(0.2), "shL": V(-0.6, 0, 0.1), "shR": V(-0.6, 0, -0.1), "elL": V(-0.8), "elR": V(-0.8), "knL": V(0.6), "knR": V(0.6), "y": -0.15}],
+		[0.2, {"spine": V(-0.15), "head": V(-0.5), "shL": V(-2.8, 0, 0.1), "shR": V(-2.8, 0, -0.1), "elL": V(-0.2), "elR": V(-0.2), "hipL": V(-0.4), "hipR": V(-0.4), "knL": V(1.0), "knR": V(1.0), "y": 0.45}],
+		[0.45, {"spine": V(0.1), "head": V(-0.3), "shL": V(-2.6, 0, 0.1), "shR": V(-2.6, 0, -0.1), "elL": V(-0.3), "elR": V(-0.3), "knL": V(0.7), "knR": V(0.7), "y": -0.05}],
+	]
+	lib.add_animation("jump", _clip(jpk, 0.45, false))
+	# slide stop: low, one leg out, body tipped
+	var slk = [
+		[0.0, {"spine": V(0.3), "knL": V(0.6), "knR": V(0.6), "y": -0.15}],
+		[0.2, {"spine": V(-0.4, 0, 0.3), "head": V(0.3), "shL": V(-1.2, 0, 0.4), "elL": V(-0.3), "hipL": V(-1.4, 0, 0.2), "hipR": V(0.8), "knL": V(0.2), "knR": V(1.4), "y": -0.5, "z": 0.3}],
+		[0.5, {"spine": V(-0.3, 0, 0.25), "head": V(0.25), "hipL": V(-1.3, 0, 0.2), "hipR": V(0.7), "knL": V(0.2), "knR": V(1.3), "y": -0.5, "z": 0.3}],
+	]
+	lib.add_animation("slide", _clip(slk, 0.5, false))
 	# keeper / fielder ready crouch
 	var rdk = []
 	for i in range(5):

@@ -242,7 +242,6 @@ const SFX = {
 	"ambient": preload("res://sounds/ambient.ogg"),
 }
 var sfx_pool := []
-var ambient_player: AudioStreamPlayer
 var sfx_i = 0
 
 func sfx(name: String, vol_db := 0.0, pitch := 1.0):
@@ -329,12 +328,6 @@ func _ready():
 		var ap = AudioStreamPlayer.new()
 		add_child(ap)
 		sfx_pool.append(ap)
-	# ambient city bed (#113): traffic, horns and wind under everything
-	ambient_player = AudioStreamPlayer.new()
-	ambient_player.stream = SFX["ambient"]
-	ambient_player.volume_db = -16.0
-	add_child(ambient_player)
-	ambient_player.play()
 	if shot_dir != "":
 		shot_times = [1.2, 2.3, 5.2, 7.2, 9.2, 11.2]
 		if custom_shot_times.size() > 0:
@@ -1693,7 +1686,13 @@ func catch_cinematic(f: Node3D):
 	fwd = fwd.normalized()
 	f.rotation = Vector3(0, atan2(fwd.x, fwd.z), 0)
 	f.position = Vector3(ball_pos.x - fwd.x * 1.3, 0, ball_pos.z - fwd.z * 1.3)
-	Chars.play(f, "dive", 1.0)
+	# pick the catch from the ball path (#31): high = jump, low = slide, else dive
+	var cclip = "dive"
+	if ball_pos.y > 1.7:
+		cclip = "jump"
+	elif ball_pos.y < 0.9:
+		cclip = "slide"
+	Chars.play(f, cclip, 1.0)
 	var hand = Vector3(f.position.x + fwd.x * 2.4, 0.7, f.position.z + fwd.z * 2.4)
 	catch_hand = hand
 	catch_hold = 1.8
@@ -2078,6 +2077,7 @@ func contact():
 		print("  MISS err=%dms shot=%s h=%.2f x=%.2f" % [int(err * 1000), res.name, ball_pos.y, ball_pos.x])
 		return
 	contacted = true
+	spawn_confetti(ball_pos, 5, COL.gold)  # bat-on-ball sparks (#67)
 	if aim_ring:
 		aim_ring.visible = false
 	if charge > 0.35:
@@ -2823,6 +2823,8 @@ func step_ball(d: float):
 					aim_ring.visible = false
 				dust_puff(ball_pos)
 				sfx("bounce", -12.0, rng.randf_range(0.9, 1.1))
+				if rain_on:
+					spawn_confetti(ball_pos, 3, Color(0.7, 0.85, 0.95))  # monsoon splash (#73)
 			else:
 				bounced = true
 				if aim_ring:
