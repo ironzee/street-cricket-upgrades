@@ -967,9 +967,9 @@ func build_facade_mats():
 			var m = StandardMaterial3D.new()
 			m.albedo_texture = al
 			m.albedo_color = tints[r]
-			m.roughness = 0.12 if (k == 2 or k == 3) else 0.9
+			m.roughness = 0.45 if (k == 2 or k == 3) else 0.9  # UI pass: kill hot specular streaks on glass at the low sun
 			m.metallic = 0.0
-			m.metallic_specular = 0.8
+			m.metallic_specular = 0.2  # UI pass: low sun + shiny facades made moving glints on the side buildings (Z phone report)
 			if r >= 2 and (k == 2 or k == 3 or k == 4):
 				m.disable_fog = true
 			m.uv1_triplanar = true
@@ -1097,7 +1097,7 @@ func _building(x: float, z: float, w: float, h: float, row: int, sgn: float):
 	if row >= 1 and not glass and kind != 4:
 		# cornice
 		var cm = mat(Color(0.80, 0.74, 0.64).darkened([0.4, 0.25, 0.1, 0.0][row]))
-		_box_m(self, Vector3(w + 0.5, 0.35, d + 0.5), Vector3(cx, h + 0.17, z), cm)
+		_box_m(self, Vector3(w + 0.5, 0.35, d + 0.5), Vector3(cx, h + 0.21, z), cm)  # 4cm clear of the roof face: the old 5mm overlap z-fought on mobile depth
 	var top = h + 0.35
 	if row >= 1 and h > 6.0 and rng.randf() < (0.8 if glass else 0.5):
 		# setback tier (stepped crown on the glass towers)
