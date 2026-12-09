@@ -11,3 +11,21 @@ This is the owner's standing rule. It applies to every agent and every session.
 7. Report each landed change with a screenshot, and be honest about what is verified and what is not. The owner tests on a real iPhone.
 8. Update `CHANGELOG.md` with each change.
 9. Visual target: the pictures in `art/mockups/` (see its README). UI, art and lighting work should match them.
+
+## 3D object creation: Forma / Sculta (the owner asked for this, Dec 9)
+
+Use it for static props and building pieces (water tanks, AC units, crates, stumps, planters). It is a free, pure-Rust headless modeling tool. The repo is https://github.com/wrong-nebula/forma (the project now calls itself Sculta, npm package `sculta-3d`, GPL-3.0-or-later, v0.4.6 tested).
+
+Run (no install, no account, needs node):
+
+    npx -y sculta-3d@0.4.6 eval --strict --scene --out prop.glb --render prop.png <<'EOF'
+    tank = cyl(0.8, 1.2, segs=16, z0=1.6) | mat("tank_teal", color=(0.30, 0.50, 0.50), metallic=0.1, roughness=0.7)
+    legs = box(0.1, 0.1, 1.6, at=[(0.6,0.6,0.8), (-0.6,0.6,0.8), (-0.6,-0.6,0.8), (0.6,-0.6,0.8)]) | mat("legs", color=(0.35,0.3,0.28), metallic=0.3, roughness=0.8)
+    EOF
+
+- Always pass `--scene` for multi-part props or only the last part exports. Axes are Z-up in the tool, the GLB is Y-up (Godot imports it correctly).
+- Check the PNG render (4 views) before using the GLB. Output must say `WT=ok` (watertight).
+- List comprehensions only work over `range(...)`; for a set of positions pass `at=[(x,y,z), ...]` to a primitive.
+- Where to read more in that repo: `SKILL.md` (syntax cheat sheet and recipes), `AGENTS.md` (agent integration guide), `llms.txt` (index), `docs/agent-setup.md` (MCP setup).
+- Limits: flat polyhedral solids with simple PBR colours. No rigging or animation, so characters stay procedural in `teen.gd`. Nothing is wired into the game yet: a prop GLB goes under `art/props/` and is loaded as a scene, then it needs a visual check against `art/mockups/`.
+- Licence: the tool is GPL-3.0. We run it as a separate command line tool and do not bundle or link its code, so the repo and game are not affected. Do not copy its source into this repo. Models it outputs are ours.
