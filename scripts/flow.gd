@@ -26,7 +26,7 @@ var prac_lbl: Label
 const OVERS_CHOICES = [1, 2, 3, 5]
 var overs_i = 1
 var wkts = 3
-var mode = "match"            # "match" or "practice"
+var mode = "match"            # "match", "practice" or "two_p" (#174)
 var user_won_toss = false
 var user_bats_first = true
 var chasing = false           # user is chasing an AI score
@@ -34,6 +34,9 @@ var chase_target = 0
 var ai_first_runs = 0
 var ai_first_wkts = 0
 var ai_first_balls = 0
+var p1_runs = 0               # #174: pass-and-play - player 1 first-innings score
+var p1_wkts = 0
+var p1_balls = 0
 var prac_best = 0
 var prac_shots = 0
 const PRACTICE_BALLS = 5
@@ -161,6 +164,7 @@ func _build_setup():
 	_btn(r2, "+", 24, 48, 44, func(): _step_wkts(1))
 	_btn(v, "PLAY MATCH", 26, 260, 54, _on_play_match, Color(0.85, 0.50, 0.12))
 	_btn(v, "PRACTICE", 20, 260, 44, _on_practice)
+	_btn(v, "2 PLAYERS - PASS AND PLAY", 18, 320, 40, _on_two_p, m.COL.plum)
 	_refresh_setup()
 
 func _step_overs(d):
@@ -197,6 +201,15 @@ func _on_play_match():
 	m.sfx("tap", -10.0)
 	panel_setup.visible = false
 	open_toss()
+
+func _on_two_p():
+	# #174: two humans on one device - player 1 sets a score, player 2 chases it
+	mode = "two_p"
+	user_bats_first = true
+	m.sfx("tap", -10.0)
+	panel_setup.visible = false
+	print("[flow] 2P pass-and-play: player 1 bats first")
+	launch_match()
 
 # ---------- toss ----------
 func _build_toss():
@@ -382,6 +395,21 @@ func sim_ai_innings() -> Array:
 			4: r += 6
 			5: w += 1
 	return [r, w, b]
+
+# ---------- #174: pass-and-play handoff ----------
+func start_p2_innings():
+	p1_runs = m.runs
+	p1_wkts = m.wickets
+	p1_balls = m.balls
+	chasing = true
+	chase_target = p1_runs + 1
+	info_title.text = "PASS THE PHONE"
+	info_body.text = "PLAYER 2 TO BAT\nPLAYER 1: %d/%d (%s)\nTARGET %d off %d balls" % [p1_runs, p1_wkts, m.over_text(p1_balls), chase_target, m.TOTAL_BALLS]
+	panel_info.visible = true
+	m.sfx("whistle", -6.0)
+	print("[flow] 2P: pass the phone - player 2 needs %d off %d" % [chase_target, m.TOTAL_BALLS])
+	if m.auto_play:
+		_on_info_go()
 
 # ---------- during the user's innings ----------
 func update_target_hud():

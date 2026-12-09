@@ -307,3 +307,6 @@ integration-30 at the fork point).
 
 ## batch-45 (PR #45) - career mode
 - #166 career mode: the kid grows across seasons - the settings panel now leads with SEASON n and a career level (ROOKIE, STREET REGULAR, GULLY STAR, ROOFTOP LEGEND at 100/500/2000 career runs), and the batters physically grow up to 12% taller as career runs pile up, re-applied with the kits every match
+
+## batch-46 (PR #46) - local 2-player pass-and-play
+- #174 local 2P: a "2P PASS & PLAY" button on the lobby starts a two-human match on one device - player 1 bats first, a PASS THE PHONE handoff screen shows player 1's score and the target, then player 2 bats the chase; the result screen names the winner (P1/P2/TIED). Same overs/wickets pickers as a normal match, same powerplay, extras and run-out rules; careers and stats stay untouched. Tested headless end-to-end with --2p

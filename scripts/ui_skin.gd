@@ -1,6 +1,6 @@
 extends Control
 
-const BUILD_TAG := "batch-45"
+const BUILD_TAG := "batch-46"
 const Chars = preload("res://scripts/chars.gd")
 const TITLE_TIPS := [
 	"swipe early to drive straight",
@@ -1581,6 +1581,11 @@ func build_lobby():
 	var inv = mk_btn(st, "INVITE FRIENDS", "cream", "people", Vector2(140, 334), Vector2(280, 52), 20)
 	var rdy = mk_btn(st, "READY", "orange", "check", Vector2(448, 330), Vector2(270, 58), 26)
 	rdy.pressed.connect(func(): goto("finding"))
+	# #174: two humans, one phone - same overs/wickets pickers, no fake online search
+	var p2 = mk_btn(st, "2P PASS & PLAY", "teal", "people", Vector2(327, 394), Vector2(200, 44), 18)
+	p2.pressed.connect(func():
+		goto("")
+		m.flow._on_two_p())
 
 class CheckMark extends Deco:
 	func _draw():

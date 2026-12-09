@@ -274,6 +274,7 @@ var shake_t = 0.0
 var elapsed = 0.0
 
 var auto_play = false
+var twop_test = false
 var fast = false
 var quit_at_result = false
 var shot_dir = ""
@@ -382,6 +383,7 @@ func _ready():
 		elif a == "--fast": fast = true
 		elif a == "--bowl-first": bowl_first_test = true
 		elif a == "--practice": practice_test = true
+		elif a == "--2p": twop_test = true
 		elif a == "--super-test": super_test = true
 		elif a.begins_with("--level="): level_arg = a.get_slice("=", 1)
 		elif a.begins_with("--force-extra="): force_extra = a.get_slice("=", 1)
@@ -1795,6 +1797,7 @@ func start_match():
 		flow.begin_practice()
 		return
 	flow.force_defaults(not bowl_first_test)
+	if twop_test: flow.mode = "two_p"
 	if super_test:
 		flow.start_super_over()
 		return
@@ -2041,7 +2044,7 @@ func next_ball():
 	leave_mode = false
 	wall_hit = false
 	pp_balls = max(6, TOTAL_BALLS / 3)
-	if flow.mode == "match":
+	if flow.mode != "practice":
 		if not pp_active and balls < pp_balls:
 			pp_active = true
 			bowl.set_field_preset("ATTACK")
@@ -2104,6 +2107,11 @@ func innings_end():
 		return
 	if flow.mode == "practice":
 		finish_practice()
+	elif flow.mode == "two_p":
+		if flow.chasing:
+			finish_two_p()
+		else:
+			flow.start_p2_innings()
 	elif flow.chasing:
 		finish_match()
 	else:
@@ -2145,7 +2153,7 @@ func deliver():
 	cur_wide = false
 	cur_noball = false
 	contacted = false
-	if flow.mode == "match":
+	if flow.mode != "practice":
 		var er = rng.randf()
 		if force_extra == "noball" and balls % 3 == 0 and not free_hit: er = 0.10
 		elif force_extra == "noball": er = 0.9
@@ -2375,7 +2383,7 @@ func end_ball(r: int, wicket: bool, note: String):
 	var extra = 0
 	var legal = true
 	var run_out = false
-	if flow.mode == "match" and not wicket and ex.run_out_roll(r, note, Vector2(ball_pos.x, ball_pos.z - Z_STUMPS).length(), clamp(run_elapsed / max(0.01, 0.5 * r), 0.0, 1.0)):
+	if flow.mode != "practice" and not wicket and ex.run_out_roll(r, note, Vector2(ball_pos.x, ball_pos.z - Z_STUMPS).length(), clamp(run_elapsed / max(0.01, 0.5 * r), 0.0, 1.0)):
 		run_out = true
 		wicket = true
 		r -= 1
@@ -2779,6 +2787,28 @@ func finish_user_chase():
 	print("[result] %s (chasing %d) you=%d/%d" % ["WIN" if win else "LOSS", flow.chase_target, runs, wickets])
 	if win:
 		spawn_confetti(Vector3(0, 6, 0), 40)
+	if quit_at_result and not result_printed:
+		result_printed = true
+		await get_tree().create_timer(0.5).timeout
+		get_tree().quit()
+
+func finish_two_p():
+	# #174: player 2's chase is over - name the winner; careers stay untouched (no meta.on_match_end)
+	state = RESULT
+	chase_ticker.visible = false
+	var win2 = runs > flow.p1_runs
+	var tie = runs == flow.p1_runs
+	result_title.text = "P2 WINS!" if win2 else ("TIED!" if tie else "P1 WINS!")
+	result_title.add_theme_color_override("font_color", COL.gold if not tie else COL.yellow)
+	result_lines.text = "PLAYER 1: %d/%d (%s)\nPLAYER 2: %d/%d (%s)" % [flow.p1_runs, flow.p1_wkts, over_text(flow.p1_balls), runs, wickets, over_text(balls)]
+	result_stats.text = "SIXES %d   FOURS %d   PERFECT %d   BEST HIT %dm\n" % [st_sixes, st_fours, st_perfect, int(st_best_dist)] + ex.scorecard_text()
+	result_stats.text += "\npass-and-play on one device"
+	result_panel.visible = true
+	_pop_result(not tie)
+	ex.show_summary()
+	sfx("cheer", -4.0) if not tie else sfx("ooh", -8.0)
+	print("[result] 2P %s p1=%d/%d p2=%d/%d" % ["P2 WINS" if win2 else ("TIE" if tie else "P1 WINS"), flow.p1_runs, flow.p1_wkts, runs, wickets])
+	spawn_confetti(Vector3(0, 6, 0), 40)
 	if quit_at_result and not result_printed:
 		result_printed = true
 		await get_tree().create_timer(0.5).timeout
