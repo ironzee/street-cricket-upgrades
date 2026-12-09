@@ -2,6 +2,7 @@
 
 ## batch-15 (in progress)
 
+- ui: more hair volume (back and crown) and a trim stripe down the trouser legs (C86, C87)
 - fix: skyline buildings no longer cast sun shadows and shadow range cut to 50 (wedge/stripe artifacts on facades with the low sun, Z phone report)
 - ui: sunset sky gradient from Z reference photo (teal top, orange band, purple below, yellow-white sun), fog warmth toned down, far skyline lower so more sky shows
 - ui: deep orange sunset, bigger orange sun disc and warmer sky, haze and fog (Z: Bangladesh sunset)
