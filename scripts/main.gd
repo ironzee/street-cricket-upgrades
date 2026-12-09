@@ -965,6 +965,7 @@ func build_facade_mats():
 		var rowm: Array = []
 		for r in range(4):
 			var m = StandardMaterial3D.new()
+			m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED  # nuclear fix: animated-sky ambient kept flipping facade colors on the phone GPU (Z phone report); flat albedo+emission cannot flicker, and the flat look matches the mockups
 			m.albedo_texture = al
 			m.albedo_color = tints[r]
 			m.roughness = 0.45 if (k == 2 or k == 3) else 0.9  # UI pass: kill hot specular streaks on glass at the low sun
@@ -1083,11 +1084,11 @@ func _building(x: float, z: float, w: float, h: float, row: int, sgn: float):
 	var glass = kind == 2 or kind == 3
 	var fm = facade_emit[kind][row]
 	if sgn > 0.0:
-		# the sun lights these faces head on, so use a darker copy to keep them out of blow-out
+		# the sun faces these head on, so use a warm-boosted copy to fake the sunlight now that facades are unshaded
 		var key = "back_%d_%d" % [kind, row]
 		if not back_mats.has(key):
 			var bm2 = fm.duplicate()
-			bm2.albedo_color = fm.albedo_color * Color(0.50, 0.50, 0.55)
+			bm2.albedo_color = fm.albedo_color * Color(1.18, 1.06, 0.88)  # facades are unshaded now, so bake the sunlit warmth into the sun-facing albedo instead of darkening against blow-out
 			back_mats[key] = bm2
 			facade_mats.append(bm2)
 		fm = back_mats[key]
