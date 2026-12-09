@@ -26,7 +26,7 @@ Target: `art/mockups/` (hero: warm hazy sunset, LOW skyline of mid-rise building
 ## C. Players and kits (86-140)
 86. Head and hair: bigger head, hair volume, per-character hair style (Aarav, Kabir, Rehan and the rest from characters-the-boys)
 87. Four team kits: Sun Chasers, Monsoon Strikers, Sunset Sixers, Midnight Kites colours and trim
-88. Shoes: chunky sneakers like the mockup
+88. [x] Shoes: chunky sneakers like the mockup
 89. Trousers/shorts shape, shirt wrinkles via normal-free shading
 90. Face: simple eyes, brows, expression on celebrate/out
 91-140. Pose polish, bat model (flat blade, handle grip), pads and gloves, caps, skin tones, fielder stances (crouch, hands ready), celebrations, name badges
