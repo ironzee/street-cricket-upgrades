@@ -1,6 +1,6 @@
 extends Control
 
-const BUILD_TAG := "batch-47"
+const BUILD_TAG := "batch-48"
 const Chars = preload("res://scripts/chars.gd")
 const TITLE_TIPS := [
 	"swipe early to drive straight",
