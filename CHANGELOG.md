@@ -2,6 +2,7 @@
 
 ## batch-15 (in progress)
 
+- docs: art/mockups/ holds Z mockups as the visual target (ignored by the build)
 - animation pass: bowler runs up and bowls overhand with its own action per delivery (fast, spin, yorker, bouncer, slower); every batting shot has its own clip (23 shots, none shared); ball carried to the bat plane at contact and pulled onto the bat blade in replays; bat now hangs blade-down in the grip. Test flags --bowler-test, --pose.
 - docs: AGENTS.md with the standing development rules (GitHub repo, branches, PRs onto dev, original repo and live build untouched)
 - removed the floating delivery text (type, km/h, length) on every ball; stale bowling camera/controls are cleared before batting starts (could leave bowl view stuck on a new match); replay side camera moved inside the field so walls and trees do not block it
