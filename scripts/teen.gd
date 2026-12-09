@@ -134,6 +134,10 @@ static func build_mesh(kind: String) -> ArrayMesh:
 			sphere(g, V(0.035, 1.84, 0.075), V(0.075, 0.04, 0.05), 1, "head")
 			sphere(g, V(-0.055, 1.875, 0.03), V(0.04, 0.035, 0.04), 1, "head")
 			sphere(g, V(0.06, 1.88, -0.02), V(0.04, 0.03, 0.04), 1, "head")
+	# UI pass C86: more hair volume at the back and crown (visible from the batter camera)
+	if kind != "cap":
+		sphere(g, V(0, 1.79, -0.075), V(0.12, 0.095, 0.1), 1, "head")
+		sphere(g, V(0, 1.86, -0.02), V(0.085, 0.04, 0.085), 1, "head")
 	# arms
 	for side in ["L", "R"]:
 		var sx = -1.0 if side == "L" else 1.0
@@ -155,6 +159,7 @@ static func build_mesh(kind: String) -> ArrayMesh:
 		var an = V(0.10 * sx, 0.10, 0.0)
 		tube(g, hp, kn, V(0.078, 0, 0.078), 4, "hip" + side)
 		tube(g, kn, an, V(0.060, 0, 0.060), 4, "kn" + side)
+		tube(g, hp + V(0.07 * sx, 0, 0), kn + V(0.07 * sx, 0, 0), V(0.016, 0, 0.016), 3, "hip" + side)  # UI pass C87: trim stripe down the outer trouser leg
 		sphere(g, V(0.10 * sx, 0.055, 0.055), V(0.062, 0.056, 0.135), 5, "kn" + side)  # chunkier sneakers
 		sphere(g, V(0.10 * sx, 0.018, 0.055), V(0.064, 0.014, 0.14), 3, "kn" + side)
 	var hb = BONES.find("head")
