@@ -127,6 +127,11 @@ var bowl_first_test = false
 var practice_test = false
 var ui_test = ""
 var state = TITLE
+var review_used := false  # #9: one review per innings
+var traj := PackedVector3Array()
+var replay_on := false
+var replay_i := 0.0
+var ghost_ball: MeshInstance3D = null
 var prev_state = TITLE
 
 var rng = RandomNumberGenerator.new()
@@ -652,6 +657,8 @@ func build_world():
 	for f in fielders:
 		head_look.add_watcher(f)
 	ball = add_sphere(self, 0.16, Vector3(0, 1.5, -8), COL.ball)
+	ghost_ball = add_sphere(self, 0.20, Vector3(0, -10, 0), COL.gold, true)  # #9
+	ghost_ball.visible = false
 	if head_look:
 		head_look.target = ball
 	var seam = MeshInstance3D.new()
@@ -1753,6 +1760,7 @@ func begin_innings():
 	ex.reset_card()
 	ex.reset_summary()
 	ex.apply_field()
+	review_used = false
 	free_hit = false
 	flow.set_free_hit(false)
 	title_panel.visible = false
@@ -2146,6 +2154,7 @@ func deliver():
 	max_flight_h = 0.0
 	ball.visible = true
 	ball_live = true
+	traj.clear()  # #9: record this delivery for the review replay
 	state = FLIGHT
 	release_flash(ball_pos)
 	show_timing("%s  %d km/h  %s" % [dd.label, int(dd.kmh), ph.LENGTH_NAMES[dd.length]])
@@ -2839,6 +2848,7 @@ func _spawn_vent_smoke():
 
 func _process(delta):
 	_debug_update()
+	_replay_update(delta)
 	# #99: title-screen turntable - the batter slowly rotates under a spotlight
 	var _tt = ui != null and ui.screens.has("title") and ui.screens["title"].visible
 	if _tt:
@@ -3272,6 +3282,8 @@ func step_ball(d: float):
 			cancel_early_runs()
 			end_ball(0, false, "lost ball")
 			return
+	if (state == FLIGHT or state == HITBALL) and ball_live and traj.size() < 1200:
+		traj.append(ball_pos)
 	ball.position = ball_pos
 	if ball_seam != null and ball_live:
 		ball_seam.rotation.z = sign(dd.get("turn", 0.0)) * 0.6 if abs(dd.get("turn", 0.0)) > 0.01 else 0.0
@@ -3286,6 +3298,46 @@ func step_ball(d: float):
 		if trail_t >= 0.014:
 			trail_t = 0.0
 			spawn_ghost(ball_pos)
+
+func start_review():
+	# #9: once-per-innings ball-tracking replay of the last delivery
+	if replay_on:
+		return
+	if review_used:
+		show_callout("REVIEW USED", COL.red)
+		return
+	if state != BETWEEN or traj.size() < 8:
+		show_callout("NO BALL TO REVIEW", COL.red)
+		return
+	review_used = true
+	replay_on = true
+	replay_i = 0.0
+	ghost_ball.visible = true
+	# #78: depth of field on the replay only
+	var attr = CameraAttributesPractical.new()
+	attr.dof_blur_far_enabled = true
+	attr.dof_blur_far_distance = 16.0
+	attr.dof_blur_far_transition = 8.0
+	attr.dof_blur_amount = 0.12
+	cam.attributes = attr
+	show_callout("REVIEW - BALL TRACKING", COL.gold)
+	sfx("tap")
+
+func _replay_update(d: float):
+	if not replay_on:
+		return
+	replay_i += d * 45.0
+	var n = traj.size()
+	var i0 = int(replay_i)
+	if i0 >= n - 1:
+		replay_on = false
+		ghost_ball.visible = false
+		cam.attributes = null
+		show_callout("DECISION STANDS", COL.cream)
+		return
+	ghost_ball.position = traj[i0].lerp(traj[i0 + 1], replay_i - i0)
+	if i0 % 3 == 0:
+		spawn_ghost(ghost_ball.position)
 
 func contact_shots():
 	for i in range(3):
