@@ -1,5 +1,14 @@
 # Changelog (upgrade #185)
 
+## batch-04 (in progress)
+
+- feel: dynamic difficulty inside the chosen level (upgrade #38)
+- feel: wide camera cut on lofted shots (upgrade #55)
+- ui: team 50 and 100 milestone banners (upgrade #133)
+- access: BALL: HI-VIZ color-blind-safe ball toggle (upgrade #139)
+- perf: all sounds converted WAV to OGG, pack slimmer (upgrade #149)
+- verified already built: super over (#10), free hit (#11), difficulty levels (#17), field presets (#24), screen shake (#138)
+
 ## batch-03 (in progress)
 
 - rules: six over the parapet is six AND out (house rule, toggle on the HUD) (upgrade #7)

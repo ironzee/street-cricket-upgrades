@@ -56,10 +56,13 @@ func setup(main_node):
 	_build_panel()
 	_build_toast()
 	ambient = AudioStreamPlayer.new()
-	var st: AudioStreamWAV = m.SFX["ambient"].duplicate()
-	st.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	st.loop_begin = 0
-	st.loop_end = st.data.size() / 2
+	var st = m.SFX["ambient"].duplicate()
+	if st is AudioStreamOggVorbis:
+		st.loop = true
+	elif st is AudioStreamWAV:
+		st.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		st.loop_begin = 0
+		st.loop_end = st.data.size() / 2
 	ambient.stream = st
 	add_child(ambient)
 	apply_volumes()
