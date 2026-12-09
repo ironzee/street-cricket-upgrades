@@ -49,7 +49,9 @@ var cur_wide = false
 var cur_noball = false
 var free_hit = false
 var house_six_out := true
-var daily_on := false  # #167: a deterministic challenge per calendar day
+var daily_on := false
+var season_label := ""
+var season_nodes: Array = []  # #167: a deterministic challenge per calendar day
 const DAILY = [
 	{"name": "MONSOON SIX-FEST", "tod": "sunset", "rain": true, "ball": 2, "sixout": false},
 	{"name": "MIDNIGHT TAPE", "tod": "night", "rain": false, "ball": 2, "sixout": true},
@@ -75,6 +77,40 @@ func apply_daily():
 	if c.has("swing"):
 		ph.wx_swing = c.swing
 	show_callout("DAILY: " + c.name, COL.gold)
+
+func build_season():
+	# #179: seasonal rooftop dressing, picked from the calendar month
+	var mo = Time.get_date_dict_from_system().month
+	var cols: Array = []
+	match mo:
+		12, 1:
+			cols = [Color(1, 0.85, 0.4), Color(0.9, 0.95, 1), Color(0.4, 0.9, 0.85)]
+			season_label = "WINTER LIGHTS"
+		3:
+			cols = [Color(1, 0.3, 0.5), Color(0.4, 0.8, 1), Color(1, 0.8, 0.2)]
+			season_label = "HOLI COLOURS"
+		7, 8:
+			cols = [Color(0.3, 0.6, 1), Color(0.5, 0.9, 1)]
+			season_label = "MONSOON PENNANTS"
+		10, 11:
+			cols = [Color(1, 0.6, 0.2), Color(1, 0.85, 0.4)]
+			season_label = "FESTIVE LANTERNS"
+	if cols.is_empty():
+		return
+	for i in range(28):
+		var x = -20.0 + i * (40.0 / 27.0)
+		var c = cols[i % cols.size()]
+		for z in [-ROOF_HALF - 0.5, ROOF_HALF + 0.5]:
+			season_nodes.append(add_box(self, Vector3(0.18, 0.18, 0.18), Vector3(x, PARAPET_H + 0.12, z), c, true))
+
+func share_card():
+	# #180: capture the result screen as a PNG the player can send to friends
+	if not OS.has_feature("web"):
+		return
+	var img = get_viewport().get_texture().get_image()
+	var b64 = Marshalls.raw_to_base64(img.save_png_to_buffer())
+	JavaScriptBridge.eval("var a=document.createElement('a');a.href='data:image/png;base64," + b64 + "';a.download='rooftop-xi-scorecard.png';document.body.appendChild(a);a.click();a.remove();")
+	show_callout("SCORECARD SAVED", COL.gold)
 
 var cb_ball := false
 var ball_kind := 0  # 0 leather (red), 1 tennis, 2 tape (#171)
@@ -541,6 +577,7 @@ func build_world():
 	skyfx.setup(e, cam_base)
 	sunball.visible = false
 	build_skyline()
+	build_season()  # #179
 	merge_on = true
 	build_palms()
 	merge_flush()
@@ -1697,6 +1734,8 @@ func begin_innings():
 		show_callout("WEATHER: " + note, COL.teal)
 	if daily_on:
 		apply_daily()
+	if season_label != "":
+		show_callout("SEASON: " + season_label, COL.teal)
 	cam_rig.reset()
 	meta.on_innings_start()
 	ex.reset_card()
