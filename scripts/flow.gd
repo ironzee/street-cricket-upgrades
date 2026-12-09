@@ -25,7 +25,7 @@ var prac_lbl: Label
 
 const OVERS_CHOICES = [1, 2, 3, 5]
 var overs_i = 1
-var wkts = 3
+var wkts = 5
 var mode = "match"            # "match", "practice" or "two_p" (#174)
 var user_won_toss = false
 var user_bats_first = true

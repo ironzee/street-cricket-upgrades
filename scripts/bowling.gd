@@ -46,17 +46,17 @@ var field_default: Array = []
 var pending_preset := ""
 var pending_panel := false
 const FIELD_ROLES = {
-	"ATTACK": ["SLIP", "GULLY", "POINT", "COVER", "MID-ON", "MID-OFF"],
-	"BALANCED": ["SLIP", "POINT", "COVER", "MID-ON", "DEEP SQ", "FINE LEG"],
-	"DEFENSIVE": ["DEEP PT", "DEEP COV", "LONG-ON", "LONG-OFF", "DEEP SQ", "FINE LEG"],
-	"BOUNDARY": ["DEEP PT", "DEEP COV", "LONG-ON", "LONG-OFF", "DEEP SQ", "THIRD"],
+	"ATTACK": ["SLIP", "GULLY", "POINT", "COVER"],
+	"BALANCED": ["POINT", "COVER", "LONG-ON", "LONG-OFF"],
+	"DEFENSIVE": ["DEEP PT", "DEEP COV", "LONG-ON", "LONG-OFF"],
+	"BOUNDARY": ["DEEP PT", "DEEP COV", "LONG-ON", "LONG-OFF"],
 }
 var cur_preset = "BALANCED"
 const FIELD_PRESETS = {
-	"ATTACK": [Vector2(-3, -1), Vector2(3, -1), Vector2(-2, 2), Vector2(2, 2), Vector2(-1, -4), Vector2(1, -4)],
-	"BALANCED": [Vector2(-8, -4), Vector2(8, -5), Vector2(-12, -2), Vector2(12, -1), Vector2(-3, -14), Vector2(6, -13)],
-	"DEFENSIVE": [Vector2(-13, -4), Vector2(13, -4), Vector2(-9, -12), Vector2(9, -12), Vector2(0, -15), Vector2(-14, -9)],
-	"BOUNDARY": [Vector2(-16, -2), Vector2(16, -2), Vector2(-6, -15), Vector2(6, -15), Vector2(0, -16), Vector2(-14, -10)],
+	"ATTACK": [Vector2(-3, -1), Vector2(3, -1), Vector2(-2, 2), Vector2(2, 2)],
+	"BALANCED": [Vector2(-8, -4), Vector2(8, -5), Vector2(-3, -14), Vector2(6, -13)],
+	"DEFENSIVE": [Vector2(-13, -4), Vector2(13, -4), Vector2(-9, -12), Vector2(9, -12)],
+	"BOUNDARY": [Vector2(-16, -2), Vector2(16, -2), Vector2(-6, -15), Vector2(6, -15)],
 }
 var move_tweens: Array = []
 var ball_seq := 0

@@ -2,6 +2,7 @@
 
 ## batch-15 (in progress)
 
+- 6-a-side squads: both teams are 6 (fielding side = bowler + keeper + 4 fielders, batting side = 6-batter lineup shown in the HUD strip, striker highlighted, out batters dimmed). Extra level-based fielders removed, default wickets 5, field presets cut to 4 fielders
 - fielding: catches picked from the ball path - high = jump, low = slide, else the dive (upgrade #31)
 - settings: MUSIC and SFX volume buttons, 100/75/50/25, saved (upgrade #119)
 - visuals: gold sparks at bat contact (upgrade #67)
