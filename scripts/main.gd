@@ -1301,6 +1301,7 @@ func _skyline_side(sgn: float):
 				elif vr < 0.5: h *= 0.7
 			elif row == 2 and vr < 0.2:
 				h *= 1.6
+			h *= 0.82  # UI pass A: lower the skyline toward the mockup (no rng change)
 			_building(x, z, w, h, row, sgn)
 			x += w + rng.randf_range(0.3, 1.6)
 	# Manhattan heroes: Empire State style + Chrysler crown + WTC needle + pencil towers
