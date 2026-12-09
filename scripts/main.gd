@@ -645,7 +645,9 @@ func build_world():
 	add_child(skyfx)
 	skyfx.setup(e, cam_base)
 	sunball.visible = false
+	var sky_c0 = get_child_count()
 	build_skyline()
+	_no_shadow_tree(sky_c0)  # skyline never casts sun shadows: low sun made wedge/stripe artifacts on facades (Z phone report)
 	build_season()  # #179
 	build_venues()  # #161
 	merge_on = true
@@ -799,6 +801,16 @@ func build_skyline():
 		_flush_batches()  # bowler-end view looks the other way: same city behind the bowler
 	batch_target = null
 	skyline_profile = 1
+
+func _no_shadow_tree(from_idx: int):
+	for i in range(from_idx, get_child_count()):
+		_no_shadow_node(get_child(i))
+
+func _no_shadow_node(n: Node):
+	if n is GeometryInstance3D:
+		n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for c in n.get_children():
+		_no_shadow_node(c)
 
 func _skyline_edges():
 	# side streets: low and mid rises along both x edges so the dive/fielding cameras
@@ -2972,7 +2984,7 @@ func apply_quality(q: int):
 	# shadows tuned for phones (#154): off on LOW, shorter range on MEDIUM
 	if sun_light != null:
 		sun_light.shadow_enabled = quality >= 1
-		sun_light.directional_shadow_max_distance = 100.0 if quality == 2 else 40.0
+		sun_light.directional_shadow_max_distance = 50.0 if quality == 2 else 40.0  # shorter range: no shadow maps stretched across the facades
 	ghost_cap = 24 if quality == 2 else (12 if quality == 1 else 8)
 	if skyfx and is_instance_valid(skyfx):
 		for b in skyfx.birds:
