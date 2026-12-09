@@ -760,11 +760,22 @@ func build_palms():
 		cloths.append(cl2)
 
 func build_skyline():
-	batch_on = true
-	_skyline_side(-1.0)
-	_skyline_side(1.0)
-	_skyline_edges()
-	_flush_batches()  # bowler-end view looks the other way: same city behind the bowler
+	# #163: three neighborhood backdrops, one visible per match
+	for i in range(3):
+		var g = Node3D.new()
+		g.name = "skyline_" + SKY_NAMES[i].to_lower()
+		g.visible = i == 0
+		add_child(g)
+		skyline_groups.append(g)
+		skyline_profile = i
+		batch_target = g
+		batch_on = true
+		_skyline_side(-1.0)
+		_skyline_side(1.0)
+		_skyline_edges()
+		_flush_batches()  # bowler-end view looks the other way: same city behind the bowler
+	batch_target = null
+	skyline_profile = 1
 
 func _skyline_edges():
 	# side streets: low and mid rises along both x edges so the dive/fielding cameras
@@ -777,6 +788,7 @@ func _skyline_edges():
 				var w = rng.randf_range(5.0, 10.0)
 				var dep = rng.randf_range(6.0, 10.0)
 				var h = [rng.randf_range(6.0, 16.0), rng.randf_range(10.0, 26.0)][row]
+				h *= [0.7, 1.0, 1.9][skyline_profile]  # #163
 				var kind = [0, 1, 4, 5][rng.randi() % 4]
 				var fm = facade_emit[kind][2]
 				_box_m(self, Vector3(dep, h, w), Vector3(x + sx * dep * 0.5, h / 2.0, z + w / 2.0), fm)
@@ -954,6 +966,11 @@ func _flicker(delta: float):
 			beacon_nodes[b2].visible = tod_name == "day" or (int(t * 1.4 + b2 * 0.7) % 2 == 0)
 
 var batch_on := false
+var batch_target: Node = null
+var skyline_profile := 0  # #163: 0 brooklyn, 1 mumbai, 2 dubai
+var skyline_groups: Array = []
+var skyline_i := 0
+const SKY_NAMES = ["BROOKLYN", "MUMBAI", "DUBAI"]
 var batch_data := {}
 var _bbox_arrs: Array = []
 
@@ -972,7 +989,7 @@ func _flush_batches():
 		mi.mesh = am
 		mi.material_override = m
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		add_child(mi)
+		(batch_target if batch_target else self).add_child(mi)
 	batch_data.clear()
 
 func _batch_box(size: Vector3, pos: Vector3, m: Material):
@@ -994,7 +1011,7 @@ func _batch_box(size: Vector3, pos: Vector3, m: Material):
 		g["i"].append(ai[i] + base)
 
 func _box_m(parent, size: Vector3, pos: Vector3, m: Material, batch := true) -> MeshInstance3D:
-	if batch_on and batch and parent == self:
+	if batch_on and batch and parent == (batch_target if batch_target else self):
 		_batch_box(size, pos, m)
 		return null
 	var mi = MeshInstance3D.new()
@@ -1007,9 +1024,14 @@ func _box_m(parent, size: Vector3, pos: Vector3, m: Material, batch := true) -> 
 	return mi
 
 func _building(x: float, z: float, w: float, h: float, row: int, sgn: float):
+	h *= [0.7, 1.0, 1.9][skyline_profile]  # #163
 	var d = rng.randf_range(5.0, 10.0) if row <= 1 else rng.randf_range(4.0, 7.5)
 	var kr = rng.randf()
 	var kind = (rng.randi() % 2) if kr < 0.2 else ([2, 3][rng.randi() % 2] if kr < 0.55 else (4 if kr < 0.75 else 5))
+	if skyline_profile == 0:
+		kind = [0, 1, 4, 5][rng.randi() % 4]  # brooklyn: brick and brownstone
+	elif skyline_profile == 2:
+		kind = [2, 3][rng.randi() % 2]  # dubai: all glass towers
 	var glass = kind == 2 or kind == 3
 	var fm = facade_emit[kind][row]
 	if sgn > 0.0:
@@ -1797,8 +1819,11 @@ func begin_innings():
 		show_callout("SEASON: " + season_label, COL.teal)
 	venue_i = (venue_i + 1) % VENUES.size()  # #161
 	apply_venue()
-	if VENUES[venue_i] != "home":
-		show_callout("VENUE: " + VENUE_NAMES[VENUES[venue_i]], COL.teal)
+	skyline_i = (skyline_i + 1) % skyline_groups.size()  # #163
+	for i2 in range(skyline_groups.size()):
+		skyline_groups[i2].visible = i2 == skyline_i
+	if VENUES[venue_i] != "home" or skyline_i != 1:
+		show_callout("VENUE: " + VENUE_NAMES[VENUES[venue_i]] + " - " + SKY_NAMES[skyline_i], COL.teal)
 	cam_rig.reset()
 	meta.on_innings_start()
 	ex.reset_card()
