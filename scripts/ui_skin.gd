@@ -1,6 +1,6 @@
 extends Control
 
-const BUILD_TAG := "batch-46"
+const BUILD_TAG := "batch-47"
 const Chars = preload("res://scripts/chars.gd")
 const TITLE_TIPS := [
 	"swipe early to drive straight",
@@ -675,6 +675,8 @@ var screens := {}
 var cur_screen = ""
 var preview = ""
 var use_art = false
+var team_pick = null
+var team_chips := {}
 var pp_chip: Pill = null
 var comm_lbl: Label = null
 var comm_tw: Tween = null
@@ -1019,6 +1021,9 @@ func _apply_preview():
 	match preview:
 		"title", "lobby", "finding", "toss":
 			goto(preview)
+		"teampick":
+			goto("title")
+			open_team_pick()
 		"tutorial":
 			pass
 		"mon", "kite", "six":
@@ -1027,6 +1032,8 @@ func _apply_preview():
 			# dev preview with sample shots so the wagon wheel (#131) can be eyeballed
 			goto("")
 			m.result_title.text = "VICTORY!"
+			m.result_lines.text = "Sun Chasers 36/1 (2.4)\nMonsoon Strikers 35/2 (3.0)"
+			m.result_stats.text = "SIXES 3   FOURS 4   PERFECT 5   BEST HIT 41m\nPLAYER OF THE MATCH: AARAV (YOU)\nCAREER: 24 MATCHES   BEST 42   STRIKE RATE 118"
 			m.ex.shots = [
 				{"a": 0.0, "d": 1.0, "r": 6, "w": false},
 				{"a": 0.6, "d": 0.7, "r": 4, "w": false},
@@ -1513,11 +1520,12 @@ func build_title():
 	tip.position = Vector2(330, 446)
 	# #164: team stories, cycled from the title screen
 	team_btn = mk_btn(st, "TEAM: " + STORIES[team_kind()].get_slice(" -", 0), "teal", "", Vector2(14, 378), Vector2(270, 38), 15)
-	team_btn.pressed.connect(func(): cycle_team())
+	team_btn.pressed.connect(func(): open_team_pick())
 	team_story = lab(st, STORIES[team_kind()], 11, Color(1, 1, 1, 0.8), false)
 	team_story.position = Vector2(14, 420)
 	team_story.size = Vector2(300, 40)
 	team_story.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	build_team_pick(st)
 	# #167: daily challenge toggle, same challenge for everyone on a given day
 	daily_btn = mk_btn(st, "DAILY: OFF", "teal_d", "", Vector2(600, 388), Vector2(240, 38), 13)
 	daily_btn.pressed.connect(func():
@@ -1528,6 +1536,61 @@ func build_title():
 	s.gui_input.connect(func(e):
 		if ((e is InputEventMouseButton and e.pressed) or (e is InputEventScreenTouch and e.pressed)) and U.tap_ok("title_tap", 400):
 			goto("lobby"))
+
+func build_team_pick(st):
+	# #choose-team: mockup-style picker, four team chips with a check on the current one
+	var ov = Control.new()
+	ov.visible = false
+	ov.mouse_filter = Control.MOUSE_FILTER_STOP
+	ov.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	st.add_child(ov)
+	var dim = ColorRect.new()
+	dim.color = Color(0.03, 0.05, 0.10, 0.62)
+	dim.mouse_filter = Control.MOUSE_FILTER_STOP
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	ov.add_child(dim)
+	dim.gui_input.connect(func(e):
+		if (e is InputEventMouseButton and e.pressed) or (e is InputEventScreenTouch and e.pressed):
+			ov.visible = false)
+	mk_brush(ov, "CHOOSE YOUR TEAM", Vector2(222, 92), Vector2(410, 58), 32)
+	var pn = Panel2.new()
+	mk(ov, pn, Vector2(192, 150), Vector2(470, 212))
+	var hitp = Control.new()
+	hitp.mouse_filter = Control.MOUSE_FILTER_STOP
+	mk(ov, hitp, Vector2(192, 150), Vector2(470, 212))
+	for i in TEAM_ORDER.size():
+		var k = TEAM_ORDER[i]
+		var pos = Vector2(222 + (i % 2) * 210, 178 + (i / 2) * 84)
+		mk_pill(ov, STORIES[k].get_slice(" -", 0), pos, Vector2(190, 60), TEAMS[k][1], 14)
+		var ck = CheckMark.new()
+		mk(ov, ck, pos + Vector2(160, 8), Vector2(18, 18))
+		ck.visible = (k == team_kind())
+		team_chips[k] = ck
+		var hit = Control.new()
+		hit.mouse_filter = Control.MOUSE_FILTER_STOP
+		mk(ov, hit, pos, Vector2(190, 60))
+		hit.gui_input.connect(func(e):
+			if ((e is InputEventMouseButton and e.pressed) or (e is InputEventScreenTouch and e.pressed)) and U.tap_ok("teamchip_" + k, 200):
+				pick_team(k))
+	team_pick = ov
+
+func open_team_pick():
+	if team_pick == null:
+		return
+	for j in team_chips:
+		team_chips[j].visible = (j == team_kind())
+	team_pick.visible = true
+	m.sfx("tap", -12.0)
+
+func pick_team(k):
+	m.meta.team_kind = k
+	set_team(k)
+	team_btn.text = "TEAM: " + STORIES[k].get_slice(" -", 0)
+	team_story.text = STORIES[k]
+	for j in team_chips:
+		team_chips[j].visible = (j == k)
+	m.sfx("tap", -12.0)
+	team_pick.visible = false
 
 func build_lobby():
 	var st = new_screen("lobby", Color(0.05, 0.08, 0.20, 0.35))
@@ -1826,9 +1889,9 @@ func build_result_pause():
 	m.result_lines.position = Vector2(257, 130)
 	m.result_lines.size = Vector2(340, 100)
 	m.result_lines.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	m.result_stats = lab(st, "", 17, TEAL, false)
-	m.result_stats.position = Vector2(257, 236)
-	m.result_stats.size = Vector2(340, 90)
+	m.result_stats = lab(st, "", 15, TEAL, false)
+	m.result_stats.position = Vector2(247, 232)
+	m.result_stats.size = Vector2(360, 96)
 	m.result_stats.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var rm = mk_btn(st, "REMATCH", "orange", "bat", Vector2(257, 340), Vector2(180, 60), 24)
 	rm.pressed.connect(func(): m._on_rematch())
