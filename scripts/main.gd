@@ -85,6 +85,7 @@ var debug_label: Label = null
 var debug_lines: MeshInstance3D = null
 var debug_im := ImmediateMesh.new()
 var stepped_out := false
+var lefty := false
 var batter_home := Vector3.ZERO
 var ball: MeshInstance3D
 var ball_seam: MeshInstance3D
@@ -2117,6 +2118,8 @@ func contact():
 		err *= 1.0 + 0.5 * charge  # power shot risk (#52)
 	var q = quality_of(err)
 	var ang = swipe_ang if use_swipe_ang else AIM_ANGLES[aim_idx]
+	if lefty:
+		ang = -ang  # #51
 	var tapped = not use_swipe_ang
 	use_swipe_ang = false
 	# step-out (#54): charging a spinner widens the timing window
@@ -2696,6 +2699,12 @@ func _practice_target_check(v: Vector3):
 			show_callout("TARGET SMASHED!", COL.gold)
 			sfx("cheer", -6.0)
 			spawn_confetti(ring.position + Vector3(0, 1.0, 0), 14, COL.gold)
+
+func set_lefty(v: bool):
+	# #51: mirror the batter's rig and the whole aim map
+	lefty = v
+	if batter:
+		batter.scale.x = -abs(batter.scale.x) if v else abs(batter.scale.x)
 
 func surface_at(p: Vector3) -> String:
 	# #3: the rubber pitch mat, a grass patch by the east planters, concrete elsewhere

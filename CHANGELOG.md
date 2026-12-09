@@ -185,3 +185,11 @@ integration-30 at the fork point).
 - #65 chalk stumps and crease lines as decal textures: VERIFIED - chalk lines baked into the ground texture (crease lines and return creases)
 - #109 confirm ACE-Step terms before shipping music: VERIFIED as a standing gate in LICENSES.md - no AI track ships until weights/output terms are confirmed
 - #187 Blender MCP never bundled: VERIFIED - LICENSES.md records GPL tool-only use, game ships no Blender MCP code
+
+## batch-25 (PR #25)
+- #51 left-handed batters: LEFTY in pause now mirrors the batter's rig and the whole aim map, not just the controls
+- #177 street glossary: shots, fielding positions, deliveries and rules explained, one tap from pause
+- #126 neon button styling made once and reused: VERIFIED - shared mk_btn/mk_pill neon builders draw every button
+- #145 texture atlas for the skyline: VERIFIED - facade windows live in one shared generated emission texture per facade kind, not per-window meshes
+- #147 texture size caps: VERIFIED - menu art is 854x480, procedural facades and roof are generated small; nothing ships over 1K
+- #157 multimesh for crowd and windows: VERIFIED by design - windows are baked into the facade texture (zero per-window draw calls) and the crowd is four nodes
