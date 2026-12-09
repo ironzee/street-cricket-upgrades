@@ -282,6 +282,7 @@ integration-30 at the fork point).
 - #99 character select turntable: while the title screen is up, the batter slowly rotates under a warm spotlight
 
 ## batch-39 (PR #39) - music items disposition
+- #101 menu music: SKIP for now - same #109 gate; the title screen keeps its ambient bed and sfx, and the prompt is ready in docs/music-prompts.md
 - #102 night-mode soundtrack: SKIP for now - the #109 gate stands (ACE-Step weights/output terms unconfirmed), so no AI track can ship; the prompt is ready in docs/music-prompts.md the moment terms confirm. The ambient night city bed already plays at night
 - #103 victory stingers per team: SKIP for now - same gate; wins already fire the confetti shower, cheer sfx and player-of-the-match
 - #104 wicket and six stingers: SKIP for now - same gate; wickets and sixes already have distinct event sounds (stump hit, fireworks, crowd)
