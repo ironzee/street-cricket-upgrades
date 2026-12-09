@@ -5,9 +5,9 @@ Target: `art/mockups/` (hero: warm hazy sunset, LOW skyline of mid-rise building
 ## A. Buildings and skyline (1-45)
 1. [x] Mipmaps and anisotropic filter on facade textures (shimmer) (#58)
 2. [x] Billboard slabs only light up at sunset/dusk/night (no rainbow blocks by day)
-3. Lower the skyline: cap tower height so the horizon reads mid-rise like the hero mockup
+3. [x] Lower the skyline: cap tower height so the horizon reads mid-rise like the hero mockup
 4. Remove the dense blue-purple glass towers from the camera-facing band
-5. Warm, desaturated facade palette (teal, ochre, cream, terracotta) like the mockup
+5. [x] (glass retinted teal and ochre) Warm, desaturated facade palette (teal, ochre, cream, terracotta) like the mockup
 6. Fewer, larger window cells; stop the tiny noisy grid
 7. Window emission only at dusk and night, soft not flat
 8. Add water tanks, antennas, satellite dishes on mid-rise roofs

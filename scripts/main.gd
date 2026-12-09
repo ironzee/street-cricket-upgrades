@@ -806,7 +806,7 @@ func _skyline_edges():
 				var w = rng.randf_range(5.0, 10.0)
 				var dep = rng.randf_range(6.0, 10.0)
 				var h = [rng.randf_range(6.0, 16.0), rng.randf_range(10.0, 26.0)][row]
-				h *= [0.7, 1.0, 1.9][skyline_profile]  # #163
+				h *= [0.7, 0.72, 1.9][skyline_profile]  # UI pass: lower mid-rise skyline  # #163
 				var kind = [0, 1, 4, 5][rng.randi() % 4]
 				var fm = facade_emit[kind][2]
 				_box_m(self, Vector3(dep, h, w), Vector3(x + sx * dep * 0.5, h / 2.0, z + w / 2.0), fm)
@@ -880,8 +880,8 @@ func make_facade_tex(kind: int, emit: bool) -> ImageTexture:
 				var mull = px < 1
 				var spand = py < 4
 				var lit = fract2(sin(float(gx * 11 + gy * 17 + kind * 31) * 12.9898) * 43758.5) > 0.68
-				var top = [Color(0.80, 0.93, 1.0), Color(0.58, 0.80, 0.98)][kind - 2]
-				var bot = [Color(0.28, 0.52, 0.82), Color(0.18, 0.36, 0.64)][kind - 2]
+				var top = [Color(0.74, 0.89, 0.85), Color(0.93, 0.81, 0.60)][kind - 2]  # UI pass: warm teal and ochre like the mockup skyline
+				var bot = [Color(0.32, 0.56, 0.56), Color(0.64, 0.46, 0.32)][kind - 2]
 				var t = clamp(float(y % 256) / 256.0, 0.0, 1.0)
 				var c = top.lerp(bot, t)
 				c = c * (0.95 + 0.07 * fract2(sin(float(gx * 3 + gy * 5) * 7.7) * 99.1))
@@ -889,7 +889,7 @@ func make_facade_tex(kind: int, emit: bool) -> ImageTexture:
 				if d < 0.07:
 					c = c.lerp(Color(1.0, 0.93, 0.75), 0.55 * (1.0 - d / 0.07))
 				if spand:
-					c = Color(0.30, 0.38, 0.50)
+					c = Color(0.36, 0.38, 0.40)
 				if mull:
 					c = Color(0.20, 0.23, 0.28)
 				out = c
@@ -1045,7 +1045,7 @@ func _box_m(parent, size: Vector3, pos: Vector3, m: Material, batch := true) -> 
 	return mi
 
 func _building(x: float, z: float, w: float, h: float, row: int, sgn: float):
-	h *= [0.7, 1.0, 1.9][skyline_profile]  # #163
+	h *= [0.7, 0.72, 1.9][skyline_profile]  # UI pass: lower mid-rise skyline  # #163
 	var d = rng.randf_range(5.0, 10.0) if row <= 1 else rng.randf_range(4.0, 7.5)
 	var kr = rng.randf()
 	var kind = (rng.randi() % 2) if kr < 0.2 else ([2, 3][rng.randi() % 2] if kr < 0.55 else (4 if kr < 0.75 else 5))

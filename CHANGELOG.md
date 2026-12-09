@@ -2,6 +2,7 @@
 
 ## batch-15 (in progress)
 
+- ui: lower skyline (0.72x) and warm teal/ochre glass facades instead of blue-purple
 - ui: UI pass task list (docs/design/ui-pass-200.md); billboard slabs only lit at sunset/dusk/night
 - docs: art/mockups/ holds Z mockups as the visual target (ignored by the build)
 - animation pass: bowler runs up and bowls overhand with its own action per delivery (fast, spin, yorker, bouncer, slower); every batting shot has its own clip (23 shots, none shared); ball carried to the bat plane at contact and pulled onto the bat blade in replays; bat now hangs blade-down in the grip. Test flags --bowler-test, --pose.
