@@ -2,6 +2,7 @@
 
 ## batch-15 (in progress)
 
+- batch-54: glass tower texture de-shimmer - 2m panes (was 1m), 2px soft mullions, softened spandrel bands, diagonal sun glint removed, gentler per-pane variance. The high-frequency glass detail was minifying into dancing blue shimmer on the phone GPU (Z phone report on batch-52). Concrete ribbon cells also 2px
 - batch-53: service worker now network-first with cache fallback - cache-first was serving the PREVIOUS build on the first load after each publish (stale-by-one-load), which is why phone verdicts lagged a reopen behind
 - batch-52: nuclear facade flicker fix - all skyline facade materials unshaded (flat albedo + window emission, no lighting math for the phone GPU to flip), sun-facing sides get a baked warm albedo boost instead of the old darker anti-blow-out copy
 - batch-51: D145 sunset clouds thinner and warmer (cover 0.6 to 0.42, cirrus 0.7 to 0.5, peach base instead of pink-purple)

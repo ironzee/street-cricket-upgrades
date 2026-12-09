@@ -898,27 +898,25 @@ func make_facade_tex(kind: int, emit: bool) -> ImageTexture:
 				if emit:
 					out = (Color(1.0, 0.70, 0.38) if warm else Color(0.72, 0.84, 1.0)) if (inwin and lit and cx != 32 and cy != 33) else Color(0, 0, 0)
 			elif kind <= 3:
-				# glass curtain wall: reflective panes with a sky gradient per floor, dark spandrel bands,
-				# thin mullions and a warm sun glint streak
-				var px = x % 32
+				# glass curtain wall: reflective panes with a sky gradient per floor, soft spandrel bands
+				# and mullions. Chunky 2m panes and softened detail: the old 1m panes, 1px mullions and a
+				# bright diagonal glint minified into dancing shimmer on the phone GPU (Z phone report)
+				var px = x % 64
 				var py = y % 64
-				var gx = int(x / 32)
+				var gx = int(x / 64)
 				var gy = int(y / 64)
-				var mull = px < 1
+				var mull = px < 2
 				var spand = py < 4
 				var lit = fract2(sin(float(gx * 11 + gy * 17 + kind * 31) * 12.9898) * 43758.5) > 0.68
 				var top = [Color(0.74, 0.89, 0.85), Color(0.93, 0.81, 0.60)][kind - 2]  # UI pass: warm teal and ochre like the mockup skyline
 				var bot = [Color(0.32, 0.56, 0.56), Color(0.64, 0.46, 0.32)][kind - 2]
 				var t = clamp(float(y % 256) / 256.0, 0.0, 1.0)
 				var c = top.lerp(bot, t)
-				c = c * (0.95 + 0.07 * fract2(sin(float(gx * 3 + gy * 5) * 7.7) * 99.1))
-				var d = fract2(float(x + y) / 96.0)
-				if d < 0.07:
-					c = c.lerp(Color(1.0, 0.93, 0.75), 0.55 * (1.0 - d / 0.07))
+				c = c * (0.97 + 0.04 * fract2(sin(float(gx * 3 + gy * 5) * 7.7) * 99.1))
 				if spand:
-					c = Color(0.36, 0.38, 0.40)
+					c = c.lerp(Color(0.44, 0.47, 0.50), 0.55)
 				if mull:
-					c = Color(0.20, 0.23, 0.28)
+					c = c.lerp(Color(0.30, 0.34, 0.38), 0.6)
 				out = c
 				if emit:
 					out = (Color(1.0, 0.74, 0.42) if fract2(sin(float(gx * 5 + gy * 3 + kind * 7) * 9.31) * 437.5) > 0.72 else Color(0.70, 0.84, 1.0)) if (lit and not mull and not spand) else Color(0, 0, 0)
@@ -929,7 +927,7 @@ func make_facade_tex(kind: int, emit: bool) -> ImageTexture:
 				var gy = int(y / 64)
 				var band = py >= 18 and py < 48
 				var lit = fract2(sin(float(gx * 5 + gy * 19) * 12.9898) * 43758.5) > 0.45
-				var cell = (x % 16) < 1
+				var cell = (x % 16) < 2  # 2px cells: 1px lines minified into shimmer on phones
 				if band:
 					out = Color(0.44, 0.52, 0.66) if (lit and not cell) else (Color(0.22, 0.32, 0.45) if not cell else Color(0.45, 0.45, 0.47))
 					if emit:
