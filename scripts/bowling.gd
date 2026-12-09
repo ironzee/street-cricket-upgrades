@@ -253,7 +253,6 @@ func deliver():
 	m.ball.visible = true
 	m.ball.position = pos
 	m.sfx("whoosh", -12.0, 0.8)
-	m.show_timing("%s  %d km/h  %s" % [dd.label, int(dd.kmh), m.ph.LENGTH_NAMES[dd.length]])
 	phase = "fly"
 	t = 0.0
 	passed = false
@@ -544,6 +543,28 @@ func end_challenge():
 	m.state = m.TITLE
 	m.ui.goto("title")
 	m.show_callout("CHALLENGE WON - %d STUMPS!" % ch_stumps if won else "ONLY %d/%d STUMPS - TRY AGAIN" % [ch_stumps, CH_NEED], m.COL.gold if won else m.COL.red)
+
+func abort_if_stuck():
+	# safety: if a bowling session was left half way (quit from pause, new match, challenge exit),
+	# put the batting camera, controls and HUD back before batting starts
+	var stuck = active or challenge or m.ui.bowl_group.visible or m.ui.bowl_release.visible or not hidden_nodes.is_empty()
+	if not stuck:
+		return
+	print("[bowl] stale bowling state cleared before batting")
+	active = false
+	challenge = false
+	phase = "none"
+	m.ui.show_bowl_hud(false)
+	show_selector(false)
+	m.ball.visible = false
+	m.bowler.visible = true
+	m.nonstriker.visible = true
+	restore_controls()
+	m.cam_base = Vector3(-2.15, 4.64, 16.6)
+	m.cam.position = m.cam_base
+	m.cam.fov = m.BAT_FOV
+	m.cam.look_at(m.BAT_LOOK, Vector3.UP)
+	m.chase_ticker.visible = false
 
 func end_innings():
 	active = false

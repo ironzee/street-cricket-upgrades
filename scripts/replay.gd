@@ -152,7 +152,7 @@ func begin(kind: String):
 	seg = 0
 	tpos = 0.0
 	last_ms = Time.get_ticks_msec()
-	cam_pos = Vector3(9.5, 2.1, 0.0)
+	cam_pos = Vector3(6.2, 2.6, 0.0)
 	cam_look = Vector3(0, 1.0, 0.0)
 	_overlay()
 	print("[replay] start %s frames=%d angles=%s" % [kind, clip.size(), str(angles)])
@@ -219,7 +219,7 @@ func _camera(fr: Array, dt: float):
 	var want_look = cam_look
 	match angles[seg]:
 		"side":
-			want_pos = Vector3(9.5, 2.1, clamp(bp.z, -5.0, 7.0))
+			want_pos = Vector3(6.2, 2.6, clamp(bp.z, -5.0, 7.0))
 			want_look = Vector3(0.0, 1.2, clamp(bp.z, -6.0, 8.0))
 			cam.fov = 55.0
 		"high":

@@ -162,6 +162,8 @@ var level_arg = ""
 var super_test = false
 var contacted = false
 var bowl_first_test = false
+var challenge_test := false
+var stale_test := false
 var practice_test = false
 var ui_test = ""
 var state = TITLE
@@ -384,6 +386,8 @@ func _ready():
 		elif a == "--replay-test": replay_test = true
 		elif a.begins_with("--replay-shots="): replay_shot_dir = a.get_slice("=", 1)
 		elif a == "--bowl-first": bowl_first_test = true
+		elif a == "--challenge-test": challenge_test = true
+		elif a == "--stale-test": stale_test = true
 		elif a == "--practice": practice_test = true
 		elif a == "--2p": twop_test = true
 		elif a == "--super-test": super_test = true
@@ -1802,6 +1806,13 @@ func start_match():
 		flow.mode = "practice"
 		flow.begin_practice()
 		return
+	if challenge_test:
+		start_bowl_challenge()
+		if stale_test:
+			get_tree().create_timer(4.0).timeout.connect(func():
+				flow.force_defaults(true)
+				flow.launch_match())
+		return
 	flow.force_defaults(not bowl_first_test)
 	if twop_test: flow.mode = "two_p"
 	if super_test:
@@ -1811,6 +1822,8 @@ func start_match():
 
 # ---- FLOW SECTION hooks: one innings of the user's batting starts here ----
 func begin_innings():
+	if bowl != null:
+		bowl.abort_if_stuck()
 	if practice_targets:
 		practice_targets.visible = flow.mode == "practice"
 	# weather (#15): one condition per match, picked as the first innings starts
@@ -2260,7 +2273,6 @@ func deliver():
 	traj.clear()  # #9: record this delivery for the review replay
 	state = FLIGHT
 	release_flash(ball_pos)
-	show_timing("%s  %d km/h  %s" % [dd.label, int(dd.kmh), ph.LENGTH_NAMES[dd.length]])
 	print("[ball %d] line_x=%.2f len_z=%.1f tp=%.2f stump_bound=%s type=%s kmh=%d len=%s ws=%s sa=%.2f res=%s" % [balls + 1, x_t, z_t, T, str(stump_bound), dd.type, int(dd.kmh), dd.length, str(will_swing), swing_age, str(resolved)])
 
 func ball_look():

@@ -2,6 +2,7 @@
 
 ## batch-15 (in progress)
 
+- removed the floating delivery text (type, km/h, length) on every ball; stale bowling camera/controls are cleared before batting starts (could leave bowl view stuck on a new match); replay side camera moved inside the field so walls and trees do not block it
 - bowling view: the opponent score ticker no longer floats mid-screen, it shows in the top scoreboard (MON 2/0, over count, target/need); the batting-lineup strip refreshes while bowling
 - replay: automatic broadcast-style slow-mo replay (side angle, then high or stumps cam) after a six, four or wicket in match mode; tap to skip; not in fast sim or auto-play (ported from the live rooftopxi replay.gd; --replay-test to force it headless)
 - batter walk-off: an out batter trudges off the field and the next batter walks in to the crease (match mode; fast sim unchanged); --wicket-test debug flag
