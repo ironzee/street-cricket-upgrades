@@ -2,6 +2,7 @@
 
 ## batch-15 (in progress)
 
+- bowling view: the opponent score ticker no longer floats mid-screen, it shows in the top scoreboard (MON 2/0, over count, target/need); the batting-lineup strip refreshes while bowling
 - replay: automatic broadcast-style slow-mo replay (side angle, then high or stumps cam) after a six, four or wicket in match mode; tap to skip; not in fast sim or auto-play (ported from the live rooftopxi replay.gd; --replay-test to force it headless)
 - batter walk-off: an out batter trudges off the field and the next batter walks in to the crease (match mode; fast sim unchanged); --wicket-test debug flag
 - 6-a-side squads: both teams are 6 (fielding side = bowler + keeper + 4 fielders, batting side = 6-batter lineup shown in the HUD strip, striker highlighted, out batters dimmed). Extra level-based fielders removed, default wickets 5, field presets cut to 4 fielders

@@ -691,6 +691,7 @@ var wk_pill: Pill
 var pill_back: Pill
 var tut_bubble: Bubble
 var need_lbl: Label
+var team_saved := ""
 var fh_pill: Pill
 var info_head: Brush
 var info_body: Label
@@ -1991,6 +1992,36 @@ func _process(delta):
 		var runs_need = max(0, fl.chase_target - m.runs)
 		# #122: required rate, not just the raw need
 		need_lbl.text = "NEED %d OFF %d (%.1f/OV)" % [runs_need, balls_left, (6.0 * runs_need / balls_left) if balls_left > 0 else 0.0]
+	m.squad_refresh()
+	# opponent's innings (user bowling): the floating ticker text moves into the top scoreboard
+	var tick_txt: String = m.chase_ticker.text
+	var fold = m.chase_ticker.visible and show_hud and tick_txt.begins_with("MONSOON")
+	if fold:
+		m.chase_ticker.modulate.a = 0.0
+		var rx = RegEx.new()
+		rx.compile("^(.*?) (\\d+)/(\\d+)\\s+(\\S+)(?:.*need (\\d+) off (\\d+))?")
+		var mt = rx.search(tick_txt)
+		if mt:
+			if team_saved == "":
+				team_saved = s_team.text
+			s_team.text = "MON"
+			s_score.text = "%s/%s" % [mt.get_string(2), mt.get_string(3)]
+			s_ov.text = mt.get_string(4) + " OV"
+			s_ov.queue_redraw()
+			var need_s = mt.get_string(5)
+			if need_s != "":
+				var need_i = need_s.to_int()
+				s_target.visible = true
+				s_target.text = "TARGET %d" % (mt.get_string(2).to_int() + need_i)
+				s_target.queue_redraw()
+				need_lbl.visible = true
+				need_lbl.text = "NEED %d OFF %s" % [need_i, mt.get_string(6)]
+			s_live.visible = false
+	else:
+		m.chase_ticker.modulate.a = 1.0
+		if team_saved != "":
+			s_team.text = team_saved
+			team_saved = ""
 	fh_pill.visible = fl.fh_lbl != null and fl.fh_lbl.visible and show_hud
 	# timing marker mirrors the old proxy
 	timing.marker = clamp((m.tb_marker.offset_left + 2.0) / 128.0, -1.0, 1.0)
