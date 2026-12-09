@@ -1,6 +1,6 @@
 extends Control
 
-const BUILD_TAG := "batch-24"
+const BUILD_TAG := "batch-25"
 const TITLE_TIPS := [
 	"swipe early to drive straight",
 	"loft it over the parapet for six",
@@ -1151,6 +1151,8 @@ func build_hud():
 
 func set_lefty(v: bool):
 	lefty = v
+	if m and m.has_method("set_lefty"):
+		m.set_lefty(v)
 	if stick == null or bat_btn == null:
 		return
 	stick.get_parent().remove_child(stick)
@@ -1780,6 +1782,8 @@ func build_result_pause():
 	music_btn.pressed.connect(func(): cycle_vol(true))
 	sfx_btn = mk_btn(st2, "SFX", "teal_d", "", Vector2(237, 408), Vector2(200, 46), 20)
 	sfx_btn.pressed.connect(func(): cycle_vol(false))
+	var glos_btn = mk_btn(st2, "GLOSSARY", "teal_d", "", Vector2(457, 408), Vector2(200, 46), 20)
+	glos_btn.pressed.connect(func(): toggle_glossary())
 	sync_vol_btns()
 	sync_quality_btn()
 	var pg = RoundBtn.new()
@@ -1787,6 +1791,47 @@ func build_result_pause():
 	pg.pressed.connect(func(): m.meta.toggle_panel())
 	mk(st2, pg, Vector2(528, 100), Vector2(36, 36))
 	m.pause_panel = ps
+	_build_glossary(ps)
+
+var glossary_panel: Control = null
+
+const GLOSSARY_TEXT = """SHOTS
+DEFENCE - dead bat, no run. DRIVES (STRAIGHT/COVER/ON) - along the ground through the V, covers or leg side. SQUARE CUT - hard behind point. PULL / HOOK - cross-bat against the short ball. LEG GLANCE - fine off the pads. SWEEP - down on one knee against spin. UPPER CUT - over the slips. LOFTED - over the infield.
+FIELDING
+SLIP - behind the batter on the off side, catches edges. KEEPER - behind the stumps. POINT / COVER - square and in front on the off side. MID ON / MID OFF - straight, saving singles. FINE LEG / THIRD MAN - behind square. LONG ON / LONG OFF - the rope, straight. DEEP SQUARE - the rope, leg side.
+DELIVERIES
+YORKER - at the toes, hardest to hit. FULL - up at the bat. GOOD - the classic length. SHORT - rises at the chest. BOUNCER - at the head. SPIN - slow, grips and turns off the roof.
+RULES
+SIX - over the rope on the full: 6 runs (or OUT if 6=OUT is on). FOUR - over the rope on the bounce. FREE HIT - after a no-ball, only a run out can get you. SUPER OVER - one over each to break a tie. POWERPLAY - fielders pulled in, gaps everywhere. WIDE / NO BALL - extra run, ball re-bowled."""
+
+func toggle_glossary():
+	if glossary_panel == null:
+		return
+	glossary_panel.visible = not glossary_panel.visible
+	m.sfx("tap", -10.0)
+
+func _build_glossary(ps: Control):
+	# #177: real cricket terms, one tap from pause
+	glossary_panel = Control.new()
+	glossary_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	glossary_panel.visible = false
+	ps.add_child(glossary_panel)
+	var stg = Control.new()
+	stg.set_anchors_preset(Control.PRESET_CENTER)
+	stg.offset_left = -400
+	stg.offset_right = 400
+	stg.offset_top = -230
+	stg.offset_bottom = 230
+	glossary_panel.add_child(stg)
+	var png = Panel2.new()
+	mk(stg, png, Vector2(0, 0), Vector2(800, 460))
+	mk_brush(stg, "STREET GLOSSARY", Vector2(10, 6), Vector2(780, 44), 30, TEAL_D)
+	var gt = lab(stg, GLOSSARY_TEXT, 14, Color(0.14, 0.2, 0.22), false)
+	gt.position = Vector2(20, 58)
+	gt.size = Vector2(760, 340)
+	gt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var gc = mk_btn(stg, "CLOSE", "orange", "", Vector2(300, 404), Vector2(200, 44), 20)
+	gc.pressed.connect(func(): toggle_glossary())
 
 var result_brush: Brush
 
