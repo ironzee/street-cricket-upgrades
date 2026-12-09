@@ -3,6 +3,8 @@
 Street cricket on a city rooftop at sunset, built in Godot 4 and playable in the
 browser on a phone. Free, no ads, no accounts.
 
+> **AI agents:** read [AGENTS.md](AGENTS.md) before doing anything. All development goes through GitHub branches and PRs onto `dev`.
+
 ## Play
 
 - Live game (GitHub Pages): https://ironzee.github.io/street-cricket/
