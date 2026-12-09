@@ -173,3 +173,8 @@ integration-30 at the fork point).
 - #168 target practice mode: glowing tank and neon rings appear in practice; landing a hit inside a ring scores TARGET SMASHED with confetti (6s cooldown)
 - #75 screen-space reflections on glass towers as a mobile-safe setting: SSR enabled only on HIGH quality
 - #18 tutorial match with prompts for timing, swipe direction and loft: VERIFIED - practice tutorial walks three steps with live progress
+
+## batch-23 (PR #23)
+- #93 neighbor kids cheering with looped animations: four kids on the house roof playing the celebrate loop, desynced
+- #94 crowd kids use one shared build with random color variants: shared teen build, four shirt colors, mixed caps
+- #118 spatial audio: the neighbor roof cheers from its own position on the left on boundaries (AudioStreamPlayer3D)

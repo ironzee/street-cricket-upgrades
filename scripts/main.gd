@@ -307,6 +307,7 @@ func _ready():
 	# keep the world-building seed fixed for stable visuals, then re-seed for gameplay
 	_build_grass_patch()
 	_build_practice_targets()
+	_build_crowd()
 	_spawn_vent_smoke()
 	rng.seed = seed_arg if seed_arg >= 0 else randi()
 	build_hud()
@@ -2240,6 +2241,8 @@ func end_ball(r: int, wicket: bool, note: String):
 		cam_rig.pickup()
 	if r >= 1 and r <= 3 and not run_out:
 		if r > 0 or cur_noball:
+			if r >= 4:
+				crowd_cheer()
 			var run_cols = [COL.cream, COL.cream, COL.teal, COL.gold]
 			show_callout("NB +%d" % (r + 1) if cur_noball else "%d RUN%s" % [r, "S" if r > 1 else ""], run_cols[clamp(r, 0, 3)])
 		sfx("cheer", -16.0, 1.3)
@@ -3673,7 +3676,36 @@ func _cat_face(dst: Vector3):
 		cat_node.look_at(Vector3(dst.x, 0, dst.z))
 
 var practice_targets: Node3D = null
+var crowd: Array = []
+var crowd_3d: AudioStreamPlayer3D = null
 var target_cool := {}
+
+func _build_crowd():
+	# #93: neighbor kids cheering from the house roof (the clothesline roof on the left)
+	# #94: one shared kid build, just different shirt colors and caps
+	var roof_y = 7.14
+	var spots = [Vector3(-16.2, roof_y, -9.6), Vector3(-14.8, roof_y, -9.4), Vector3(-13.4, roof_y, -9.7), Vector3(-12.2, roof_y, -9.4)]
+	var cols = [Color(0.9, 0.5, 0.3), Color(0.4, 0.7, 0.9), Color(0.85, 0.8, 0.35), Color(0.6, 0.9, 0.55)]
+	for i in range(spots.size()):
+		var k = build_kid(cols[i], i % 2 == 0)
+		k.position = spots[i]
+		k.scale = Vector3.ONE * 0.8
+		add_child(k)
+		k.look_at(Vector3(0, roof_y, 0), Vector3.UP)
+		Chars.play(k, "celebrate", 0.85 + 0.12 * i, 0.23 * i)
+		crowd.append(k)
+	# #118: their cheering comes from their roof on the left, not from everywhere
+	crowd_3d = AudioStreamPlayer3D.new()
+	crowd_3d.stream = SFX["cheer"]
+	crowd_3d.position = Vector3(-14.5, roof_y + 1.2, -9.5)
+	crowd_3d.unit_size = 5.0
+	crowd_3d.max_distance = 60.0
+	add_child(crowd_3d)
+
+func crowd_cheer():
+	# #118: positional cheer from the neighbor roof on big moments
+	if crowd_3d and not crowd_3d.playing:
+		crowd_3d.play()
 
 func _build_practice_targets():
 	# #168: target practice - smash the tank ring, smash the neon ring
