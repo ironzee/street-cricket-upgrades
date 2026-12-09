@@ -29,3 +29,12 @@ Run (no install, no account, needs node):
 - Where to read more in that repo: `SKILL.md` (syntax cheat sheet and recipes), `AGENTS.md` (agent integration guide), `llms.txt` (index), `docs/agent-setup.md` (MCP setup).
 - Limits: flat polyhedral solids with simple PBR colours. No rigging or animation, so characters stay procedural in `teen.gd`. Nothing is wired into the game yet: a prop GLB goes under `art/props/` and is loaded as a scene, then it needs a visual check against `art/mockups/`.
 - Licence: the tool is GPL-3.0. We run it as a separate command line tool and do not bundle or link its code, so the repo and game are not affected. Do not copy its source into this repo. Models it outputs are ours.
+
+## QA and build tools (adopted Dec 9, owner: "do what you think is best")
+
+All free and permissively licensed (MIT/Apache-2.0). Run them before you merge.
+
+1. **gdUnit4 v6.2.3** (MIT, in `addons/gdUnit4`, tests in `test/`). Cricket rule tests: `G=/path/to/godot test/run_tests.sh`. Add a test in `test/` whenever you change rules in `scripts/physics.gd` or similar logic (pure logic classes are easy to test: `Physics.new()` with a seeded `rng`). The addon and tests are excluded from the web export.
+2. **Playwright + pixelmatch** (Apache-2.0 / ISC) in `tools/qa/`. Opens the published or local web build in real Chrome, screenshots it, lists console errors, and diffs two screenshots. See `tools/qa/README.md`. It is Chrome with software WebGL, not iPhone Safari, so it never replaces phone testing.
+3. **godot-ci** (MIT), `.github/workflows/web-export.yml`: GitHub Actions runs the gdUnit4 tests and a web export on every push and PR to `dev` with the `barichello/godot-ci:4.7.2` image. It only builds and tests. Publishing to surge stays a manual step with the checksum check.
+4. **glTF-Transform** (MIT) for prop GLBs from Forma: `npx -y @gltf-transform/cli@4.5.1 optimize in.glb out.glb --compress false`. Always `--compress false`: Godot 4.7 cannot import `EXT_meshopt_compression` (tested, the import fails).
