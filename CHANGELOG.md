@@ -276,3 +276,7 @@ integration-30 at the fork point).
 ## batch-37 (PR #37) - share card + seasonal dressing
 - #180 share card: SHARE button on the result screen captures the scorecard as a PNG and downloads it in the browser (rooftop-xi-scorecard.png), with a SCORECARD SAVED callout
 - #179 seasonal events: the rooftop dresses itself by calendar month - winter lights (Dec/Jan), holi colours (Mar), monsoon pennants (Jul/Aug), festive lanterns (Oct/Nov) - an emissive string along both side parapets, announced with a SEASON callout at innings start
+
+## batch-38 (PR #38) - unlockables + character turntable
+- #170 unlockable kits and bats: GOLD BAT (25 career sixes), NEON BAT (75 sixes), GHOST WHITES (10 wins), MIDNIGHT SILKS (25 matches) - unlocked from career stats with a toast, equipped from BAT/KIT buttons in settings, saved to the device
+- #99 character select turntable: while the title screen is up, the batter slowly rotates under a warm spotlight
