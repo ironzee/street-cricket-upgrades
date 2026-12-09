@@ -15,3 +15,4 @@ Index:
 | 004-feel-and-access.md | #38, #55, #133, #139, #149 | batch-04 |
 | 005-commentary-wagon-workflow.md | #115, #131, #140, #183, #191 | batch-05 |
 | (tools + docs only) | #184, #190, #194, #195 | batch-06 |
+| 006-fielding-settings.md | #27, #29, #32, #137 | batch-07 |

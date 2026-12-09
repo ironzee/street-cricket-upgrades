@@ -444,10 +444,12 @@ func ai_mult() -> float:
 	return AI_MULT[diff_i]
 
 # ---------- run-out chance on risky runs ----------
-func run_out_roll(r: int, note: String) -> bool:
+func run_out_roll(r: int, note: String, dist := 10.0) -> bool:
 	if r < 2 or not (note == "fielded" or note == "runs"):
 		return false
 	var p = (0.08 if r == 2 else 0.22) * [0.6, 1.0, 1.4][diff_i]
+	# throw accuracy by distance (#27): long throws from the deep are less deadly
+	p *= clamp(1.7 - dist * 0.09, 0.4, 1.3)
 	var hit = m.rng.randf() < p or m.force_extra == "runout"
 	if hit:
 		print("[extras] run out on %d" % r)

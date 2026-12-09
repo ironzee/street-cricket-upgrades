@@ -1,5 +1,14 @@
 # Changelog (upgrade #185)
 
+## batch-07 (in progress)
+
+- fielding: run-out throws scale with distance - the deep arm is less deadly (upgrade #27)
+- fielding: keeper stands up to spin, back to pace (upgrade #29)
+- fielding: "MINE!" calls over a fielder going for a catch (upgrade #32)
+- ui: SENS setting (LOW/NORMAL/HIGH) next to LEFTY (upgrade #137)
+- skip: #120 iPhone silent-switch mute - Safari exposes no silent-switch state to web pages
+- verified already built: #14, #18, #20, #122, #123, #125, #128, #135, #136
+
 ## batch-06 (in progress)
 
 - workflow: tools/physics_test.gd - standalone ball-physics harness with 9 regression checks (upgrades #194, #195)
