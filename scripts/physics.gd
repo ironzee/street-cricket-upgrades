@@ -111,6 +111,12 @@ func setup(main_node):
 	rng = m.rng
 
 # ---------- creating a delivery ----------
+# weather and pitch-wear modifiers (#15, #16): set by main at match/innings start
+var wx_grip := 1.0
+var wx_swing := 1.0
+var wx_turn := 1.0
+var wear := 0.0
+
 func make_delivery(type_key: String, length_key := "", line_key := "") -> Dictionary:
 	var t = TYPES[type_key]
 	var d = {}
@@ -154,6 +160,9 @@ func user_delivery(dir_v: float, power: float) -> Dictionary:
 # ---------- launch + flight ----------
 # fills pos/vel for a delivery from the release point; returns {pos, vel, ax, tp}
 func launch(d: Dictionary, release: Vector3) -> Dictionary:
+	d.grip *= wx_grip
+	d.swing *= wx_swing
+	d.turn *= wx_turn * (1.0 + wear * 0.8)
 	var v = game_speed(d.kmh)
 	var tp = (d.z_t - release.z) / v
 	var swing_d = d.swing
@@ -187,7 +196,7 @@ func on_bounce(d: Dictionary, vel: Vector3) -> Vector3:
 	var out = vel
 	out.y = d.bounce_vy if d.has("bounce_vy") else -vel.y * 0.7
 	out.z = vel.z * d.grip
-	out.x = vel.x + d.seam + d.turn
+	out.x = vel.x + d.seam + d.turn + (m.rng.randf_range(-0.9, 0.9) * wear if wear > 0.0 else 0.0)
 	return out
 
 # dry run: where does the ball cross the stumps if untouched? returns Vector3(x, y, t)

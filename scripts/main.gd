@@ -176,6 +176,9 @@ var use_swipe_ang = false
 var swipe_line: Line2D
 var bowl_mark: MeshInstance3D
 var pitch_spots: Array = []
+var weather_name := ""
+var charge := 0.0
+var charge_start := -1
 var swipe_test = ""
 var swipe_test_done = false
 var nonstriker: Node3D
@@ -1447,6 +1450,7 @@ func build_hud():
 	sb2.position = Vector2(-150, -110)
 	sb2.size = Vector2(130, 76)
 	sb2.pressed.connect(_on_swing)
+	sb2.button_down.connect(func(): charge_start = Time.get_ticks_msec())
 	root.add_child(sb2)
 	btn_loft = Button.new()
 	btn_loft.text = "LOFT"
@@ -1583,6 +1587,15 @@ func start_match():
 
 # ---- FLOW SECTION hooks: one innings of the user's batting starts here ----
 func begin_innings():
+	# weather (#15): one condition per match, picked as the first innings starts
+	weather_name = ["DEW", "WIND", "DRY", "CALM"][rng.randi_range(0, 3)]
+	match weather_name:
+		"DEW": ph.wx_grip = 0.9
+		"WIND": ph.wx_swing = 1.7
+		"DRY": ph.wx_turn = 1.3
+	if weather_name != "CALM":
+		var note = {"DEW": "DEW - BALL SKIDS ON", "WIND": "WIND - SWING ABOUT", "DRY": "DRY - TURNING PITCH"}[weather_name]
+		show_callout("WEATHER: " + note, COL.teal)
 	cam_rig.reset()
 	meta.on_innings_start()
 	ex.reset_card()
@@ -1992,6 +2005,12 @@ func _on_swing():
 		return
 	if state == FLIGHT and swing_age > 0.45:
 		swing_age = 0.0
+		charge = 0.0
+		if charge_start > 0 and Time.get_ticks_msec() - charge_start < 1500:
+			charge = clamp((Time.get_ticks_msec() - charge_start) / 800.0, 0.0, 1.0)
+		charge_start = -1
+		if charge > 0.35:
+			show_timing("POWER SHOT")
 		Chars.play(batter, "swing", 2.2)
 		sfx("whoosh", -10.0, rng.randf_range(0.95, 1.05))
 		shot_kind = pick_shot_kind()
@@ -2009,6 +2028,8 @@ func contact():
 	var err = (ball_pos.z - Z_CONTACT) / max(ball_vel.z, 0.01)
 	if ex.assist:
 		err *= 0.55  # aim assist (#60): a friendlier read of the moment
+	if charge > 0.35:
+		err *= 1.0 + 0.5 * charge  # power shot risk (#52)
 	var q = quality_of(err)
 	var ang = swipe_ang if use_swipe_ang else AIM_ANGLES[aim_idx]
 	var tapped = not use_swipe_ang
@@ -2016,6 +2037,7 @@ func contact():
 	var res = ph.resolve_shot({"err": err, "aim": ang, "loft": loft, "tapped": tapped, "ball_pos": ball_pos, "ball_vel": ball_vel, "d": dd, "window": ex.window_mult()})
 	if res.type == "miss":
 		swing_missed = true
+		charge = 0.0
 		resolved = false
 		show_callout("PLAY AND MISS", COL.rust)
 		flash_screen(COL.rust, 0.10)
@@ -2025,6 +2047,9 @@ func contact():
 	contacted = true
 	if aim_ring:
 		aim_ring.visible = false
+	if charge > 0.35:
+		res.vel *= 1.0 + 0.22 * charge
+	charge = 0.0
 	ball_vel = res.vel
 	edge_flag = res.type == "edge"
 	shot_name = res.name
@@ -2089,6 +2114,8 @@ func end_ball(r: int, wicket: bool, note: String):
 		show_callout("RUN OUT!", COL.red)
 		break_stumps(-8.6, Vector3(0, 0, -1))
 		cam_rig.stump_cut(Vector3(0, 0, -8.6), Vector3(0, 0, -1))
+	r += ex.overthrow_bonus  # #33: overthrow runs when nobody backed up
+	ex.overthrow_bonus = 0
 	if cur_wide and not contacted:
 		extra = 1
 		legal = false
@@ -2297,6 +2324,7 @@ func swap_strike():
 	nonstriker.rotation_degrees.y = 0.0
 
 func start_chase():
+	ph.wear = 0.6  # pitch wear (#16): the second innings turns and kicks more
 	target = runs + 1
 	ai_runs = 0
 	ai_wickets = 0

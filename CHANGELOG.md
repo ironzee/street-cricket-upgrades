@@ -1,5 +1,12 @@
 # Changelog (upgrade #185)
 
+## batch-10 (in progress)
+
+- match: weather per match - DEW skids the ball on, WIND helps swing, DRY turns (upgrade #15)
+- match: pitch wear - the second innings turns more and kicks off the bounce (upgrade #16)
+- batting: hold the bat button to charge a POWER SHOT - more distance, harsher timing (upgrade #52)
+- fielding: missed run-out throws can be BACKED UP or cost OVERTHROW! +1 (upgrade #33)
+
 ## batch-09 (in progress)
 
 - bowling: knuckle ball, doosra and carrom ball join the attack (upgrade #49)
