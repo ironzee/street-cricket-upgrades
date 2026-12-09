@@ -78,6 +78,14 @@ var bowler: Node3D
 var arm_pivot: Node3D
 var keeper: Node3D
 var fielders: Array = []
+var vent_spots: Array = []
+var head_look: Node = null
+var debug_on := false
+var debug_label: Label = null
+var debug_lines: MeshInstance3D = null
+var debug_im := ImmediateMesh.new()
+var stepped_out := false
+var batter_home := Vector3.ZERO
 var ball: MeshInstance3D
 var ball_seam: MeshInstance3D
 var ball_shadow: MeshInstance3D
@@ -297,6 +305,7 @@ func _ready():
 		font = load("res://fonts/Bungee-Regular.ttf")
 	build_world()
 	# keep the world-building seed fixed for stable visuals, then re-seed for gameplay
+	_spawn_vent_smoke()
 	rng.seed = seed_arg if seed_arg >= 0 else randi()
 	build_hud()
 	flow = load("res://scripts/flow.gd").new()
@@ -514,6 +523,7 @@ func build_world():
 	build_stumps(Vector3(0, 0, Z_STUMPS))
 	build_stumps(Vector3(0, 0, -8.6))
 	batter = build_kid(COL.teal, true)
+	batter_home = Vector3(0.55, 0.0, 7.0)
 	batter.position = Vector3(0.55, 0, 7.0)
 	batter.rotation_degrees.y = 180
 	add_child(batter)
@@ -554,7 +564,14 @@ func build_world():
 		Chars.set_role(keeper, "keeper")
 	for f in fielders:
 		fielder_home.append(f.position)
+	# #92: heads track the ball (target bound after the ball is built)
+	head_look = load("res://scripts/head_look.gd").new()
+	add_child(head_look)
+	for f in fielders:
+		head_look.add_watcher(f)
 	ball = add_sphere(self, 0.16, Vector3(0, 1.5, -8), COL.ball)
+	if head_look:
+		head_look.target = ball
 	var seam = MeshInstance3D.new()
 	var tm = TorusMesh.new()
 	tm.inner_radius = 0.145
@@ -930,7 +947,10 @@ func _building(x: float, z: float, w: float, h: float, row: int, sgn: float):
 		add_child(cn)
 	elif row >= 2 and rng.randf() < 0.5:
 		# rooftop vent / AC box + antenna
-		_box_m(self, Vector3(1.0, 0.7, 0.8), Vector3(cx + rng.randf_range(-1.0, 1.0), top + 0.35, z), iron_mat)
+		var vx = cx + rng.randf_range(-1.0, 1.0)
+		_box_m(self, Vector3(1.0, 0.7, 0.8), Vector3(vx, top + 0.35, z), iron_mat)
+		if vent_spots.size() < 6:
+			vent_spots.append(Vector3(vx, top + 0.72, z))
 		if rng.randf() < 0.5:
 			_box_m(self, Vector3(0.1, 2.6, 0.1), Vector3(cx + 1.2, top + 1.3, z), iron_mat)
 	if row >= 1 and rng.randf() < 0.4 and h > 4.0:
@@ -1857,6 +1877,7 @@ func next_ball():
 	if batter:
 		batter.position = Vector3(0.55, 0.0, 7.0)
 		batter.rotation = Vector3(0, PI, 0)
+	stepped_out = false
 	if nonstriker:
 		nonstriker.position = Vector3(-1.2, 0.0, -8.0)
 		nonstriker.rotation = Vector3.ZERO
@@ -2066,6 +2087,9 @@ func contact():
 	var ang = swipe_ang if use_swipe_ang else AIM_ANGLES[aim_idx]
 	var tapped = not use_swipe_ang
 	use_swipe_ang = false
+	# step-out (#54): charging a spinner widens the timing window
+	if stepped_out:
+		err *= 0.72
 	var res = ph.resolve_shot({"err": err, "aim": ang, "loft": loft, "tapped": tapped, "ball_pos": ball_pos, "ball_vel": ball_vel, "d": dd, "window": ex.window_mult()})
 	if res.type == "miss":
 		swing_missed = true
@@ -2564,7 +2588,84 @@ func apply_quality(q: int):
 			st.visible = rain_on and (quality == 2 or (quality == 1 and i % 2 == 0) or (quality == 0 and i % 3 == 0))
 	print("[perf] quality set to %d" % quality)
 
+func _ensure_debug():
+	# #39: tuning overlay (F3): FPS/state plus fielder-to-target lines
+	if debug_label != null:
+		return
+	debug_label = Label.new()
+	if font:
+		debug_label.add_theme_font_override("font", font)
+	debug_label.add_theme_font_size_override("font_size", 13)
+	debug_label.position = Vector2(10, 40)
+	debug_label.modulate = COL.teal
+	var cl = CanvasLayer.new()
+	cl.layer = 90
+	cl.add_child(debug_label)
+	add_child(cl)
+	debug_lines = MeshInstance3D.new()
+	debug_lines.mesh = debug_im
+	var dm = StandardMaterial3D.new()
+	dm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	dm.vertex_color_use_as_albedo = true
+	dm.no_depth_test = true
+	debug_lines.material_override = dm
+	add_child(debug_lines)
+	debug_label.visible = false
+	debug_lines.visible = false
+
+func _debug_update():
+	if not debug_on or debug_label == null:
+		return
+	debug_label.text = "FPS %d   state %d   %d/%d target %d   ball %s" % [Engine.get_frames_per_second(), state, runs, wickets, target, str(ball_pos)]
+	debug_im.clear_surfaces()
+	debug_im.surface_begin(Mesh.PRIMITIVE_LINES)
+	for f in fielders:
+		if not is_instance_valid(f):
+			continue
+		var tgt = ball_pos if (state == HITBALL or state == CHASE) else (fielder_home[fielders.find(f)] if fielders.find(f) < fielder_home.size() else f.position)
+		debug_im.surface_set_color(COL.teal)
+		debug_im.surface_add_vertex(f.global_position + Vector3(0, 1.4, 0))
+		debug_im.surface_set_color(COL.gold)
+		debug_im.surface_add_vertex(tgt + Vector3(0, 0.1, 0))
+	debug_im.surface_end()
+
+func _spawn_vent_smoke():
+	# #72: soft steam drifting from the rooftop vents
+	for spot in vent_spots:
+		var p = GPUParticles3D.new()
+		p.amount = 10
+		p.lifetime = 4.0
+		p.preprocess = 4.0
+		var pm = ParticleProcessMaterial.new()
+		pm.direction = Vector3(0, 1, 0)
+		pm.spread = 14.0
+		pm.initial_velocity_min = 0.5
+		pm.initial_velocity_max = 1.1
+		pm.gravity = Vector3(0, 0.18, 0)
+		pm.scale_min = 0.9
+		pm.scale_max = 2.4
+		pm.color = Color(0.78, 0.8, 0.86, 0.35)
+		p.process_material = pm
+		var qm = QuadMesh.new()
+		qm.size = Vector2(1.1, 1.1)
+		var smat = StandardMaterial3D.new()
+		smat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		smat.albedo_color = Color(0.78, 0.8, 0.86, 0.18)
+		smat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		smat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+		qm.material = smat
+		p.draw_pass_1 = qm
+		p.position = spot
+		add_child(p)
+
 func _process(delta):
+	_debug_update()
+	# step-out (#54): press LOFT against a spinner and the batter advances
+	if state == FLIGHT and loft and not stepped_out and dd.get("name", "") == "SPIN" and batter:
+		stepped_out = true
+		var tw = create_tween()
+		tw.tween_property(batter, "position:z", batter_home.z - 0.85, 0.22)
+		show_callout("STEP OUT!", COL.teal)
 	if not quality_dropped:
 		if Engine.get_frames_per_second() < 40.0:
 			low_fps_t += delta
@@ -3167,6 +3268,11 @@ func update_aim_hud():
 		hud_aim[i].add_theme_color_override("font_color", COL.gold if i == aim_idx else Color(1, 1, 1, 0.35))
 
 func _unhandled_input(event):
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F3:
+		debug_on = not debug_on
+		_ensure_debug()
+		debug_label.visible = debug_on
+		debug_lines.visible = debug_on
 	if state == TITLE:
 		if (event is InputEventMouseButton and event.pressed) or (event is InputEventScreenTouch and event.pressed) or (event is InputEventKey and event.pressed):
 			flow.open_setup()
