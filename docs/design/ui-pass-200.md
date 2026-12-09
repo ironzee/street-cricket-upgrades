@@ -13,7 +13,7 @@ Target: `art/mockups/` (hero: warm hazy sunset, LOW skyline of mid-rise building
 8. [x] (tanks, partial) Add water tanks, antennas, satellite dishes on mid-rise roofs
 9. Add hanging laundry lines on near buildings
 10. Add a distant tall tower silhouette with a red beacon (mockup has one)
-11-45. Per-building variety (rooftop props, balconies, AC units, awnings), haze layering by distance, edge darkening, roof trim, parapet detail, facade dirt/streaks, neon sign shapes, rooftop gardens, billboards as flat signs, tower beacons, traffic glow tuning (tasks detailed when batch starts)
+11-45. [partial: balconies, AC units, laundry done] Per-building variety (rooftop props, balconies, AC units, awnings), haze layering by distance, edge darkening, roof trim, parapet detail, facade dirt/streaks, neon sign shapes, rooftop gardens, billboards as flat signs, tower beacons, traffic glow tuning (tasks detailed when batch starts)
 
 ## B. Pitch, roof, props (46-85)
 46. Pitch surface: warm concrete with subtle wear, no tiling visible

@@ -2,6 +2,7 @@
 
 ## batch-15 (in progress)
 
+- ui: balconies with AC units and laundry lines on mid-rise buildings (hash placed, layout unchanged)
 - qa: gdUnit4 tests (test/), Playwright+pixelmatch QA scripts (tools/qa), godot-ci workflow, export excludes; AGENTS.md documents all four tools
 - docs: AGENTS.md section on using Forma/Sculta for 3D props
 - ui: removed floating crowd reaction text (WOW/HUGE/OUT) over the field
