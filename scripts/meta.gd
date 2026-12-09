@@ -176,6 +176,23 @@ func tournament_match_end(win: bool):
 var gear_bat := ""
 var gear_kit := ""
 
+# #166: career mode - the kid grows across seasons as career runs pile up
+const CAREER_LEVELS = [[0, "ROOKIE"], [100, "STREET REGULAR"], [500, "GULLY STAR"], [2000, "ROOFTOP LEGEND"]]
+
+func career_season() -> int:
+	return stats.matches / 10 + 1
+
+func career_level() -> String:
+	var lv = CAREER_LEVELS[0][1]
+	for L in CAREER_LEVELS:
+		if stats.total_runs >= L[0]:
+			lv = L[1]
+	return lv
+
+func career_scale() -> float:
+	# the kid literally grows: 1.00 as a rookie up to 1.12 as a legend
+	return 1.0 + 0.12 * clamp(stats.total_runs / 2000.0, 0.0, 1.0)
+
 func gear_name(id: String, fallback: String) -> String:
 	for g in GEAR:
 		if g.id == id:
@@ -376,7 +393,7 @@ func refresh_panel():
 		bat_btn.text = "BAT: " + gear_name(gear_bat, "CLASSIC")
 	if kit_btn:
 		kit_btn.text = "KIT: " + gear_name(gear_kit, "TEAM")
-	lbl_stats.text = "MATCHES %d   WINS %d   WIN STREAK %d (BEST %d)\nBEST SCORE %d   CAREER RUNS %d\nSIXES %d   FOURS %d\nACHIEVEMENTS %d / %d" % [stats.matches, stats.wins, stats.streak, stats.best_streak, stats.best_score, stats.total_runs, stats.sixes, stats.fours, unlocked.size(), ACH.size()]
+	lbl_stats.text = "SEASON %d - %s (%d RUNS)\nMATCHES %d   WINS %d   STREAK %d (BEST %d)\nSIXES %d   FOURS %d   ACHIEVEMENTS %d / %d" % [career_season(), career_level(), stats.total_runs, stats.matches, stats.wins, stats.streak, stats.best_streak, stats.sixes, stats.fours, unlocked.size(), ACH.size()]
 
 # ---------- toasts ----------
 func _build_toast():
