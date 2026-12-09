@@ -254,3 +254,6 @@ integration-30 at the fork point).
 - #26 fielders avoid bumping with crowd avoidance: SKIP - fielding spots are pre-spaced and a single chaser goes for the ball; collisions do not occur in play
 - #37 live nav obstacles: SKIP - nothing moves on the roof during play except players and the ball
 - #196 nav mesh bake step in the build: SKIP - no nav mesh after the #21 decision
+
+## batch-34 (PR #34) - daily challenge
+- #167 daily challenge: DAILY toggle on the title screen; when on, the match starts with that day's deterministic challenge (rotates MONSOON SIX-FEST, MIDNIGHT TAPE, DRY TURNER, WINDY LEATHER) forcing time of day, weather, ball kind and the 6=out rule, with a callout
