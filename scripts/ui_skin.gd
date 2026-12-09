@@ -1,6 +1,6 @@
 extends Control
 
-const BUILD_TAG := "batch-14"
+const BUILD_TAG := "batch-15"
 const TITLE_TIPS := [
 	"swipe early to drive straight",
 	"loft it over the parapet for six",
@@ -682,6 +682,8 @@ var shot_wheel: ShotWheel
 var pitch_map: PitchMap
 var assist_btn: Btn
 var walls_btn: Btn
+var music_btn: Btn
+var sfx_btn: Btn
 var _wheel_was := false
 var art_btn: Btn
 var wk_pill: Pill
@@ -718,6 +720,33 @@ const SENS_VALS = [0.8, 1.0, 1.25]
 var sens_i := 1
 
 # swipe sensitivity (#137)
+# volume steps (#119): 100 / 75 / 50 / 25 percent
+const VOL_STEPS = [1.0, 0.75, 0.5, 0.25]
+func cycle_vol(music: bool):
+	var cur = m.meta.music_vol if music else m.meta.sfx_vol
+	var i = 0
+	var best = 99.0
+	for k in range(VOL_STEPS.size()):
+		if abs(VOL_STEPS[k] - cur) < best:
+			best = abs(VOL_STEPS[k] - cur)
+			i = k
+	i = (i + 1) % VOL_STEPS.size()
+	if music:
+		m.meta.music_vol = VOL_STEPS[i]
+	else:
+		m.meta.sfx_vol = VOL_STEPS[i]
+	m.meta.apply_volumes()
+	m.meta.save_all()
+	sync_vol_btns()
+
+func sync_vol_btns():
+	if m == null or m.meta == null:
+		return
+	if music_btn != null:
+		music_btn.text = "MUSIC: %d%%" % int(m.meta.music_vol * 100)
+	if sfx_btn != null:
+		sfx_btn.text = "SFX: %d%%" % int(m.meta.sfx_vol * 100)
+
 func toggle_walls():
 	m.walls_on = not m.walls_on
 	if walls_btn != null:
@@ -1747,6 +1776,11 @@ func build_result_pause():
 	assist_btn.pressed.connect(func(): toggle_assist())
 	walls_btn = mk_btn(st2, "WALLS: ON", "teal_d", "", Vector2(237, 352), Vector2(200, 46), 20)
 	walls_btn.pressed.connect(func(): toggle_walls())
+	music_btn = mk_btn(st2, "MUSIC", "teal_d", "", Vector2(457, 352), Vector2(200, 46), 20)
+	music_btn.pressed.connect(func(): cycle_vol(true))
+	sfx_btn = mk_btn(st2, "SFX", "teal_d", "", Vector2(237, 408), Vector2(200, 46), 20)
+	sfx_btn.pressed.connect(func(): cycle_vol(false))
+	sync_vol_btns()
 	sync_quality_btn()
 	var pg = RoundBtn.new()
 	pg.icon = "gear"
