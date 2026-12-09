@@ -2,6 +2,7 @@
 
 ## batch-15 (in progress)
 
+- batch-55: blue patches on brick towers (Z circled) - hero towers and the billboard base shared footprints with marching row buildings and the edge rows ran into the side rows, interpenetrating towers z-fought on the phone depth buffer. Row buildings now skip hero x-intervals, edge rows stop before the side rows begin, camera near/far tightened (0.05/4000 to 0.3/600). Plus a small build tag (b55) pinned to the bottom-left of every screen so screenshots self-identify (Z request)
 - batch-54: glass tower texture de-shimmer - 2m panes (was 1m), 2px soft mullions, softened spandrel bands, diagonal sun glint removed, gentler per-pane variance. The high-frequency glass detail was minifying into dancing blue shimmer on the phone GPU (Z phone report on batch-52). Concrete ribbon cells also 2px
 - batch-53: service worker now network-first with cache fallback - cache-first was serving the PREVIOUS build on the first load after each publish (stale-by-one-load), which is why phone verdicts lagged a reopen behind
 - batch-52: nuclear facade flicker fix - all skyline facade materials unshaded (flat albedo + window emission, no lighting math for the phone GPU to flip), sun-facing sides get a baked warm albedo boost instead of the old darker anti-blow-out copy
