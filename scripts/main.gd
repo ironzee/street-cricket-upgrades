@@ -307,6 +307,7 @@ func _ready():
 	build_world()
 	# keep the world-building seed fixed for stable visuals, then re-seed for gameplay
 	_build_grass_patch()
+	_build_satellite_dish()
 	_build_practice_targets()
 	_build_crowd()
 	_spawn_vent_smoke()
@@ -3762,6 +3763,17 @@ func _build_practice_targets():
 		var pole = add_sphere(practice_targets, 0.3, spec[0] + Vector3(0, 1.2, 0), spec[1], true)
 		pole.material_override = glow_mat(spec[1])
 	practice_targets.visible = false
+
+func _build_satellite_dish():
+	# #172: satellite dish prop on the parapet corner, like a real Mumbai roof
+	var dish = Node3D.new()
+	dish.position = Vector3(17.5, 0, 10.5)
+	add_child(dish)
+	add_cyl(dish, 0.07, 1.1, Vector3(0, 0.55, 0), COL.plum)
+	var bowl = add_sphere(dish, 0.55, Vector3(0, 1.25, 0), Color(0.85, 0.87, 0.9))
+	bowl.scale = Vector3(1.0, 0.45, 1.0)
+	bowl.rotation_degrees.x = -35.0
+	add_cyl(dish, 0.02, 0.7, Vector3(0, 1.45, 0.3), COL.plum).rotation_degrees.x = 35.0
 
 func _build_grass_patch():
 	# #3: the visible grass patch that matches the physics zone in surface_at

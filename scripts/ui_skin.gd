@@ -1,6 +1,6 @@
 extends Control
 
-const BUILD_TAG := "batch-26"
+const BUILD_TAG := "batch-27"
 const TITLE_TIPS := [
 	"swipe early to drive straight",
 	"loft it over the parapet for six",
@@ -1877,7 +1877,10 @@ func _process(delta):
 	s_live.visible = not chasing
 	need_lbl.visible = chasing and show_hud
 	if chasing:
-		need_lbl.text = "NEED %d OFF %d" % [max(0, fl.chase_target - m.runs), max(0, m.TOTAL_BALLS - m.balls)]
+		var balls_left = max(0, m.TOTAL_BALLS - m.balls)
+		var runs_need = max(0, fl.chase_target - m.runs)
+		# #122: required rate, not just the raw need
+		need_lbl.text = "NEED %d OFF %d (%.1f/OV)" % [runs_need, balls_left, (6.0 * runs_need / balls_left) if balls_left > 0 else 0.0]
 	fh_pill.visible = fl.fh_lbl != null and fl.fh_lbl.visible and show_hud
 	# timing marker mirrors the old proxy
 	timing.marker = clamp((m.tb_marker.offset_left + 2.0) / 128.0, -1.0, 1.0)
