@@ -159,6 +159,8 @@ func on_drop():
 # ---------- pitch variety ----------
 var pending_turn = 0.0
 
+var last_delivery := ""
+
 func pick_delivery() -> Dictionary:
 	# practice stays plain. Hard difficulty mixes in more variation.
 	if m.flow.mode == "practice":
@@ -167,6 +169,9 @@ func pick_delivery() -> Dictionary:
 	var spin_p = [0.10, 0.18, 0.26][diff_i]
 	var seam_p = [0.08, 0.14, 0.20][diff_i]
 	var pace_p = [0.10, 0.14, 0.18][diff_i]
+	# find weaknesses (#36): after a boundary, change the type up
+	if dyn_hist.size() > 0 and dyn_hist[-1].r >= 4:
+		r = m.rng.randf()  # fresh plan after being hit
 	var d = {"name": "", "pace": PACE_MULT[diff_i], "turn": 0.0}
 	var sgn = 1.0 if m.rng.randf() < 0.5 else -1.0
 	if r < spin_p:
@@ -189,6 +194,11 @@ func pick_delivery() -> Dictionary:
 		if m.rng.randf() < 0.25:
 			d.name = "KNUCKLE"
 			d.pace = PACE_MULT[diff_i] * 1.3
+	if dyn_hist.size() > 0 and dyn_hist[-1].r >= 4 and d.name == last_delivery and d.name != "":
+		d.name = "SPIN" if last_delivery != "SPIN" else "FAST"
+		d.pace = PACE_MULT[diff_i] * (1.18 if d.name == "SPIN" else 0.82)
+		d.turn = m.rng.randf_range(2.0, 3.2) * (1.0 if m.rng.randf() < 0.5 else -1.0) if d.name == "SPIN" else 0.0
+	last_delivery = d.name if d.name != "" else last_delivery
 	pending_turn = d.turn
 	if d.name != "":
 		m.show_timing(d.name + " BALL")
@@ -462,6 +472,10 @@ func run_out_roll(r: int, note: String, dist := 10.0) -> bool:
 	var p = (0.08 if r == 2 else 0.22) * [0.6, 1.0, 1.4][diff_i]
 	# throw accuracy by distance (#27): long throws from the deep are less deadly
 	p *= clamp(1.7 - dist * 0.09, 0.4, 1.3)
+	# relay throws from the deep (#28): a teammate halfway keeps the chance alive
+	if dist > 12.0 and m.rng.randf() < 0.55:
+		p *= 1.5
+		m.show_callout("RELAY THROW!", m.COL.teal)
 	var hit = m.rng.randf() < p or m.force_extra == "runout"
 	overthrow_bonus = 0
 	if not hit and m.rng.randf() < 0.18:

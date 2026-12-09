@@ -125,3 +125,9 @@ integration-30 at the fork point).
 
 - Duplicated from ironzee/street-cricket @ main (integration-30 era), 2026-12-09.
   The live game keeps shipping from the original repo; all 200 upgrades land here.
+
+## batch-16 (PR #16)
+- #35 CPU batting adapts aggression to required run rate in chases (loft/err scale with runs-per-ball needed)
+- #36 CPU bowling re-plans after conceding a boundary and avoids repeating the same variation
+- #28 relay throws from the deep keep deep run-out chances alive (callout)
+- #130 result screen shows Player of the Match from runs/wickets impact
