@@ -1,5 +1,12 @@
 # Changelog (upgrade #185)
 
+## batch-05 (in progress)
+
+- audio: text commentary line after every ball (upgrade #115; voice is #116, later)
+- ui: wagon wheel shot map on the result screen (upgrade #131)
+- workflow: playtest checklist, per-screen and per-build (upgrades #140, #183)
+- workflow: tools/size_check.sh fails builds over the size budget (upgrade #191)
+
 ## batch-04 (in progress)
 
 - feel: dynamic difficulty inside the chosen level (upgrade #38)

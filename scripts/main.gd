@@ -1747,6 +1747,33 @@ func show_timing(text: String):
 	tw.tween_interval(1.0)
 	tw.tween_property(hud_timing, "modulate:a", 0.0, 0.3)
 
+# text commentary (#115): one line per ball, text first, voice later (#116)
+func commentary_line(r: int, wicket: bool, note: String) -> String:
+	if cur_wide:
+		return ["Slipped down the side - wide called.", "Too wide. The umpire's arms are out."][randi() % 2]
+	if cur_noball:
+		return ["Overstepped - no ball, free hit next.", "No ball! Free hit coming up."][randi() % 2]
+	if wicket:
+		if "lbw" in note:
+			return "Trapped in front - LBW! Should never have left it."
+		if "SIX AND OUT" in note:
+			return "Huge hit... and it's gone off the roof. Six and out - house rules."
+		if "run out" in note.to_lower():
+			return "Run out! The throw beats the dive."
+		if "bowled" in note:
+			return ["BOWLED! The stumps are broken.", "Straight through - bowled him!"][randi() % 2]
+		if "caught" in note.to_lower():
+			return ["Taken! What a catch on the roof.", "Skied it - and held. Gone."][randi() % 2]
+		return "OUT! The roof erupts."
+	match r:
+		0: return ["Beaten all ends up. Dot ball.", "No room there - dot.", "Good ball, nothing doing."][randi() % 3]
+		1: return ["Worked away for one.", "Quick single - sharp running."][randi() % 2]
+		2: return "Two more - good hustle between the wickets."
+		3: return "Three! They are running on everything tonight."
+		4: return ["Cracked away for FOUR!", "Finds the gap - four more."][randi() % 2]
+		6: return ["SIX! Off the roof and into the night!", "MASSIVE! That one is gone forever."][randi() % 2]
+	return ""
+
 # timing feedback flash (#42): a quick full-screen tint so early/perfect/late
 # reads without looking at the text
 func flash_screen(c: Color, strength: float):
@@ -2077,6 +2104,8 @@ func end_ball(r: int, wicket: bool, note: String):
 	ex.record(r, legal, extra, wicket, cur_wide and not contacted, cur_noball)
 	ex.dyn_note(r, wicket)
 	ex.record_ball_token(r, legal, wicket, cur_wide and not contacted, cur_noball)
+	if ui != null:
+		ui.set_comm(commentary_line(r, wicket, note))
 	if contacted:
 		ex.record_shot(r, wicket, ball_pos)
 	if wicket:
