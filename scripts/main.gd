@@ -898,7 +898,7 @@ func make_facade_tex(kind: int, emit: bool) -> ImageTexture:
 				else:
 					out = c
 				if emit:
-					out = (Color(1.0, 0.70, 0.38) if warm else Color(0.72, 0.84, 1.0)) if (inwin and lit and cx != 32 and cy != 33) else Color(0, 0, 0)
+					out = (Color(1.0, 0.70, 0.38) if warm else Color(1.0, 0.78, 0.50)) if (inwin and lit and cx != 32 and cy != 33) else Color(0, 0, 0)
 			elif kind <= 3:
 				# glass curtain wall: reflective panes with a sky gradient per floor, soft spandrel bands
 				# and mullions. Chunky 2m panes and softened detail: the old 1m panes, 1px mullions and a
@@ -921,7 +921,7 @@ func make_facade_tex(kind: int, emit: bool) -> ImageTexture:
 					c = c.lerp(Color(0.30, 0.34, 0.38), 0.6)
 				out = c
 				if emit:
-					out = (Color(1.0, 0.74, 0.42) if fract2(sin(float(gx * 5 + gy * 3 + kind * 7) * 9.31) * 437.5) > 0.72 else Color(0.70, 0.84, 1.0)) if (lit and not mull and not spand) else Color(0, 0, 0)
+					out = (Color(1.0, 0.74, 0.42) if fract2(sin(float(gx * 5 + gy * 3 + kind * 7) * 9.31) * 437.5) > 0.72 else Color(1.0, 0.78, 0.50)) if (lit and not mull and not spand) else Color(0, 0, 0)
 			elif kind == 4:
 				# concrete with continuous ribbon windows, one band per floor
 				var py = y % 64
@@ -931,9 +931,9 @@ func make_facade_tex(kind: int, emit: bool) -> ImageTexture:
 				var lit = fract2(sin(float(gx * 5 + gy * 19) * 12.9898) * 43758.5) > 0.45
 				var cell = (x % 16) < 2  # 2px cells: 1px lines minified into shimmer on phones
 				if band:
-					out = Color(0.44, 0.52, 0.66) if (lit and not cell) else (Color(0.22, 0.32, 0.45) if not cell else Color(0.45, 0.45, 0.47))
+					out = Color(0.40, 0.45, 0.55) if (lit and not cell) else (Color(0.22, 0.27, 0.35) if not cell else Color(0.45, 0.45, 0.47))
 					if emit:
-						out = (Color(1.0, 0.72, 0.40) if fract2(sin(float(gx * 3 + gy * 9) * 6.17) * 811.3) > 0.6 else Color(0.70, 0.84, 1.0)) if (lit and not cell) else Color(0, 0, 0)
+						out = (Color(1.0, 0.72, 0.40) if fract2(sin(float(gx * 3 + gy * 9) * 6.17) * 811.3) > 0.6 else Color(1.0, 0.78, 0.50)) if (lit and not cell) else Color(0, 0, 0)
 				else:
 					out = (Color(0.62, 0.63, 0.65) * (0.96 + n * 0.06)) if not emit else Color(0, 0, 0)
 			else:
@@ -948,7 +948,7 @@ func make_facade_tex(kind: int, emit: bool) -> ImageTexture:
 					var warm2 = fract2(sin(float(gx * 7 + gy * 3) * 8.53) * 617.9) > 0.5
 					out = (Color(0.72, 0.56, 0.34) if warm2 else Color(0.44, 0.50, 0.62)) if lit else Color(0.14, 0.20, 0.28)
 					if emit:
-						out = (Color(1.0, 0.70, 0.38) if warm2 else Color(0.70, 0.84, 1.0)) if lit else Color(0, 0, 0)
+						out = (Color(1.0, 0.70, 0.38) if warm2 else Color(1.0, 0.78, 0.50)) if lit else Color(0, 0, 0)
 				else:
 					out = (Color(0.84, 0.80, 0.70) * (0.96 + n * 0.06)) if not emit else Color(0, 0, 0)
 			img.set_pixel(x, y, out)
@@ -1187,7 +1187,7 @@ func _building(x: float, z: float, w: float, h: float, row: int, sgn: float):
 		# neon sign on the face that looks at the roof
 		var nc = [Color(1.0, 0.25, 0.55), Color(0.2, 0.9, 1.0), Color(1.0, 0.7, 0.2), Color(0.55, 1.0, 0.45)][rng.randi() % 4]
 		var vertical = rng.randf() < 0.5
-		var nz = z - sgn * (d / 2.0 + 0.12)
+		var nz = z - sgn * (d / 2.0 + 0.30)
 		var nx = cx + rng.randf_range(-w * 0.3, w * 0.3)
 		var nsz = Vector3(0.8, 3.6, 0.14) if vertical else Vector3(3.4, 0.95, 0.14)
 		var nb = _box_m(self, nsz, Vector3(nx, rng.randf_range(2.5, max(2.6, h - 1.5)), nz), glow_mat(nc), false)
