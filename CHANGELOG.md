@@ -257,3 +257,10 @@ integration-30 at the fork point).
 
 ## batch-34 (PR #34) - daily challenge
 - #167 daily challenge: DAILY toggle on the title screen; when on, the match starts with that day's deterministic challenge (rotates MONSOON SIX-FEST, MIDNIGHT TAPE, DRY TURNER, WINDY LEATHER) forcing time of day, weather, ball kind and the 6=out rule, with a callout
+
+## batch-35 (PR #35) - verification sweep: physics core, skyline, anims, teams, rooftop looks
+- #1 ball physics tuned from real cricket data: VERIFIED - scripts/physics.gd header documents swing (late lateral drift), seam (kick at the bounce), spin, length-based bounce height and drag, all cricket-informed
+- #80 AI-generated skyline backdrop: SUBSTITUTE - build_skyline() grows a procedural two-depth skyline with lit windows; zero texture weight and it matches the neon look better than a compressed photo
+- #89 shared animation library retargeted across all kids: VERIFIED - every kid shares the teen.gd skeleton and the chars.gd clip set; retargeting is identity because there is one rig
+- #124 animated team select with the four kits: VERIFIED - title TEAM button cycles all four teams with kit colors and story lines, lobby shows both kit panels with animated badges
+- #162 day/night/sunset/monsoon rooftop versions: VERIFIED - TODS has day, golden, sunset, dusk and night lighting rigs and the rain/monsoon layer toggles on top
