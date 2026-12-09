@@ -22,3 +22,4 @@ Index:
 | 010-walls-scuff-trail.md | #5, #59, #57, #45 | batch-11 |
 | 011-seam-reactions.md | #56, #117 | batch-12 |
 | 012-ambient-fireworks-glow.md | #113, #66, #71, #68 | batch-13 |
+| 013-offline-quality-win.md | #158, #154, #70 | batch-14 |

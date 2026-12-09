@@ -2454,9 +2454,11 @@ func _pop_result(celebrate: bool):
 	tw.tween_property(result_panel, "scale", Vector2(1.05, 1.05), 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tw.tween_property(result_panel, "scale", Vector2.ONE, 0.12)
 	if celebrate:
-		spawn_confetti(Vector3(0, 5, -2), 40)
-		spawn_confetti(Vector3(3, 6, -5), 30)
-		spawn_confetti(Vector3(-3, 6, -5), 30)
+		# win shower in the team kit colour (#70)
+		spawn_confetti(Vector3(0, 5, -2), 40, COL.teal)
+		spawn_confetti(Vector3(3, 6, -5), 30, COL.teal)
+		spawn_confetti(Vector3(-3, 6, -5), 30, COL.teal)
+		spawn_confetti(Vector3(0, 7, 0), 30, COL.gold)
 
 func finish_match():
 	state = RESULT
@@ -2540,6 +2542,10 @@ func finish_user_chase():
 
 func apply_quality(q: int):
 	quality = clamp(q, 0, 2)
+	# shadows tuned for phones (#154): off on LOW, shorter range on MEDIUM
+	if sun_light != null:
+		sun_light.shadow_enabled = quality >= 1
+		sun_light.directional_shadow_max_distance = 100.0 if quality == 2 else 40.0
 	ghost_cap = 24 if quality == 2 else (12 if quality == 1 else 8)
 	if skyfx and is_instance_valid(skyfx):
 		for b in skyfx.birds:
@@ -3127,9 +3133,11 @@ func fireworks(o: Vector3):
 		tw.tween_callback(func(): spawn_confetti(apex, 14))
 		tw.tween_callback(r0.queue_free)
 
-func spawn_confetti(origin: Vector3, n: int):
+func spawn_confetti(origin: Vector3, n: int, tint := Color(0, 0, 0, 0)):
 	n = max(1, int(n * (1.0 if quality == 2 else (0.65 if quality == 1 else 0.35))))
 	var cols = [COL.gold, COL.teal, COL.rust, COL.cream, COL.plum]
+	if tint.a > 0.0:
+		cols = [tint, tint, COL.gold, tint, COL.cream]
 	for i in range(n):
 		var cf = add_box(self, Vector3(0.12, 0.02, 0.18), origin + Vector3(rng.randf_range(-2.5, 2.5), rng.randf_range(0, 2.5), rng.randf_range(-2.5, 2.5)), cols[i % cols.size()], true)
 		confetti.append(cf)

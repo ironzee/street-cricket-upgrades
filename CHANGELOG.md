@@ -1,5 +1,12 @@
 # Changelog (upgrade #185)
 
+## batch-14 (in progress)
+
+- web: service worker caches the game - fast repeat loads, offline play (upgrade #158)
+- perf: shadows tuned per quality - off on LOW, shorter range on MEDIUM (upgrade #154)
+- feel: the win shower rains confetti in the team kit colour (upgrade #70)
+- verified already built: #153 (particle budgets per quality), #155 (auto quality on fps dips)
+
 ## batch-13 (in progress)
 
 - audio: ambient city bed under the match - traffic, horns, wind (upgrade #113)
