@@ -1207,7 +1207,8 @@ func _billboards(x: float, zm: float, sgn: float):
 	for i in range(6):
 		var bw = rng.randf_range(2.2, 4.2)
 		var bh = rng.randf_range(0.9, 1.8)
-		_box_m(self, Vector3(bw, bh, 0.18), Vector3(x + rng.randf_range(-3.0, 3.0), 2.0 + i * rng.randf_range(1.7, 2.3), fz), glow_c(cols[i % cols.size()]))
+		var slab = _box_m(self, Vector3(bw, bh, 0.18), Vector3(x + rng.randf_range(-3.0, 3.0), 2.0 + i * rng.randf_range(1.7, 2.3), fz), glow_c(cols[i % cols.size()]), false)
+		neon_nodes.append(slab)  # UI pass: signs only light up at sunset/dusk/night, no rainbow slabs in daylight
 	var nb = _box_m(self, Vector3(4.6, 2.2, 0.2), Vector3(x, 13.5, fz), glow_mat(Color(1.0, 0.85, 0.3)), false)
 	neon_nodes.append(nb)
 
