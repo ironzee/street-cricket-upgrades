@@ -1,5 +1,11 @@
 # Changelog (upgrade #185)
 
+## batch-12 (in progress)
+
+- feel: the ball shows a seam that spins and tilts with the turn - read the spinner out of the hand (upgrade #56)
+- audio/feel: neighbor kids now shout on FOURS as well as sixes and wickets (upgrade #117)
+- verified already built: #173 (kites and pigeons), #110 (bat sound variants via timing), #19 (fixed-seed determinism)
+
 ## batch-11 (in progress)
 
 - street rules: low aerials rebound OFF THE WALL for +2; over the top stays a six (upgrades #5, #59)
