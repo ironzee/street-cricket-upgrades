@@ -249,7 +249,7 @@ func scorecard_text() -> String:
 
 # ---------- fielding positions + smarter field (adapts to where the user hits) ----------
 const EXTRA_SPOTS = [Vector3(-16, 0, -6), Vector3(16, 0, -7), Vector3(-9.5, 0, 3.5), Vector3(10, 0, 3.0)]
-const FIELD_N = [0, 2, 4]               # extra fielders by difficulty
+const FIELD_N = [0, 0, 0]               # extra fielders by difficulty
 var base_f: Array = []
 var extra_f: Array = []
 var hit_hist: Array = []                # recent hit angles (radians, 0 = straight, + = right)

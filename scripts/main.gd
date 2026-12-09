@@ -37,7 +37,7 @@ const PARAPET_H = 1.0
 const GRAV = 18.0
 const HIT_WINDOW = 0.40
 var TOTAL_BALLS = 12
-var TOTAL_WICKETS = 3
+var TOTAL_WICKETS = 5
 
 enum {TITLE, BOWL_RUNUP, BOWL_ARM, FLIGHT, HITBALL, BETWEEN, CHASE, RESULT, PAUSED, FLOWMENU, BOWLING}
 var flow: Node = null
@@ -681,7 +681,8 @@ func build_world():
 	keeper.rotation_degrees.y = 180
 	add_child(keeper)
 	keeper_home = keeper.position
-	var fpos = [Vector3(-8, 0, -4), Vector3(8, 0, -5), Vector3(-12, 0, -2), Vector3(12, 0, -1), Vector3(-3, 0, -14), Vector3(6, 0, -13)]
+	# 6-a-side: bowler + keeper + 4 fielders
+	var fpos = [Vector3(-8, 0, -4), Vector3(8, 0, -5), Vector3(-3, 0, -14), Vector3(6, 0, -13)]
 	for p in fpos:
 		var f = build_kid(COL.rust if fielders.size() % 2 == 0 else COL.blue, fielders.size() % 2 == 1)
 		f.position = p
@@ -1876,7 +1877,25 @@ func _on_pause():
 func over_text(b: int) -> String:
 	return "%d.%d ov" % [b / 6, b % 6]
 
+# ---- 6-a-side squads: same size both teams, with roles ----
+const SQUAD_SIZE = 6
+const SQUAD_YOU = ["AARAV (YOU)", "KABIR", "REHAN", "DEV", "IMRAN", "NEEL"]
+const SQUAD_OPP = ["SUNNY", "ROCKY", "BUNTY", "PAPPU", "CHINTU", "GUDDU"]
+# fielding roles for a squad of 6: bowler, keeper, 4 fielders (the 2 batters are the other team's)
+const SQUAD_ROLES = ["BOWLER", "KEEPER", "FIELDER", "FIELDER", "FIELDER", "FIELDER"]
+
+func squad_batting_you() -> bool:
+	return not (chase_ticker != null and chase_ticker.visible)
+
+func squad_refresh():
+	if ui == null or not ui.has_method("squad_update"):
+		return
+	var you = squad_batting_you()
+	var outs = wickets if you else ai_wickets
+	ui.squad_update(SQUAD_YOU if you else SQUAD_OPP, outs, you)
+
 func update_score_hud():
+	squad_refresh()
 	hud_score.text = "%d/%d" % [runs, wickets]
 	hud_target.text = over_text(balls)
 	if flow: flow.update_target_hud()

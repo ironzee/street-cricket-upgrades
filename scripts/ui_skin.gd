@@ -1096,16 +1096,20 @@ func build_hud():
 	fh_pill.visible = false
 	s_live = mk_pill(sp, "LIVE", Vector2(348, 10), Vector2(76, 30), Color(0.78, 0.12, 0.10), 15, Color.WHITE, Color(1, 1, 1, 0.8))
 	# players strip under the wordmark (mockup top-left)
-	var plist = [
-		["AARAV (YOU)", "curly", Color(0.80, 0.56, 0.40)],
-		["KABIR", "glasses", Color(0.82, 0.60, 0.44)],
-		["REHAN", "braid", Color(0.76, 0.52, 0.36)],
-	]
-	for i in range(plist.size()):
-		var pp = plist[i]
-		mk_avatar(top_l, Vector2(14, 46 + i * 30), Vector2(24, 28), pp[1], pp[2], Color(0.1, 0.07, 0.06), Color(0.12, 0.48, 0.46), Color(0.08, 0.20, 0.30))
-		var nm = lab(top_l, pp[0], 13, CREAM, true, 3)
-		nm.position = Vector2(44, 51 + i * 30)
+	# 6-a-side lineup strip: one avatar per batter, striker ringed, out batters dimmed (squad_update)
+	squad_ring = ColorRect.new()
+	squad_ring.color = Color(0.98, 0.80, 0.25, 0.95)
+	squad_ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top_l.add_child(squad_ring)
+	squad_ring.size = Vector2(30, 32)
+	squad_ring.position = Vector2(12, 44)
+	var styles = ["curly", "glasses", "braid", "cap", "long", "curly"]
+	var skins = [Color(0.80, 0.56, 0.40), Color(0.82, 0.60, 0.44), Color(0.76, 0.52, 0.36), Color(0.70, 0.48, 0.34), Color(0.84, 0.62, 0.46), Color(0.74, 0.50, 0.36)]
+	for i in range(6):
+		var av = mk_avatar(top_l, Vector2(14 + i * 29, 46), Vector2(26, 28), styles[i], skins[i], Color(0.1, 0.07, 0.06), Color(0.12, 0.48, 0.46), Color(0.08, 0.20, 0.30))
+		squad_av.append(av)
+	squad_name = lab(top_l, "AARAV (YOU)", 12, CREAM, true, 3)
+	squad_name.position = Vector2(14, 78)
 
 	# pause (top right)
 	pause_btn = RoundBtn.new()
@@ -2111,6 +2115,20 @@ func field_spots() -> Array:
 func apply_field_spot(i: int, w: Vector2):
 	if m and m.bowl:
 		m.bowl.set_field_spot(i, w)
+
+var squad_av: Array = []
+var squad_ring: ColorRect
+var squad_name: Label
+
+func squad_update(names: Array, outs: int, you: bool):
+	# batting side lineup: batter index = wickets fallen (last man stays in)
+	if squad_av.is_empty() or squad_ring == null:
+		return
+	var cur = clamp(outs, 0, squad_av.size() - 1)
+	for i in range(squad_av.size()):
+		squad_av[i].modulate = Color(1, 1, 1, 1) if i >= outs else Color(0.45, 0.45, 0.5, 0.55)
+	squad_ring.position = Vector2(12 + cur * 29, 44)
+	squad_name.text = "%s  (%d OUT)" % [names[cur], outs] if outs > 0 else str(names[cur])
 
 func toggle_field_panel():
 	if field_panel == null:
