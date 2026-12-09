@@ -219,3 +219,10 @@ integration-30 at the fork point).
 - #164 team stories: one-line intros for all four teams, cycled from a TEAM pill on the title screen; the choice persists and the badge pops
 - #77 color grading per team kit: a subtle full-screen tint follows the selected kit (time-of-day grading stays on the environment)
 - #125 players strip with AARAV, KABIR, REHAN: VERIFIED - the strip sits top-left per the mockup, with kit-colored portraits
+
+## batch-29 (PR #29)
+- #192 music prompt library for ACE-Step: docs/music-prompts.md - one shared style anchor, per-item prompts, lengths, loops, export spec (behind the #109 terms gate)
+- #61 procedural rooftop textures, tileable and small: VERIFIED - the roof texture is generated in code (concrete blotches, slab seams, cracks), no Material Maker needed
+- #62 glass-tower facades as one tiny tileable texture: VERIFIED - facade windows live in one generated emission texture per kind
+- #85 four team kits as shared swaps, not four models: VERIFIED - kits are palette swaps on one shared character shader
+- #156 occlusion culling on the skyline: SKIP - open rooftop sightlines; engine frustum culling already drops off-camera towers, and occluders would add setup cost for no measurable win
