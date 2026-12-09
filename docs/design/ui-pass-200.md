@@ -18,7 +18,7 @@ Target: `art/mockups/` (hero: warm hazy sunset, LOW skyline of mid-rise building
 ## B. Pitch, roof, props (46-85)
 46. Pitch surface: warm concrete with subtle wear, no tiling visible
 47. [x] (cap added) Parapet wall with cap and shadow like the mockup (grey, thick)
-48. Potted plants larger and in the foreground corners
+48. [x] Potted plants larger and in the foreground corners
 49. Wooden stumps with warmer wood, thicker
 50. Crease and boundary chalk softer
 51-85. Chairs, laundry, tank, crates, bunting, bikes, cats, grass patch, crowd on neighbouring roofs, rooftop shade structure, string lights
