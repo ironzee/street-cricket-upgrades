@@ -2,6 +2,7 @@
 
 ## batch-15 (in progress)
 
+- ui: deep orange sunset, bigger orange sun disc and warmer sky, haze and fog (Z: Bangladesh sunset)
 - ui: sun in view. Low gap carved in the far skyline (heights only, rng unchanged) and the sunset sun lowered to 11 degrees so the disc shows between the towers (D141)
 - ui: softer shadows, shadow opacity 0.82 to 0.7 (D143)
 - ui: billboard signs get a dark frame and text bars (E)
