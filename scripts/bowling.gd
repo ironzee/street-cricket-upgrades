@@ -28,6 +28,11 @@ var shot_n = 0
 var pos = Vector3.ZERO
 var vel = Vector3.ZERO
 var outcome = "dot"
+# #169: bowling challenge - hit the stumps three times in twelve balls
+var challenge := false
+var ch_stumps := 0
+const CH_BALLS = 12
+const CH_NEED = 3
 var out_runs = 0
 var deliv_x = 0.0
 var deliv_q = 0.0
@@ -140,6 +145,9 @@ func begin_ball():
 		bot_dir = m.rng.randf_range(-1.0, 1.0)
 
 func update_ticker():
+	if challenge:
+		m.chase_ticker.text = "BOWLING CHALLENGE  STUMPS %d/%d  BALL %d/%d" % [ch_stumps, CH_NEED, r_balls, CH_BALLS]
+		return
 	var tgt = "" if target <= 0 else "  (need %d off %d)" % [max(0, target - r_runs), m.TOTAL_BALLS - r_balls]
 	m.chase_ticker.text = "MONSOON STRIKERS %d/%d  %s%s" % [r_runs, r_wkts, m.over_text(r_balls), tgt]
 
@@ -483,6 +491,8 @@ func ball_result():
 			txt = "BOWLED!"
 			col = m.COL.red
 			r_wkts += 1
+			if challenge:
+				ch_stumps += 1
 			m.sfx("stumps", -5.0)
 			m.sfx("cheer", -6.0)
 		"caught":
@@ -503,10 +513,37 @@ func save_frame():
 	await m.save_shot("%s/b%d.png" % [shots_dir, shot_n])
 
 func next_ball_or_end():
+	if challenge:
+		if ch_stumps >= CH_NEED or r_balls >= CH_BALLS:
+			end_challenge()
+		else:
+			begin_ball()
+		return
 	if r_balls >= m.TOTAL_BALLS or r_wkts >= m.TOTAL_WICKETS or (target > 0 and r_runs >= target):
 		end_innings()
 	else:
 		begin_ball()
+
+func end_challenge():
+	# #169: challenge over - clean up like an innings end, then back to the title
+	var won = ch_stumps >= CH_NEED
+	challenge = false
+	active = false
+	phase = "none"
+	m.ui.show_bowl_hud(false)
+	show_selector(false)
+	m.ball.visible = false
+	m.bowler.visible = true
+	m.nonstriker.visible = true
+	restore_controls()
+	m.cam_base = saved_cam_base
+	m.cam.position = m.cam_base
+	m.cam.fov = m.BAT_FOV
+	m.cam.look_at(m.BAT_LOOK, Vector3.UP)
+	m.chase_ticker.visible = false
+	m.state = m.TITLE
+	m.ui.goto("title")
+	m.show_callout("CHALLENGE WON - %d STUMPS!" % ch_stumps if won else "ONLY %d/%d STUMPS - TRY AGAIN" % [ch_stumps, CH_NEED], m.COL.gold if won else m.COL.red)
 
 func end_innings():
 	active = false

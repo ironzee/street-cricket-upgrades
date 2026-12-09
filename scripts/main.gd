@@ -4178,6 +4178,12 @@ func set_team_kits(bat: String, field: String):
 			_apply_kit(k, KITS.get(field, KITS["kites"]))
 	apply_gear()
 
+func start_bowl_challenge():
+	# #169: straight into the bowling challenge from the title screen
+	bowl.challenge = true
+	bowl.ch_stumps = 0
+	bowl.start(0, "first")
+
 func apply_gear():
 	# #170: equip unlocked bats and kits over the team defaults
 	if not meta:

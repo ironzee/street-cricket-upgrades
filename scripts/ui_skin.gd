@@ -1,6 +1,6 @@
 extends Control
 
-const BUILD_TAG := "batch-42"
+const BUILD_TAG := "batch-43"
 const Chars = preload("res://scripts/chars.gd")
 const TITLE_TIPS := [
 	"swipe early to drive straight",
@@ -1462,6 +1462,10 @@ func build_title():
 	var play = mk_btn(st, "TAP TO PLAY", "orange", "bat", Vector2(287, 330), Vector2(280, 66), 28)
 	play.pressed.connect(func(): goto("lobby"))
 	var prac = mk_btn(st, "PRACTICE", "teal", "bat", Vector2(327, 410), Vector2(200, 46), 18)
+	var bc = mk_btn(st, "BOWL: 3 STUMPS", "teal_d", "ball", Vector2(14, 330), Vector2(200, 36), 14)  # #169
+	bc.pressed.connect(func():
+		goto("")
+		m.start_bowl_challenge())
 	prac.pressed.connect(func():
 		goto("")
 		m.flow._on_practice())
