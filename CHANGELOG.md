@@ -131,3 +131,10 @@ integration-30 at the fork point).
 - #36 CPU bowling re-plans after conceding a boundary and avoids repeating the same variation
 - #28 relay throws from the deep keep deep run-out chances alive (callout)
 - #130 result screen shows Player of the Match from runs/wickets impact
+
+## batch-17 (PR #17)
+- #40 overnight bot playtests: tools/bot_playtest.sh plays N seeded headless matches and aggregates win rate, average and best innings
+- #39 debug overlay (F3): FPS/state/score readout plus fielder-to-target lines for tuning
+- #92 head look-at: fielders' heads track the ball after the animation pose
+- #54 step-out footwork: LOFT against spin advances the batter and widens the timing window (callout)
+- #72 drifting smoke/steam particles from rooftop vents
