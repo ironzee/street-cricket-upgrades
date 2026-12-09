@@ -1,6 +1,7 @@
 extends Control
 
-const BUILD_TAG := "batch-30"
+const BUILD_TAG := "batch-31"
+const Chars = preload("res://scripts/chars.gd")
 const TITLE_TIPS := [
 	"swipe early to drive straight",
 	"loft it over the parapet for six",
@@ -1150,6 +1151,9 @@ func build_hud():
 	pp_chip = mk_pill(top_l, "POWERPLAY", Vector2(124, 174), Vector2(96, 26), GOLD, 13, Color(0.3, 0.15, 0.0), Color(1, 1, 1, 0.8))
 	pp_chip.visible = false
 	var cb = mk_btn(top_l, "BALL: RED", "teal_d", "", Vector2(14, 206), Vector2(120, 26), 12)
+	# #100: emotes - celebrate, six pose, dejected
+	var em = mk_btn(top_l, "EMOTE", "teal_d", "", Vector2(14, 238), Vector2(120, 26), 12)
+	em.pressed.connect(func(): cycle_emote())
 	cb.pressed.connect(func():
 		var bk = m.cycle_ball()
 		cb.text = ["BALL: RED", "BALL: TENNIS", "BALL: TAPE"][bk]
@@ -1315,6 +1319,18 @@ const TEAMS = {
 	"mon": ["MON", Color(0.10, 0.17, 0.42)],
 	"kite": ["KITE", Color(0.30, 0.17, 0.42)],
 }
+func cycle_emote():
+	# #100: play the next emote on the batter, then settle back
+	if m == null or m.batter == null:
+		return
+	var clip = EMOTES[emote_i % EMOTES.size()]
+	emote_i += 1
+	Chars.play(m.batter, clip)
+	m.sfx("tap", -10.0)
+	await m.get_tree().create_timer(1.6).timeout
+	if is_instance_valid(m.batter):
+		Chars.play(m.batter, "idle")
+
 func team_kind() -> String:
 	return m.meta.team_kind if m and m.meta else "sun"
 
@@ -1843,6 +1859,9 @@ func build_result_pause():
 	mk(st2, pg, Vector2(528, 100), Vector2(36, 36))
 	m.pause_panel = ps
 	_build_glossary(ps)
+
+var emote_i := 0
+const EMOTES = ["celebrate", "six_pose", "dejected"]
 
 var glossary_panel: Control = null
 var grade_rect: ColorRect = null

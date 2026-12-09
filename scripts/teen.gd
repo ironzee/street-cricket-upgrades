@@ -440,6 +440,20 @@ static func make(i: int, cap: bool, hair_kind: String, skin: Color, hair: Color)
 		pa.add_child(pm)
 		pd.append(pm)
 	model.set_meta("pad_nodes", pd)
+	# jersey number on the back (#97)
+	var num = Label3D.new()
+	num.text = str(1 + (i % 11))
+	num.font_size = 96
+	num.pixel_size = 0.0022
+	num.modulate = Color(1, 1, 1, 0.92)
+	num.outline_size = 10
+	num.outline_modulate = Color(0, 0, 0, 0.6)
+	var na = BoneAttachment3D.new()
+	na.bone_name = "spine"
+	sk.add_child(na)
+	num.position = Vector3(0, 0.22, -0.085)
+	num.rotation_degrees.y = 180
+	na.add_child(num)
 	model.set_meta("bat_node", bat)
 	var ap = AnimationPlayer.new()
 	model.add_child(ap)
