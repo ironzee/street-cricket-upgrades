@@ -178,3 +178,10 @@ integration-30 at the fork point).
 - #93 neighbor kids cheering with looped animations: four kids on the house roof playing the celebrate loop, desynced
 - #94 crowd kids use one shared build with random color variants: shared teen build, four shirt colors, mixed caps
 - #118 spatial audio: the neighbor roof cheers from its own position on the left on boundaries (AudioStreamPlayer3D)
+
+## batch-24 (PR #24)
+- #79 live city traffic far below: white headlight and red taillight streams drift along the three lit avenues and wrap, per skyline side
+- #63 neon sign materials with emissive maps: VERIFIED - glow_mat/glow_c emission materials, fog-disabled, with night bloom
+- #65 chalk stumps and crease lines as decal textures: VERIFIED - chalk lines baked into the ground texture (crease lines and return creases)
+- #109 confirm ACE-Step terms before shipping music: VERIFIED as a standing gate in LICENSES.md - no AI track ships until weights/output terms are confirmed
+- #187 Blender MCP never bundled: VERIFIED - LICENSES.md records GPL tool-only use, game ships no Blender MCP code
