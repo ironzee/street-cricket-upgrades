@@ -86,6 +86,7 @@ const PACE_MULT = [1.12, 1.0, 0.9]        # delivery flight time scale (smaller 
 var diff_i = 1
 var diff_btn: Button
 var assist := false
+var overthrow_bonus := 0
 
 func window_mult() -> float:
 	return WINDOW_MULT[diff_i] * dyn_mult()
@@ -462,6 +463,14 @@ func run_out_roll(r: int, note: String, dist := 10.0) -> bool:
 	# throw accuracy by distance (#27): long throws from the deep are less deadly
 	p *= clamp(1.7 - dist * 0.09, 0.4, 1.3)
 	var hit = m.rng.randf() < p or m.force_extra == "runout"
+	overthrow_bonus = 0
+	if not hit and m.rng.randf() < 0.18:
+		# the throw misses: backing up at the stumps saves most overthrows (#33)
+		if m.rng.randf() < 0.7:
+			m.show_callout("BACKED UP!", m.COL.rust)
+		else:
+			overthrow_bonus = 1
+			m.show_callout("OVERTHROW! +1", m.COL.gold)
 	if hit:
 		print("[extras] run out on %d" % r)
 	return hit
