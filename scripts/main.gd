@@ -4048,11 +4048,13 @@ func build_planters():
 	# bright flower pots along the near parapet and beside the pitch ends
 	for x2 in [-16.0, -11.5, -7.0, 7.0, 11.5, 16.0]:
 		var pp = Vector3(x2, 0, ROOF_HALF - 1.0)
-		add_cyl(self, 0.34, 0.5, pp + Vector3(0, 0.25, 0), Color(0.85, 0.42, 0.26))
-		add_cyl(self, 0.38, 0.1, pp + Vector3(0, 0.52, 0), Color(0.7, 0.34, 0.2))
-		add_sphere(self, 0.38, pp + Vector3(0, 0.8, 0), Color(0.27, 0.56, 0.3))
+		# UI pass: bigger foreground pots and fuller foliage like the mockup corners
+		add_cyl(self, 0.5, 0.75, pp + Vector3(0, 0.37, 0), Color(0.85, 0.42, 0.26))
+		add_cyl(self, 0.56, 0.12, pp + Vector3(0, 0.78, 0), Color(0.7, 0.34, 0.2))
+		add_sphere(self, 0.66, pp + Vector3(0, 1.25, 0), Color(0.27, 0.56, 0.3))
+		add_sphere(self, 0.45, pp + Vector3(0.3, 1.0, 0.15), Color(0.22, 0.50, 0.28))
 		for j in range(6):
-			add_flower(pp + Vector3(rng.randf_range(-0.3, 0.3), 0.95 + rng.randf() * 0.35, rng.randf_range(-0.3, 0.3)), cols[(idx + j) % 4])
+			add_flower(pp + Vector3(rng.randf_range(-0.45, 0.45), 1.45 + rng.randf() * 0.4, rng.randf_range(-0.45, 0.45)), cols[(idx + j) % 4])
 		idx += 1
 	for z in [-6.0, 4.0, 11.0]:
 		for sx in [-1.0, 1.0]:
