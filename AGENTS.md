@@ -10,3 +10,4 @@ This is the owner's standing rule. It applies to every agent and every session.
 6. The look must match the mockups. Keep the pitch clean: no floating text over the field, commentary is audio only.
 7. Report each landed change with a screenshot, and be honest about what is verified and what is not. The owner tests on a real iPhone.
 8. Update `CHANGELOG.md` with each change.
+9. Visual target: the pictures in `art/mockups/` (see its README). UI, art and lighting work should match them.
