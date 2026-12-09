@@ -305,6 +305,7 @@ func _ready():
 		font = load("res://fonts/Bungee-Regular.ttf")
 	build_world()
 	# keep the world-building seed fixed for stable visuals, then re-seed for gameplay
+	_build_grass_patch()
 	_spawn_vent_smoke()
 	rng.seed = seed_arg if seed_arg >= 0 else randi()
 	build_hud()
@@ -2166,7 +2167,7 @@ func end_ball(r: int, wicket: bool, note: String):
 	var extra = 0
 	var legal = true
 	var run_out = false
-	if flow.mode == "match" and not wicket and ex.run_out_roll(r, note, Vector2(ball_pos.x, ball_pos.z - Z_STUMPS).length()):
+	if flow.mode == "match" and not wicket and ex.run_out_roll(r, note, Vector2(ball_pos.x, ball_pos.z - Z_STUMPS).length(), clamp(run_elapsed / max(0.01, 0.5 * r), 0.0, 1.0)):
 		run_out = true
 		wicket = true
 		r -= 1
@@ -2632,6 +2633,14 @@ func _debug_update():
 		debug_im.surface_add_vertex(tgt + Vector3(0, 0.1, 0))
 	debug_im.surface_end()
 
+func surface_at(p: Vector3) -> String:
+	# #3: the rubber pitch mat, a grass patch by the east planters, concrete elsewhere
+	if abs(p.x) <= 1.35 and p.z >= -2.0 and p.z <= 7.5:
+		return "mat"
+	if p.x >= 11.0 and p.x <= 17.5 and p.z >= 1.0 and p.z <= 7.0:
+		return "grass"
+	return "concrete"
+
 func _spawn_vent_smoke():
 	# #72: soft steam drifting from the rooftop vents
 	for spot in vent_spots:
@@ -2920,8 +2929,18 @@ func step_ball(d: float):
 		max_flight_h = max(max_flight_h, ball_pos.y)
 		if ball_pos.y <= 0.16 and ball_vel.y < 0:
 			ball_pos.y = 0.16
+			var surf = surface_at(ball_pos)  # #3
 			if state == FLIGHT:
 				ball_vel = ph.on_bounce(dd, ball_vel)
+				# #3: mat is the tuned baseline; grass deadens, concrete skids
+				if surf == "grass":
+					ball_vel.y *= 0.72
+					ball_vel.x *= 0.82
+					ball_vel.z *= 0.82
+				elif surf == "concrete":
+					ball_vel.y *= 0.92
+					ball_vel.x *= 0.97
+					ball_vel.z *= 0.97
 			else:
 				ball_vel.y = -ball_vel.y * 0.5
 				ball_vel.x *= 0.86
@@ -2932,7 +2951,8 @@ func step_ball(d: float):
 				if aim_ring:
 					aim_ring.visible = false
 				dust_puff(ball_pos)
-				sfx("bounce", -12.0, rng.randf_range(0.9, 1.1))
+				# #111: bounce sound per surface
+				sfx("bounce", -12.0, {"mat": 1.0, "concrete": 1.18, "grass": 0.78}[surf] * rng.randf_range(0.94, 1.06))
 				if rain_on:
 					spawn_confetti(ball_pos, 3, Color(0.7, 0.85, 0.95))  # monsoon splash (#73)
 			else:
@@ -3617,6 +3637,10 @@ func _cat_wander():
 func _cat_face(dst: Vector3):
 	if cat_node != null and is_instance_valid(cat_node) and cat_node.position.distance_to(dst) > 0.05:
 		cat_node.look_at(Vector3(dst.x, 0, dst.z))
+
+func _build_grass_patch():
+	# #3: the visible grass patch that matches the physics zone in surface_at
+	add_box(self, Vector3(6.5, 0.03, 6.0), Vector3(14.2, 0.02, 4.0), Color(0.35, 0.55, 0.3))
 
 func build_night_props():
 	# wall lamps on the shed, pergola and bulkhead - warm halos for the night roof
