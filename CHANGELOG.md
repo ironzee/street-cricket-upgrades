@@ -233,3 +233,10 @@ integration-30 at the fork point).
 - #64 parapet, tar paper and wet reflections: VERIFIED - parapet and tar-paper roof texture in place, wet shine sheet appears in the rain
 - #91 foot IK on uneven roofs: SKIP - the roof is flat; there are no uneven surfaces for IK to solve
 - #143 mesh simplification for far buildings: SKIP - the skyline is already built from low-poly boxes; nothing to simplify
+
+## batch-31 (PR #31)
+- #97 kit numbers: every kid wears a jersey number on the back (Label3D on the spine bone)
+- #100 emotes: EMOTE button cycles celebrate, six pose and dejected on the batter, then settles back
+- #90 blend trees for idle/walk/run/dive transitions: VERIFIED - Chars.play crossfades every clip change (0.12s blend); no AnimationTree needed at this clip count
+- #87 face and hair upgrade: VERIFIED - procedural faces with hair variants (mop, braid, band, wavy, cap) per kid
+- #146 Basis/VRAM texture compression: SKIP - only two small jpgs ship; all other textures are generated at runtime, so VRAM compression has nothing to compress
