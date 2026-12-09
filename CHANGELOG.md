@@ -2,6 +2,7 @@
 
 ## batch-15 (in progress)
 
+- batter walk-off: an out batter trudges off the field and the next batter walks in to the crease (match mode; fast sim unchanged); --wicket-test debug flag
 - fielding: catches picked from the ball path - high = jump, low = slide, else the dive (upgrade #31)
 - settings: MUSIC and SFX volume buttons, 100/75/50/25, saved (upgrade #119)
 - visuals: gold sparks at bat contact (upgrade #67)
