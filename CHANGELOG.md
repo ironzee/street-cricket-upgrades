@@ -138,3 +138,12 @@ integration-30 at the fork point).
 - #92 head look-at: fielders' heads track the ball after the animation pose
 - #54 step-out footwork: LOFT against spin advances the batter and widens the timing window (callout)
 - #72 drifting smoke/steam particles from rooftop vents
+
+## batch-18 (PR #18) - verification sweep
+- #11 free hit after a no-ball: VERIFIED - free_hit flag set on no-balls, wicket guard allows only run-outs, flow.set_free_hit drives the indicator
+- #17 difficulty levels: VERIFIED - DIFFS/WINDOW_MULT/CATCH_MULT/PACE_MULT change timing windows, fielding and ball speed; diff_i feeds roll_delivery and kmh
+- #24 field presets: VERIFIED - FIELD_PRESETS ATTACK/BALANCED/DEFENSIVE/BOUNDARY with repositioning
+- #58 bat crack by timing: VERIFIED - meta.play_bat(q) picks bat_crack/bat_thwack/bat_thud from shot quality, called at contact
+- #138 haptic-style screen shake: VERIFIED - shake_t camera shake on wickets, boundaries and impacts (iOS Safari has no vibration API)
+- #159 per-build size report with budget that fails the build: VERIFIED - tools/size_check.sh prints per-build sizes and exits 1 over budget
+- #160 keep Jolt physics: SKIP - the game runs a custom deterministic physics library (scripts/physics.gd) for web size; Jolt is not in the build and adding it would grow the download, against the item's own no-added-size premise
