@@ -56,6 +56,33 @@ html, body { position: fixed; inset: 0; width: 100%; height: 100%; height: 100dv
 })();
 </script>
 '''
-s = s.replace('</head>', head + '</head>', 1)
+ver = '''<script>
+window.RXI_BUILD = 'rxi-__RXI_V__';
+(function () {
+  // self-healing stale check (#158 follow-up, Z phone report: menu showed batch-52 hours after
+  // batch-56 was live - a frozen tab or an evicted worker can resurrect an old page). Compare the
+  // build stamped into this page with the sw.js the network serves NOW; reload once on mismatch.
+  var KEY = 'rxi-reload-guard';
+  function check() {
+    try {
+      fetch('sw.js', { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
+        var m = t.match(/const V = '([^']+)'/);
+        if (m && m[1] !== window.RXI_BUILD) {
+          if (!sessionStorage.getItem(KEY)) {
+            sessionStorage.setItem(KEY, '1');
+            location.reload();
+          }
+        } else if (m) {
+          sessionStorage.removeItem(KEY);
+        }
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  window.addEventListener('pageshow', function (e) { if (e.persisted) check(); });
+  check();
+})();
+</script>
+'''.replace('__RXI_V__', _tag)
+s = s.replace('</head>', head + ver + '</head>', 1)
 open(p, 'w').write(s)
 print('patched', p)
