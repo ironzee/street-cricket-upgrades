@@ -521,6 +521,14 @@ integration-30 at the fork point).
 - #142: fireworks volley on a match win (win path had confetti only; sixes already had them)
 - corrections: #138 moon and stars verified already in (moon_node + 70 star spheres shown at night), not counted
 
+## batch-86 (ui-pass-52)
+
+- #173 First-match hint overlay layout fix: centered rows, side margins, tap line inside the bottom safe area, dim layer restored (counted here; shipped broken-layout in b85 and was uncounted)
+- #180 Cinematic letterbox bars during the ball-tracking review
+- #181 2P handoff screen dressing: gold brush, PLAYER 1 >> PLAYER 2 chips, renamed go button
+- #182 Daily challenge badge on the title (today's challenge named even when the mode is off)
+- #183 Career stats framed as a card with an accent bar in the settings panel
+
 ## batch-85 (ui-pass-51)
 
 - #173 First-match how-to hint overlay (one-time, tap to dismiss, saved)

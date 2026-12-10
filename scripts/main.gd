@@ -168,6 +168,7 @@ var practice_test = false
 var ui_test = ""
 var state = TITLE
 var review_used := false  # #9: one review per innings
+var review_bars: Array = []  # #180: letterbox frame during the review
 var traj := PackedVector3Array()
 var replay_on := false
 var replay_i := 0.0
@@ -4299,6 +4300,20 @@ func start_review():
 	replay_on = true
 	replay_i = 0.0
 	ghost_ball.visible = true
+	# #180: cinematic letterbox frame for the review
+	var rb_top = ColorRect.new()
+	rb_top.color = Color(0, 0, 0, 0.82)
+	rb_top.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ui_root.add_child(rb_top)
+	rb_top.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	rb_top.offset_bottom = 34
+	var rb_bot = ColorRect.new()
+	rb_bot.color = Color(0, 0, 0, 0.82)
+	rb_bot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ui_root.add_child(rb_bot)
+	rb_bot.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	rb_bot.offset_top = -34
+	review_bars = [rb_top, rb_bot]
 	# #78: depth of field on the replay only
 	var attr = CameraAttributesPractical.new()
 	attr.dof_blur_far_enabled = true
@@ -4319,6 +4334,10 @@ func _replay_update(d: float):
 		replay_on = false
 		ghost_ball.visible = false
 		cam.attributes = null
+		for rb in review_bars:  # #180
+			if is_instance_valid(rb):
+				rb.queue_free()
+		review_bars.clear()
 		show_callout("DECISION STANDS", COL.cream)
 		return
 	ghost_ball.position = traj[i0].lerp(traj[i0 + 1], replay_i - i0)
