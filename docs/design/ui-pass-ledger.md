@@ -103,13 +103,13 @@ and infra/QA changes are listed at the bottom and do NOT count toward the 200.
 82. [x batch-71] Water tank size variety
 83. [x batch-71] Antenna variety (yagi, pole, small dish)
 84. [x batch-72] Construction crane with blinking light, far row
-85. Distant minaret silhouette
-86. Temple dome silhouette
-87. Helipad on the tallest hero tower
-88. Graffiti piece on one blank mid-rise wall
-89. Corner shop with lit sign, ground row, dusk/night
+85. [x batch-73] Distant minaret silhouette
+86. [x batch-73] Temple dome silhouette
+87. [x batch-73] Helipad on the tallest hero tower
+88. [x batch-73] Graffiti piece on one blank mid-rise wall
+89. [x batch-73] Corner shop with lit sign, ground row, dusk/night
 90. [x batch-71] Neon sign color variety, 2 more hues
-91. Second fire escape style
+91. [x batch-73] Second fire escape style
 92. Rooftop party group on one far roof
 93. Clothesline garment color variety
 94. [x batch-71] Pigeons perched on parapets

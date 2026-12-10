@@ -441,6 +441,7 @@ func _ready():
 	_build_grass_patch()
 	_build_satellite_dish()
 	_crane()
+	_silhouettes()
 	_build_practice_targets()
 	_build_crowd()
 	_spawn_vent_smoke()
@@ -1313,6 +1314,43 @@ func _building(x: float, z: float, w: float, h: float, row: int, sgn: float):
 		_box_m(self, Vector3(1.0, 0.05, 0.05), Vector3(ax2, top + 1.45, z), iron_mat)
 		for ei in range(3):
 			_box_m(self, Vector3(0.5 - ei * 0.12, 0.04, 0.04), Vector3(ax2, top + 1.45, z - 0.25 + ei * 0.25), iron_mat)
+	if row >= 2 and not glass and h > 14.0 and int(abs(x) * 1.7 + h) % 7 == 3:
+		# ledger #87: helipad circle + H on a tall flat roof
+		var hp = CylinderMesh.new()
+		hp.top_radius = 1.3
+		hp.bottom_radius = 1.3
+		hp.height = 0.06
+		hp.radial_segments = 16
+		var hpm = MeshInstance3D.new()
+		hpm.mesh = hp
+		hpm.material_override = mat(Color(0.30, 0.32, 0.35))
+		hpm.position = Vector3(cx, top + 0.03, z)
+		add_child(hpm)
+		var hring = CylinderMesh.new()
+		hring.top_radius = 1.05
+		hring.bottom_radius = 1.05
+		hring.height = 0.07
+		hring.radial_segments = 16
+		var hrm = MeshInstance3D.new()
+		hrm.mesh = hring
+		hrm.material_override = mat(Color(0.88, 0.85, 0.78))
+		hrm.position = Vector3(cx, top + 0.035, z)
+		add_child(hrm)
+		_box_m(self, Vector3(0.14, 0.08, 0.7), Vector3(cx - 0.28, top + 0.07, z), mat(Color(0.30, 0.32, 0.35)), false)
+		_box_m(self, Vector3(0.14, 0.08, 0.7), Vector3(cx + 0.28, top + 0.07, z), mat(Color(0.30, 0.32, 0.35)), false)
+		_box_m(self, Vector3(0.5, 0.08, 0.14), Vector3(cx, top + 0.07, z), mat(Color(0.30, 0.32, 0.35)), false)
+	if row >= 1 and row <= 2 and not glass and int(abs(x) * 4.7 + h) % 9 == 3:
+		# ledger #88: small graffiti piece low on the front wall
+		var gz = z - sgn * (d / 2.0 + 0.06)
+		var gcols = [Color(0.90, 0.30, 0.45), Color(0.30, 0.70, 0.90), Color(0.95, 0.75, 0.25)]
+		for gi in range(3):
+			_box_m(self, Vector3(0.7 - gi * 0.12, 0.5, 0.04), Vector3(cx - w * 0.2 + gi * 0.55, 1.6 + gi * 0.35, gz), mat(gcols[gi]), false)
+	if row == 0 and not glass and int(abs(x) * 2.1 + h) % 4 == 0:
+		# ledger #89: corner shop annex with a lit sign strip, dusk/night via neon_nodes
+		var shx = cx + w * 0.2
+		_box_m(self, Vector3(2.0, 2.2, 1.6), Vector3(shx, 1.1, z - sgn * (d / 2.0 + 0.8)), mat(Color(0.50, 0.42, 0.38)))
+		var shs = _box_m(self, Vector3(1.7, 0.30, 0.08), Vector3(shx, 1.95, z - sgn * (d / 2.0 + 1.62)), glow_mat(Color(0.4, 0.95, 0.6)), false)
+		neon_nodes.append(shs)
 	if row >= 2 and (kind <= 1 or kind == 6) and rng.randf() < 0.45 and h > 5.0:
 		# fire escape on the face that looks at the roof
 		var fz = z - sgn * (d / 2.0 + 0.35)
@@ -1321,8 +1359,51 @@ func _building(x: float, z: float, w: float, h: float, row: int, sgn: float):
 		for f in range(1, floors + 1):
 			_box_m(self, Vector3(1.8, 0.08, 0.7), Vector3(fx, f * 3.0, fz), iron_mat)
 			_box_m(self, Vector3(1.8, 0.6, 0.04), Vector3(fx, f * 3.0 + 0.3, fz - sgn * 0.33), iron_mat)
+			if int(abs(x) * 1.9) % 2 == 0 and f < floors:
+				# ledger #91: zigzag stair variant on alternating escapes
+				var zz = _box_m(self, Vector3(0.12, 3.2, 0.12), Vector3(fx, f * 3.0 + 1.5, fz), iron_mat)
+				zz.rotation_degrees.z = 32.0
 		_box_m(self, Vector3(0.06, floors * 3.0, 0.06), Vector3(fx - 0.9, floors * 1.5, fz), iron_mat)
 		_box_m(self, Vector3(0.06, floors * 3.0, 0.06), Vector3(fx + 0.9, floors * 1.5, fz), iron_mat)
+
+func _silhouettes():
+	# ledger #85/#86: distant minaret and temple dome silhouettes, fixed landmarks (no rng)
+	var mn = Node3D.new()
+	mn.position = Vector3(-55.0, 0.0, -75.0)
+	add_child(mn)
+	var mc = mat(Color(0.86, 0.82, 0.72))
+	var mcy = CylinderMesh.new()
+	mcy.top_radius = 0.7
+	mcy.bottom_radius = 0.9
+	mcy.height = 18.0
+	mcy.radial_segments = 10
+	var mcym = MeshInstance3D.new()
+	mcym.mesh = mcy
+	mcym.material_override = mc
+	mcym.position = Vector3(0, 9.0, 0)
+	mn.add_child(mcym)
+	_box_m(mn, Vector3(2.2, 0.5, 2.2), Vector3(0, 18.2, 0), mc)
+	var md = add_sphere(mn, 1.1, Vector3(0, 19.0, 0), Color(0.80, 0.72, 0.55))
+	md.scale = Vector3(1, 0.8, 1)
+	_box_m(mn, Vector3(0.10, 1.6, 0.10), Vector3(0, 20.2, 0), iron_mat)
+	var dm = Node3D.new()
+	dm.position = Vector3(20.0, 0.0, -85.0)
+	add_child(dm)
+	var dc = mat(Color(0.82, 0.70, 0.55))
+	_box_m(dm, Vector3(7.0, 7.0, 5.0), Vector3(0, 3.5, 0), dc)
+	var dcy = CylinderMesh.new()
+	dcy.top_radius = 2.4
+	dcy.bottom_radius = 2.4
+	dcy.height = 1.6
+	dcy.radial_segments = 14
+	var dcym = MeshInstance3D.new()
+	dcym.mesh = dcy
+	dcym.material_override = dc
+	dcym.position = Vector3(0, 7.8, 0)
+	dm.add_child(dcym)
+	var dd = add_sphere(dm, 2.3, Vector3(0, 9.2, 0), Color(0.78, 0.62, 0.42))
+	dd.scale = Vector3(1, 0.85, 1)
+	_box_m(dm, Vector3(0.12, 1.4, 0.12), Vector3(0, 10.8, 0), iron_mat)
 
 func _crane():
 	# ledger #84: one construction crane rising over the far row, fixed landmark (no rng)

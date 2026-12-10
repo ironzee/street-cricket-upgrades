@@ -451,3 +451,11 @@ integration-30 at the fork point).
 - #81: stairwell bulkheads with lit doorways (night-gated)
 - #84: construction crane landmark over the far row with a blinking red beacon
 - #98: cornice color variety (two profiles, hash-picked)
+
+## batch-73 (ui-pass-39: silhouettes + street details, real-200 items 85, 86, 87, 88, 89, 91)
+- #85: distant minaret silhouette (fixed landmark, far row)
+- #86: temple dome silhouette (fixed landmark, far row)
+- #87: helipad circle + H on some tall flat roofs
+- #88: small graffiti pieces low on some mid-rise walls
+- #89: corner shop annexes with lit sign strips (dusk/night)
+- #91: zigzag stair variant on alternating fire escapes
