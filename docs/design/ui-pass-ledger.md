@@ -158,18 +158,18 @@ list counted repeated tuning passes as separate upgrades.
 130. [x batch-79] Bowler run-up chalk mark
 131. [x batch-78] Walk-in variety for the new batter
 132. [x batch-79] Trudge-off variety for the out batter
-133. Player shadow softness per tod
+133. [x batch-80] Player shadow softness per tod
 134. [x batch-79] Second stripe style per team kit
 135. [x batch-76] Skin tones balanced per squad (fewer duplicates)
 136. [x batch-79] Hair styles balanced per squad
 
 ### Lighting and atmosphere (137-158)
-137. Dusk: windows light up one by one
-138. Night: moon and stars
-139. Night: stronger window glow contrast
-140. Night: lamp pools of light on the pitch roof
-141. Golden: dust motes in the light shafts
-142. Fireworks burst on match win
+137. [x batch-80] Dusk: windows light up one by one
+138. [verified existing: moon_node + 70 star spheres at night in set_time_of_day, NOT counted] Night: moon and stars
+139. [x batch-80] Night: stronger window glow contrast
+140. [x batch-80] Night: lamp pools of light on the pitch roof
+141. [x batch-80] Golden: dust motes in the light shafts
+142. [x batch-80] Fireworks burst on match win
 143. Fireflies at dusk near the planters
 144. Drifting cloud shadows on facades, subtle
 145. Monsoon tod: rare distant lightning
@@ -258,10 +258,10 @@ list counted repeated tuning passes as separate upgrades.
 - Baseline deduplicated: 73 counted lines -> 57 distinct upgrades (16 same-feature
   tuning iterations merged inline above). No fabricated removals: every merge is
   the same feature shipped in several passes.
-- New distinct since the audit: b71 5, b72 6, b73 6, b74 6, b76 6, b77 5, b78 6, b79 6 = 46.
+- New distinct since the audit: b71 5, b72 6, b73 6, b74 6, b76 6, b77 5, b78 6, b79 6, b80 6 = 52.
 - Verified-existing, never counted: #75 kites, #93 clothesline colors, #100 traffic, #122 head tracking.
-- TOTAL DISTINCT SHIPPED: 103 of 200.
+- TOTAL DISTINCT SHIPPED: 109 of 200.
 - Hidden at all normal angles (flagged, not counted as player-visible): #86 dome,
   #87 helipad. Sub-pixel but present: #76 flags, #94 pigeons, #82 tanks.
-- Remaining to 200: 97. Numbered backlog slots left: 78; 19 more to define if Z
+- Remaining to 200: 91. Numbered backlog slots left: 72; 19 more to define if Z
   wants the full 200 - tell parent before padding beyond meaningful scope.

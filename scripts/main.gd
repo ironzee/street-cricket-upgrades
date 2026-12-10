@@ -153,7 +153,6 @@ func share_card():
 var cb_ball := false
 var ball_kind := 0  # 0 leather (red), 1 tennis, 2 tape (#171)
 var sens_mult := 1.0
-var qa_cam := ""  # QA only: --cam=px,py,pz,rx,ry pins the camera for evidence stills
 var block_mode := false
 var leave_mode := false
 var pp_balls := 6
@@ -424,7 +423,6 @@ func _ready():
 				custom_shot_times.append(t.to_float())
 		elif a.begins_with("--pause-at="): pause_at = a.get_slice("=", 1).to_float()
 		elif a.begins_with("--seed="): seed_arg = a.get_slice("=", 1).to_int()
-		elif a.begins_with("--cam="): qa_cam = a.get_slice("=", 1)
 		elif a.begins_with("--bot="): bot_mode = a.get_slice("=", 1)
 		elif a.begins_with("--shot-contact="): shot_contact_dir = a.get_slice("=", 1)
 		elif a.begins_with("--run-shots="): run_shot_dir = a.get_slice("=", 1)
@@ -1011,10 +1009,20 @@ func build_facade_mats():
 		facade_emit.append(rowm)
 
 func set_facade_glow(tod: String):
-	var e = {"day": 0.0, "golden": 0.25, "sunset": 0.7, "dusk": 1.3, "night": 1.8}.get(tod, 0.5)
+	# #139: night windows burn brighter against the dark facades
+	var e = {"day": 0.0, "golden": 0.25, "sunset": 0.7, "dusk": 1.3, "night": 2.3}.get(tod, 0.5)
 	tod_glow = e
-	for m in facade_mats:
-		m.emission_energy_multiplier = e
+	if e >= 1.0:
+		# #137: the skyline windows light up one after another instead of all at once
+		var mi = 0
+		for m in facade_mats:
+			m.emission_energy_multiplier = 0.2
+			var mm = m
+			get_tree().create_timer(0.2 + mi * 0.09).timeout.connect(func(): mm.emission_energy_multiplier = e)
+			mi += 1
+	else:
+		for m in facade_mats:
+			m.emission_energy_multiplier = e
 	# ledger #97: glass facades pick up a warm tint at golden/sunset, cool at night
 	var tints2 = [Color(0.58, 0.66, 0.86), Color(0.72, 0.78, 0.94), Color(0.88, 0.92, 1.0), Color(0.98, 0.99, 1.0)]
 	var warm2 = {"day": Color(1, 1, 1), "golden": Color(1.08, 0.97, 0.88), "sunset": Color(1.12, 0.94, 0.78), "dusk": Color(0.98, 0.90, 0.97), "night": Color(0.85, 0.88, 1.0)}.get(tod, Color(1, 1, 1))
@@ -1027,6 +1035,8 @@ func set_facade_glow(tod: String):
 	var shafts_on = tod == "golden" or tod == "sunset" or tod == "dusk"
 	for sh2 in shaft_nodes:
 		sh2.visible = shafts_on
+	for mo in mote_nodes:
+		mo.visible = tod == "golden"
 	if env_ref != null:
 		var gl = tod == "dusk" or tod == "night"
 		env_ref.glow_enabled = gl
@@ -3189,6 +3199,12 @@ func _pop_result(celebrate: bool):
 		spawn_confetti(Vector3(3, 6, -5), 30, COL.teal)
 		spawn_confetti(Vector3(-3, 6, -5), 30, COL.teal)
 		spawn_confetti(Vector3(0, 7, 0), 30, COL.gold)
+		# #142: fireworks volley on a win
+		fireworks(Vector3(-6, 1, -6))
+		await get_tree().create_timer(0.6).timeout
+		fireworks(Vector3(6, 1, 4))
+		await get_tree().create_timer(0.6).timeout
+		fireworks(Vector3(0, 1, -10))
 
 # #120: on a win the kids swarm the middle of the pitch and celebrate together
 func _victory_pile():
@@ -3449,14 +3465,13 @@ func _spawn_vent_smoke():
 		add_child(p)
 
 func _process(delta):
-	if qa_cam != "":
-		var qv = qa_cam.split(",")
-		if qv.size() == 5:
-			var qc = get_viewport().get_camera_3d()
-			if qc:
-				qc.global_position = Vector3(qv[0].to_float(), qv[1].to_float(), qv[2].to_float())
-				qc.rotation_degrees = Vector3(qv[3].to_float(), qv[4].to_float(), 0)
 	_debug_update()
+	if mote_nodes.size() > 0 and mote_nodes[0].visible:
+		for mi in range(mote_nodes.size()):
+			var mo2 = mote_nodes[mi]
+			var bs = mote_base[mi]
+			var tm = Time.get_ticks_msec() / 1000.0 * (0.4 + mi * 0.05)
+			mo2.position = bs + Vector3(sin(tm + mi) * 0.5, sin(tm * 0.7 + mi * 2.0) * 0.4, cos(tm * 0.5 + mi) * 0.3)
 	if rp != null:
 		if rp.tick(delta):
 			return
@@ -4425,6 +4440,8 @@ var field_team = "kites"
 var night_nodes: Array = []
 var string_bulbs: Array = []
 var shaft_nodes: Array = []
+var mote_nodes: Array = []
+var mote_base: Array = []
 var neighbor_kids: Array = []
 var moon_node: MeshInstance3D
 var night_lights: Array = []
@@ -4833,6 +4850,18 @@ func build_night_props():
 		shaft.look_at(Vector3(0, 0.6, 0), Vector3.UP)
 		shaft.rotate_object_local(Vector3(1, 0, 0), 0.18)
 		night_nodes.append(shaft)
+		# #140: warm pool of light on the roof floor under the lamp
+		var pool = add_sphere(self, 1.35, Vector3(clamp(lp.x, -19.0, 19.0), 0.035, clamp(lp.z, -19.0, 19.0)), Color(1.0, 0.85, 0.5), true)
+		pool.scale.y = 0.03
+		pool.material_override = mat(Color(1.0, 0.85, 0.5), true, true, 0.22)
+		pool.material_override.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		night_nodes.append(pool)
+	# #141: drifting dust motes caught in the golden light shafts
+	for i in range(20):
+		var mo = add_sphere(self, 0.09, Vector3(-8.0 + randf() * 16.0, 3.0 + randf() * 7.0, -19.5 + randf() * 1.2), Color(1.0, 0.85, 0.55), true)
+		mo.material_override = mat(Color(1.0, 0.85, 0.55), true, true, 0.9)
+		mote_nodes.append(mo)
+		mote_base.append(mo.position)
 	var glow = Color(1.0, 0.85, 0.5)
 	var lantern_cols = [Color(1.0, 0.85, 0.45), Color(1.0, 0.6, 0.35), Color(1.0, 0.92, 0.7)]
 	for i in range(34):
@@ -4932,6 +4961,9 @@ func set_time_of_day(tod: String):
 	sun_light.light_color = p["sun_col"]
 	sun_light.light_energy = p["sun_e"]
 	sun_light.rotation_degrees = p["sun_rot"]
+	# #133: player shadows soften toward evening and go faint at night
+	sun_light.shadow_blur = {"day": 1.7, "golden": 2.4, "sunset": 2.6, "dusk": 3.0, "night": 3.2}.get(tod, 2.2)
+	sun_light.shadow_opacity = {"day": 0.78, "golden": 0.7, "sunset": 0.64, "dusk": 0.5, "night": 0.34}.get(tod, 0.7)
 	sunball_node.visible = false
 	skyfx.apply(tod)
 	sunball_mat.albedo_color = p["disc_col"]
@@ -4945,8 +4977,17 @@ func set_time_of_day(tod: String):
 		l.visible = p["night"]
 	apply_surfaces(tod)
 	set_facade_glow(tod)
-	for wn in win_nodes:
-		wn.visible = tod != "day"
+	if tod != "day":
+		# #137: standalone windows flick on one by one
+		var wi = 0
+		for wn in win_nodes:
+			var w2 = wn
+			w2.visible = false
+			get_tree().create_timer(0.15 + wi * 0.12).timeout.connect(func(): if is_instance_valid(w2): w2.visible = true)
+			wi += 1
+	else:
+		for wn in win_nodes:
+			wn.visible = false
 	for c in clouds:
 		var cm = c.material_override as StandardMaterial3D
 		if cm:
