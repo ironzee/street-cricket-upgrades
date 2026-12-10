@@ -521,6 +521,17 @@ integration-30 at the fork point).
 - #142: fireworks volley on a match win (win path had confetti only; sixes already had them)
 - corrections: #138 moon and stars verified already in (moon_node + 70 star spheres shown at night), not counted
 
+## batch-88 (ui-pass-54)
+
+- #191 Share card layout refresh - the share image is now a designed 1080x1350 card (SubViewport render): header band with ROOFTOP XI, gold rule, result title, score lines, stats block, career line, and the build-tagged footer (was a plain text overlay)
+- #192 Share card typography pass - merged into #191 (same artifact, counted once)
+- #193 CONTRAST toggle in settings - high-contrast mode: stronger label outlines (+4), deeper shadows, and a top contrast strip; persists via cfg
+- #194 BIG TEXT toggle in settings - text scale 1.25 across HUD and menu labels; persists via cfg
+- #195 LOW MOTION toggle in settings - disables cinematic camera cuts (close-up, establish, skyline, catch/stump cuts) and zeroes shake for motion-sensitive players; persists via cfg
+- #197 BATTERY toggle in settings - drops render quality to 0 and caps 30 fps while on, restores the previous quality and 60 fps when off; persists via cfg
+- Settings panel layout compressed to fit the four new toggle chips in a 2x2 grid (rows tightened, CLOSE refit); visually checked for collisions
+- bugfix (not counted): #121 high-five tween froze when a slow-mo lingered into the BETWEEN window - tween now runs at 1/maxf(Engine.time_scale, 0.1) so it plays in real time
+
 ## batch-87 (ui-pass-53)
 
 - #181 2P handoff recount: go-button label shortened to TAP TO BAT, fits inside the button
