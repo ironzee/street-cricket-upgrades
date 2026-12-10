@@ -202,9 +202,6 @@ func share_card():
 var cb_ball := false
 var ball_kind := 0  # 0 leather (red), 1 tennis, 2 tape (#171)
 var sens_mult := 1.0
-var qa_cam := ""  # QA only: --cam=px,py,pz,rx,ry pins the camera for evidence stills
-var qa_pose := ""  # QA only: --pose=clip plays the clip on the batter (or keeper for appeal) frozen mid-frame
-var _qa_warm := false  # QA only: --qa-warm forces the #204 fielder warm-up at startup for matched-frame evidence
 var block_mode := false
 var leave_mode := false
 var pp_balls := 6
@@ -482,9 +479,6 @@ func _ready():
 				custom_shot_times.append(t.to_float())
 		elif a.begins_with("--pause-at="): pause_at = a.get_slice("=", 1).to_float()
 		elif a.begins_with("--seed="): seed_arg = a.get_slice("=", 1).to_int()
-		elif a.begins_with("--cam="): qa_cam = a.get_slice("=", 1)
-		elif a.begins_with("--pose="): qa_pose = a.get_slice("=", 1)
-		elif a == "--qa-warm": _qa_warm = true
 		elif a.begins_with("--bot="): bot_mode = a.get_slice("=", 1)
 		elif a.begins_with("--shot-contact="): shot_contact_dir = a.get_slice("=", 1)
 		elif a.begins_with("--run-shots="): run_shot_dir = a.get_slice("=", 1)
@@ -2769,7 +2763,7 @@ func next_ball():
 	state = BOWL_RUNUP
 	runup_t = 0.0
 	# #113/#114: the striker fidgets between deliveries instead of freezing in stance
-	if qa_pose == "" and batter != null and batter.has_meta("chars") and flow.mode == "match":
+	if batter != null and batter.has_meta("chars") and flow.mode == "match":
 		var rr := randf()
 		if rr < 0.35:
 			Chars.play_oneshot_then_idle(batter, "bat_twirl")
@@ -3722,27 +3716,7 @@ func _spawn_vent_smoke():
 		p.position = spot
 		add_child(p)
 
-var _qa_pose_done := false
 func _process(delta):
-	if qa_pose != "" and batter != null and batter.has_meta("anim"):
-		var target = keeper if qa_pose == "appeal" and keeper != null else batter
-		var ap: AnimationPlayer = target.get_meta("anim")
-		if ap.has_animation(qa_pose):
-			if ap.current_animation != qa_pose:
-				ap.play(qa_pose)
-			ap.seek({"bat_twirl": 0.45, "bat_tap": 0.2, "appeal": 0.4, "highfive": 0.35, "throw": 0.38}.get(qa_pose, 0.3), true)
-			ap.pause()
-	if qa_cam != "":
-		var qv = qa_cam.split(",")
-		if qv.size() == 5:
-			var qc = get_viewport().get_camera_3d()
-			if qc:
-				qc.global_position = Vector3(qv[0].to_float(), qv[1].to_float(), qv[2].to_float())
-				qc.rotation_degrees = Vector3(qv[3].to_float(), qv[4].to_float(), 0)
-	if _qa_warm and elapsed > 2.0:
-		_qa_warm = false
-		balls = 6
-		warm_t = 0.8
 	_debug_update()
 	if mote_nodes.size() > 0 and mote_nodes[0].visible:
 		for mi in range(mote_nodes.size()):
@@ -4047,7 +4021,7 @@ func _process(delta):
 	if shake_t > 0:
 		shake_t -= delta
 		shake_off = Vector3(rng.randf_range(-1, 1), rng.randf_range(-1, 1), 0) * 0.12 * shake_t
-	if qa_cam == "" and not cam_rig.update(d, shake_off):  # QA: --cam pins the camera, skip rig
+	if not cam_rig.update(d, shake_off):
 		cam.position = cam_base + shake_off
 		if state == TITLE:  # #175: slow cinematic camera drift behind the title
 			title_t += delta
