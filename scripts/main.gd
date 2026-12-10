@@ -2231,6 +2231,7 @@ func next_ball():
 	ex.adapt_field()
 	for f in fielders:
 		Chars.play(f, "keeper_ready", 0.6, randf())
+		f.set_meta("last_clip", "keeper_ready")
 	if batter:
 		batter.position = Vector3(0.55, 0.0, 7.0)
 		batter.rotation = Vector3(0, PI, 0)
@@ -2576,6 +2577,10 @@ func end_ball(r: int, wicket: bool, note: String):
 		show_callout("BOWLED!", COL.red)
 	ball_live = false
 	trail_on = false
+	for f in fielders:
+		if f.get_meta("last_clip", "") == "run":
+			Chars.play(f, "idle", 0.9, randf())
+			f.set_meta("last_clip", "idle")
 	# auto broadcast replay after a six, four or wicket (match mode, not the fast sim)
 	if flow.mode == "match" and not fast and rp != null and (r == 4 or r == 6 or wicket) and (contacted or wicket) and (not auto_play or replay_test):
 		rp.request("wicket" if wicket else "boundary", note)
@@ -3636,7 +3641,7 @@ func step_ball(d: float):
 						return
 				if bounced and d2 < 1.0 and ball_vel.length() < 16.0:
 					var dist = Vector2(ball_pos.x, ball_pos.z - Z_CONTACT).length()
-					var rr = decided_runs if decided_runs >= 0 else clamp(int(dist / 6.0), 0, 3)
+					var rr = clamp(int(dist / 6.0), 0, 3)  # score the ball's real travel (Z), not the contact-time prediction
 					hold_ball_with(f)
 					end_ball(rr, false, "fielded")
 					return
@@ -3687,7 +3692,7 @@ func step_ball(d: float):
 			# ball dies on the roof
 			if bounced and ball_vel.length() < 1.6:
 				var dist2 = Vector2(ball_pos.x, ball_pos.z - Z_CONTACT).length()
-				var rr2 = decided_runs if decided_runs >= 0 else clamp(int(dist2 / 6.5), 0, 3)
+				var rr2 = clamp(int(dist2 / 6.5), 0, 3)  # score the ball's real travel (Z), not the contact-time prediction
 				hold_ball_nearest()
 				end_ball(rr2, false, "runs")
 				return
@@ -3791,6 +3796,12 @@ func move_fielders(d: float):
 				f.position.z += stepv.y
 				f.position.y = abs(sin(anim_t * 16.0)) * 0.1
 				f.rotation.y = lerp_angle(f.rotation.y, atan2(to.x, to.y), 0.3)
+				if f.get_meta("last_clip", "") != "run":
+					Chars.play(f, "run", 1.15)
+					f.set_meta("last_clip", "run")
+			elif f.get_meta("last_clip", "") == "run":
+				Chars.play(f, "idle", 0.9, randf())
+				f.set_meta("last_clip", "idle")
 
 
 # landing marker for the bowling aim (#48): teal disc on the pitch, moves with

@@ -360,3 +360,7 @@ integration-30 at the fork point).
 ## batch-59 (ui-pass-25)
 - Facade weathering: subtle rain-streak darkening under window sills on brick/concrete textures (A11-45 details). Deterministic per window column, fades down the cell; albedo only, emission untouched.
 - D141 large sun disc investigated and deferred: the untilted batting view has no clear low-sky slot (HUD bar covers y 10-75, hero towers cover center to el ~25deg). Sun renders correctly (verified via --skycam) but every legal position lands behind HUD or towers. Revisit with the parked camera/skyline work.
+
+## batch-60 (ui-pass-26)
+- Fielders play the real "run" clip while chasing the ball instead of gliding with a legless bob (Z: "they need to actually run for the ball"). Run starts on chase, stops to idle on arrival, ball death and per-ball reset.
+- Scoring now follows the ball's ACTUAL travel, not the contact-time prediction (Z: ball dies close but 3 runs; boundary-looking hit scores 1). Fielder stops and natural ball death both score clamp(int(rest_distance / 6), 0, 3) from the live position. decided_runs remains only as the trigger for the early batters-running animation; end_ball already reconciles positions and strike from the final value.
