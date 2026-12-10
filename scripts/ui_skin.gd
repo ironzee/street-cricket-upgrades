@@ -1,6 +1,6 @@
 extends Control
 
-const BUILD_TAG := "batch-85"
+const BUILD_TAG := "batch-86"
 const Chars = preload("res://scripts/chars.gd")
 const TITLE_TIPS := [
 	"swipe early to drive straight",
@@ -721,6 +721,11 @@ var wkt_flash := 0.0  # #160
 var vig: TextureRect = null  # #157
 var info_head: Brush
 var info_body: Label
+var info_go: Btn
+var info_p1: Label
+var info_arr: Label
+var info_p2: Label
+var daily_badge: Label  # #182
 var toss_banner: Brush
 var toss_sub: Pill
 var toss_coin: Coin
@@ -781,29 +786,44 @@ func build_hints():
 	m.ui_root.add_child(hint_ov)
 	var dim = ColorRect.new()
 	dim.color = Color(0.02, 0.05, 0.09, 0.55)
-	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hint_ov.add_child(dim)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var t = lab(hint_ov, "FIRST MATCH!", 34, Color(1.0, 0.85, 0.35), true)
-	t.set_anchors_preset(Control.PRESET_FULL_RECT)
+	t.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	t.offset_left = 40
+	t.offset_right = -40
 	t.offset_top = 200
+	t.offset_bottom = 250
 	var l1 = lab(hint_ov, "SWIPE UP TO SWING THE BAT", 22, Color(1, 1, 1, 0.95), false)
-	l1.set_anchors_preset(Control.PRESET_FULL_RECT)
+	l1.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	l1.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l1.offset_left = 40
+	l1.offset_right = -40
 	l1.offset_top = 290
+	l1.offset_bottom = 322
 	var l2 = lab(hint_ov, "TIME IT IN THE GREEN FOR A PERFECT HIT", 22, Color(1, 1, 1, 0.95), false)
-	l2.set_anchors_preset(Control.PRESET_FULL_RECT)
+	l2.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	l2.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l2.offset_left = 40
+	l2.offset_right = -40
 	l2.offset_top = 338
+	l2.offset_bottom = 370
 	var l3 = lab(hint_ov, "CLEAR THE ROOF FOR SIX. EDGES ARE RISKY.", 22, Color(1, 1, 1, 0.95), false)
-	l3.set_anchors_preset(Control.PRESET_FULL_RECT)
+	l3.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	l3.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l3.offset_left = 40
+	l3.offset_right = -40
 	l3.offset_top = 386
+	l3.offset_bottom = 418
 	var tap = lab(hint_ov, "TAP ANYWHERE TO PLAY", 16, Color(1, 1, 1, 0.6), false)
-	tap.set_anchors_preset(Control.PRESET_FULL_RECT)
+	tap.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	tap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	tap.offset_top = 470
+	tap.offset_left = 40
+	tap.offset_right = -40
+	tap.offset_top = -64
+	tap.offset_bottom = -36
 	hint_ov.gui_input.connect(func(ev):
 		if ev is InputEventMouseButton and ev.pressed:
 			dismiss_hints())
@@ -1216,6 +1236,9 @@ func _apply_preview():
 		"settings":
 			goto("")
 			m.pause_panel.visible = true
+		"meta":
+			goto("")
+			get_tree().create_timer(0.5).timeout.connect(func(): m.meta.toggle_panel())
 		"hints":
 			goto("")
 		"tossflow":
@@ -1229,6 +1252,7 @@ func _apply_preview():
 		"info":
 			info_head.text = "MIDNIGHT KITES 31/2"
 			info_body.text = "TARGET 32 to win off 12 balls"
+			style_info(true)
 			goto("info")
 
 # ---------------------------------------------------------------- HUD
@@ -1685,7 +1709,7 @@ func build_title():
 	prac.pressed.connect(func():
 		goto("")
 		m.flow._on_practice())
-	art_btn = mk_btn(st, "BACKDROP: ART" if use_art else "BACKDROP: 3D", "teal_d", "", Vector2(690, 430), Vector2(150, 30), 12)
+	art_btn = mk_btn(st, "BACKDROP: ART" if use_art else "BACKDROP: 3D", "teal_d", "", Vector2(690, 448), Vector2(150, 28), 12)
 	art_btn.pressed.connect(func(): set_art(not use_art))
 	var tg = RoundBtn.new()
 	tg.icon = "gear"
@@ -1707,7 +1731,16 @@ func build_title():
 	daily_btn = mk_btn(st, "DAILY: OFF", "teal_d", "", Vector2(600, 388), Vector2(240, 38), 13)
 	daily_btn.pressed.connect(func():
 		m.daily_on = not m.daily_on
-		daily_btn.text = ("DAILY: " + m.daily_challenge().name) if m.daily_on else "DAILY: OFF")
+		daily_btn.text = ("DAILY: " + m.daily_challenge().name) if m.daily_on else "DAILY: OFF"
+		sync_daily_badge())
+	# #182: gold badge showing today's challenge, visible even when the mode is off
+	daily_badge = lab(st, "", 11, Color(0.45, 0.32, 0.05), false)
+	daily_badge.position = Vector2(600, 427)
+	daily_badge.size = Vector2(240, 18)
+	daily_badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	daily_badge.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	daily_badge.add_theme_stylebox_override("normal", U.sbox(Color(0.99, 0.80, 0.28), Color(0.99, 0.94, 0.82), 11, 2))
+	sync_daily_badge()
 	# #150: ambient tod auto-cycle demo toggle
 	amb_btn = mk_btn(st, "AMBIENT: OFF", "teal_d", "", Vector2(600, 344), Vector2(240, 32), 12)
 	amb_btn.pressed.connect(func():
@@ -2035,10 +2068,38 @@ func build_info():
 	info_body.size = Vector2(400, 80)
 	info_body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	info_body.autowrap_mode = TextServer.AUTOWRAP_WORD
-	var go = mk_btn(st, "START BATTING", "orange", "bat", Vector2(277, 340), Vector2(300, 60), 24)
-	go.pressed.connect(func():
+	info_go = mk_btn(st, "START BATTING", "orange", "bat", Vector2(277, 340), Vector2(300, 60), 24)
+	info_go.pressed.connect(func():
 		goto("")
 		m.flow._on_info_go())
+	# #181: 2P handoff dressing, shown only on the pass-the-phone screen
+	info_p1 = lab(st, "PLAYER 1", 18, TEAL_D, true)
+	info_p1.position = Vector2(277, 276)
+	info_p1.size = Vector2(120, 26)
+	info_p1.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	info_arr = lab(st, ">>", 22, Color(0.97, 0.74, 0.22), true)
+	info_arr.position = Vector2(407, 274)
+	info_arr.size = Vector2(40, 26)
+	info_arr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	info_p2 = lab(st, "PLAYER 2", 18, ORANGE, true)
+	info_p2.position = Vector2(457, 276)
+	info_p2.size = Vector2(120, 26)
+	info_p2.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	for c in [info_p1, info_arr, info_p2]:
+		c.visible = false
+
+# #181: gold brush + P1/P2 chips when the info screen is the 2P handoff
+func style_info(handoff: bool):
+	info_head.fill = Color(0.72, 0.52, 0.12) if handoff else PURPLE
+	info_head.queue_redraw()
+	for c in [info_p1, info_arr, info_p2]:
+		c.visible = handoff
+	if info_go != null:
+		info_go.text = "PLAYER 2 - TAP TO BAT" if handoff else "START BATTING"
+
+func sync_daily_badge():
+	if daily_badge != null and m != null:
+		daily_badge.text = (("ON: " if m.daily_on else "TODAY: ") + m.daily_challenge().name)
 
 # ---------------------------------------------------------------- result / pause
 func build_result_pause():
@@ -2275,6 +2336,7 @@ func _process(delta):
 		info_head.text = fl.info_title.text.replace("MONSOON STRIKERS", "MIDNIGHT KITES")
 		info_head.queue_redraw()
 		info_body.text = fl.info_body.text.replace("MONSOON STRIKERS", "MIDNIGHT KITES")
+		style_info(fl.info_title.text == "PASS THE PHONE")
 		goto("info")
 	for l in [fl.target_lbl, fl.tip_lbl, fl.prac_lbl, fl.fh_lbl]:
 		if l != null:
