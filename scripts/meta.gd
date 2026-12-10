@@ -93,7 +93,12 @@ func load_all():
 		tod_mode = cfg.get_value("settings", "tod", "auto")
 		team_kind = cfg.get_value("settings", "team", "sun")
 		weather_mode = cfg.get_value("settings", "weather", "auto")
+		high_contrast = cfg.get_value("settings", "contrast", false)
+		big_text = cfg.get_value("settings", "big_text", false)
+		low_motion = cfg.get_value("settings", "low_motion", false)
+		battery_saver = cfg.get_value("settings", "battery", false)
 		call_deferred("_apply_modes")
+		call_deferred("_apply_display_opts")
 
 func save_all():
 	cfg.set_value("settings", "sfx", sfx_vol)
@@ -103,6 +108,10 @@ func save_all():
 	cfg.set_value("settings", "team", team_kind)
 	cfg.set_value("settings", "weather", weather_mode)
 	cfg.set_value("settings", "hints", hints_seen)
+	cfg.set_value("settings", "contrast", high_contrast)
+	cfg.set_value("settings", "big_text", big_text)
+	cfg.set_value("settings", "low_motion", low_motion)
+	cfg.set_value("settings", "battery", battery_saver)
 	for k in stats.keys():
 		cfg.set_value("stats", k, stats[k])
 	cfg.set_value("ach", "unlocked", unlocked)
@@ -279,7 +288,7 @@ func _build_panel():
 	t.position = Vector2(0, 8)
 	t.size = Vector2(440, 40)
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var row = 62.0
+	var row = 58.0
 	var items = [["SOUND", "sfx"], ["MUSIC", "music"]]
 	for it in items:
 		var nm = _lab(it[0], 20, Color(0.09, 0.16, 0.20), box)
@@ -292,33 +301,70 @@ func _build_panel():
 		_btn(box, "+", 22, Vector2(326, row), Vector2(44, 40), func(): _vol(it[1], 0.1))
 		if it[1] == "sfx": lbl_sfx = lb
 		else: lbl_music = lb
-		row += 52
-	var lv = _btn(box, "", 18, Vector2(130, row), Vector2(180, 40), func(): _cycle_level(), Color(0.31, 0.16, 0.42))
+		row += 40
+	var lv = _btn(box, "", 18, Vector2(130, row), Vector2(180, 36), func(): _cycle_level(), Color(0.31, 0.16, 0.42))
 	lv.name = "lvbtn"
-	row += 52
-	tod_btn = _btn(box, "", 16, Vector2(40, row), Vector2(170, 40), func(): _cycle_tod(), Color(0.16, 0.28, 0.52))
-	wx_btn = _btn(box, "", 16, Vector2(230, row), Vector2(170, 40), func(): _cycle_wx(), Color(0.20, 0.42, 0.50))
-	bat_btn = _btn(box, "", 15, Vector2(40, row + 106), Vector2(170, 36), func(): cycle_gear("bat"), Color(0.55, 0.38, 0.10))
-	kit_btn = _btn(box, "", 15, Vector2(230, row + 106), Vector2(170, 36), func(): cycle_gear("kit"), Color(0.30, 0.30, 0.34))
+	row += 40
+	tod_btn = _btn(box, "", 16, Vector2(40, row), Vector2(170, 36), func(): _cycle_tod(), Color(0.16, 0.28, 0.52))
+	wx_btn = _btn(box, "", 16, Vector2(230, row), Vector2(170, 36), func(): _cycle_wx(), Color(0.20, 0.42, 0.50))
+	bat_btn = _btn(box, "", 15, Vector2(40, row + 106), Vector2(170, 30), func(): cycle_gear("bat"), Color(0.55, 0.38, 0.10))
+	kit_btn = _btn(box, "", 15, Vector2(230, row + 106), Vector2(170, 30), func(): cycle_gear("kit"), Color(0.30, 0.30, 0.34))
+	# #193/#194/#195/#197: display options row
+	contrast_btn = _btn(box, "", 13, Vector2(40, row + 140), Vector2(170, 28), func(): _toggle_opt("high_contrast"), Color(0.16, 0.16, 0.30))
+	bigtext_btn = _btn(box, "", 13, Vector2(230, row + 140), Vector2(170, 28), func(): _toggle_opt("big_text"), Color(0.30, 0.20, 0.44))
+	motion_btn = _btn(box, "", 13, Vector2(40, row + 174), Vector2(170, 28), func(): _toggle_opt("low_motion"), Color(0.20, 0.36, 0.30))
+	battery_btn = _btn(box, "", 13, Vector2(230, row + 174), Vector2(170, 28), func(): _toggle_opt("battery_saver"), Color(0.36, 0.30, 0.14))
+	_sync_opt_btns()
 	# #183: career stats as a framed card with an accent bar
 	var card = Panel.new()
 	var csb = StyleBoxFlat.new()
 	csb.bg_color = Color(0.93, 0.87, 0.70)
 	csb.set_corner_radius_all(10)
 	card.add_theme_stylebox_override("panel", csb)
-	card.position = Vector2(16, row + 40)
-	card.size = Vector2(408, 64)
+	card.position = Vector2(16, row + 44)
+	card.size = Vector2(408, 56)
 	box.add_child(card)
 	var bar = ColorRect.new()
 	bar.color = Color(0.10, 0.42, 0.42)
 	bar.position = Vector2(0, 0)
-	bar.size = Vector2(5, 64)
+	bar.size = Vector2(5, 56)
 	card.add_child(bar)
-	lbl_stats = _lab("", 13, Color(0.06, 0.27, 0.29), card)
-	lbl_stats.position = Vector2(14, 4)
-	lbl_stats.size = Vector2(388, 56)
+	lbl_stats = _lab("", 12, Color(0.06, 0.27, 0.29), card)
+	lbl_stats.position = Vector2(14, 3)
+	lbl_stats.size = Vector2(388, 50)
 	lbl_stats.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_btn(box, "CLOSE", 20, Vector2(150, 360), Vector2(140, 36), toggle_panel, Color(0.95, 0.48, 0.09))
+	_btn(box, "CLOSE", 12, Vector2(150, 382), Vector2(140, 16), toggle_panel, Color(0.95, 0.48, 0.09))
+
+var high_contrast := false
+var big_text := false
+var low_motion := false
+var battery_saver := false
+var battery_prev_q := 1
+var contrast_btn: Button
+var bigtext_btn: Button
+var motion_btn: Button
+var battery_btn: Button
+
+func _toggle_opt(which: String):
+	set(which, not get(which))
+	if which == "battery_saver" and battery_saver:
+		battery_prev_q = m.quality
+	save_all()
+	_sync_opt_btns()
+	m.apply_display_opts()
+
+func _sync_opt_btns():
+	if contrast_btn == null:
+		return
+	contrast_btn.text = "CONTRAST: " + ("ON" if high_contrast else "OFF")
+	bigtext_btn.text = "BIG TEXT: " + ("ON" if big_text else "OFF")
+	motion_btn.text = "LOW MOTION: " + ("ON" if low_motion else "OFF")
+	battery_btn.text = "BATTERY: " + ("ON" if battery_saver else "OFF")
+
+func _apply_display_opts():
+	_sync_opt_btns()
+	if m != null:
+		m.apply_display_opts()
 
 func toggle_panel():
 	m.sfx("tap", -12.0)

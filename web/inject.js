@@ -49,3 +49,29 @@
 if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
   window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
 }
+
+// #196: portrait overlay - rotate prompt with rooftop skyline art
+document.addEventListener('DOMContentLoaded', function () {
+  var st = document.createElement('style');
+  st.textContent =
+    '#rxi-rotate{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;background:linear-gradient(180deg,#0a1428 0%,#14283e 55%,#3a2f4a 100%);font-family:-apple-system,Arial,sans-serif}' +
+    '#rxi-rotate .rr-card{background:#0e2b28;border:3px solid #f2c14e;border-radius:18px;padding:28px 34px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.5)}' +
+    '#rxi-rotate .rr-sky{display:flex;align-items:flex-end;justify-content:center;gap:6px;height:64px;margin-bottom:18px}' +
+    '#rxi-rotate .rr-sky span{display:block;width:22px;background:#1d5e56;border:2px solid #2f8a72;border-bottom:none;border-radius:4px 4px 0 0}' +
+    '#rxi-rotate .rr-sky span:nth-child(1){height:26px}#rxi-rotate .rr-sky span:nth-child(2){height:44px}' +
+    '#rxi-rotate .rr-sky span:nth-child(3){height:60px;background:#f2c14e;border-color:#f8dd8a}' +
+    '#rxi-rotate .rr-sky span:nth-child(4){height:38px}#rxi-rotate .rr-sky span:nth-child(5){height:50px}' +
+    '#rxi-rotate .rr-phone{width:34px;height:58px;margin:0 auto 16px;border:3px solid #f5d68c;border-radius:8px;animation:rxiRot 1.6s ease-in-out infinite}' +
+    '@keyframes rxiRot{0%,20%{transform:rotate(0)}55%,80%{transform:rotate(90deg)}100%{transform:rotate(0)}}' +
+    '#rxi-rotate .rr-title{color:#f2c14e;font-size:26px;font-weight:800;letter-spacing:2px;margin-bottom:8px}' +
+    '#rxi-rotate .rr-sub{color:#ffeec2;font-size:15px}';
+  document.head.appendChild(st);
+  var ov = document.createElement('div');
+  ov.id = 'rxi-rotate';
+  ov.innerHTML = '<div class="rr-card"><div class="rr-sky"><span></span><span></span><span></span><span></span><span></span></div><div class="rr-phone"></div><div class="rr-title">ROOFTOP XI</div><div class="rr-sub">Rotate your phone to play</div></div>';
+  document.body.appendChild(ov);
+  var check = function () { ov.style.display = (window.innerHeight > window.innerWidth * 1.15) ? 'flex' : 'none'; };
+  window.addEventListener('resize', check);
+  window.addEventListener('orientationchange', check);
+  check();
+});

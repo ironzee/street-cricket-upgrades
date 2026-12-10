@@ -13,6 +13,8 @@ var was_bowling = false
 var slow_token = 0
 var follow_on = true
 var skippable := false  # #189: a tap cuts the current beauty shot short
+var track_batters := false  # #187: close_up follows the live midpoint of the batters
+var reduce_motion := false  # #195: no cinematic cuts, no shake, no slow-mo
 
 # framing limits that keep the whole roof in view
 const POS_MIN = Vector3(-7.0, 4.64, 16.6)
@@ -32,6 +34,8 @@ var cine_look := Vector3.ZERO
 
 # closer low side cut on a diving catch, with a short slow-mo beat
 func catch_cut(fpos: Vector3, fwd: Vector3):
+	if reduce_motion:
+		return
 	cine_t = 1.7
 	var side = Vector3(-fwd.z, 0, fwd.x)
 	if side.z < 0.0:
@@ -49,12 +53,16 @@ func catch_cut(fpos: Vector3, fwd: Vector3):
 
 # lofted shots (#55): a quick wide cut so the flight reads against the skyline
 func loft_cut():
+	if reduce_motion:
+		return
 	cine_t = 1.1
 	cine_pos = m.cam_base + Vector3(-10.0, 4.5, 6.0)
 	cine_look = Vector3(0, 3.0, -2.0)
 
 # six (#44): a short slow-mo beat so the flight off the roof reads
 func big_hit_beat():
+	if reduce_motion:
+		return
 	if m.fast:
 		return
 	slow_token += 1
@@ -66,6 +74,8 @@ func big_hit_beat():
 
 # bowled / run out: close cut on the broken stumps with a short slow-mo
 func stump_cut(base: Vector3, away: Vector3):
+	if reduce_motion:
+		return
 	cine_t = 1.5
 	cine_pos = base + Vector3(3.2, 1.3, 0.7 * (1.0 if away.z > 0.0 else -1.0))
 	cine_look = base + Vector3(0, 0.5, 0.5 * away.z)
@@ -83,8 +93,12 @@ func _damp(rate: float, dt: float) -> float:
 
 # returns false while another system (bowling view) owns the camera
 func update(dt: float, shake: Vector3) -> bool:
+	if reduce_motion:
+		cine_t = 0.0
+		shake = Vector3.ZERO
 	if cine_t <= 0.0:
 		skippable = false
+		track_batters = false
 	if m.state == m.BOWLING:
 		was_bowling = true
 		return false
@@ -95,6 +109,11 @@ func update(dt: float, shake: Vector3) -> bool:
 		fov = m.BAT_FOV
 	if cine_t > 0.0:
 		cine_t -= dt / maxf(Engine.time_scale, 0.1)
+		if track_batters and m.batter != null and m.nonstriker != null:
+			var lm = (m.batter.position + m.nonstriker.position) * 0.5
+			cine_pos = lm + Vector3(2.8, 1.6, 2.2)
+			cine_look = lm + Vector3(0, 1.0, 0)
+
 		pos = pos.lerp(cine_pos, _damp(6.0, dt))
 		look = look.lerp(cine_look, _damp(8.0, dt))
 		fov = lerp(fov, 46.0, _damp(5.0, dt))
@@ -133,19 +152,26 @@ func update(dt: float, shake: Vector3) -> bool:
 	return true
 
 # #187: tight cut on the batters meeting mid-pitch after a milestone
-func close_up(p: Vector3, dur := 1.9):
+func close_up(p: Vector3, dur := 2.6):
+	if reduce_motion:
+		return
 	cine_t = dur
-	cine_pos = p + Vector3(3.4, 1.2, 2.6)
-	cine_look = p
+	track_batters = true
+	cine_pos = p + Vector3(2.8, 1.6, 2.2)
+	cine_look = p + Vector3(0, 1.0, 0)
 
 # #188: pre-match establishing shot across the rooftop skyline
 func establish():
+	if reduce_motion:
+		return
 	cine_t = 2.0
 	cine_pos = m.cam_base + Vector3(-14.0, 6.0, 6.0)
 	cine_look = Vector3(4.0, 7.0, -40.0)
 
 # #189: a beat on the skyline between overs, skippable with a tap
 func skyline_cut():
+	if reduce_motion:
+		return
 	cine_t = 1.1
 	skippable = true
 	cine_pos = m.cam_base + Vector3(6.0, 5.0, 3.0)
@@ -153,6 +179,8 @@ func skyline_cut():
 
 # FOUR / SIX: slow-mo beat, FOV punch, longer hold on the ball before gliding back
 func highlight(kind: String):
+	if reduce_motion:
+		return
 	hold_t = 0.7 if kind == "six" else 0.5
 	punch = 9.0 if kind == "six" else 5.0
 	if m.fast:

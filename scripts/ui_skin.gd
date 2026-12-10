@@ -1,6 +1,6 @@
 extends Control
 
-const BUILD_TAG := "batch-87"
+const BUILD_TAG := "batch-88"
 const Chars = preload("res://scripts/chars.gd")
 const TITLE_TIPS := [
 	"swipe early to drive straight",
@@ -723,6 +723,9 @@ var info_head: Brush
 var info_body: Label
 var info_go: Btn
 var share_gold: Label  # #190: golden-hour nudge near SHARE on the result screen
+var high_contrast := false  # #193: stronger outlines + shadow on the in-match HUD
+var text_scale := 1.0       # #194: larger HUD text
+var contrast_strip: ColorRect
 var info_p1: Label
 var info_arr: Label
 var info_p2: Label
@@ -931,11 +934,17 @@ func lab(parent: Node, text: String, size_px: int, col: Color, head := false, ou
 	var l = Label.new()
 	l.text = text
 	l.add_theme_font_override("font", U.F_HEAD if head else U.F_BODY)
-	l.add_theme_font_size_override("font_size", size_px)
+	l.set_meta("fs", size_px)
+	l.set_meta("ol", outline)
+	l.add_theme_font_size_override("font_size", int(round(size_px * text_scale)))
 	l.add_theme_color_override("font_color", col)
 	if outline > 0:
 		l.add_theme_color_override("font_outline_color", Color(0.05, 0.1, 0.12))
-		l.add_theme_constant_override("outline_size", outline)
+		l.add_theme_constant_override("outline_size", outline + (4 if high_contrast else 0))
+	if high_contrast:
+		l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9))
+		l.add_theme_constant_override("shadow_offset_x", 2)
+		l.add_theme_constant_override("shadow_offset_y", 2)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(l)
 	return l
@@ -2089,6 +2098,39 @@ func build_info():
 	for c in [info_p1, info_arr, info_p2]:
 		c.visible = false
 
+# #193/#194: re-style the in-match HUD for contrast and text size
+func apply_accessibility(contrast: bool, big: bool):
+	high_contrast = contrast
+	text_scale = 1.25 if big else 1.0
+	if contrast and contrast_strip == null and hud_c != null:
+		contrast_strip = ColorRect.new()
+		contrast_strip.color = Color(0.02, 0.05, 0.10, 0.82)
+		contrast_strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		contrast_strip.set_anchors_preset(Control.PRESET_TOP_WIDE)
+		contrast_strip.size.y = 100
+		hud_c.get_parent().add_child(contrast_strip)
+		hud_c.get_parent().move_child(contrast_strip, hud_c.get_index())
+	if contrast_strip != null:
+		contrast_strip.visible = contrast
+	for root in [hud_c, hud_l, hud_r]:
+		if root != null:
+			_restyle_labels(root)
+
+func _restyle_labels(n: Node):
+	for c in n.get_children():
+		_restyle_labels(c)
+	if n is Label and n.has_meta("fs"):
+		n.add_theme_font_size_override("font_size", int(round(int(n.get_meta("fs")) * text_scale)))
+		var ol = int(n.get_meta("ol"))
+		if ol > 0:
+			n.add_theme_constant_override("outline_size", ol + (4 if high_contrast else 0))
+		if high_contrast:
+			n.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9))
+			n.add_theme_constant_override("shadow_offset_x", 2)
+			n.add_theme_constant_override("shadow_offset_y", 2)
+		else:
+			n.remove_theme_color_override("font_shadow_color")
+
 # #181: gold brush + P1/P2 chips when the info screen is the 2P handoff
 func style_info(handoff: bool):
 	info_head.fill = Color(0.72, 0.52, 0.12) if handoff else PURPLE
@@ -2133,9 +2175,10 @@ func build_result_pause():
 	m.result_lines.position = Vector2(257, 130)
 	m.result_lines.size = Vector2(340, 100)
 	m.result_lines.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	m.result_stats = lab(st, "", 15, TEAL, false)
-	m.result_stats.position = Vector2(247, 232)
-	m.result_stats.size = Vector2(360, 96)
+	m.result_stats = lab(st, "", 13, TEAL, false)
+	m.result_stats.position = Vector2(247, 220)
+	m.result_stats.size = Vector2(360, 114)
+	m.result_stats.clip_text = true
 	m.result_stats.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var rm = mk_btn(st, "REMATCH", "orange", "bat", Vector2(257, 340), Vector2(180, 60), 24)
 	rm.pressed.connect(func(): m._on_rematch())

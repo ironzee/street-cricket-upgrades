@@ -141,12 +141,61 @@ func build_season():
 		for z in [-ROOF_HALF - 0.5, ROOF_HALF + 0.5]:
 			season_nodes.append(add_box(self, Vector3(0.18, 0.18, 0.18), Vector3(x, PARAPET_H + 0.12, z), c, true))
 
+# #191/#192: designed summary card with the scoreline, stats and POTM (replaces the raw screenshot)
+func _card_lab(vp: SubViewport, text: String, size: int, col: Color, rect: Rect2, center := true):
+	var l = Label.new()
+	l.text = text
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", col)
+	l.position = rect.position
+	l.size = rect.size
+	if center:
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	vp.add_child(l)
+
+func _share_card_build() -> SubViewport:
+	var vp = SubViewport.new()
+	vp.size = Vector2i(1080, 1350)
+	vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+	add_child(vp)
+	var bg = ColorRect.new()
+	bg.color = Color(0.05, 0.09, 0.16)
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	vp.add_child(bg)
+	var glow = ColorRect.new()
+	glow.color = Color(0.98, 0.76, 0.30, 0.14)
+	glow.position = Vector2(0, 820)
+	glow.size = Vector2(1080, 530)
+	vp.add_child(glow)
+	var band = ColorRect.new()
+	band.color = Color(0.10, 0.42, 0.42)
+	band.size = Vector2(1080, 190)
+	vp.add_child(band)
+	var gold = ColorRect.new()
+	gold.color = Color(0.95, 0.76, 0.30)
+	gold.position = Vector2(0, 190)
+	gold.size = Vector2(1080, 6)
+	vp.add_child(gold)
+	_card_lab(vp, "ROOFTOP XI", 84, Color(0.98, 0.87, 0.55), Rect2(0, 42, 1080, 110))
+	_card_lab(vp, result_title.text, 88, Color(0.98, 0.80, 0.30), Rect2(0, 270, 1080, 110))
+	_card_lab(vp, result_lines.text, 44, Color(0.96, 0.93, 0.85), Rect2(60, 420, 960, 130))
+	var div = ColorRect.new()
+	div.color = Color(0.95, 0.76, 0.30, 0.6)
+	div.position = Vector2(140, 600)
+	div.size = Vector2(800, 4)
+	vp.add_child(div)
+	_card_lab(vp, result_stats.text, 34, Color(0.55, 0.85, 0.80), Rect2(80, 650, 920, 480))
+	_card_lab(vp, "rooftopxi-200-eb1ad210.surge.sh  -  " + ui.BUILD_TAG, 28, Color(0.65, 0.70, 0.75), Rect2(0, 1260, 1080, 40))
+	return vp
+
 func share_card():
-	# #180: capture the result screen as a PNG the player can send to friends
 	if not OS.has_feature("web"):
 		return
-	var img = get_viewport().get_texture().get_image()
+	var vp = _share_card_build()
+	await RenderingServer.frame_post_draw
+	var img = vp.get_texture().get_image()
 	var b64 = Marshalls.raw_to_base64(img.save_png_to_buffer())
+	vp.queue_free()
 	JavaScriptBridge.eval("var a=document.createElement('a');a.href='data:image/png;base64," + b64 + "';a.download='rooftop-xi-scorecard.png';document.body.appendChild(a);a.click();a.remove();")
 	show_callout("SCORECARD SAVED", COL.gold)
 
@@ -3499,6 +3548,19 @@ func finish_two_p():
 		await get_tree().create_timer(0.5).timeout
 		get_tree().quit()
 
+# #193/#194/#195/#197: live-apply the settings-panel display options
+func apply_display_opts():
+	if cam_rig != null:
+		cam_rig.reduce_motion = meta.low_motion
+	if ui != null:
+		ui.apply_accessibility(meta.high_contrast, meta.big_text)
+	if meta.battery_saver:
+		apply_quality(0)
+		Engine.max_fps = 30
+	else:
+		Engine.max_fps = 60
+		apply_quality(meta.battery_prev_q)
+
 func apply_quality(q: int):
 	quality = clamp(q, 0, 2)
 	# screen-space reflections on glass towers, HIGH only (#75): cheap and optional
@@ -4058,10 +4120,11 @@ func _high_five():
 	var bh = batter.position
 	var nh = nonstriker.position
 	var mid = (bh + nh) * 0.5
-	cam_rig.close_up(mid, 1.9)  # #187: batter close-up after the milestone
+	cam_rig.close_up(mid)  # #187: batter close-up after the milestone
 	for pair in [[batter, mid + Vector3(0, 0, 0.7), bh], [nonstriker, mid - Vector3(0, 0, 0.7), nh]]:
 		var k: Node3D = pair[0]
 		var tw = create_tween()
+		tw.set_speed_scale(1.0 / maxf(Engine.time_scale, 0.1))  # walk runs in real time even during a slow-mo beat
 		tw.tween_property(k, "position", pair[1], 0.7).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 		tw.tween_callback(func():
 			if is_instance_valid(k):
