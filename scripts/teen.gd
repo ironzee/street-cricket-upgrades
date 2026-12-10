@@ -93,9 +93,10 @@ static func torus(g: Geo, ctr: Vector3, r: Vector3, slot: int, bone: String):
 	_prims()
 	g.add(_tor, Transform3D(Basis.from_scale(r), ctr), slot, BONES.find(bone))
 
-static func build_mesh(kind: String) -> ArrayMesh:
-	if mesh_cache.has(kind):
-		return mesh_cache[kind]
+static func build_mesh(kind: String, cap_slot := 2) -> ArrayMesh:
+	var cache_key = kind if cap_slot == 2 else kind + ":badge"  # #123: cap color is part of the cache key
+	if mesh_cache.has(cache_key):
+		return mesh_cache[cache_key]
 	var g = Geo.new()
 	# pelvis, torso (tee), shoulders
 	sphere(g, V(0, 0.95, 0), V(0.155, 0.12, 0.115), 4, "hips")
@@ -118,8 +119,8 @@ static func build_mesh(kind: String) -> ArrayMesh:
 	# hair / cap
 	match kind:
 		"cap":
-			sphere(g, V(0, 1.815, -0.005), V(0.128, 0.095, 0.135), 2, "head")
-			sphere(g, V(0, 1.795, 0.135), V(0.085, 0.012, 0.075), 2, "head")
+			sphere(g, V(0, 1.815, -0.005), V(0.128, 0.095, 0.135), cap_slot, "head")
+			sphere(g, V(0, 1.795, 0.135), V(0.085, 0.012, 0.075), cap_slot, "head")
 			sphere(g, V(0, 1.775, -0.04), V(0.11, 0.09, 0.1), 1, "head")
 		"braid":
 			sphere(g, V(0, 1.80, -0.012), V(0.124, 0.10, 0.132), 1, "head")
@@ -182,7 +183,7 @@ static func build_mesh(kind: String) -> ArrayMesh:
 	arr[Mesh.ARRAY_WEIGHTS] = g.w
 	arr[Mesh.ARRAY_INDEX] = g.idx
 	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
-	mesh_cache[kind] = am
+	mesh_cache[cache_key] = am
 	return am
 
 # ---------- skeleton ----------
@@ -471,8 +472,8 @@ static func build_anims() -> AnimationLibrary:
 		[0.2, {"spine": V(0.05, 0.6), "head": V(-0.1, -0.5), "shR": V(1.0, 0, -0.2), "shL": V(-2.3, 0, 0.2), "elR": V(-0.1), "elL": V(-0.1), "hipL": V(-0.9), "hipR": V(0.4), "knL": V(0.4), "knR": V(0.5), "y": -0.1}],
 		[0.32, {"spine": V(0.55, -0.1), "head": V(0.1), "shR": V(-3.2, 0, -0.1), "shL": V(0.6, 0, 0.3), "elR": V(-0.05), "elL": V(-0.9), "hipL": V(-0.55), "hipR": V(0.5), "knL": V(0.12), "knR": V(0.5), "y": -0.12}],
 		[0.55, {"spine": V(1.0, -0.2), "head": V(0.2), "shR": V(-4.4, 0, -0.1), "shL": V(0.9, 0, 0.3), "elR": V(-0.3), "elL": V(-0.7), "hipL": V(-0.3), "hipR": V(0.9), "knL": V(0.3), "knR": V(1.0), "y": -0.2}],
-		[0.8, {"spine": V(0.6), "shR": V(-4.9), "shL": V(0.4, 0, 0.2), "elR": V(-0.5), "elL": V(-0.6), "hipL": V(0.4), "hipR": V(-0.5), "knL": V(0.5), "knR": V(0.6), "y": -0.1}],
-		[1.0, {"spine": V(0.3), "shR": V(-6.2), "shL": V(0.1, 0, 0.12), "elR": V(-0.3), "elL": V(-0.3), "hipL": V(-0.2), "hipR": V(-0.1), "knL": V(0.2), "knR": V(0.2), "y": -0.04}],
+		[0.8, {"spine": V(0.6, -0.15), "head": V(0.15), "shR": V(-4.9, 0, -0.2), "shL": V(0.4, 0, 0.2), "elR": V(-0.5), "elL": V(-0.6), "hipL": V(0.4), "hipR": V(-0.5), "knL": V(0.5), "knR": V(0.6), "y": -0.1}],
+		[1.0, {"spine": V(0.3, -0.2), "head": V(0.2), "shR": V(-6.3, 0, -0.35), "shL": V(-0.35, 0, 0.18), "elR": V(-0.55), "elL": V(-0.3), "hipL": V(-0.2), "hipR": V(-0.1), "knL": V(0.2), "knR": V(0.2), "y": -0.04}],
 	]
 	lib.add_animation("bowl_fast", _clip(bf, 1.0, false))
 	# bouncer: bigger gather, more upright high release, snap forward, glare down the pitch
@@ -482,8 +483,8 @@ static func build_anims() -> AnimationLibrary:
 		[0.2, {"spine": V(-0.1, 0.6), "head": V(-0.15, -0.5), "shR": V(1.2, 0, -0.2), "shL": V(-2.6, 0, 0.2), "elR": V(-0.1), "elL": V(-0.1), "hipL": V(-0.9), "hipR": V(0.4), "knL": V(0.4), "knR": V(0.5), "y": -0.1}],
 		[0.32, {"spine": V(0.25, -0.1), "head": V(-0.1), "shR": V(-3.3, 0, -0.1), "shL": V(0.9, 0, 0.3), "elR": V(-0.05), "hipL": V(-0.6), "hipR": V(0.5), "knL": V(0.1), "knR": V(0.5), "y": -0.1}],
 		[0.55, {"spine": V(1.05, -0.2), "head": V(0.0), "shR": V(-4.5, 0, -0.1), "shL": V(1.0, 0, 0.3), "elR": V(-0.3), "hipL": V(-0.3), "hipR": V(0.9), "knL": V(0.3), "knR": V(1.0), "y": -0.2}],
-		[0.85, {"spine": V(0.5), "shR": V(-5.2), "shL": V(0.3, 0, 0.2), "elR": V(-0.4), "hipL": V(0.3), "hipR": V(-0.4), "knL": V(0.4), "knR": V(0.5), "y": -0.08}],
-		[1.0, {"spine": V(0.25), "shR": V(-6.2), "shL": V(0.1, 0, 0.12), "elR": V(-0.3), "elL": V(-0.3), "hipL": V(-0.2), "hipR": V(-0.1), "knL": V(0.2), "knR": V(0.2), "y": -0.04}],
+		[0.85, {"spine": V(0.5), "head": V(0.05, -0.25), "shR": V(-5.2, 0, -0.15), "shL": V(0.3, 0, 0.2), "elR": V(-0.4), "hipL": V(0.3), "hipR": V(-0.4), "knL": V(0.4), "knR": V(0.5), "y": -0.08}],
+		[1.0, {"spine": V(0.15), "head": V(-0.08, -0.35), "shR": V(-6.25, 0, -0.3), "shL": V(-0.4, 0, 0.15), "elR": V(-0.5), "elL": V(-0.25), "hipL": V(-0.15), "hipR": V(-0.05), "knL": V(0.15), "knR": V(0.15), "y": 0.0}],
 	]
 	lib.add_animation("bowl_bounce", _clip(bb, 1.0, false))
 	# spin: short skip and gather, side-on, quick arm with a wrist flick, follow across the body
@@ -492,8 +493,8 @@ static func build_anims() -> AnimationLibrary:
 		[0.15, {"spine": V(0.1, 0.6), "head": V(-0.05, -0.5), "shR": V(0.4, 0, -0.2), "shL": V(-1.7, 0, 0.2), "elR": V(-0.2), "elL": V(-0.2), "hipL": V(-0.7), "hipR": V(0.3), "knL": V(0.6), "knR": V(0.3), "y": -0.08}],
 		[0.32, {"spine": V(0.35, -0.5), "head": V(0.0, 0.3), "shR": V(-3.0, 0, 0.35), "shL": V(0.3, 0, 0.4), "elR": V(-0.15), "hipL": V(-0.55), "hipR": V(0.35), "knL": V(0.2), "knR": V(0.4), "y": -0.1}],
 		[0.5, {"spine": V(0.6, -0.9), "head": V(0.1, 0.6), "shR": V(-3.9, -0.5, 0.3), "shL": V(-0.4, 0, 0.5), "elR": V(-0.3), "hipL": V(-0.4), "hipR": V(0.6), "knL": V(0.3), "knR": V(0.7), "y": -0.14}],
-		[0.75, {"spine": V(0.3, -0.3), "shR": V(-5.0, 0, 0.1), "shL": V(0.1, 0, 0.2), "elR": V(-0.4), "hipL": V(-0.1), "hipR": V(0.1), "knL": V(0.2), "knR": V(0.3), "y": -0.06}],
-		[0.9, {"spine": V(0.15), "shR": V(-6.2), "shL": V(0.1, 0, 0.12), "elR": V(-0.3), "elL": V(-0.3), "hipL": V(-0.1), "hipR": V(-0.05), "knL": V(0.15), "knR": V(0.15), "y": -0.03}],
+		[0.75, {"spine": V(0.3, -0.4), "head": V(0.12, 0.3), "shR": V(-5.0, -0.2, 0.1), "shL": V(0.1, 0, 0.2), "elR": V(-0.4), "hipL": V(-0.1), "hipR": V(0.1), "knL": V(0.2), "knR": V(0.3), "y": -0.06}],
+		[0.9, {"spine": V(0.15, -0.25), "head": V(0.15, 0.2), "shR": V(-6.3, -0.3, 0.25), "shL": V(-0.3, 0, 0.15), "elR": V(-0.6), "elL": V(-0.3), "hipL": V(-0.1), "hipR": V(-0.05), "knL": V(0.15), "knR": V(0.15), "y": -0.03}],
 	]
 	lib.add_animation("bowl_spin", _clip(bs, 0.9, false))
 	# slower ball: same action but a loose bent arm (knuckle / back-of-hand), rolls out of the hand late
@@ -502,8 +503,8 @@ static func build_anims() -> AnimationLibrary:
 		[0.12, {"spine": V(0.0, 0.3), "shR": V(-0.8), "shL": V(-1.7, 0, 0.15), "elL": V(-0.3), "elR": V(-1.0), "hipL": V(-1.0), "hipR": V(0.3), "knL": V(1.1), "knR": V(0.6), "y": 0.06}],
 		[0.22, {"spine": V(0.1, 0.5), "head": V(-0.1, -0.4), "shR": V(0.9, 0, -0.2), "shL": V(-2.0, 0, 0.2), "elR": V(-0.5), "elL": V(-0.2), "hipL": V(-0.8), "hipR": V(0.4), "knL": V(0.5), "knR": V(0.5), "y": -0.1}],
 		[0.32, {"spine": V(0.4, -0.2), "shR": V(-3.0, 0, 0.1), "shL": V(0.4, 0, 0.3), "elR": V(-0.7), "elL": V(-0.7), "hipL": V(-0.5), "hipR": V(0.4), "knL": V(0.2), "knR": V(0.5), "y": -0.1}],
-		[0.6, {"spine": V(0.8, -0.2), "shR": V(-4.2), "shL": V(0.7, 0, 0.3), "elR": V(-0.4), "elL": V(-0.6), "hipL": V(-0.2), "hipR": V(0.7), "knL": V(0.3), "knR": V(0.8), "y": -0.16}],
-		[1.0, {"spine": V(0.25), "shR": V(-6.2), "shL": V(0.1, 0, 0.12), "elR": V(-0.3), "elL": V(-0.3), "hipL": V(-0.2), "hipR": V(-0.1), "knL": V(0.2), "knR": V(0.2), "y": -0.04}],
+		[0.6, {"spine": V(0.8, -0.2), "head": V(0.2), "shR": V(-4.2, 0, -0.15), "shL": V(0.7, 0, 0.3), "elR": V(-0.4), "elL": V(-0.6), "hipL": V(-0.2), "hipR": V(0.7), "knL": V(0.3), "knR": V(0.8), "y": -0.16}],
+		[1.0, {"spine": V(0.25, -0.1), "head": V(0.25), "shR": V(-6.35, 0, -0.2), "shL": V(-0.3, 0, 0.2), "elR": V(-0.4), "elL": V(-0.3), "hipL": V(-0.2), "hipR": V(-0.1), "knL": V(0.2), "knR": V(0.2), "y": -0.04}],
 	]
 	lib.add_animation("bowl_slow", _clip(bw, 1.0, false))
 
@@ -514,8 +515,8 @@ static func build_anims() -> AnimationLibrary:
 		[0.22, {"spine": V(0.3, 0.5), "head": V(-0.2, -0.4), "shR": V(1.3, 0, -0.2), "shL": V(-2.0, 0, 0.2), "elR": V(-0.1), "elL": V(-0.2), "hipL": V(-1.1), "hipR": V(0.5), "knL": V(0.9), "knR": V(0.6), "y": -0.2}],
 		[0.32, {"spine": V(0.9, -0.1), "head": V(0.2), "shR": V(-2.6, 0, -0.1), "shL": V(0.5, 0, 0.3), "elR": V(-0.05), "hipL": V(-0.9), "hipR": V(0.6), "knL": V(0.7), "knR": V(0.7), "y": -0.28}],
 		[0.55, {"spine": V(1.2, -0.2), "head": V(0.3), "shR": V(-3.9, 0, -0.1), "shL": V(0.9, 0, 0.3), "elR": V(-0.3), "hipL": V(-0.5), "hipR": V(0.9), "knL": V(0.6), "knR": V(1.0), "y": -0.3}],
-		[0.85, {"spine": V(0.6), "shR": V(-5.0), "shL": V(0.4, 0, 0.2), "elR": V(-0.5), "hipL": V(0.2), "hipR": V(-0.3), "knL": V(0.4), "knR": V(0.5), "y": -0.12}],
-		[1.0, {"spine": V(0.3), "shR": V(-6.2), "shL": V(0.1, 0, 0.12), "elR": V(-0.3), "elL": V(-0.3), "hipL": V(-0.2), "hipR": V(-0.1), "knL": V(0.2), "knR": V(0.2), "y": -0.04}],
+		[0.85, {"spine": V(0.6, -0.2), "head": V(0.3), "shR": V(-5.0, 0, -0.2), "shL": V(0.4, 0, 0.2), "elR": V(-0.5), "hipL": V(0.2), "hipR": V(-0.3), "knL": V(0.4), "knR": V(0.5), "y": -0.12}],
+		[1.0, {"spine": V(0.35, -0.25), "head": V(0.3), "shR": V(-6.3, 0, -0.3), "shL": V(-0.35, 0, 0.15), "elR": V(-0.55), "elL": V(-0.3), "hipL": V(-0.15), "hipR": V(-0.05), "knL": V(0.2), "knR": V(0.2), "y": -0.06}],
 	]
 	lib.add_animation("bowl_yorker", _clip(by, 1.0, false))
 
@@ -541,7 +542,8 @@ static func make(i: int, cap: bool, hair_kind: String, skin: Color, hair: Color)
 	model.add_child(sk)
 	var kind = "cap" if cap else {"hair_mop": "mop", "hair_braid": "braid", "hair_headband": "band", "hair_wavy": "wavy"}.get(hair_kind, ["mop", "braid", "band", "wavy"][i % 4])
 	var mi = MeshInstance3D.new()
-	mi.mesh = build_mesh(kind)
+	var cap_slot = 7 if cap and i % 3 == 1 else 2  # #123: a third of the capped kids wear the badge color
+	mi.mesh = build_mesh(kind, cap_slot)
 	sk.add_child(mi)
 	mi.skin = get_skin()
 	mi.skeleton = NodePath("..")
@@ -572,7 +574,9 @@ static func make(i: int, cap: bool, hair_kind: String, skin: Color, hair: Color)
 	hm.mesh = hc
 	hm.rotation = Vector3(PI / 2, 0, 0)
 	hm.position = Vector3(0, 0, -0.04)
-	hm.material_override = bmat
+	var grmat = StandardMaterial3D.new()  # #125: grip color varies per kid
+	grmat.albedo_color = [Color(0.12, 0.12, 0.14), Color(0.55, 0.1, 0.1), Color(0.1, 0.2, 0.45), Color(0.12, 0.35, 0.18)][i % 4]
+	hm.material_override = grmat
 	bat.add_child(hm)
 	var bm2 = MeshInstance3D.new()
 	var bx2 = BoxMesh.new()
@@ -636,6 +640,25 @@ static func make(i: int, cap: bool, hair_kind: String, skin: Color, hair: Color)
 		pa.add_child(pm)
 		pd.append(pm)
 	model.set_meta("pad_nodes", pd)
+	# wrist bands (#124): sweat bands on both wrists for half the kids, tinted by apply_kit
+	if i % 2 == 0:
+		var wb = []
+		for side3 in ["elL", "elR"]:
+			var wa = BoneAttachment3D.new()
+			wa.bone_name = side3
+			sk.add_child(wa)
+			var wm = MeshInstance3D.new()
+			var wc = CylinderMesh.new()
+			wc.top_radius = 0.052; wc.bottom_radius = 0.052; wc.height = 0.04
+			wc.radial_segments = 8
+			wm.mesh = wc
+			wm.position = Vector3(0, -0.24, 0.02)
+			var wmat = StandardMaterial3D.new()
+			wmat.albedo_color = Color(0.95, 0.95, 0.92)
+			wm.material_override = wmat
+			wa.add_child(wm)
+			wb.append(wm)
+		model.set_meta("band_nodes", wb)
 	# jersey number on the back (#97)
 	var num = Label3D.new()
 	num.text = str(1 + (i % 11))
@@ -669,3 +692,6 @@ static func apply_kit(model: Node3D, kit: Dictionary):
 	pal[7] = kit["badge"]
 	model.set_meta("pal", pal)
 	sm.set_shader_parameter("pal", pal)
+	if model.has_meta("band_nodes"):
+		for wb2 in model.get_meta("band_nodes"):
+			wb2.material_override.albedo_color = kit["stripe"]
