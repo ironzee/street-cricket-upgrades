@@ -1004,6 +1004,9 @@ func set_facade_glow(tod: String):
 	var neon_on = tod == "sunset" or tod == "dusk" or tod == "night"
 	for n in neon_nodes:
 		n.visible = neon_on
+	var shafts_on = tod == "golden" or tod == "sunset" or tod == "dusk"
+	for sh2 in shaft_nodes:
+		sh2.visible = shafts_on
 	if env_ref != null:
 		var gl = tod == "dusk" or tod == "night"
 		env_ref.glow_enabled = gl
@@ -4132,6 +4135,7 @@ var bat_team = "sun"
 var field_team = "kites"
 var night_nodes: Array = []
 var string_bulbs: Array = []
+var shaft_nodes: Array = []
 var neighbor_kids: Array = []
 var moon_node: MeshInstance3D
 var night_lights: Array = []
@@ -4289,6 +4293,22 @@ func build_dressing_extras():
 	add_box(self, Vector3(0.9, 0.06, 0.05), bk0 + Vector3(0, 0.48, 0), Color(0.80, 0.30, 0.20)).rotation_degrees.z = -12.0
 	add_box(self, Vector3(0.05, 0.45, 0.05), bk0 + Vector3(0.55, 0.55, 0), Color(0.80, 0.30, 0.20)).rotation_degrees.z = -8.0
 	add_box(self, Vector3(0.30, 0.05, 0.05), bk0 + Vector3(0.58, 0.78, 0), Color(0.20, 0.20, 0.22))
+	# UI pass D146-175: soft light shafts over the skyline at golden/sunset/dusk
+	for i in range(3):
+		var sm2 = StandardMaterial3D.new()
+		sm2.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		sm2.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		sm2.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		sm2.albedo_color = Color(1.0, 0.75, 0.45, 0.09)
+		var pm = PlaneMesh.new()
+		pm.size = Vector2(4.0, 15.0)
+		var shf = MeshInstance3D.new()
+		shf.mesh = pm
+		shf.material_override = sm2
+		shf.position = Vector3(-7.0 + i * 7.5, 11.0, -19.5)
+		shf.rotation_degrees = Vector3(0, 0, -18.0)
+		add_child(shf)
+		shaft_nodes.append(shf)
 	# right-side laundry line, visible from the batting camera
 	var r1 = Vector3(ROOF_HALF - 1.2, 0, -7.0)
 	var r2 = Vector3(ROOF_HALF - 1.2, 0, 3.0)

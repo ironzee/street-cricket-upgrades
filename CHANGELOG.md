@@ -414,3 +414,10 @@ integration-30 at the fork point).
 - D146-175 ticked: lamp glow halos on shed/pergola/bulkhead verified (night_nodes)
 - D146-175 ticked: bloom at dusk/night verified (set_facade_glow glow_enabled)
 - A11-45 ticked: haze layering by distance covered by env fog (fog_density per tod)
+
+## batch-69 (ui-pass-35: light shafts + grading ticks)
+- D146-175 real: soft additive light shafts over the skyline, gated to golden/sunset/dusk (3 slanted quads, alpha 0.09, deliberately subtle)
+- D146-175 ticked: color grading already in (env adjustments: contrast 1.08, saturation 1.16)
+- D146-175 ticked: per-tod ambient tint already in (amb color per preset)
+- E181-200 ticked: custom font (Bungee) loaded and applied across HUD
+- E181-200 ticked: match setup page (overs/wickets steppers) + toss flow verified in flow.gd
