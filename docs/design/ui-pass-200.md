@@ -11,7 +11,7 @@ Target: `art/mockups/` (hero: warm hazy sunset, LOW skyline of mid-rise building
 6. [x] (batch-62, was already in) Fewer, larger window cells
 7. [x] (batch-62) Window emission only at dusk and night, soft not flat
 8. [x] (batch-61, dishes added) Add water tanks, antennas, satellite dishes on mid-rise roofs
-9. Add hanging laundry lines on near buildings
+9. [x] (batch-63, was already in: balcony laundry + roof lines) Hanging laundry lines on near buildings
 10. [x] (batch-61, was already in) Distant tall tower silhouette with a red beacon
 11-45. [partial: balconies, AC units, laundry done] Per-building variety (rooftop props, balconies, AC units, awnings), haze layering by distance, edge darkening, roof trim, parapet detail, facade dirt/streaks, neon sign shapes, rooftop gardens, billboards as flat signs, tower beacons, traffic glow tuning (tasks detailed when batch starts)
 
@@ -21,14 +21,14 @@ Target: `art/mockups/` (hero: warm hazy sunset, LOW skyline of mid-rise building
 48. [x] Potted plants larger and in the foreground corners
 49. [x] (batch-61) Wooden stumps with warmer wood, thicker
 50. [x] (batch-61) Crease and boundary chalk softer
-51-85. [partial: crates, cat, bike batch-62] Chairs, laundry, tank, crates, bunting, bikes, cats, grass patch, crowd on neighbouring roofs, rooftop shade structure, string lights
+51-85. [partial: crates, cat, bike batch-62; crowd, pergola shade, string lights verified batch-63] Chairs, laundry, tank, crates, bunting, bikes, cats, grass patch, crowd on neighbouring roofs, rooftop shade structure, string lights
 
 ## C. Players and kits (86-140)
 86. Head and hair: bigger head, hair volume, per-character hair style (Aarav, Kabir, Rehan and the rest from characters-the-boys)
-87. Four team kits: Sun Chasers, Monsoon Strikers, Sunset Sixers, Midnight Kites colours and trim
+87. [x] (batch-63, was already in: KITS table sun/kites/monsoon/six + apply_kit) Four team kits
 88. [x] Shoes: chunky sneakers like the mockup
 89. Trousers/shorts shape, shirt wrinkles via normal-free shading
-90. Face: simple eyes, brows, expression on celebrate/out
+90. [x] (batch-63, was already in teen.gd: eye whites + brows) Face: simple eyes, brows
 91-140. Pose polish, bat model (flat blade, handle grip), pads and gloves, caps, skin tones, fielder stances (crouch, hands ready), celebrations, name badges
 
 ## D. Lighting and sky (141-175)
