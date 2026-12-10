@@ -13,7 +13,7 @@ Target: `art/mockups/` (hero: warm hazy sunset, LOW skyline of mid-rise building
 8. [x] (batch-61, dishes added) Add water tanks, antennas, satellite dishes on mid-rise roofs
 9. [x] (batch-63, was already in: balcony laundry + roof lines) Hanging laundry lines on near buildings
 10. [x] (batch-61, was already in) Distant tall tower silhouette with a red beacon
-11-45. [partial: balconies, AC, laundry, streaks, dishes, gardens, cornices, neon shapes, fire escapes, awnings, traffic glow done batch-65] Per-building variety (rooftop props, balconies, AC units, awnings), haze layering by distance, edge darkening, roof trim, parapet detail, facade dirt/streaks, neon sign shapes, rooftop gardens, billboards as flat signs, tower beacons, traffic glow tuning (tasks detailed when batch starts)
+11-45. [partial: most done; haze layering covered by fog ticked batch-68; edge darkening open] Per-building variety (rooftop props, balconies, AC units, awnings), haze layering by distance, edge darkening, roof trim, parapet detail, facade dirt/streaks, neon sign shapes, rooftop gardens, billboards as flat signs, tower beacons, traffic glow tuning (tasks detailed when batch starts)
 
 ## B. Pitch, roof, props (46-85)
 46. [x] (batch-61, was already in) Pitch surface: warm concrete with subtle wear, no tiling visible
@@ -37,7 +37,7 @@ Target: `art/mockups/` (hero: warm hazy sunset, LOW skyline of mid-rise building
 143. [x] (batch-62, was already in) Softer long shadows, lower contrast
 144. [x] (batch-61) Atmospheric haze tinted orange toward the horizon
 145. [x] Sky clouds (thin, warm)
-146-175. [partial: golden+dusk haze tuned batch-64] Time-of-day presets tuned to mockups, bloom, color grading, ambient tint, light shafts, lamp glow
+146-175. [partial: golden+dusk b64, lamp glow + bloom verified b68] Time-of-day presets, bloom, color grading, ambient tint, light shafts, lamp glow
 
 ## E. HUD (176-200)
 176. [x] (batch-64) Score bar: dark teal pill with team name, big score, overs
@@ -45,7 +45,7 @@ Target: `art/mockups/` (hero: warm hazy sunset, LOW skyline of mid-rise building
 178. [x] (batch-64, avatars; crown not done) Player list with avatars top left
 179. [x] (label added) Shot timing bar: PERFECT! callout above bar, label SHOT TIMING under it
 180. [x] Hide the left debug-style buttons behind a menu
-181-200. Fonts, spacing, safe areas on iPhone, pause menu, result screens, team select, match setup pages (ui-pages, ui-more)
+181-200. [partial: pause chase status added, pause/result verified batch-68] Fonts, spacing, safe areas on iPhone, team select, match setup pages
 
 ## Z gameplay items (added 2026-12-09, phonemsg-01M9F27M4F5ESEFJWQ1W54DJRZ)
 - [x] G1 fielders run (not glide) when chasing - batch-60
