@@ -2538,6 +2538,8 @@ func _celebrate(who: Array):
 
 func show_callout(text: String, c: Color):
 	if text.begins_with("SIX") or text.begins_with("FOUR"):
+		if ui != null and ui.has_method("boundary_pill"):
+			ui.boundary_pill("SIX" if text.begins_with("SIX") else "FOUR")  # #161
 		_celebrate([batter, nonstriker])
 		if text.begins_with("SIX") and batter and batter.has_meta("chars"):
 			Chars.play(batter, "six_pose")
@@ -5191,6 +5193,8 @@ func set_time_of_day(tod: String):
 	# #133: player shadows soften toward evening and go faint at night
 	sun_light.shadow_blur = {"day": 1.7, "golden": 2.4, "sunset": 2.6, "dusk": 3.0, "night": 3.2}.get(tod, 2.2)
 	sun_light.shadow_opacity = {"day": 0.78, "golden": 0.7, "sunset": 0.64, "dusk": 0.5, "night": 0.34}.get(tod, 0.7)
+	if ui != null and ui.has_method("set_vignette"):
+		ui.set_vignette(tod)  # #157
 	sunball_node.visible = false
 	skyfx.apply(tod)
 	sunball_mat.albedo_color = p["disc_col"]

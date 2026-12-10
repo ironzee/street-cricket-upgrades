@@ -182,10 +182,10 @@ list counted repeated tuning passes as separate upgrades.
 152. Floodlight flare streaks, subtle
 153. Single low-frequency sun glint sweep on glass at sunset (careful)
 154. Birds circling at dusk (birds exist in skyfx, straight flight; this item = circling variant only)
-155. Shadow direction shifts subtly per tod preset
-156. Warm bounce light on player undersides at sunset
+155. Shadow direction shifts subtly per tod preset (verified ALREADY SHIPPED: TODS sun_rot applied in set_time_of_day)
+156. Warm bounce light on player undersides at sunset (DROPPED b83: on/off pixel diffs ~0 at gameplay distance - sun+ambient saturate the channel and undersides are a handful of pixels; omni and directional variants both imperceptible)
 157. Vignette tune per tod
-158. Horizon fog color harmony pass per preset
+158. Horizon fog color harmony pass per preset (verified ALREADY SHIPPED: fog_light_color set per tod)
 
 ### HUD and menus (159-183)
 159. Score bug pulse on runs
@@ -258,10 +258,10 @@ list counted repeated tuning passes as separate upgrades.
 - Baseline deduplicated: 73 counted lines -> 57 distinct upgrades (16 same-feature
   tuning iterations merged inline above). No fabricated removals: every merge is
   the same feature shipped in several passes.
-- New distinct since the audit: b71 5, b72 6, b73 6, b74 6, b76 6, b77 5, b78 6, b79 6, b80 6, b81 6, b82 6 = 64.
+- New distinct since the audit: b71 5, b72 6, b73 6, b74 6, b76 6, b77 5, b78 6, b79 6, b80 6, b81 6, b82 6, b83 4 = 68.
 - Verified-existing, never counted: #75 kites, #93 clothesline colors, #100 traffic, #122 head tracking.
-- TOTAL DISTINCT SHIPPED: 121 of 200.
+- TOTAL DISTINCT SHIPPED: 125 of 200.
 - Hidden at all normal angles (flagged, not counted as player-visible): #86 dome,
   #87 helipad. Sub-pixel but present: #76 flags, #94 pigeons, #82 tanks.
-- Remaining to 200: 79. Numbered backlog slots left: 60; 19 more to define if Z
+- Remaining to 200: 75. Numbered backlog slots left: 52; 19 more to define if Z
   wants the full 200 - tell parent before padding beyond meaningful scope.
