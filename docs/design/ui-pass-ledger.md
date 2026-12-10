@@ -232,6 +232,10 @@ list counted repeated tuning passes as separate upgrades.
 198. [x batch-89] Frame-rate adaptive effect scaling
 199. [x batch-89: branded loading splash + iOS startup image] iOS PWA splash screen art
 200. [audited batch-89, no change shipped, NOT counted: outliers are intentional per D145/D141] Final palette consistency audit across all tod presets
+201. [x batch-90] Gentle palm sway (wind-scaled, LOW MOTION softened)
+202. [x batch-90] Blossom petals drifting at golden/sunset (clear of the ball line)
+203. [x batch-90] Moon halo ring at dusk/night
+204. [x batch-90] Fielder warm-ups between overs
 
 ## Not counted
 - Gameplay-logic changes shipped during the pass: score from actual ball
@@ -258,7 +262,7 @@ list counted repeated tuning passes as separate upgrades.
 - Baseline deduplicated: 73 counted lines -> 57 distinct upgrades (16 same-feature
   tuning iterations merged inline above). No fabricated removals: every merge is
   the same feature shipped in several passes.
-- New distinct since the audit: b71 5, b72 6, b73 6, b74 6, b76 6, b77 5, b78 6, b79 6, b80 6, b81 6, b82 6, b83 4, b84 5, b85 4, b86 4, b87 5, b88 5, b89 2 = 93.
+- New distinct since the audit: b71 5, b72 6, b73 6, b74 6, b76 6, b77 5, b78 6, b79 6, b80 6, b81 6, b82 6, b83 4, b84 5, b85 4, b86 4, b87 5, b88 5, b89 2, b90 4 = 97.
   (b85 counted 4: #173's hint overlay shipped with a layout bug flagged by Z's side; it was
   uncounted until the fixed layout shipped in b86, where it is counted once.)
   (b86 counted 4: #181 shipped in b86 but was held out for the go-button fit fix; it is
@@ -274,11 +278,13 @@ list counted repeated tuning passes as separate upgrades.
   (b89 counted 2: #198 adaptive effect scaling, #199 branded loading splash. #200 palette audit
   shipped no change: the two outliers found are intentional (D145 sunset cloud thinning, D141
   deferral on sun disc sizing); audited and annotated, not counted. Backlog exhausted at #200.)
+  (b90 counted 4: #201 palm sway, #202 blossom petals, #203 moon halo, #204 fielder warm-ups.
+  The #137 dusk window-ramp repair and the facade-twitch diagnosis shipped uncounted; device
+  verification of the twitch stays open per Z's phone report.)
   rotate-overlay shipped in web/inject.js but is not counted: no device evidence, code-verified only,
   and it is web-shell rather than in-game UI - flagged, not counted.)
-- TOTAL DISTINCT SHIPPED: 150 of 200.
+- TOTAL DISTINCT SHIPPED: 154 of 200.
 - Hidden at all normal angles (flagged, not counted as player-visible): #86 dome,
   #87 helipad. Sub-pixel but present: #76 flags, #94 pigeons, #82 tanks.
-- Remaining to 200: 50. Numbered backlog slots left: 0 - all 200 numbered items resolved;
-  the remaining 50 need new items defined (parent/Z decision before padding scope). 27 more to define if Z
-  wants the full 200 - tell parent before padding beyond meaningful scope.
+- Remaining to 200: 46. Numbered backlog slots left: 0 - all 200 numbered items resolved;
+  the remaining 46 need new items defined (parent/Z decision before padding scope).
