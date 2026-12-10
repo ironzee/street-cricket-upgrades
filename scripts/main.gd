@@ -2410,7 +2410,8 @@ func begin_innings():
 	update_score_hud()
 	flow.update_target_hud()
 	state = BETWEEN
-	between_t = 0.0
+	between_t = -2.0  # #188: hold the first ball while the rooftop pan plays
+	cam_rig.establish()  # #188: pre-match rooftop pan
 	print("[match] start")
 
 func _on_rematch():
@@ -2643,6 +2644,8 @@ func next_ball():
 			pp_active = false
 			bowl.reset_field_default()
 			if ui != null and ui.pp_chip: ui.pp_chip.visible = false
+	if flow.mode != "practice" and balls > 0 and balls % 6 == 0 and not fast:
+		cam_rig.skyline_cut()  # #189: between-overs skyline beauty shot
 	catcher = null
 	decided_runs = -1
 	runs_started = false
@@ -4055,6 +4058,7 @@ func _high_five():
 	var bh = batter.position
 	var nh = nonstriker.position
 	var mid = (bh + nh) * 0.5
+	cam_rig.close_up(mid, 1.9)  # #187: batter close-up after the milestone
 	for pair in [[batter, mid + Vector3(0, 0, 0.7), bh], [nonstriker, mid - Vector3(0, 0, 0.7), nh]]:
 		var k: Node3D = pair[0]
 		var tw = create_tween()
@@ -4547,6 +4551,10 @@ func update_aim_hud():
 		hud_aim[i].add_theme_color_override("font_color", COL.gold if i == aim_idx else Color(1, 1, 1, 0.35))
 
 func _input(event):
+	if cam_rig != null and cam_rig.skippable and cam_rig.cine_t > 0.0:
+		if (event is InputEventMouseButton and event.pressed) or (event is InputEventScreenTouch and event.pressed):
+			cam_rig.cine_t = 0.0
+			cam_rig.skippable = false
 	if rp != null and rp.playing:
 		if (event is InputEventMouseButton and event.pressed) or (event is InputEventScreenTouch and event.pressed) or (event is InputEventKey and event.pressed):
 			rp.finish()

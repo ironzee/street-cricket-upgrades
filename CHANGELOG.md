@@ -521,6 +521,15 @@ integration-30 at the fork point).
 - #142: fireworks volley on a match win (win path had confetti only; sixes already had them)
 - corrections: #138 moon and stars verified already in (moon_node + 70 star spheres shown at night), not counted
 
+## batch-87 (ui-pass-53)
+
+- #181 2P handoff recount: go-button label shortened to TAP TO BAT, fits inside the button
+- #187 Batter close-up camera on the mid-pitch high-five after a milestone
+- #188 Cinematic pre-match rooftop pan: establishing skyline shot holds the first ball 2s
+- #189 Between-overs skyline beauty shot, skippable with a tap, skipped in fast mode
+- #190 Golden-hour chip under SHARE on the result screen (golden/sunset hours only)
+- Title screen timing tip no longer crosses the BACKDROP control (stale override removed; not counted)
+
 ## batch-86 (ui-pass-52)
 
 - #173 First-match hint overlay layout fix: centered rows, side margins, tap line inside the bottom safe area, dim layer restored (counted here; shipped broken-layout in b85 and was uncounted)
