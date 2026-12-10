@@ -511,3 +511,12 @@ integration-30 at the fork point).
 - fix: lineup label showed "(YOU) (YOU)" after squad_update when the name already carried the marker (regression from b70); now idempotent
 - QA: --cam=px,py,pz,rx,ry pins the camera for targeted evidence stills (flag-gated, no effect without the flag)
 - docs: ledger deduplicated (73 lines -> 57 distinct baseline), hidden items flagged; total distinct shipped 80 of 200
+
+## batch-80 (ui-pass-46: lighting and atmosphere pass)
+- #133: player shadows soften toward evening and go faint at night (per-tod shadow blur and opacity)
+- #137: skyline and standalone windows light up one after another at dusk/night instead of all at once
+- #139: night windows burn brighter against the dark facades (emission 1.8 -> 2.3)
+- #140: warm pools of light on the roof floor under the lamps at night
+- #141: dust motes drift in the golden light shafts over the skyline
+- #142: fireworks volley on a match win (win path had confetti only; sixes already had them)
+- corrections: #138 moon and stars verified already in (moon_node + 70 star spheres shown at night), not counted
