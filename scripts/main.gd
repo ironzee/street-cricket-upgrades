@@ -326,6 +326,7 @@ var bstyle: Dictionary = {"run": "run", "bowl": "bowl_fast", "dur": 1.15, "z0": 
 var pending_dd: Dictionary = {}
 var arm_t = 0.0
 var between_t = 0.0
+var warm_t = 0.0  # #204: pending fielder warm-up after the over-change skyline cut
 var chase_t = 0.0
 var freeze_t = 0.0
 var shake_t = 0.0
@@ -2725,6 +2726,9 @@ func next_ball():
 	for f in fielders:
 		Chars.play(f, "keeper_ready", 0.6, randf())
 		f.set_meta("last_clip", "keeper_ready")
+	# #204: queue a fielder warm-up once the over-change skyline cut hands back
+	if flow.mode != "practice" and balls > 0 and balls % 6 == 0 and not fast:
+		warm_t = 1.2
 	if batter:
 		batter.position = Vector3(0.55, 0.0, 7.0)
 		batter.rotation = Vector3(0, PI, 0)
@@ -3943,6 +3947,15 @@ func _process(delta):
 	for f in palm_fronds:
 		if is_instance_valid(f["n"]):
 			f["n"].rotation.z = f["base"] + sin(anim_t * 1.1 + f["ph"]) * 0.05 * sway_amt
+	# #204: trigger the delayed warm-up once the skyline cut hands back
+	if warm_t > 0.0:
+		warm_t -= d
+		if warm_t <= 0.0:
+			var warm = fielders.duplicate()
+			warm.shuffle()
+			for wi in range(min(2, warm.size())):
+				Chars.play_oneshot_then_idle(warm[wi], ["catch", "bowl"][wi % 2], "keeper_ready", 0.8)
+				warm[wi].set_meta("last_clip", "keeper_ready")
 	# #202: blossom petals drift off the pergola vine and krishnachura at golden
 	# and sunset; they always drift outward (-x, away from the pitch) so they
 	# never cross the ball line, and never spawn at LOW quality
