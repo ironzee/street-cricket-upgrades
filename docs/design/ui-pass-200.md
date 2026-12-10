@@ -29,11 +29,11 @@ Target: `art/mockups/` (hero: warm hazy sunset, LOW skyline of mid-rise building
 88. [x] Shoes: chunky sneakers like the mockup
 89. [x] (batch-66, baggier trousers) Trousers/shorts shape
 90. [x] (batch-63, was already in teen.gd: eye whites + brows) Face: simple eyes, brows
-91-140. [partial: keeper/fielder ready stances verified batch-66] Pose polish, bat model, pads and gloves, caps, skin tones, fielder stances, celebrations, name badges
+91-140. [partial: stances b66, bat blade + gloves + skin tones b67] Pose polish, bat model, pads and gloves, caps, skin tones, fielder stances, celebrations, name badges
 
 ## D. Lighting and sky (141-175)
 141. Warm sunset gradient with large soft sun disc in view like the hero
-142. Sun-side rim light on characters
+142. [x] (batch-67, fresnel rim in palette shader) Sun-side rim light on characters
 143. [x] (batch-62, was already in) Softer long shadows, lower contrast
 144. [x] (batch-61) Atmospheric haze tinted orange toward the horizon
 145. [x] Sky clouds (thin, warm)
