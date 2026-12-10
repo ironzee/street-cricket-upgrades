@@ -1,5 +1,15 @@
 # Changelog (upgrade #185)
 
+## batch-78 (players cluster, ui-pass-44)
+
+- #117 bowler follow-through polish - after release the arm carries across to the opposite hip, the off arm tucks, and the head stays on the ball; each of the five delivery clips gets its own settle (bouncer keeps the glare, yorker stays low)
+- #123 cap color variety within a kit - a third of capped kids wear the kit badge color (mesh cache keyed on the cap variant)
+- #124 wrist bands - sweat bands on both wrists for half the kids, tinted the kit stripe color
+- #125 bat grip color variety - black, maroon, navy or green grip per kid (was the same wood as the blade)
+- #129 keeper pads distinct from batter pads - the keeper pads up too, slate blue vs the batter's white
+- #131 walk-in variety - the new batter arrives three ways: brisk jog, easy jog with a bat twirl, or a slow swagger with a bat salute
+- bugfix (not counted): #99 neon billboard slabs read dark at dusk/night - the dark frame sat on the roof side of the glow slab and hid it; frame moved behind the slab, signs glow again
+
 ## batch-77 (players cluster, ui-pass-43)
 
 - #116 fielder throw-in to the keeper after ball death - nearest fielder under 6m turns and tosses the ball back, ball arcs to the keeper's gloves

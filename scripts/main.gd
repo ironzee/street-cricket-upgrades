@@ -1516,7 +1516,8 @@ func _billboards(x: float, zm: float, sgn: float):
 		var slab = _box_m(self, Vector3(bw, bh, 0.18), sp, glow_c(cols[i % cols.size()]), false)
 		# UI pass E: dark frame and two "text" bars so the signs read as signs, not flat slabs
 		var dk = mat(Color(0.12, 0.10, 0.14))
-		_box_m(self, Vector3(bw + 0.35, bh + 0.35, 0.12), sp + Vector3(0, 0, -sgn * 0.10), dk, false)
+		# #99 fix: the frame belongs BEHIND the glow slab (+sgn); at -sgn it sat on the roof side and hid the slab, so the signs read dark
+		_box_m(self, Vector3(bw + 0.35, bh + 0.35, 0.12), sp + Vector3(0, 0, sgn * 0.10), dk, false)
 		for bi in range(2):
 			_box_m(self, Vector3(bw * (0.7 - 0.25 * bi), bh * 0.14, 0.26), sp + Vector3(-bw * 0.1 * bi, bh * (0.18 - 0.36 * bi), -sgn * 0.26), dk, false)
 		if i % 3 == 0:
@@ -4664,14 +4665,21 @@ func _deject(k: Node3D):
 		k.rotation.y = -PI / 2.0
 		Chars.play(k, "run", 0.5))
 	deject_tw.tween_property(k, "position", Vector3(-10.0, 0.0, 8.5), 1.8)
+	# #131: the new batter walks in three ways - brisk jog, easy jog with a twirl, slow swagger with a bat salute
+	var wstyle = randi() % 3
 	deject_tw.tween_callback(func():
 		k.position = Vector3(10.0, 0.0, 8.5)
 		k.rotation.y = -PI / 2.0
-		Chars.play(k, "run", 0.5))
-	deject_tw.tween_property(k, "position", Vector3(0.55, 0.0, 7.0), 1.6)
+		Chars.play(k, "run", [0.5, 0.38, 0.3][wstyle]))
+	deject_tw.tween_property(k, "position", Vector3(0.55, 0.0, 7.0), [1.6, 2.0, 2.4][wstyle])
 	deject_tw.tween_callback(func():
 		k.rotation = Vector3(0, PI, 0)
-		Chars.play(k, "bat_idle"))
+		if wstyle == 1:
+			Chars.play_oneshot_then_idle(k, "bat_twirl", "bat_idle")
+		elif wstyle == 2:
+			Chars.play_oneshot_then_idle(k, "highfive", "bat_idle")  # bat salute to the pavilion
+		else:
+			Chars.play(k, "bat_idle"))
 
 
 var cat_node: Node3D
