@@ -152,16 +152,16 @@ list counted repeated tuning passes as separate upgrades.
 124. [x batch-78] Wrist bands on some players
 125. [x batch-78] Bat grip color variety
 126. [x batch-76] Subtle player height variety
-127. Neighbouring-roof crowd stands on a six or wicket
-128. Crowd settles back down after the moment
+127. [x batch-79] Neighbouring-roof crowd stands on a six or wicket
+128. [x batch-79] Crowd settles back down after the moment
 129. [x batch-78] Keeper pads distinct from batter pads
-130. Bowler run-up chalk mark
+130. [x batch-79] Bowler run-up chalk mark
 131. [x batch-78] Walk-in variety for the new batter
-132. Trudge-off variety for the out batter
+132. [x batch-79] Trudge-off variety for the out batter
 133. Player shadow softness per tod
-134. Second stripe style per team kit
+134. [x batch-79] Second stripe style per team kit
 135. [x batch-76] Skin tones balanced per squad (fewer duplicates)
-136. Hair styles balanced per squad
+136. [x batch-79] Hair styles balanced per squad
 
 ### Lighting and atmosphere (137-158)
 137. Dusk: windows light up one by one
@@ -258,10 +258,10 @@ list counted repeated tuning passes as separate upgrades.
 - Baseline deduplicated: 73 counted lines -> 57 distinct upgrades (16 same-feature
   tuning iterations merged inline above). No fabricated removals: every merge is
   the same feature shipped in several passes.
-- New distinct since the audit: b71 5, b72 6, b73 6, b74 6, b76 6, b77 5, b78 6 = 40.
+- New distinct since the audit: b71 5, b72 6, b73 6, b74 6, b76 6, b77 5, b78 6, b79 6 = 46.
 - Verified-existing, never counted: #75 kites, #93 clothesline colors, #100 traffic, #122 head tracking.
-- TOTAL DISTINCT SHIPPED: 97 of 200.
+- TOTAL DISTINCT SHIPPED: 103 of 200.
 - Hidden at all normal angles (flagged, not counted as player-visible): #86 dome,
   #87 helipad. Sub-pixel but present: #76 flags, #94 pigeons, #82 tanks.
-- Remaining to 200: 103. Numbered backlog slots left: 84; 19 more to define if Z
+- Remaining to 200: 97. Numbered backlog slots left: 78; 19 more to define if Z
   wants the full 200 - tell parent before padding beyond meaningful scope.

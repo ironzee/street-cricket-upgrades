@@ -683,6 +683,37 @@ static func make(i: int, cap: bool, hair_kind: String, skin: Color, hair: Color)
 	model.set_meta("anim", ap)
 	return model
 
+# #134: stripe-colored cuff bands at the sleeve ends (the kit's second stripe style)
+static func add_cuff_stripes(model: Node3D, col: Color):
+	if model.has_meta("cuff_nodes"):
+		for c0 in model.get_meta("cuff_nodes"):
+			c0.material_override.albedo_color = col
+		return
+	var sk: Skeleton3D = null
+	for ch in model.get_children():
+		if ch is Skeleton3D:
+			sk = ch
+	if sk == null:
+		return
+	var cn = []
+	for side in ["shL", "shR"]:
+		var off = (JOINT["el" + side[-1]] - JOINT[side]) * 0.52
+		var ca = BoneAttachment3D.new()
+		ca.bone_name = side
+		sk.add_child(ca)
+		var cm = MeshInstance3D.new()
+		var cc = CylinderMesh.new()
+		cc.top_radius = 0.066; cc.bottom_radius = 0.066; cc.height = 0.07
+		cc.radial_segments = 8
+		cm.mesh = cc
+		cm.position = off
+		var cmat = StandardMaterial3D.new()
+		cmat.albedo_color = col
+		cm.material_override = cmat
+		ca.add_child(cm)
+		cn.append(cm)
+	model.set_meta("cuff_nodes", cn)
+
 static func apply_kit(model: Node3D, kit: Dictionary):
 	var sm: ShaderMaterial = model.get_meta("mat")
 	var pal: PackedColorArray = model.get_meta("pal")
@@ -695,3 +726,5 @@ static func apply_kit(model: Node3D, kit: Dictionary):
 	if model.has_meta("band_nodes"):
 		for wb2 in model.get_meta("band_nodes"):
 			wb2.material_override.albedo_color = kit["stripe"]
+	if int(kit.get("stripe2", 0)) == 1:
+		add_cuff_stripes(model, kit["stripe"])  # #134: second stripe style - cuff bands instead of plain raglans
