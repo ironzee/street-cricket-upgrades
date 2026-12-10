@@ -8,8 +8,8 @@ Target: `art/mockups/` (hero: warm hazy sunset, LOW skyline of mid-rise building
 3. [x] Lower the skyline: cap tower height so the horizon reads mid-rise like the hero mockup
 4. Remove the dense blue-purple glass towers from the camera-facing band
 5. [x] (glass retinted teal and ochre) Warm, desaturated facade palette (teal, ochre, cream, terracotta) like the mockup
-6. Fewer, larger window cells; stop the tiny noisy grid
-7. Window emission only at dusk and night, soft not flat
+6. [x] (batch-62, was already in) Fewer, larger window cells
+7. [x] (batch-62) Window emission only at dusk and night, soft not flat
 8. [x] (batch-61, dishes added) Add water tanks, antennas, satellite dishes on mid-rise roofs
 9. Add hanging laundry lines on near buildings
 10. [x] (batch-61, was already in) Distant tall tower silhouette with a red beacon
@@ -21,7 +21,7 @@ Target: `art/mockups/` (hero: warm hazy sunset, LOW skyline of mid-rise building
 48. [x] Potted plants larger and in the foreground corners
 49. [x] (batch-61) Wooden stumps with warmer wood, thicker
 50. [x] (batch-61) Crease and boundary chalk softer
-51-85. Chairs, laundry, tank, crates, bunting, bikes, cats, grass patch, crowd on neighbouring roofs, rooftop shade structure, string lights
+51-85. [partial: crates, cat, bike batch-62] Chairs, laundry, tank, crates, bunting, bikes, cats, grass patch, crowd on neighbouring roofs, rooftop shade structure, string lights
 
 ## C. Players and kits (86-140)
 86. Head and hair: bigger head, hair volume, per-character hair style (Aarav, Kabir, Rehan and the rest from characters-the-boys)
@@ -34,7 +34,7 @@ Target: `art/mockups/` (hero: warm hazy sunset, LOW skyline of mid-rise building
 ## D. Lighting and sky (141-175)
 141. Warm sunset gradient with large soft sun disc in view like the hero
 142. Sun-side rim light on characters
-143. Softer long shadows, lower contrast
+143. [x] (batch-62, was already in) Softer long shadows, lower contrast
 144. [x] (batch-61) Atmospheric haze tinted orange toward the horizon
 145. [x] Sky clouds (thin, warm)
 146-175. Time-of-day presets (day, golden, sunset, dusk, night) tuned to mockups, bloom, color grading, ambient tint, light shafts, lamp glow
