@@ -421,3 +421,9 @@ integration-30 at the fork point).
 - D146-175 ticked: per-tod ambient tint already in (amb color per preset)
 - E181-200 ticked: custom font (Bungee) loaded and applied across HUD
 - E181-200 ticked: match setup page (overs/wickets steppers) + toss flow verified in flow.gd
+
+## batch-70 (ui-pass-36: lineup marker + player ticks)
+- E178 real: the (YOU) marker on the lineup label survived squad_update (was overwritten after the first wicket)
+- C91-140 ticked: batting pads (#98, bone-attached to shins, role-gated to the batter)
+- C91-140 ticked: jersey numbers on backs (#97, name badges)
+- C91-140 ticked: caps (cap hair kind) and celebrations (celebrate/dejected clips, varied offsets)

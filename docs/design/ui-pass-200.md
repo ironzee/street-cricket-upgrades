@@ -29,7 +29,7 @@ Target: `art/mockups/` (hero: warm hazy sunset, LOW skyline of mid-rise building
 88. [x] Shoes: chunky sneakers like the mockup
 89. [x] (batch-66, baggier trousers) Trousers/shorts shape
 90. [x] (batch-63, was already in teen.gd: eye whites + brows) Face: simple eyes, brows
-91-140. [partial: stances b66, bat blade + gloves + skin tones b67] Pose polish, bat model, pads and gloves, caps, skin tones, fielder stances, celebrations, name badges
+91-140. [partial: stances b66, bat+gloves+tones b67, pads+numbers+caps+celebrations b70; pose polish open] Pose polish, bat model, pads and gloves, caps, skin tones, fielder stances, celebrations, name badges
 
 ## D. Lighting and sky (141-175)
 141. Warm sunset gradient with large soft sun disc in view like the hero
@@ -42,7 +42,7 @@ Target: `art/mockups/` (hero: warm hazy sunset, LOW skyline of mid-rise building
 ## E. HUD (176-200)
 176. [x] (batch-64) Score bar: dark teal pill with team name, big score, overs
 177. [x] (batch-64, LIVE pill; ping badge not done) LIVE pill and player count top right
-178. [x] (batch-64, avatars; crown not done) Player list with avatars top left
+178. [x] (batch-70, (YOU) marker kept) Player list with avatars top left
 179. [x] (label added) Shot timing bar: PERFECT! callout above bar, label SHOT TIMING under it
 180. [x] Hide the left debug-style buttons behind a menu
 181-200. [partial: fonts, setup page, pause/result done batch-69; safe areas open] Fonts, spacing, safe areas on iPhone, team select, match setup pages
