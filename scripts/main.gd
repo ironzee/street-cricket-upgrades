@@ -1198,6 +1198,20 @@ func _building(x: float, z: float, w: float, h: float, row: int, sgn: float):
 		dshm.position = Vector3(dx2, top + 0.95, z)
 		dshm.rotation_degrees.x = -35.0
 		add_child(dshm)
+	if row >= 2 and not glass and int(abs(x) * 1.9 + h) % 5 == 2:
+		# UI pass A11-45: rooftop garden planters, hash-placed like the tanks
+		for pi in range(3):
+			var px = cx - w * 0.28 + pi * w * 0.28
+			_box_m(self, Vector3(0.55, 0.30, 0.55), Vector3(px, top + 0.15, z + d * 0.18), mat(Color(0.55, 0.38, 0.28)))
+			var bush = SphereMesh.new()
+			bush.radius = 0.30
+			bush.height = 0.55
+			bush.radial_segments = 8
+			var bm3 = MeshInstance3D.new()
+			bm3.mesh = bush
+			bm3.material_override = mat(Color(0.30, 0.50, 0.28) if pi != 1 else Color(0.42, 0.55, 0.26))
+			bm3.position = Vector3(px, top + 0.55, z + d * 0.18)
+			add_child(bm3)
 	if row >= 1 and h > 7.0 and not glass:
 		# UI pass: balconies with AC units on the roof-facing wall, laundry on some. Hash of x, no rng, so the layout stays put
 		var hx = int(abs(x) * 3.1 + h * 1.3)
@@ -4120,13 +4134,13 @@ const TODS = {
 		"sun_col": Color(1.0, 0.97, 0.9), "sun_e": 0.78, "amb": Color(0.78, 0.83, 0.95), "amb_e": 0.5, "fog": Color(0.68, 0.80, 0.97), "fog_d": 0.003,
 		"disc": false, "disc_col": Color(1, 1, 0.9), "cloud": Color(1, 1, 1), "cloud_a": 0.85, "night": false, "sun_rot": Vector3(-50, 170, 0)},
 	"golden": {"top": Color(0.42, 0.60, 0.82), "hor": Color(1.0, 0.86, 0.58), "gh": Color(0.85, 0.64, 0.40), "gb": Color(0.30, 0.20, 0.22),
-		"sun_col": Color(1.0, 0.90, 0.68), "sun_e": 0.95, "amb": Color(0.70, 0.74, 0.92), "amb_e": 0.45, "fog": Color(1.0, 0.84, 0.58), "fog_d": 0.005,
+		"sun_col": Color(1.0, 0.90, 0.68), "sun_e": 0.95, "amb": Color(0.72, 0.72, 0.90), "amb_e": 0.45, "fog": Color(1.0, 0.80, 0.52), "fog_d": 0.0058,
 		"disc": true, "disc_col": Color(1.0, 0.9, 0.6), "cloud": Color(1.0, 0.88, 0.78), "cloud_a": 0.5, "night": false, "sun_rot": Vector3(-38, 178, 0)},
 	"sunset": {"top": Color(0.36, 0.52, 0.64), "hor": Color(1.00, 0.66, 0.34), "gh": Color(0.80, 0.55, 0.34), "gb": Color(0.22, 0.12, 0.24),
 		"sun_col": Color(1.0, 0.80, 0.55), "sun_e": 0.85, "amb": Color(0.62, 0.64, 0.84), "amb_e": 0.44, "fog": Color(1.0, 0.70, 0.40), "fog_d": 0.0068,
 		"disc": true, "disc_col": Color(1.0, 0.92, 0.6), "cloud": Color(1.0, 0.80, 0.72), "cloud_a": 0.55, "night": false, "sun_rot": Vector3(-28, 178, 0)},
 	"dusk": {"top": Color(0.30, 0.22, 0.52), "hor": Color(1.0, 0.52, 0.52), "gh": Color(0.70, 0.40, 0.50), "gb": Color(0.15, 0.10, 0.22),
-		"sun_col": Color(1.0, 0.62, 0.58), "sun_e": 0.6, "amb": Color(0.62, 0.48, 0.70), "amb_e": 0.5, "fog": Color(0.95, 0.52, 0.58), "fog_d": 0.007,
+		"sun_col": Color(1.0, 0.62, 0.58), "sun_e": 0.6, "amb": Color(0.62, 0.48, 0.70), "amb_e": 0.5, "fog": Color(1.0, 0.56, 0.50), "fog_d": 0.007,
 		"disc": true, "disc_col": Color(1.0, 0.62, 0.45), "cloud": Color(0.95, 0.55, 0.65), "cloud_a": 0.6, "night": false, "sun_rot": Vector3(-14, 178, 0)},
 	"night": {"top": Color(0.025, 0.045, 0.16), "hor": Color(0.14, 0.16, 0.38), "gh": Color(0.12, 0.14, 0.30), "gb": Color(0.04, 0.05, 0.10),
 		"sun_col": Color(0.58, 0.68, 1.0), "sun_e": 0.6, "amb": Color(0.30, 0.36, 0.64), "amb_e": 0.75, "fog": Color(0.10, 0.13, 0.30), "fog_d": 0.006,
