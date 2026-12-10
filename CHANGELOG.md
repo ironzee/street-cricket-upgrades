@@ -468,3 +468,8 @@ integration-30 at the fork point).
 - #104: street trees poking up between mid-row buildings
 - #106: flowering krishnachura at the pitch corner
 - corrections: #93 clothesline colors and #100 traffic streaks verified already in (6 garment colors; moving headlights/taillights), not counted
+
+## batch-75 (ui-pass-41: (YOU) duplicate fix + QA evidence camera + ledger reconciliation)
+- fix: lineup label showed "(YOU) (YOU)" after squad_update when the name already carried the marker (regression from b70); now idempotent
+- QA: --cam=px,py,pz,rx,ry pins the camera for targeted evidence stills (flag-gated, no effect without the flag)
+- docs: ledger deduplicated (73 lines -> 57 distinct baseline), hidden items flagged; total distinct shipped 80 of 200
