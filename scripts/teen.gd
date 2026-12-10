@@ -368,6 +368,13 @@ static func build_anims() -> AnimationLibrary:
 		[0.2, {"spine": V(-0.06, 0.0), "shR": V(-2.95, 0.0, -0.12), "elR": V(-0.05), "y": 0.04}],
 		[0.5, {"spine": V(-0.06, 0.0), "shR": V(-2.9, 0.0, -0.12), "elR": V(-0.05), "y": 0.04}],
 		[0.7, {"spine": V(0.1, 0.0), "shR": V(-0.2, 0.0, -0.05), "elR": V(-0.3)}]], 0.7, false))
+	# #209: bowler wipes his brow on hot afternoons - right forearm across the face, small rub
+	lib.add_animation("wipe", _clip([
+		[0.0, {"spine": V(0.12, 0.0)}],
+		[0.28, {"spine": V(0.14, 0.05), "head": V(0.12, 0.0), "shR": V(-1.9, 0.35, -0.5), "elR": V(-2.4)}],
+		[0.5, {"spine": V(0.14, 0.05), "head": V(0.12, 0.0), "shR": V(-1.82, 0.28, -0.5), "elR": V(-2.3)}],
+		[0.66, {"spine": V(0.14, 0.05), "head": V(0.12, 0.0), "shR": V(-1.9, 0.35, -0.5), "elR": V(-2.4)}],
+		[1.0, {"spine": V(0.1, 0.0), "shR": V(-0.2, 0.0, -0.05), "elR": V(-0.3)}]], 1.0, false))
 	lib.add_animation("appeal", _clip([
 		[0.0, {"spine": V(0.15, 0.1), "y": -0.1}],
 		[0.22, {"spine": V(-0.12, 0.05), "shL": V(-2.7, 0.0, 0.35), "shR": V(-2.7, 0.0, -0.35), "elL": V(-0.1), "elR": V(-0.1), "y": 0.05}],

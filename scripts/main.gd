@@ -202,6 +202,9 @@ func share_card():
 var cb_ball := false
 var ball_kind := 0  # 0 leather (red), 1 tennis, 2 tape (#171)
 var sens_mult := 1.0
+var qa_cam := ""  # QA only: --cam=px,py,pz,rx,ry pins the camera for evidence stills
+var qa_pose := ""  # QA only: --pose=clip plays the clip on the batter (or keeper for appeal) frozen mid-frame
+var _qa_warm := false  # QA only: --qa-warm forces the #204 fielder warm-up at startup for matched-frame evidence
 var block_mode := false
 var leave_mode := false
 var pp_balls := 6
@@ -479,6 +482,9 @@ func _ready():
 				custom_shot_times.append(t.to_float())
 		elif a.begins_with("--pause-at="): pause_at = a.get_slice("=", 1).to_float()
 		elif a.begins_with("--seed="): seed_arg = a.get_slice("=", 1).to_int()
+		elif a.begins_with("--cam="): qa_cam = a.get_slice("=", 1)
+		elif a.begins_with("--pose="): qa_pose = a.get_slice("=", 1)
+		elif a == "--qa-warm": _qa_warm = true
 		elif a.begins_with("--bot="): bot_mode = a.get_slice("=", 1)
 		elif a.begins_with("--shot-contact="): shot_contact_dir = a.get_slice("=", 1)
 		elif a.begins_with("--run-shots="): run_shot_dir = a.get_slice("=", 1)
@@ -1083,6 +1089,9 @@ var flick_t = 0.0
 var tod_glow = 0.5
 var win_ramp_until := -1.0  # #137: steady-write held off while the dusk window ramp plays
 var palm_fronds: Array = []  # gentle palm sway: {n, base, ph}
+var perch_birds: Array = []  # #208: dusk perching birds {n, home}
+var sil_node: Node3D = null  # #210: lit-window silhouette
+var sil_base_x := 0.0
 var petals: Array = []  # #202: drifting blossom petals {n, life, ph}
 var petal_t := 0.0
 const PETAL_SRCS = [Vector3(-15.5, 3.9, -1.0), Vector3(-23.0, 5.6, 6.0)]  # pergola vine + krishnachura
@@ -2760,7 +2769,7 @@ func next_ball():
 	state = BOWL_RUNUP
 	runup_t = 0.0
 	# #113/#114: the striker fidgets between deliveries instead of freezing in stance
-	if batter != null and batter.has_meta("chars") and flow.mode == "match":
+	if qa_pose == "" and batter != null and batter.has_meta("chars") and flow.mode == "match":
 		var rr := randf()
 		if rr < 0.35:
 			Chars.play_oneshot_then_idle(batter, "bat_twirl")
@@ -3160,6 +3169,9 @@ func end_ball(r: int, wicket: bool, note: String):
 	meta.on_ball(r, wicket)
 	state = BETWEEN
 	between_t = 0.0
+	# #209: on hot afternoons the bowler wipes his brow after his delivery
+	if (tod_name == "day" or tod_name == "golden") and bowler != null and bowler.has_meta("chars") and randf() < 0.45:
+		Chars.play_oneshot_then_idle(bowler, "wipe", "idle", 0.9)
 	if walk_pending:
 		walk_pending = false
 		between_t = -2.95 if not flow.innings_done() else -0.8   # time for the walk off and the next batter walking in
@@ -3710,7 +3722,27 @@ func _spawn_vent_smoke():
 		p.position = spot
 		add_child(p)
 
+var _qa_pose_done := false
 func _process(delta):
+	if qa_pose != "" and batter != null and batter.has_meta("anim"):
+		var target = keeper if qa_pose == "appeal" and keeper != null else batter
+		var ap: AnimationPlayer = target.get_meta("anim")
+		if ap.has_animation(qa_pose):
+			if ap.current_animation != qa_pose:
+				ap.play(qa_pose)
+			ap.seek({"bat_twirl": 0.45, "bat_tap": 0.2, "appeal": 0.4, "highfive": 0.35, "throw": 0.38}.get(qa_pose, 0.3), true)
+			ap.pause()
+	if qa_cam != "":
+		var qv = qa_cam.split(",")
+		if qv.size() == 5:
+			var qc = get_viewport().get_camera_3d()
+			if qc:
+				qc.global_position = Vector3(qv[0].to_float(), qv[1].to_float(), qv[2].to_float())
+				qc.rotation_degrees = Vector3(qv[3].to_float(), qv[4].to_float(), 0)
+	if _qa_warm and elapsed > 2.0:
+		_qa_warm = false
+		balls = 6
+		warm_t = 0.8
 	_debug_update()
 	if mote_nodes.size() > 0 and mote_nodes[0].visible:
 		for mi in range(mote_nodes.size()):
@@ -3947,6 +3979,26 @@ func _process(delta):
 	for f in palm_fronds:
 		if is_instance_valid(f["n"]):
 			f["n"].rotation.z = f["base"] + sin(anim_t * 1.1 + f["ph"]) * 0.05 * sway_amt
+	# #207: the keeper shuffles in anticipation while the bowler runs in
+	if state == BOWL_RUNUP and keeper != null:
+		var ksh = 0.3 if (cam_rig != null and cam_rig.reduce_motion) else 1.0
+		keeper.position.x = keeper_home.x + sin(anim_t * 7.0) * 0.14 * ksh
+	# #208: perched birds rock gently and hop now and then
+	for i2 in range(perch_birds.size()):
+		var bd3 = perch_birds[i2]
+		if bd3["n"].visible:
+			bd3["n"].rotation_degrees.z = sin(anim_t * 2.2 + i2 * 2.4) * 6.0
+			bd3["n"].position.y = bd3["home"].y + pow(max(0.0, sin(anim_t * 0.9 + i2 * 2.6)), 24.0) * 0.18
+	# #210: the lit-window silhouette drifts past slowly
+	if sil_node != null and win_nodes.size() > 0:
+		sil_node.visible = win_nodes[0].visible
+		if sil_node.visible:
+			sil_node.position.x = sil_base_x + sin(anim_t * 0.13) * 0.22
+	# #211: lantern strings bob gently in the wind
+	for i3 in range(string_bulbs.size()):
+		var sb = string_bulbs[i3]
+		if sb["n"].visible:
+			sb["n"].position = sb["home"] + sb["ax"] * (sin(anim_t * 1.4 + i3 * 0.9) * 0.05 * sway_amt)
 	# #204: trigger the delayed warm-up once the skyline cut hands back
 	if warm_t > 0.0:
 		warm_t -= d
@@ -3995,7 +4047,7 @@ func _process(delta):
 	if shake_t > 0:
 		shake_t -= delta
 		shake_off = Vector3(rng.randf_range(-1, 1), rng.randf_range(-1, 1), 0) * 0.12 * shake_t
-	if not cam_rig.update(d, shake_off):
+	if qa_cam == "" and not cam_rig.update(d, shake_off):  # QA: --cam pins the camera, skip rig
 		cam.position = cam_base + shake_off
 		if state == TITLE:  # #175: slow cinematic camera drift behind the title
 			title_t += delta
@@ -5280,7 +5332,7 @@ func build_night_props():
 		bulb.scale = Vector3(1, 1.4, 1)
 		bulb.material_override = glow_mat(lc)
 		night_nodes.append(bulb)
-		string_bulbs.append(bulb)
+		string_bulbs.append({"n": bulb, "home": bulb.position, "ax": Vector3(0, 0, 1)})  # #211
 	for sx in [-1.0, 1.0]:
 		for i in range(20):
 			var t2 = float(i) / 19.0
@@ -5291,8 +5343,7 @@ func build_night_props():
 			bulb2.scale = Vector3(1, 1.4, 1)
 			bulb2.material_override = glow_mat(lc2)
 			night_nodes.append(bulb2)
-
-			string_bulbs.append(bulb2)
+			string_bulbs.append({"n": bulb2, "home": bulb2.position, "ax": Vector3(1, 0, 0)})  # #211
 
 	# rooftop story props: plastic chairs, woven charpai, satellite dish + TV antenna on the shed
 	var shed_p = Vector3(-18.5, 0, -ROOF_HALF + 2.2)
@@ -5381,7 +5432,16 @@ func set_time_of_day(tod: String):
 	for n in night_nodes:
 		n.visible = p["night"] or tod == "dusk"
 	for b in string_bulbs:
-		b.visible = tod != "day"
+		b["n"].visible = tod != "day"
+	for bd2 in perch_birds:  # #208: birds perch at dusk, flutter off when it ends
+		var bn2 = bd2["n"]
+		if tod == "dusk":
+			bn2.visible = true
+			bn2.position = bd2["home"]
+		elif bn2.visible:
+			var btw = create_tween()
+			btw.tween_property(bn2, "position", bd2["home"] + Vector3(2.5, 3.0, -2.0), 1.1)
+			btw.tween_callback(func(): if is_instance_valid(bn2): bn2.visible = false)
 	for l in night_lights:
 		l.visible = p["night"]
 	apply_surfaces(tod)
@@ -5577,6 +5637,27 @@ func build_rooftop_set():
 	add_box(G, Vector3(1.3, 2.6, 0.12), Vector3(1.2, 1.3, 2.3), Color(0.12, 0.45, 0.45))
 	var win = add_box(G, Vector3(1.0, 1.2, 0.12), Vector3(-1.2, 3.0, 2.3), Color(1.0, 0.8, 0.45), true)
 	win_nodes.append(win)
+	# #210: a figure drifts past the lit hut window at dusk/night
+	sil_node = Node3D.new()
+	sil_node.position = Vector3(-1.2, 0, 2.38)
+	G.add_child(sil_node)
+	var silcol = Color(0.10, 0.08, 0.09)
+	add_box(sil_node, Vector3(0.30, 0.72, 0.04), Vector3(0, 2.72, 0), silcol)
+	add_sphere(sil_node, 0.13, Vector3(0, 3.22, 0), silcol)
+	sil_node.visible = false
+	sil_base_x = -1.2
+	# #208: small birds perch on the laundry lines at dusk
+	for bp in [[Vector3(10.5, 2.52, -16), 0.0], [Vector3(13.5, 2.52, -16), 25.0], [Vector3(ROOF_HALF - 1.2, 2.57, -3.0), 90.0]]:
+		var bd = Node3D.new()
+		bd.position = bp[0]
+		bd.rotation_degrees.y = bp[1]
+		add_child(bd)
+		var bcol = Color(0.12, 0.10, 0.14)
+		add_sphere(bd, 0.09, Vector3(0, 0.05, 0), bcol)
+		add_sphere(bd, 0.05, Vector3(0, 0.13, 0.07), bcol)
+		add_box(bd, Vector3(0.05, 0.02, 0.12), Vector3(0, 0.05, -0.12), bcol)
+		bd.visible = false
+		perch_birds.append({"n": bd, "home": bp[0]})
 	add_cyl(G, 1.3, 1.9, Vector3(-0.4, 6.2, 0), Color(0.20, 0.52, 0.45))
 	add_cyl(G, 0.18, 0.2, Vector3(-0.4, 7.25, 0), Color(0.16, 0.4, 0.36))
 	for lx in [-0.8, 0.8]:

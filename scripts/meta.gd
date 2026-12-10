@@ -481,7 +481,7 @@ func _next_toast():
 	toast_busy = true
 	toast.text = toast_q.pop_front()
 	var tw = create_tween()
-	tw.tween_property(toast, "position:y", 62.0, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(toast, "position:y", 100.0, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tw.tween_interval(1.8)
 	tw.tween_property(toast, "position:y", -60.0, 0.25)
 	tw.tween_callback(_next_toast)
