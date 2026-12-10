@@ -330,6 +330,37 @@ static func build_anims() -> AnimationLibrary:
 		var s = sin(i / 4.0 * TAU)
 		bk.append([i * 0.4, {"spine": V(0.22 + 0.02 * s, 0.55), "head": V(-0.12, -0.45), "shL": V(-1.0, 0.2, 0.15), "shR": V(-1.0, -0.1, -0.1), "elL": V(-1.2), "elR": V(-1.25), "hipL": V(-0.45, 0, -0.1), "hipR": V(-0.2, 0, 0.1), "knL": V(0.65), "knR": V(0.4), "y": -0.16 + 0.006 * s}])
 	lib.add_animation("bat_idle", _clip(bk, 1.6, true))
+	# #112: alternative stances so batters do not mirror each other
+	var _STANCE_OPEN = {"spine": V(0.18, 0.75), "head": V(-0.1, -0.65), "shL": V(-0.9, 0.25, 0.1), "shR": V(-0.9, -0.15, -0.1),
+		"elL": V(-1.1), "elR": V(-1.2), "hipL": V(-0.55, 0.0, -0.15), "hipR": V(-0.1, 0.0, 0.15),
+		"knL": V(0.7), "knR": V(0.35), "y": -0.15}
+	var _STANCE_CROUCH = {"spine": V(0.32, 0.55), "head": V(-0.14, -0.45), "shL": V(-1.0, 0.2, 0.15), "shR": V(-1.0, -0.1, -0.1),
+		"elL": V(-1.2), "elR": V(-1.25), "hipL": V(-0.5, 0.0, -0.1), "hipR": V(-0.25, 0.0, 0.1),
+		"knL": V(0.85), "knR": V(0.6), "y": -0.24}
+	lib.add_animation("bat_idle_open", _clip([
+		[0.0, _STANCE_OPEN], [1.8, {"spine": V(0.2, 0.77)}]], 1.8, true))
+	lib.add_animation("bat_idle_crouch", _clip([
+		[0.0, _STANCE_CROUCH], [1.8, {"spine": V(0.34, 0.55)}]], 1.8, true))
+	# #113: bat twirl flourish between deliveries
+	lib.add_animation("bat_twirl", _clip([
+		[0.0, bk[0][1]],
+		[0.22, {"shR": V(-1.5, 0.35, -0.2), "elR": V(-0.8)}],
+		[0.5, {"shR": V(-1.15, 0.7, 0.35), "elR": V(-1.6), "head": V(-0.12, -0.2)}],
+		[0.72, {"shR": V(-1.0, -0.1, -0.1), "elR": V(-1.25)}],
+		[0.9, bk[0][1]]], 0.9, false))
+	# #114: tap the bat on the crease twice while settling
+	lib.add_animation("bat_tap", _clip([
+		[0.0, bk[0][1]],
+		[0.18, {"spine": V(0.45, 0.55), "shL": V(-0.6, 0.2, 0.15), "shR": V(-0.6, -0.1, -0.1), "elL": V(-0.5), "elR": V(-0.55)}],
+		[0.34, {"spine": V(0.3, 0.55), "shL": V(-0.85, 0.2, 0.15), "shR": V(-0.85, -0.1, -0.1), "elL": V(-1.0), "elR": V(-1.05)}],
+		[0.5, {"spine": V(0.45, 0.55), "shL": V(-0.6, 0.2, 0.15), "shR": V(-0.6, -0.1, -0.1), "elL": V(-0.5), "elR": V(-0.55)}],
+		[0.8, bk[0][1]]], 0.8, false))
+	# #115: keeper appeal, both arms shoot up
+	lib.add_animation("appeal", _clip([
+		[0.0, {"spine": V(0.15, 0.1), "y": -0.1}],
+		[0.22, {"spine": V(-0.12, 0.05), "shL": V(-2.7, 0.0, 0.35), "shR": V(-2.7, 0.0, -0.35), "elL": V(-0.1), "elR": V(-0.1), "y": 0.05}],
+		[0.55, {"spine": V(-0.1, 0.05), "shL": V(-2.6, 0.0, 0.35), "shR": V(-2.6, 0.0, -0.35), "y": 0.05}],
+		[0.8, {"spine": V(0.1, 0.1), "shL": V(-1.6, 0.0, 0.3), "shR": V(-1.6, 0.0, -0.3), "y": -0.05}]], 0.8, false))
 	# run
 	var rk = []
 	for i in range(9):

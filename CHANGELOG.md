@@ -1,5 +1,15 @@
 # Changelog (upgrade #185)
 
+## batch-76 (players cluster, ui-pass-42)
+
+- #112 two more batting stances (open, crouch) - idle_alias picks per kid so batters no longer mirror each other
+- #113 bat twirl flourish between deliveries (35% of balls, one-shot then back to stance)
+- #114 crease tap between deliveries (25% of balls)
+- #115 keeper appeal - arms shoot up on half of wickets before the celebration joins in
+- #126 subtle height variety - kid models scale 0.94-1.06 by index
+- #135 skin tones round-robin across all six tones (old stride used only three); kids offset so they do not mirror teens
+- #122 verified pre-existing (head_look.gd already tracks the ball) - not counted
+
 ## batch-15 (in progress)
 
 - batch-57: self-healing stale-build check - index.html now carries its build stamp and compares it against the live sw.js on load and on pageshow (covers frozen iOS tabs and evicted workers resurrecting an old page, Z phone report: menu showed batch-52 hours after batch-56 was verified live); one guarded reload brings the phone to the current build, no manual clearing
