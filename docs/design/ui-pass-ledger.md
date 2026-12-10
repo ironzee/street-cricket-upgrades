@@ -309,8 +309,21 @@ list counted repeated tuning passes as separate upgrades.
   parapets, dusk-timed vs six-startled.)
   rotate-overlay shipped in web/inject.js but is not counted: no device evidence, code-verified only,
   and it is web-shell rather than in-game UI - flagged, not counted.)
-- TOTAL DISTINCT SHIPPED: 169 of 200.
+  (b94 counted 5: #222 field mynas, #223 rooftop dog, #224 coconut clusters, #225 hot air
+  balloon, #226 dugout bench with subs. The planned solar-panel array was dropped pre-ship
+  (never committed): the shed-roof spot was parapet-occluded, the palm-corner spot was
+  palm-occluded, and the right-edge spot had no traceable sightline; #223 the dog
+  substitutes for it. #226 took three placements to earn visibility: (12.5,-18.6) blocked
+  by the right laundry line, (-8.5,-18.6) hidden behind the parapet, final (-8.5,-16.8)
+  clear in the default frame. Tally ruling (parent, Dec 10): the b92 #213 whirly vent
+  point is suspended - 169 becomes 168 - until the relocated vent (now on the far parapet
+  cap at (-2.0,1.07,-19.9)) is visibly rotating from a normal gameplay camera in the live
+  b94 build. With the live proof and the b94 five the tally becomes 174.)
+- TOTAL DISTINCT SHIPPED: 173 of 200 (168 live tally + 5 new in b94; becomes 174 when the
+  relocated #213 whirly vent is visually confirmed rotating in the live b94 build, which
+  restores its original single point, not a second upgrade).
 - Hidden at all normal angles (flagged, not counted as player-visible): #86 dome,
   #87 helipad. Sub-pixel but present: #76 flags, #94 pigeons, #82 tanks.
-- Remaining to 200: 31. Numbered backlog slots left: 0 - all 200 numbered items resolved;
-  the remaining 31 need new items defined (parent/Z decision before padding scope).
+- Remaining to 200: 27 (26 if the whirly restoration lands). Numbered backlog slots left:
+  0 - all 200 numbered items resolved; the rest need new items defined (parent/Z decision
+  before padding scope).
