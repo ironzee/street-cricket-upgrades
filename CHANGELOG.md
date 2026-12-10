@@ -372,3 +372,9 @@ integration-30 at the fork point).
 - A8 completed: satellite dishes added on some skyline roofs (hash-placed, deterministic) alongside existing tanks and antennas
 - A10 ticked: lattice radio tower with blinking red beacon already in (verified in code + renders)
 - D144: sunset haze tinted deeper orange toward the horizon (fog 1.0/0.70/0.40, density 0.0068)
+
+## batch-62 (ui-pass-28: 3 verified ticks + 3 new props)
+- A6 ticked: chunky window cells confirmed in make_facade_tex
+- A7 ticked: window emission gated by time of day (day 0.0 -> night 1.8) in set_facade_glow
+- D143 ticked: shadow_opacity 0.7 for softer lower-contrast shadows was already in
+- B51-85 props: milk-crate stack by the bulkhead shed, a cat sitting on the right parapet, a kid's bike leaning on the shed. All fixed positions, no rng, skyline layout unchanged.

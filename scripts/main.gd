@@ -4237,6 +4237,33 @@ func build_dressing_extras():
 		var ac = Vector3(-14.8 + i * 1.5, 0, -ROOF_HALF + 1.6)
 		add_box(self, Vector3(1.2, 0.8, 0.7), ac + Vector3(0, 0.4, 0), Color(0.78, 0.78, 0.76))
 		add_cyl(self, 0.26, 0.1, ac + Vector3(0, 0.45, 0.38), Color(0.3, 0.3, 0.32))
+	# UI pass B51-85: milk crates stacked by the bulkhead shed
+	var cr0 = Vector3(-15.6, 0, -ROOF_HALF + 3.6)
+	add_box(self, Vector3(0.7, 0.55, 0.7), cr0 + Vector3(0, 0.28, 0), Color(0.75, 0.45, 0.20))
+	add_box(self, Vector3(0.7, 0.55, 0.7), cr0 + Vector3(0.75, 0.28, 0.15), Color(0.30, 0.45, 0.60))
+	add_box(self, Vector3(0.66, 0.5, 0.66), cr0 + Vector3(0.1, 0.82, 0.05), Color(0.72, 0.68, 0.60))
+	# UI pass B51-85: a cat sitting on the right parapet, watching the game
+	var cat0 = Vector3(ROOF_HALF - 0.45, PARAPET_H, 5.5)
+	add_box(self, Vector3(0.30, 0.34, 0.22), cat0 + Vector3(0, 0.17, 0), Color(0.25, 0.22, 0.20))
+	add_sphere(self, 0.13, cat0 + Vector3(0, 0.44, 0.02), Color(0.25, 0.22, 0.20))
+	add_box(self, Vector3(0.06, 0.10, 0.03), cat0 + Vector3(-0.07, 0.55, 0.02), Color(0.25, 0.22, 0.20))
+	add_box(self, Vector3(0.06, 0.10, 0.03), cat0 + Vector3(0.07, 0.55, 0.02), Color(0.25, 0.22, 0.20))
+	var tail = add_cyl(self, 0.025, 0.34, cat0 + Vector3(0.17, 0.16, -0.05), Color(0.25, 0.22, 0.20))
+	tail.rotation_degrees.z = 25.0
+	# UI pass B51-85: a kid's bike leaning on the bulkhead shed
+	var bk0 = Vector3(-20.6, 0, -ROOF_HALF + 4.4)
+	for woff in [-0.55, 0.55]:
+		var wheel = MeshInstance3D.new()
+		var tm = TorusMesh.new()
+		tm.inner_radius = 0.24
+		tm.outer_radius = 0.30
+		wheel.mesh = tm
+		wheel.material_override = mat(Color(0.15, 0.15, 0.17))
+		wheel.position = bk0 + Vector3(woff, 0.30, 0)
+		add_child(wheel)
+	add_box(self, Vector3(0.9, 0.06, 0.05), bk0 + Vector3(0, 0.48, 0), Color(0.80, 0.30, 0.20)).rotation_degrees.z = -12.0
+	add_box(self, Vector3(0.05, 0.45, 0.05), bk0 + Vector3(0.55, 0.55, 0), Color(0.80, 0.30, 0.20)).rotation_degrees.z = -8.0
+	add_box(self, Vector3(0.30, 0.05, 0.05), bk0 + Vector3(0.58, 0.78, 0), Color(0.20, 0.20, 0.22))
 	# right-side laundry line, visible from the batting camera
 	var r1 = Vector3(ROOF_HALF - 1.2, 0, -7.0)
 	var r2 = Vector3(ROOF_HALF - 1.2, 0, 3.0)
