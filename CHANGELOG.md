@@ -527,6 +527,16 @@ integration-30 at the fork point).
 - #199 Branded loading splash - the web build's loading splash is now Rooftop XI art (skyline, shield and logo fading to navy) instead of the default engine image; iOS PWA startup image added for portrait and landscape; both cached by the service worker
 - #200 tod palette audit - code-level audit across day/golden/sunset/dusk/night: sun elevation descends and halo strength follows the sun down consistently; the two apparent outliers check out as intentional (sunset cloud cover is the D145 thinning, dusk sun disc sizing stays per the D141 deferral). No change shipped; annotated in the ledger, not counted
 
+## batch-91 (ui-pass-56)
+
+- #207 Keeper anticipation shuffle - while the bowler runs in, the keeper does a small side-to-side crouch shuffle (softened under LOW MOTION)
+- #208 Perching birds at dusk - small birds settle on the laundry lines at dusk, rock and hop, and flutter off when night falls
+- #209 Bowler heat wipe - on day and golden afternoons the bowler sometimes wipes his brow with his forearm after his delivery (new code-authored wipe clip)
+- #210 Lit-window silhouette - at dusk and night a figure drifts slowly past the hut's warm lit window
+- #211 Lantern string sway - the lantern strings bob gently in the wind, rain-amplified and LOW MOTION softened like the palms
+- cleanup (not counted): the PERF effects toast parked over the score strip; it now drops below it
+- dropped after code audit (not counted): star twinkle (#205) and laundry sway (#206) already existed from the original integration (shader twinkle tw at shaders_sky.gdshader:88, cloths rotation in main.gd); substituted #210 and #211 from the approved proposal list
+
 ## batch-90 (ui-pass-55)
 
 - #201 Gentle palm sway - the five pergola palms now sway in the breeze with per-frond phase, wind-scaled (1.7x in rain), softened to 0.3x under LOW MOTION
