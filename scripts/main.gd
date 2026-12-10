@@ -440,6 +440,7 @@ func _ready():
 	# keep the world-building seed fixed for stable visuals, then re-seed for gameplay
 	_build_grass_patch()
 	_build_satellite_dish()
+	_kites()
 	_build_practice_targets()
 	_build_crowd()
 	_spawn_vent_smoke()
@@ -859,6 +860,7 @@ func _skyline_edges():
 # ---- NYC-style skyline: textured brick/stone facades with window grids, cornices, setbacks,
 # water towers, fire escapes. Windows live in the texture (one emission map) so it stays light on phones.
 var neon_nodes: Array = []
+var kite_nodes: Array = []  # ledger #75: kites bob in _flicker
 var beacon_nodes: Array = []
 var glow_cache := {}
 var back_mats: Dictionary = {}
@@ -1029,6 +1031,11 @@ func _flicker(delta: float):
 	for b2 in range(beacon_nodes.size()):
 		if is_instance_valid(beacon_nodes[b2]):
 			beacon_nodes[b2].visible = tod_name == "day" or (int(t * 1.4 + b2 * 0.7) % 2 == 0)
+	for kn2 in range(kite_nodes.size()):
+		var kn3 = kite_nodes[kn2]
+		if is_instance_valid(kn3):
+			kn3.position.y = 30.0 + kn2 * 3.0 + sin(t * 0.6 + kn2 * 2.1) * 0.8
+			kn3.rotation_degrees.z = 45 + sin(t * 0.4 + kn2) * 6.0
 
 var batch_on := false
 var batch_target: Node = null
@@ -1177,15 +1184,17 @@ func _building(x: float, z: float, w: float, h: float, row: int, sgn: float):
 			_box_m(self, Vector3(0.1, 2.6, 0.1), Vector3(cx + 1.2, top + 1.3, z), iron_mat)
 	if row >= 1 and not glass and int(abs(x) * 1.7) % 3 == 0:
 		# UI pass: squat rooftop water tank (mockup rooftops are full of them), no rng so the skyline layout stays put
+		var tr = 0.55 + 0.10 * (int(abs(x) * 3.3) % 4)
+		var th = 0.8 + 0.15 * (int(abs(x) * 1.7 + h) % 3)
 		var tk = CylinderMesh.new()
-		tk.top_radius = 0.7
-		tk.bottom_radius = 0.7
-		tk.height = 1.1
+		tk.top_radius = tr
+		tk.bottom_radius = tr
+		tk.height = th
 		tk.radial_segments = 10
 		var tkm = MeshInstance3D.new()
 		tkm.mesh = tk
 		tkm.material_override = mat(Color(0.30, 0.42, 0.44))
-		tkm.position = Vector3(cx - w * 0.2, top + 0.55, z)
+		tkm.position = Vector3(cx - w * 0.2, top + th / 2.0, z)
 		add_child(tkm)
 	if row >= 2 and not glass and int(abs(x) * 2.3 + h) % 4 == 1:
 		# UI pass A8: satellite dish on some roofs, hash-placed like the tanks so the layout stays put
@@ -1215,6 +1224,36 @@ func _building(x: float, z: float, w: float, h: float, row: int, sgn: float):
 			bm3.material_override = mat(Color(0.30, 0.50, 0.28) if pi != 1 else Color(0.42, 0.55, 0.26))
 			bm3.position = Vector3(px, top + 0.55, z + d * 0.18)
 			add_child(bm3)
+	if row >= 1 and not glass and int(abs(x) * 3.7 + h) % 5 == 4:
+		# ledger #94: pigeons perched on the parapet cap, hash-placed
+		for pi2 in range(2):
+			var pgx = cx - w * 0.30 + pi2 * w * 0.33
+			var pg = SphereMesh.new()
+			pg.radius = 0.09
+			pg.height = 0.20
+			pg.radial_segments = 6
+			var pgm = MeshInstance3D.new()
+			pgm.mesh = pg
+			pgm.material_override = mat(Color(0.35, 0.36, 0.40))
+			pgm.position = Vector3(pgx, top + 0.10, z - sgn * (d / 2.0 - 0.15))
+			add_child(pgm)
+			var ph = SphereMesh.new()
+			ph.radius = 0.05
+			ph.height = 0.11
+			ph.radial_segments = 6
+			var phm = MeshInstance3D.new()
+			phm.mesh = ph
+			phm.material_override = mat(Color(0.28, 0.30, 0.34))
+			phm.position = Vector3(pgx + 0.08, top + 0.20, z - sgn * (d / 2.0 - 0.15))
+			add_child(phm)
+	if row >= 1 and not glass and int(abs(x) * 4.1 + h) % 4 == 1:
+		# ledger #76: prayer-flag string along the front parapet, hash-placed
+		var fcols = [Color(0.85, 0.30, 0.25), Color(0.95, 0.80, 0.30), Color(0.30, 0.60, 0.85), Color(0.95, 0.92, 0.88), Color(0.35, 0.70, 0.40)]
+		var fz3 = z - sgn * (d / 2.0 + 0.05)
+		_box_m(self, Vector3(w * 0.6, 0.02, 0.02), Vector3(cx, top + 0.72, fz3), iron_mat, false)
+		for fi in range(5):
+			var fx2 = cx - w * 0.27 + fi * w * 0.135
+			_box_m(self, Vector3(0.16, 0.22, 0.015), Vector3(fx2, top + 0.58, fz3), mat(fcols[fi]), false)
 	if row >= 2 and not glass and kind <= 1 and int(abs(x) * 2.7 + h) % 3 == 0:
 		# UI pass A11-45: shop awning over the ground floor, angled canvas strip
 		var awc = Color(0.75, 0.35, 0.25) if int(abs(x) * 2.7) % 2 == 0 else Color(0.25, 0.55, 0.55)
@@ -1244,13 +1283,20 @@ func _building(x: float, z: float, w: float, h: float, row: int, sgn: float):
 				_box_m(self, Vector3(0.4, 0.6, 0.03), Vector3(bx + 0.3, by + 0.88, fz2), mat(lc.lightened(0.3)), false)
 	if row >= 1 and rng.randf() < 0.4 and h > 4.0:
 		# neon sign on the face that looks at the roof
-		var nc = [Color(1.0, 0.25, 0.55), Color(0.2, 0.9, 1.0), Color(1.0, 0.7, 0.2), Color(0.55, 1.0, 0.45)][rng.randi() % 4]
+		var nc = [Color(1.0, 0.25, 0.55), Color(0.2, 0.9, 1.0), Color(1.0, 0.7, 0.2), Color(0.55, 1.0, 0.45), Color(0.75, 0.35, 1.0), Color(1.0, 0.45, 0.30)][rng.randi() % 6]
 		var vertical = rng.randf() < 0.5
 		var nz = z - sgn * (d / 2.0 + 0.30)
 		var nx = cx + rng.randf_range(-w * 0.3, w * 0.3)
 		var nsz = Vector3(0.8, 3.6, 0.14) if vertical else Vector3(3.4, 0.95, 0.14)
 		var nb = _box_m(self, nsz, Vector3(nx, rng.randf_range(2.5, max(2.6, h - 1.5)), nz), glow_mat(nc), false)
 		neon_nodes.append(nb)
+	if row >= 2 and not glass and int(abs(x) * 2.9 + h) % 4 == 3:
+		# ledger #83: yagi TV antenna, hash-placed
+		var ax2 = cx + w * 0.12
+		_box_m(self, Vector3(0.06, 1.5, 0.06), Vector3(ax2, top + 0.75, z), iron_mat)
+		_box_m(self, Vector3(1.0, 0.05, 0.05), Vector3(ax2, top + 1.45, z), iron_mat)
+		for ei in range(3):
+			_box_m(self, Vector3(0.5 - ei * 0.12, 0.04, 0.04), Vector3(ax2, top + 1.45, z - 0.25 + ei * 0.25), iron_mat)
 	if row >= 2 and kind <= 1 and rng.randf() < 0.45 and h > 5.0:
 		# fire escape on the face that looks at the roof
 		var fz = z - sgn * (d / 2.0 + 0.35)
@@ -1261,6 +1307,24 @@ func _building(x: float, z: float, w: float, h: float, row: int, sgn: float):
 			_box_m(self, Vector3(1.8, 0.6, 0.04), Vector3(fx, f * 3.0 + 0.3, fz - sgn * 0.33), iron_mat)
 		_box_m(self, Vector3(0.06, floors * 3.0, 0.06), Vector3(fx - 0.9, floors * 1.5, fz), iron_mat)
 		_box_m(self, Vector3(0.06, floors * 3.0, 0.06), Vector3(fx + 0.9, floors * 1.5, fz), iron_mat)
+
+func _kites():
+	# ledger #75: paper kites over the skyline, gentle 8 Hz bob in _flicker
+	var kcols = [Color(0.95, 0.35, 0.30), Color(0.30, 0.65, 0.90), Color(0.95, 0.80, 0.30)]
+	for ki in range(3):
+		var kn = Node3D.new()
+		kn.position = Vector3(-18.0 + ki * 9.0, 30.0 + ki * 3.0, -52.0)
+		kn.rotation_degrees = Vector3(12, 8 - ki * 6, 45)
+		add_child(kn)
+		var kd = BoxMesh.new()
+		kd.size = Vector3(0.9, 0.9, 0.03)
+		var kdm = MeshInstance3D.new()
+		kdm.mesh = kd
+		kdm.material_override = mat(kcols[ki])
+		kn.add_child(kdm)
+		for ti2 in range(3):
+			_box_m(kn, Vector3(0.10, 0.06, 0.02), Vector3(0, -0.7 - ti2 * 0.4, 0), mat(kcols[ki].lightened(0.3)), false)
+		kite_nodes.append(kn)
 
 func _spire(cx: float, top: float, z: float, h: float):
 	_box_m(self, Vector3(0.3, h, 0.3), Vector3(cx, top + h / 2.0, z), iron_mat)

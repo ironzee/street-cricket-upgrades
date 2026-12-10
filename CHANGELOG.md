@@ -432,3 +432,11 @@ integration-30 at the fork point).
 - 27/35 checklist lines fully ticked; 6 partial with named residuals; A11-45 edge darkening held; A4 blue bands + skyline/camera parked by Z; D141 sun disc deferred (geometry-blocked).
 - E181-200 safe areas code-verified: env() inset probe (web/inject.js window.rxiInsets) applied to ui_root offsets, viewport-fit=cover on the served page, portrait shows a rotate prompt. Real-device inset behavior needs Z's phone check.
 - Final live build: batch-70, md5-verified, on https://rooftopxi-200-eb1ad210.surge.sh
+
+## batch-71 (ui-pass-37: skyline life, real-200 items 75, 76, 82, 83, 90, 94)
+- #75: paper kites over the skyline with a gentle bob (3, hash-free fixed positions, animated in _flicker)
+- #76: prayer-flag strings along some front parapets
+- #82: rooftop tank size variety (hash-sized radii/heights)
+- #83: yagi TV antennas on some roofs
+- #90: neon signs get 2 more hues (purple, warm orange)
+- #94: pigeons perched on some parapet caps
