@@ -153,6 +153,7 @@ func share_card():
 var cb_ball := false
 var ball_kind := 0  # 0 leather (red), 1 tennis, 2 tape (#171)
 var sens_mult := 1.0
+var qa_cam := ""  # QA only: --cam=px,py,pz,rx,ry pins the camera for evidence stills
 var block_mode := false
 var leave_mode := false
 var pp_balls := 6
@@ -423,6 +424,7 @@ func _ready():
 				custom_shot_times.append(t.to_float())
 		elif a.begins_with("--pause-at="): pause_at = a.get_slice("=", 1).to_float()
 		elif a.begins_with("--seed="): seed_arg = a.get_slice("=", 1).to_int()
+		elif a.begins_with("--cam="): qa_cam = a.get_slice("=", 1)
 		elif a.begins_with("--bot="): bot_mode = a.get_slice("=", 1)
 		elif a.begins_with("--shot-contact="): shot_contact_dir = a.get_slice("=", 1)
 		elif a.begins_with("--run-shots="): run_shot_dir = a.get_slice("=", 1)
@@ -3392,6 +3394,13 @@ func _spawn_vent_smoke():
 		add_child(p)
 
 func _process(delta):
+	if qa_cam != "":
+		var qv = qa_cam.split(",")
+		if qv.size() == 5:
+			var qc = get_viewport().get_camera_3d()
+			if qc:
+				qc.global_position = Vector3(qv[0].to_float(), qv[1].to_float(), qv[2].to_float())
+				qc.rotation_degrees = Vector3(qv[3].to_float(), qv[4].to_float(), 0)
 	_debug_update()
 	if rp != null:
 		if rp.tick(delta):

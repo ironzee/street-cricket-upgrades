@@ -1,6 +1,6 @@
 extends Control
 
-const BUILD_TAG := "batch-74"
+const BUILD_TAG := "batch-75"
 const Chars = preload("res://scripts/chars.gd")
 const TITLE_TIPS := [
 	"swipe early to drive straight",
@@ -2247,7 +2247,7 @@ func squad_update(names: Array, outs: int, you: bool):
 		squad_av[i].modulate = Color(1, 1, 1, 1) if i >= outs else Color(0.45, 0.45, 0.5, 0.55)
 	squad_ring.position = Vector2(12 + cur * 29, 44)
 	# UI pass E178: keep the (YOU) marker on the lineup label (mockup: crown for you)
-	var nm = str(names[cur]) + (" (YOU)" if you else "")
+	var nm = str(names[cur]) + (" (YOU)" if you and not str(names[cur]).contains("(YOU)") else "")  # idempotent: names already carry (YOU) for the player
 	squad_name.text = "%s  (%d OUT)" % [nm, outs] if outs > 0 else nm
 
 func toggle_field_panel():

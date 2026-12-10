@@ -10,11 +10,14 @@ UI/visual changes that actually shipped (merged to dev and published).
 Verification ticks of pre-existing work, doc-only entries, gameplay-logic fixes
 and infra/QA changes are listed at the bottom and do NOT count toward the 200.
 
-## Shipped (73)
+## Shipped baseline (57 distinct, deduplicated 2026-12-10)
+
+Merged same-feature iterations (each merge noted inline); the original 73-line
+list counted repeated tuning passes as separate upgrades.
 
 ### Era 1: ui-pass-1..24 + the flicker war (batches 47-58)
 1. Billboard slabs lit only at sunset/dusk/night (ui-pass-1)
-2. Skyline lowered 0.72x (ui-pass-2)
+2. Skyline lowered toward the mockup, three passes incl. #21 #31 (ui-pass-2)
 3. Warm teal/ochre facade palette replaces blue-purple (ui-pass-2)
 4. Parapet cap stone (ui-pass-3)
 5. Rooftop water tanks on mid-rise (ui-pass-3)
@@ -22,35 +25,35 @@ and infra/QA changes are listed at the bottom and do NOT count toward the 200.
 7. Chunkier sneakers (ui-pass-4)
 8. SHOT TIMING label under the timing bar (ui-pass-5)
 9. BLOCK/LEAVE/BALL/EMOTE/REVIEW behind one MENU button (ui-pass-6)
-10. Opened MENU position fix (was overlapping avatars) (ui-pass-7)
-11. Label spacing fixes (ui-pass-7)
-12. Softer sun shadows, first pass (ui-pass-7)
+10. Menu overlay layout fixes, incl. #11 (ui-pass-7)
+11. [merged into #10] Label spacing fixes (ui-pass-7)
+12. Softer sun shadows, two passes incl. #24 (ui-pass-7)
 13. Bigger foreground flower pots with fuller foliage (ui-pass-8)
 14. Floating crowd reaction text removed (ui-pass-9)
-15. Balconies on mid-rise buildings (ui-pass-10)
-16. AC units on balconies (ui-pass-10)
-17. Laundry lines (ui-pass-10)
+15. Balcony dressing: balconies, AC units, laundry, incl. #16 #17 (ui-pass-10)
+16. [merged into #15] AC units on balconies (ui-pass-10)
+17. [merged into #15] Laundry lines (ui-pass-10)
 18. Bat visibility fix after strike swap (ui-pass-11)
 19. Pitch wear patches at creases and good length (ui-pass-12)
-20. Denser warm haze (ui-pass-12)
-21. Skyline rows 18% lower, more sky (ui-pass-13)
-22. Billboard dark frames (ui-pass-14)
-23. Billboard text bars (ui-pass-14)
-24. Shadow opacity 0.82 to 0.7 (ui-pass-15)
-25. Low skyline gap carved for the sun (ui-pass-16)
-26. Sun lowered to 11 degrees into the gap (ui-pass-16)
-27. Deep orange sunset palette (ui-pass-17)
-28. Bigger orange sun disc (ui-pass-17)
-29. Sunset gradient rebuilt from Z's reference photo (ui-pass-18)
-30. Fog warmth toned down (ui-pass-18)
-31. Far skyline lowered for more sky (ui-pass-18)
-32. Hair volume at back and crown (ui-pass-19)
+20. Warm haze tuned per preset, incl. #58 #62 #63 (ui-pass-12)
+21. [merged into #2] Skyline rows 18% lower, more sky (ui-pass-13)
+22. Billboards dressed as signs: frames + text bars, incl. #23 (ui-pass-14)
+23. [merged into #22] Billboard text bars (ui-pass-14)
+24. [merged into #12] Shadow opacity 0.82 to 0.7 (ui-pass-15)
+25. Sun disc visible over a low skyline gap, incl. #26 #28 (ui-pass-16)
+26. [merged into #25] Sun lowered to 11 degrees into the gap (ui-pass-16)
+27. Sunset sky gradient from Z's reference, incl. #29 #30 (ui-pass-17)
+28. [merged into #25] Bigger orange sun disc (ui-pass-17)
+29. [merged into #27] Sunset gradient rebuilt from Z's reference photo (ui-pass-18)
+30. [merged into #27] Fog warmth toned down (ui-pass-18)
+31. [merged into #2] Far skyline lowered for more sky (ui-pass-18)
+32. Hair volume passes, incl. #67 (ui-pass-19)
 33. Trouser trim stripe (ui-pass-19)
-34. Skyline shadow casting off + shadow range 50 (flicker fix)
+34. Skyline sun-shadow artifacts removed, cast + receive, incl. #38 (flicker fix)
 35. CHOOSE YOUR TEAM picker on the title screen (ui-pass-20)
 36. Result screen stats text fit (ui-pass-20)
 37. Face details: bigger eyes/pupils, brows, open smile (ui-pass-21)
-38. Facades stop receiving sun shadows (ui-pass-23)
+38. [merged into #34] Facades stop receiving sun shadows (ui-pass-23)
 39. Sky radiance map 32 to 256px (ui-pass-22)
 40. Glass specular tamed (ui-pass-22)
 41. Cornice lifted clear of roof faces (ui-pass-22)
@@ -72,16 +75,16 @@ and infra/QA changes are listed at the bottom and do NOT count toward the 200.
 55. Stumps thicker with warm wood tone (b61)
 56. Chalk lines blended into the pitch grain (b61)
 57. Satellite dishes on skyline roofs (b61)
-58. Sunset haze tinted deeper orange (b61)
+58. [merged into #20] Sunset haze tinted deeper orange (b61)
 59. Milk-crate stack by the bulkhead shed (b62)
 60. Cat sitting on the right parapet (b62)
 61. Kid's bike leaning on the shed (b62)
-62. Golden preset warmer haze (b64)
-63. Dusk horizon softened (b64)
+62. [merged into #20] Golden preset warmer haze (b64)
+63. [merged into #20] Dusk horizon softened (b64)
 64. Rooftop garden planters (b64)
 65. Shop awnings over ground floors (b65)
 66. Street-level traffic glow strips (b65)
-67. Hair volume +10% across all styles (b66)
+67. [merged into #32] Hair volume +10% across all styles (b66)
 68. Baggier trousers (b66)
 69. Warm fresnel rim light on characters (b67)
 70. Bat blade flatter and wider (b67)
@@ -104,7 +107,7 @@ and infra/QA changes are listed at the bottom and do NOT count toward the 200.
 83. [x batch-71] Antenna variety (yagi, pole, small dish)
 84. [x batch-72] Construction crane with blinking light, far row
 85. [x batch-73] Distant minaret silhouette
-86. [x batch-73] Temple dome silhouette
+86. [x batch-73] [HIDDEN at batting angle: occluded by nearer rows] Temple dome silhouette
 87. [x batch-73] Helipad on the tallest hero tower
 88. [x batch-73] Graffiti piece on one blank mid-rise wall
 89. [x batch-73] Corner shop with lit sign, ground row, dusk/night
@@ -249,3 +252,16 @@ and infra/QA changes are listed at the bottom and do NOT count toward the 200.
 - A4 blue bands: parked by Z
 - Skyline rebuild + camera tilt-up: parked by Z (covers checklist line 4)
 - D141 large sun disc in view: deferred, geometry-blocked until camera moves
+
+
+## Reconciliation 2026-12-10 (before the halfway milestone)
+- Baseline deduplicated: 73 counted lines -> 57 distinct upgrades (16 same-feature
+  tuning iterations merged inline above). No fabricated removals: every merge is
+  the same feature shipped in several passes.
+- New distinct since the audit: b71 5, b72 6, b73 6, b74 6 = 23.
+- Verified-existing, never counted: #75 kites, #93 clothesline colors, #100 traffic.
+- TOTAL DISTINCT SHIPPED: 80 of 200.
+- Hidden at all normal angles (flagged, not counted as player-visible): #86 dome,
+  #87 helipad. Sub-pixel but present: #76 flags, #94 pigeons, #82 tanks.
+- Remaining to 200: 120. Numbered backlog slots left: 101; 19 more to define if Z
+  wants the full 200 - tell parent before padding beyond meaningful scope.
