@@ -1,5 +1,14 @@
 # Changelog (upgrade #185)
 
+## batch-77 (players cluster, ui-pass-43)
+
+- #116 fielder throw-in to the keeper after ball death - nearest fielder under 6m turns and tosses the ball back, ball arcs to the keeper's gloves
+- #118 fielder sliding stop near the boundary - a chase that dies by the rope finishes in a slide instead of a plain idle
+- #119 stumps flash white on a hit - emission pulse 2.5 to 0 over 0.4s as they scatter
+- #120 victory pile - on a match win the kids converge mid-pitch and celebrate together
+- #121 high-five - batters meet mid-pitch for a high-five on a 50/100 milestone
+- note: #114 crease tap drives an invisible bat_pivot under the teen models (pre-existing dead code); the item stands from batch-76, flagged for the record
+
 ## batch-76 (players cluster, ui-pass-42)
 
 - #112 two more batting stances (open, crouch) - idle_alias picks per kid so batters no longer mirror each other
