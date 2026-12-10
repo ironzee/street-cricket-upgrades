@@ -1,6 +1,6 @@
 extends Control
 
-const BUILD_TAG := "batch-82"
+const BUILD_TAG := "batch-83"
 const Chars = preload("res://scripts/chars.gd")
 const TITLE_TIPS := [
 	"swipe early to drive straight",
@@ -695,6 +695,12 @@ var tut_bubble: Bubble
 var need_lbl: Label
 var team_saved := ""
 var fh_pill: Pill
+var bnd_pill: Pill = null  # #161
+var bnd_t := 0.0  # #161
+var _prev_score_txt := ""  # #159/#160
+var score_pop := 0.0  # #159
+var wkt_flash := 0.0  # #160
+var vig: TextureRect = null  # #157
 var info_head: Brush
 var info_body: Label
 var toss_banner: Brush
@@ -977,6 +983,26 @@ func setup(main_node: Node, root: Control):
 	root.add_child(self)
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# #157: per-tod vignette, corners darken to seat the scene; sits behind the UI, over the 3D world
+	vig = TextureRect.new()
+	var g = Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 0.55, 1.0])
+	g.colors = PackedColorArray([Color(0, 0, 0, 0), Color(0, 0, 0, 0), Color(0, 0, 0, 0.95)])
+	var gt = GradientTexture2D.new()
+	gt.gradient = g
+	gt.fill = GradientTexture2D.FILL_RADIAL
+	gt.fill_from = Vector2(0.5, 0.5)
+	gt.fill_to = Vector2(1.0, 0.5)
+	gt.width = 512
+	gt.height = 288
+	vig.texture = gt
+	vig.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	vig.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vig.stretch_mode = TextureRect.STRETCH_SCALE
+	vig.modulate = Color(0.10, 0.12, 0.22, 0.26)
+	add_child(vig)
+	move_child(vig, 0)
+	set_vignette(m.tod_name)
 	# hide the old placeholder HUD but keep the nodes: main.gd still writes to them
 	var keep = [m.hud_callout, m.hud_timing, m.chase_ticker, m.swipe_line]
 	for ch in root.get_children():
@@ -1057,7 +1083,14 @@ func _apply_preview():
 			show_bowl_hud(true)
 		"six", "four", "perfect", "runs", "out":
 			var d = {"six": "SIX!", "four": "FOUR!", "perfect": "PERFECT!", "runs": "2 RUNS", "out": "BOWLED!"}
-			get_tree().create_timer(1.2).timeout.connect(func(): show_banner(d[preview], Color.WHITE))
+			get_tree().create_timer(1.2).timeout.connect(func():
+				show_banner(d[preview], Color.WHITE)
+				if preview in ["six", "four"]:
+					boundary_pill(preview.to_upper())
+				elif preview == "runs":
+					score_pop = 1.0
+				elif preview == "out":
+					wkt_flash = 1.0)
 		"pause":
 			get_tree().create_timer(1.0).timeout.connect(func(): m._on_pause())
 		"tossflow":
@@ -1112,6 +1145,9 @@ func build_hud():
 	need_lbl.visible = false
 	fh_pill = mk_pill(sp, "FREE HIT", Vector2(126, 54), Vector2(104, 26), GOLD, 14, Color(0.3, 0.15, 0.0), Color(1, 1, 1, 0.8))
 	fh_pill.visible = false
+	# #161: boundary result rides on the score bar itself, never floats over the field
+	bnd_pill = mk_pill(sp, "SIX", Vector2(240, 52), Vector2(76, 26), GOLD, 14, Color(0.3, 0.15, 0.0), Color(1, 1, 1, 0.8))
+	bnd_pill.visible = false
 	s_live = mk_pill(sp, "LIVE", Vector2(348, 10), Vector2(76, 30), Color(0.78, 0.12, 0.10), 15, Color.WHITE, Color(1, 1, 1, 0.8))
 	# players strip under the wordmark (mockup top-left)
 	# 6-a-side lineup strip: one avatar per batter, striker ringed, out batters dimmed (squad_update)
@@ -2040,6 +2076,33 @@ func _build_glossary(ps: Control):
 var result_brush: Brush
 
 # ---------------------------------------------------------------- per-frame sync
+# #161
+func boundary_pill(kind: String):
+	if bnd_pill == null:
+		return
+	bnd_pill.text = kind
+	if kind == "SIX":
+		bnd_pill.bg = GOLD
+		bnd_pill.tc = Color(0.3, 0.15, 0.0)
+	else:
+		bnd_pill.bg = TEAL_L
+		bnd_pill.tc = CREAM
+	bnd_pill.visible = true
+	bnd_pill.queue_redraw()
+	bnd_t = 3.5
+
+# #157
+func set_vignette(tod: String):
+	if vig == null:
+		return
+	match tod:
+		"day": vig.modulate = Color(0.10, 0.14, 0.26, 0.16)
+		"golden": vig.modulate = Color(0.28, 0.16, 0.08, 0.22)
+		"sunset": vig.modulate = Color(0.30, 0.12, 0.06, 0.26)
+		"dusk": vig.modulate = Color(0.16, 0.08, 0.24, 0.32)
+		"night": vig.modulate = Color(0.04, 0.06, 0.18, 0.40)
+		_: vig.modulate = Color(0.10, 0.12, 0.22, 0.24)
+
 func _process(delta):
 	if m == null:
 		return
@@ -2116,6 +2179,33 @@ func _process(delta):
 			s_team.text = team_saved
 			team_saved = ""
 	fh_pill.visible = fl.fh_lbl != null and fl.fh_lbl.visible and show_hud
+	# #159/#160: score bug pop on runs, red flash on wickets
+	var sc = s_score.text.split("/")
+	if sc.size() == 2 and _prev_score_txt != "" and s_score.text != _prev_score_txt:
+		var pr = _prev_score_txt.split("/")
+		if pr.size() == 2:
+			if sc[0].to_int() > pr[0].to_int():
+				score_pop = 1.0
+			if sc[1].to_int() > pr[1].to_int():
+				wkt_flash = 1.0
+	_prev_score_txt = s_score.text
+	if score_pop > 0.0:
+		score_pop = max(0.0, score_pop - delta * 3.0)
+		var k = 1.0 + 0.35 * sin(score_pop * PI)
+		s_score.pivot_offset = Vector2(26, 16)
+		s_score.scale = Vector2(k, k)
+	elif s_score.scale != Vector2.ONE:
+		s_score.scale = Vector2.ONE
+	if wkt_flash > 0.0:
+		wkt_flash = max(0.0, wkt_flash - delta * 1.6)
+		pill_back.bg = Color(0.06, 0.29, 0.31).lerp(Color(0.78, 0.12, 0.10), wkt_flash)
+		pill_back.queue_redraw()
+	# #161: boundary pill fades off
+	if bnd_t > 0.0:
+		bnd_t -= delta
+		bnd_pill.modulate.a = clamp(bnd_t, 0.0, 1.0)
+		if bnd_t <= 0.0:
+			bnd_pill.visible = false
 	# timing marker mirrors the old proxy
 	timing.marker = clamp((m.tb_marker.offset_left + 2.0) / 128.0, -1.0, 1.0)
 	timing.marker_a = clamp(m.tb_marker.modulate.a, 0.35, 1.0)

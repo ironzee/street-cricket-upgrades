@@ -521,6 +521,14 @@ integration-30 at the fork point).
 - #142: fireworks volley on a match win (win path had confetti only; sixes already had them)
 - corrections: #138 moon and stars verified already in (moon_node + 70 star spheres shown at night), not counted
 
+## batch-83 (ui-pass-49)
+
+- #157 Per-tod vignette (corner darkening tuned per preset)
+- #159 Score bug pulse on runs
+- #160 Wicket flash on the score bar
+- #161 FOUR/SIX edge pill on the score bar
+- Pipeline: untracked out/ so exports cannot be reverted to a stale committed build; publish now includes sw.js and verifies the live RXI_BUILD stamp after publish
+
 ## batch-82 (ui-pass-48)
 
 - #149 Golden-hour god rays brighter (shaft alpha 0.16 vs 0.09)
