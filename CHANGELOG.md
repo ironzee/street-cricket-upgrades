@@ -427,3 +427,8 @@ integration-30 at the fork point).
 - C91-140 ticked: batting pads (#98, bone-attached to shins, role-gated to the batter)
 - C91-140 ticked: jersey numbers on backs (#97, name badges)
 - C91-140 ticked: caps (cap hair kind) and celebrations (celebrate/dejected clips, varied offsets)
+
+## 200-task UI pass wrap (2026-12-10, batch-70 final)
+- 27/35 checklist lines fully ticked; 6 partial with named residuals; A11-45 edge darkening held; A4 blue bands + skyline/camera parked by Z; D141 sun disc deferred (geometry-blocked).
+- E181-200 safe areas code-verified: env() inset probe (web/inject.js window.rxiInsets) applied to ui_root offsets, viewport-fit=cover on the served page, portrait shows a rotate prompt. Real-device inset behavior needs Z's phone check.
+- Final live build: batch-70, md5-verified, on https://rooftopxi-200-eb1ad210.surge.sh
