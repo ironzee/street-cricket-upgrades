@@ -95,14 +95,14 @@ and infra/QA changes are listed at the bottom and do NOT count toward the 200.
 74. Kite-flying kid silhouettes on distant roofs
 75. [verified existing: skyfx.gd kites (4, animated, day/golden/sunset) - batch-71 dup reverted, NOT counted] Kites in the sky, gentle bob
 76. [x batch-71] Prayer-flag strings between rooflines
-77. Facade palette expansion: 3 more warm variants
-78. Window curtain variation
-79. Balcony plants and pots
+77. [x batch-72] Facade palette expansion: 3 more warm variants
+78. [x batch-72] Window curtain variation
+79. [x batch-72] Balcony plants and pots
 80. Lit-window ratio ramps up through dusk
-81. Lit stairwell bulkhead doorways on a few roofs
+81. [x batch-72] Lit stairwell bulkhead doorways on a few roofs
 82. [x batch-71] Water tank size variety
 83. [x batch-71] Antenna variety (yagi, pole, small dish)
-84. Construction crane with blinking light, far row
+84. [x batch-72] Construction crane with blinking light, far row
 85. Distant minaret silhouette
 86. Temple dome silhouette
 87. Helipad on the tallest hero tower
@@ -116,7 +116,7 @@ and infra/QA changes are listed at the bottom and do NOT count toward the 200.
 95. Occasional pigeon flock fly-by
 96. Steam wisps from a rooftop vent
 97. Glass facades pick up warm sunset tint
-98. Cornice style variety
+98. [x batch-72] Cornice style variety
 99. Billboard content variety, 3 ad styles
 100. Lit traffic streak layer at the base of the far row
 101. Monsoon tod: wet roof sheen
