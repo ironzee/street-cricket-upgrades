@@ -440,3 +440,6 @@ integration-30 at the fork point).
 - #83: yagi TV antennas on some roofs
 - #90: neon signs get 2 more hues (purple, warm orange)
 - #94: pigeons perched on some parapet caps
+
+## batch-71 fix: kite duplication reverted
+- skyfx.gd already had 4 animated kites (day/golden/sunset profiles); the batch-71 kite add was a duplicate and is reverted. Ledger #75 marked verified-existing, not counted. Real-200 count: 78 of 200.

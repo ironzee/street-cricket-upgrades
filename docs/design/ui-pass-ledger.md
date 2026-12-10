@@ -93,7 +93,7 @@ and infra/QA changes are listed at the bottom and do NOT count toward the 200.
 
 ### Buildings and rooftops (74-103)
 74. Kite-flying kid silhouettes on distant roofs
-75. [x batch-71] Kites in the sky, gentle bob
+75. [verified existing: skyfx.gd kites (4, animated, day/golden/sunset) - batch-71 dup reverted, NOT counted] Kites in the sky, gentle bob
 76. [x batch-71] Prayer-flag strings between rooflines
 77. Facade palette expansion: 3 more warm variants
 78. Window curtain variation
@@ -178,7 +178,7 @@ and infra/QA changes are listed at the bottom and do NOT count toward the 200.
 151. Night match under roof floodlights
 152. Floodlight flare streaks, subtle
 153. Single low-frequency sun glint sweep on glass at sunset (careful)
-154. Birds circling at dusk
+154. Birds circling at dusk (birds exist in skyfx, straight flight; this item = circling variant only)
 155. Shadow direction shifts subtly per tod preset
 156. Warm bounce light on player undersides at sunset
 157. Vignette tune per tod
