@@ -356,3 +356,7 @@ integration-30 at the fork point).
 
 - Six-and-out house rule and the 6=OUT HUD toggle removed: a six is just a six (daily challenge modifier no longer sets it).
 - Back and side buildings no longer twitch: the facade glow pulse and neon on/off flicker were removed (windows and neon hold steady; tower beacons still blink).
+
+## batch-59 (ui-pass-25)
+- Facade weathering: subtle rain-streak darkening under window sills on brick/concrete textures (A11-45 details). Deterministic per window column, fades down the cell; albedo only, emission untouched.
+- D141 large sun disc investigated and deferred: the untilted batting view has no clear low-sky slot (HUD bar covers y 10-75, hero towers cover center to el ~25deg). Sun renders correctly (verified via --skycam) but every legal position lands behind HUD or towers. Revisit with the parked camera/skyline work.
