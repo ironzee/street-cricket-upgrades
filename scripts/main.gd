@@ -440,6 +440,7 @@ func _ready():
 	# keep the world-building seed fixed for stable visuals, then re-seed for gameplay
 	_build_grass_patch()
 	_build_satellite_dish()
+	_crane()
 	_build_practice_targets()
 	_build_crowd()
 	_spawn_vent_smoke()
@@ -878,8 +879,8 @@ func make_facade_tex(kind: int, emit: bool) -> ImageTexture:
 		for x in range(w):
 			var n = fract2(sin(x * 12.9898 + y * 78.233 + kind * 3.1) * 43758.5453)
 			var out = Color(0, 0, 0)
-			if kind <= 1:
-				var wall = [Color(0.60, 0.29, 0.22), Color(0.48, 0.27, 0.21)][kind]
+			if kind <= 1 or kind == 6:
+				var wall = Color(0.72, 0.56, 0.40) if kind == 6 else [Color(0.60, 0.29, 0.22), Color(0.48, 0.27, 0.21)][kind]  # ledger #77: sandy brick
 				var row = int(y / 8)
 				var off = 8 if row % 2 == 1 else 0
 				var mortar = ((x + off) % 16) < 1 or (y % 8) < 1
@@ -894,12 +895,15 @@ func make_facade_tex(kind: int, emit: bool) -> ImageTexture:
 				var inwin = cx >= 17 and cx < 47 and cy >= 14 and cy < 52
 				var frame = cx >= 14 and cx < 50 and cy >= 11 and cy < 55
 				var sill = cx >= 13 and cx < 51 and cy >= 52 and cy < 56
+				var curt = fract2(sin(float(fx * 3 + fy * 7 + kind * 11) * 5.31) * 2345.6) > 0.62  # ledger #78
 				if sill:
 					out = Color(0.86, 0.82, 0.74)
 				elif inwin:
 					out = ((Color(0.78, 0.60, 0.36) if warm else Color(0.46, 0.54, 0.68)) if lit else Color(0.12, 0.17, 0.25))
 					if cx == 32 or cy == 33:
 						out = Color(0.85, 0.85, 0.85) if lit else Color(0.30, 0.30, 0.32)
+					if curt and cy < 26 and not emit:
+						out = Color(0.88, 0.82, 0.70) if (fx + fy) % 2 == 0 else Color(0.80, 0.68, 0.58)
 				elif frame:
 					out = Color(0.86, 0.84, 0.80)
 				else:
@@ -911,7 +915,7 @@ func make_facade_tex(kind: int, emit: bool) -> ImageTexture:
 						c = c * (1.0 - 0.12 * fade)
 					out = c
 				if emit:
-					out = (Color(1.0, 0.70, 0.38) if warm else Color(1.0, 0.78, 0.50)) if (inwin and lit and cx != 32 and cy != 33) else Color(0, 0, 0)
+					out = (Color(1.0, 0.70, 0.38) if warm else Color(1.0, 0.78, 0.50)) if (inwin and lit and cx != 32 and cy != 33 and not (curt and cy < 26)) else Color(0, 0, 0)
 			elif kind <= 3:
 				# glass curtain wall: reflective panes with a sky gradient per floor, soft spandrel bands
 				# and mullions. Chunky 2m panes and softened detail: the old 1m panes, 1px mullions and a
@@ -972,7 +976,7 @@ func build_facade_mats():
 	iron_mat = mat(Color(0.12, 0.13, 0.15))
 	wood_mat = mat(Color(0.42, 0.28, 0.18))
 	var tints = [Color(0.58, 0.66, 0.86), Color(0.72, 0.78, 0.94), Color(0.88, 0.92, 1.0), Color(0.98, 0.99, 1.0)]
-	for k in range(6):
+	for k in range(7):
 		var al = make_facade_tex(k, false)
 		var em = make_facade_tex(k, true)
 		var rowm: Array = []
@@ -1098,9 +1102,9 @@ func _building(x: float, z: float, w: float, h: float, row: int, sgn: float):
 	h *= [0.7, 0.72, 1.9][skyline_profile]  # UI pass: lower mid-rise skyline  # #163
 	var d = rng.randf_range(5.0, 10.0) if row <= 1 else rng.randf_range(4.0, 7.5)
 	var kr = rng.randf()
-	var kind = (rng.randi() % 2) if kr < 0.2 else ([2, 3][rng.randi() % 2] if kr < 0.55 else (4 if kr < 0.75 else 5))
+	var kind = ([0, 1, 6][rng.randi() % 3]) if kr < 0.2 else ([2, 3][rng.randi() % 2] if kr < 0.55 else (4 if kr < 0.75 else 5))
 	if skyline_profile == 0:
-		kind = [0, 1, 4, 5][rng.randi() % 4]  # brooklyn: brick and brownstone
+		kind = [0, 1, 4, 5, 6][rng.randi() % 5]  # brooklyn: brick and brownstone (+ sandy #77)
 	elif skyline_profile == 2:
 		kind = [2, 3][rng.randi() % 2]  # dubai: all glass towers
 	var glass = kind == 2 or kind == 3
@@ -1119,7 +1123,8 @@ func _building(x: float, z: float, w: float, h: float, row: int, sgn: float):
 	var stone = iron_mat if false else null
 	if row >= 1 and not glass and kind != 4:
 		# cornice
-		var cm = mat(Color(0.80, 0.74, 0.64).darkened([0.4, 0.25, 0.1, 0.0][row]))
+		var cbase = Color(0.80, 0.74, 0.64) if int(abs(x) * 2.2) % 3 != 1 else Color(0.72, 0.62, 0.52)  # ledger #98: cornice variety
+		var cm = mat(cbase.darkened([0.4, 0.25, 0.1, 0.0][row]))
 		_box_m(self, Vector3(w + 0.5, 0.35, d + 0.5), Vector3(cx, h + 0.21, z), cm)  # 4cm clear of the roof face: the old 5mm overlap z-fought on mobile depth
 	var top = h + 0.35
 	if row >= 1 and h > 6.0 and rng.randf() < (0.8 if glass else 0.5):
@@ -1247,7 +1252,13 @@ func _building(x: float, z: float, w: float, h: float, row: int, sgn: float):
 		for fi in range(5):
 			var fx2 = cx - w * 0.27 + fi * w * 0.135
 			_box_m(self, Vector3(0.16, 0.22, 0.015), Vector3(fx2, top + 0.58, fz3), mat(fcols[fi]), false)
-	if row >= 2 and not glass and kind <= 1 and int(abs(x) * 2.7 + h) % 3 == 0:
+	if row >= 2 and not glass and int(abs(x) * 3.3 + h) % 6 == 2:
+		# ledger #81: stairwell bulkhead with a lit doorway, door glows at night
+		var bhx = cx - w * 0.30
+		_box_m(self, Vector3(1.4, 1.2, 1.1), Vector3(bhx, top + 0.6, z + d * 0.15), mat(Color(0.55, 0.50, 0.46)))
+		var bdoor = _box_m(self, Vector3(0.34, 0.62, 0.06), Vector3(bhx, top + 0.31, z + d * 0.15 - sgn * 0.58), glow_mat(Color(1.0, 0.72, 0.35)), false)
+		night_nodes.append(bdoor)
+	if row >= 2 and not glass and (kind <= 1 or kind == 6) and int(abs(x) * 2.7 + h) % 3 == 0:
 		# UI pass A11-45: shop awning over the ground floor, angled canvas strip
 		var awc = Color(0.75, 0.35, 0.25) if int(abs(x) * 2.7) % 2 == 0 else Color(0.25, 0.55, 0.55)
 		var aw = _box_m(self, Vector3(w * 0.5, 0.08, 1.1), Vector3(cx, 3.1, z - sgn * (d / 2.0 + 0.55)), mat(awc), false)
@@ -1269,6 +1280,18 @@ func _building(x: float, z: float, w: float, h: float, row: int, sgn: float):
 			_box_m(self, Vector3(1.7, 0.45, 0.06), Vector3(bx, by + 0.28, fz2 - sgn * 0.37), mat(Color(0.35, 0.40, 0.42)), false)
 			if (hx + bi) % 2 == 0:
 				_box_m(self, Vector3(0.7, 0.5, 0.45), Vector3(bx + 0.45, by + 0.3, fz2), mat(Color(0.88, 0.86, 0.82)), false)
+			if (hx + bi * 2) % 3 == 0:
+				# ledger #79: plant pot on some balconies
+				_box_m(self, Vector3(0.22, 0.18, 0.22), Vector3(bx - 0.55, by + 0.14, fz2), mat(Color(0.62, 0.34, 0.22)), false)
+				var bp = SphereMesh.new()
+				bp.radius = 0.16
+				bp.height = 0.30
+				bp.radial_segments = 6
+				var bpm = MeshInstance3D.new()
+				bpm.mesh = bp
+				bpm.material_override = mat(Color(0.30, 0.52, 0.28))
+				bpm.position = Vector3(bx - 0.55, by + 0.34, fz2)
+				add_child(bpm)
 			else:
 				var lc = [Color(0.95, 0.55, 0.45), Color(0.45, 0.75, 0.80), Color(0.95, 0.85, 0.50)][(hx + bi) % 3]
 				_box_m(self, Vector3(1.3, 0.04, 0.04), Vector3(bx, by + 1.2, fz2), mat(Color(0.3, 0.3, 0.3)), false)
@@ -1290,7 +1313,7 @@ func _building(x: float, z: float, w: float, h: float, row: int, sgn: float):
 		_box_m(self, Vector3(1.0, 0.05, 0.05), Vector3(ax2, top + 1.45, z), iron_mat)
 		for ei in range(3):
 			_box_m(self, Vector3(0.5 - ei * 0.12, 0.04, 0.04), Vector3(ax2, top + 1.45, z - 0.25 + ei * 0.25), iron_mat)
-	if row >= 2 and kind <= 1 and rng.randf() < 0.45 and h > 5.0:
+	if row >= 2 and (kind <= 1 or kind == 6) and rng.randf() < 0.45 and h > 5.0:
 		# fire escape on the face that looks at the roof
 		var fz = z - sgn * (d / 2.0 + 0.35)
 		var fx = cx + rng.randf_range(-w * 0.2, w * 0.2)
@@ -1300,6 +1323,23 @@ func _building(x: float, z: float, w: float, h: float, row: int, sgn: float):
 			_box_m(self, Vector3(1.8, 0.6, 0.04), Vector3(fx, f * 3.0 + 0.3, fz - sgn * 0.33), iron_mat)
 		_box_m(self, Vector3(0.06, floors * 3.0, 0.06), Vector3(fx - 0.9, floors * 1.5, fz), iron_mat)
 		_box_m(self, Vector3(0.06, floors * 3.0, 0.06), Vector3(fx + 0.9, floors * 1.5, fz), iron_mat)
+
+func _crane():
+	# ledger #84: one construction crane rising over the far row, fixed landmark (no rng)
+	var cn = Node3D.new()
+	cn.position = Vector3(60.0, 0.0, -78.0)
+	add_child(cn)
+	var cmast = mat(Color(0.85, 0.60, 0.15))
+	_box_m(cn, Vector3(0.5, 26.0, 0.5), Vector3(0, 13.0, 0), cmast)
+	for ci in range(6):
+		_box_m(cn, Vector3(0.7, 0.08, 0.08), Vector3(0, 2.2 + ci * 4.0, 0), cmast)
+	_box_m(cn, Vector3(12.0, 0.35, 0.35), Vector3(-5.0, 25.6, 0), cmast)
+	_box_m(cn, Vector3(3.5, 0.35, 0.35), Vector3(2.4, 25.6, 0), cmast)
+	_box_m(cn, Vector3(0.9, 0.9, 0.9), Vector3(4.0, 25.1, 0), mat(Color(0.45, 0.45, 0.48)))
+	_box_m(cn, Vector3(0.04, 6.0, 0.04), Vector3(-9.5, 22.4, 0), iron_mat)
+	_box_m(cn, Vector3(0.5, 0.4, 0.5), Vector3(-9.5, 19.2, 0), cmast)
+	var cbc = _box_m(cn, Vector3(0.35, 0.35, 0.35), Vector3(0, 26.4, 0), glow_mat(Color(1.0, 0.15, 0.10)), false)
+	beacon_nodes.append(cbc)
 
 func _spire(cx: float, top: float, z: float, h: float):
 	_box_m(self, Vector3(0.3, h, 0.3), Vector3(cx, top + h / 2.0, z), iron_mat)

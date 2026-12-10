@@ -443,3 +443,11 @@ integration-30 at the fork point).
 
 ## batch-71 fix: kite duplication reverted
 - skyfx.gd already had 4 animated kites (day/golden/sunset profiles); the batch-71 kite add was a duplicate and is reverted. Ledger #75 marked verified-existing, not counted. Real-200 count: 78 of 200.
+
+## batch-72 (ui-pass-38: facade variety, real-200 items 77, 78, 79, 81, 84, 98)
+- #77: sandy brick facade kind added to the mix (new texture kind + brooklyn/standard kind picks)
+- #78: curtain variation on brick windows (cloth band on some upper window halves, emission dimmed behind curtains)
+- #79: plant pots on some balconies
+- #81: stairwell bulkheads with lit doorways (night-gated)
+- #84: construction crane landmark over the far row with a blinking red beacon
+- #98: cornice color variety (two profiles, hash-picked)
