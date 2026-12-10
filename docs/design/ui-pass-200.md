@@ -24,12 +24,12 @@ Target: `art/mockups/` (hero: warm hazy sunset, LOW skyline of mid-rise building
 51-85. [partial: crates, cat, bike batch-62; crowd, pergola shade, string lights verified batch-63] Chairs, laundry, tank, crates, bunting, bikes, cats, grass patch, crowd on neighbouring roofs, rooftop shade structure, string lights
 
 ## C. Players and kits (86-140)
-86. Head and hair: bigger head, hair volume, per-character hair style (Aarav, Kabir, Rehan and the rest from characters-the-boys)
+86. [partial: hair volume batch-66; per-character styles confirmed] Head and hair: bigger head, hair volume, per-character hair style
 87. [x] (batch-63, was already in: KITS table sun/kites/monsoon/six + apply_kit) Four team kits
 88. [x] Shoes: chunky sneakers like the mockup
-89. Trousers/shorts shape, shirt wrinkles via normal-free shading
+89. [x] (batch-66, baggier trousers) Trousers/shorts shape
 90. [x] (batch-63, was already in teen.gd: eye whites + brows) Face: simple eyes, brows
-91-140. Pose polish, bat model (flat blade, handle grip), pads and gloves, caps, skin tones, fielder stances (crouch, hands ready), celebrations, name badges
+91-140. [partial: keeper/fielder ready stances verified batch-66] Pose polish, bat model, pads and gloves, caps, skin tones, fielder stances, celebrations, name badges
 
 ## D. Lighting and sky (141-175)
 141. Warm sunset gradient with large soft sun disc in view like the hero

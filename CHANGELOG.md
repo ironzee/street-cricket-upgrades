@@ -394,3 +394,9 @@ integration-30 at the fork point).
 - A11-45 verified ticks: cornices (per-row stone caps), neon sign shapes (vertical + horizontal, dusk/night only), fire escapes on brick buildings - all already in from earlier batches
 - A11-45 new: shop awnings over ground floors on some brick buildings (angled canvas strips, terracotta/teal)
 - A11-45 new: street-level traffic glow strips at building bases on the far row, lit dusk/night via neon_nodes gating
+
+## batch-66 (ui-pass-32: players)
+- C86 partial: more hair volume across all teen-rig hair styles (cap/braid/band/wavy scaled up ~10%); per-character hair variety confirmed (4 styles + colors)
+- C89: baggier trousers on the teen rig (thigh 0.078->0.088, shin 0.060->0.068), closer to the mockup kids
+- C91-140 partial tick: fielder/keeper ready stances verified (keeper visibly crouched in ready stance at reset and between balls)
+- C87-group verified: contrast raglan sleeves on kits (teen.gd), ticked with the kits entry

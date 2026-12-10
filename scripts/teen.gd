@@ -113,19 +113,19 @@ static func build_mesh(kind: String) -> ArrayMesh:
 	# hair / cap
 	match kind:
 		"cap":
-			sphere(g, V(0, 1.815, -0.005), V(0.118, 0.085, 0.125), 2, "head")
+			sphere(g, V(0, 1.815, -0.005), V(0.128, 0.095, 0.135), 2, "head")
 			sphere(g, V(0, 1.795, 0.135), V(0.085, 0.012, 0.075), 2, "head")
 			sphere(g, V(0, 1.775, -0.04), V(0.11, 0.09, 0.1), 1, "head")
 		"braid":
-			sphere(g, V(0, 1.80, -0.012), V(0.114, 0.09, 0.122), 1, "head")
+			sphere(g, V(0, 1.80, -0.012), V(0.124, 0.10, 0.132), 1, "head")
 			sphere(g, V(0.0, 1.835, 0.06), V(0.09, 0.04, 0.05), 1, "head")
 			tube(g, V(0.02, 1.74, -0.12), V(0.04, 1.40, -0.15), V(0.022, 0, 0.022), 1, "head")
 		"band":
-			sphere(g, V(0, 1.80, -0.012), V(0.114, 0.09, 0.122), 1, "head")
+			sphere(g, V(0, 1.80, -0.012), V(0.124, 0.10, 0.132), 1, "head")
 			sphere(g, V(0.02, 1.84, 0.05), V(0.09, 0.045, 0.06), 1, "head")
 			torus(g, V(0, 1.795, 0.005), V(0.116, 0.035, 0.126), 8, "head")
 		"wavy":
-			sphere(g, V(0, 1.81, -0.01), V(0.125, 0.10, 0.13), 1, "head")
+			sphere(g, V(0, 1.81, -0.01), V(0.137, 0.11, 0.142), 1, "head")
 			sphere(g, V(-0.1, 1.76, -0.01), V(0.05, 0.07, 0.07), 1, "head")
 			sphere(g, V(0.1, 1.76, -0.01), V(0.05, 0.07, 0.07), 1, "head")
 			sphere(g, V(0.04, 1.86, 0.06), V(0.07, 0.04, 0.05), 1, "head")
@@ -157,8 +157,8 @@ static func build_mesh(kind: String) -> ArrayMesh:
 		var hp = JOINT["hip" + side]
 		var kn = JOINT["kn" + side]
 		var an = V(0.10 * sx, 0.10, 0.0)
-		tube(g, hp, kn, V(0.078, 0, 0.078), 4, "hip" + side)
-		tube(g, kn, an, V(0.060, 0, 0.060), 4, "kn" + side)
+		tube(g, hp, kn, V(0.088, 0, 0.088), 4, "hip" + side)  # UI pass C89: baggier trousers
+		tube(g, kn, an, V(0.068, 0, 0.068), 4, "kn" + side)
 		tube(g, hp + V(0.07 * sx, 0, 0), kn + V(0.07 * sx, 0, 0), V(0.016, 0, 0.016), 3, "hip" + side)  # UI pass C87: trim stripe down the outer trouser leg
 		sphere(g, V(0.10 * sx, 0.055, 0.055), V(0.062, 0.056, 0.135), 5, "kn" + side)  # chunkier sneakers
 		sphere(g, V(0.10 * sx, 0.018, 0.055), V(0.064, 0.014, 0.14), 3, "kn" + side)
