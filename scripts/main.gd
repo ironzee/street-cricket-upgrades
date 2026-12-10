@@ -752,6 +752,7 @@ func build_world():
 	aim_ring.visible = false
 	build_rain()
 	build_weatherfx()
+	build_floodlights()
 	build_scene_looks()
 
 func build_rain():
@@ -849,6 +850,18 @@ func build_weatherfx():
 			var fade = 1.0 - abs(hy / 127.0 - 0.5) * 2.0
 			himg.set_pixel(hx, hy, Color(1.0, 0.95, 0.85, w * fade * 0.10))
 	var htex = ImageTexture.create_from_image(himg)
+	# #153: rare sun glint sweep across the glass at sunset
+	glint_quad = MeshInstance3D.new()
+	var gq = QuadMesh.new()
+	gq.size = Vector2(5.0, 0.5)
+	glint_quad.mesh = gq
+	var gqm = mat(Color(1.0, 0.95, 0.8), true, true, 0.0)
+	gqm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	glint_quad.material_override = gqm
+	glint_quad.position = Vector3(-35.0, 10.5, -20.8)
+	glint_quad.rotation_degrees.z = 25.0
+	glint_quad.visible = false
+	holder.add_child(glint_quad)
 	for hz in [-2.0, 3.0]:
 		var hm = MeshInstance3D.new()
 		var hq = QuadMesh.new()
@@ -865,6 +878,41 @@ func build_weatherfx():
 		hm.visible = false
 		holder.add_child(hm)
 		haze_nodes.append(hm)
+
+func build_floodlights():
+	# #151: roof floodlight rigs for night matches; #152: subtle flare streaks on the heads
+	var holder = Node3D.new()
+	add_child(holder)
+	var spots2 = [Vector3(-17, 0, -17), Vector3(17, 0, -17), Vector3(-17, 0, 17), Vector3(17, 0, 17)]
+	for fp in spots2:
+		add_cyl(self, 0.16, 7.0, fp + Vector3(0, 3.5, 0), Color(0.35, 0.36, 0.40))
+		add_box(self, Vector3(1.7, 0.16, 0.16), fp + Vector3(0, 7.0, 0), Color(0.35, 0.36, 0.40))
+		var glow2 = add_sphere(holder, 0.22, fp + Vector3(0, 6.9, 0), Color(1.0, 0.95, 0.80), true)
+		glow2.material_override = mat(Color(1.0, 0.95, 0.80), true, true, 0.85)
+		glow2.visible = false
+		flood_nodes.append(glow2)
+		var streak = MeshInstance3D.new()
+		var sq2 = QuadMesh.new()
+		sq2.size = Vector2(2.6, 0.07)
+		streak.mesh = sq2
+		var stm = mat(Color(1.0, 0.95, 0.80), true, true, 0.22)
+		stm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		streak.material_override = stm
+		streak.position = fp + Vector3(0, 6.9, 0)
+		streak.visible = false
+		holder.add_child(streak)
+		flood_nodes.append(streak)
+	for fp2 in [Vector3(-17, 0, -17), Vector3(17, 0, 17)]:
+		var sl = SpotLight3D.new()
+		sl.position = fp2 + Vector3(0, 6.9, 0)
+		sl.light_color = Color(1.0, 0.93, 0.78)
+		sl.light_energy = 6.0
+		sl.spot_angle = 45.0
+		sl.shadow_enabled = false
+		sl.visible = false
+		holder.add_child(sl)
+		sl.look_at(Vector3(0, 0, 0), Vector3.UP)
+		flood_nodes.append(sl)
 
 func build_palms():
 	for p in [Vector3(-16, 0, -12), Vector3(17, 0, -9), Vector3(-18, 0, 2), Vector3(19, 0, 6), Vector3(23, 0, -19)]:
@@ -1137,6 +1185,8 @@ func set_facade_glow(tod: String):
 	var shafts_on = tod == "golden" or tod == "sunset" or tod == "dusk"
 	for sh2 in shaft_nodes:
 		sh2.visible = shafts_on
+		# #149: golden-hour god rays read stronger (kept under the shimmer-safe cap)
+		(sh2.material_override as StandardMaterial3D).albedo_color.a = 0.16 if tod == "golden" else 0.09
 	for mo in mote_nodes:
 		mo.visible = tod == "golden"
 	if env_ref != null:
@@ -3612,6 +3662,28 @@ func _process(delta):
 		hz2.visible = tod_name == "day" and not rain_on
 		if hz2.visible:
 			(hz2.material_override as StandardMaterial3D).uv1_offset.y -= delta * 0.35
+	for fn2 in flood_nodes:
+		fn2.visible = tod_name == "night"
+	if tod_name == "sunset":
+		glint_t -= delta
+		if glint_t <= 0.0:
+			glint_t = randf_range(15.0, 25.0)
+			glint_active = true
+	if glint_active:
+		glint_quad.visible = true
+		glint_quad.position.x += delta * 28.0
+		var ga = 1.0 - abs(glint_quad.position.x / 35.0)
+		(glint_quad.material_override as StandardMaterial3D).albedo_color.a = 0.4 * clamp(ga, 0.0, 1.0)
+		if glint_quad.position.x > 35.0:
+			glint_active = false
+			glint_quad.visible = false
+			glint_quad.position.x = -35.0
+	if ambient_cycle:
+		ambient_t += delta
+		if ambient_t >= 8.0:
+			ambient_t = 0.0
+			ambient_i = (ambient_i + 1) % 5
+			set_time_of_day(["day", "golden", "sunset", "dusk", "night"][ambient_i])
 	if rp != null:
 		if rp.tick(delta):
 			return
@@ -4590,6 +4662,13 @@ var haze_nodes: Array = []
 var rainbow_node: MeshInstance3D = null
 var lightning_flash: MeshInstance3D = null
 var lightning_t := 8.0
+var flood_nodes: Array = []
+var glint_quad: MeshInstance3D = null
+var glint_t := 6.0
+var glint_active := false
+var ambient_cycle := false
+var ambient_t := 0.0
+var ambient_i := 0
 var neighbor_kids: Array = []
 var moon_node: MeshInstance3D
 var night_lights: Array = []
