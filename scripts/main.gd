@@ -574,7 +574,7 @@ func merge_flush():
 	merge_on = false
 	var groups := {}
 	for mi in merge_pending:
-		if cloths.has(mi) or night_nodes.has(mi) or neon_nodes.has(mi) or chalk_nodes.has(mi) or drip_meshes.has(mi):
+		if cloths.has(mi) or night_nodes.has(mi) or neon_nodes.has(mi) or chalk_nodes.has(mi) or drip_meshes.has(mi) or bush_meshes.has(mi):
 			add_child(mi)
 			continue
 		var mt: StandardMaterial3D = mi.material_override
@@ -1088,6 +1088,13 @@ var waver_kid: Node3D = null  # #215: balcony kid waves after a six
 var whirly: Dictionary = {}  # #213: wind-driven whirlybird roof vent {head}
 var drip_nodes: Array = []  # #214: monsoon gutter drips {n, top, fall, sp, ph}
 var drip_meshes: Array = []  # #214: keeps drip streaks out of merge_flush
+var bush_nodes: Array = []  # #218: planter bushes bob {n, y0, ph}
+var bush_meshes: Array = []  # #218: keeps bobbing bushes out of merge_flush
+var moth_nodes: Array = []  # #217: specks around the lantern strings {n, home, ph, r}
+var ad_panel: MeshInstance3D = null  # #219: cycling rooftop ad panel
+var ad_mat: StandardMaterial3D = null
+var beacon_sweep: Node3D = null  # #220: rotating night beam on the crane
+var bowler_walk_tw: Tween = null  # #221: bowler jogs back to his mark
 var sil_node: Node3D = null  # #210: lit-window silhouette
 var sil_base_x := 0.0
 var petals: Array = []  # #202: drifting blossom petals {n, life, ph}
@@ -1685,6 +1692,15 @@ func _crane():
 	_box_m(cn, Vector3(0.5, 0.4, 0.5), Vector3(-9.5, 19.2, 0), cmast)
 	var cbc = _box_m(cn, Vector3(0.35, 0.35, 0.35), Vector3(0, 26.4, 0), glow_mat(Color(1.0, 0.15, 0.10)), false)
 	beacon_nodes.append(cbc)
+	# #220: a slow rotating light beam from the crane beacon at night
+	beacon_sweep = Node3D.new()
+	beacon_sweep.position = Vector3(0, 26.4, 0)
+	cn.add_child(beacon_sweep)
+	var bm1 = add_box(beacon_sweep, Vector3(22.0, 0.55, 0.55), Vector3(11.0, 0, 0), Color(1.0, 0.9, 0.7))
+	bm1.material_override = mat(Color(1.0, 0.9, 0.7), true, true, 0.10)
+	var bm2 = add_box(beacon_sweep, Vector3(22.0, 0.22, 0.22), Vector3(11.0, 0, 0), Color(1.0, 0.95, 0.8))
+	bm2.material_override = mat(Color(1.0, 0.95, 0.8), true, true, 0.20)
+	beacon_sweep.visible = false
 
 func _spire(cx: float, top: float, z: float, h: float):
 	_box_m(self, Vector3(0.3, h, 0.3), Vector3(cx, top + h / 2.0, z), iron_mat)
@@ -1766,6 +1782,13 @@ func _billboards(x: float, zm: float, sgn: float):
 			# ledger #99: heavy top-border style
 			_box_m(self, Vector3(bw + 0.5, 0.14, 0.16), sp + Vector3(0, bh * 0.5 + 0.16, -sgn * 0.12), dk, false)
 		neon_nodes.append(slab)  # UI pass: signs only light up at sunset/dusk/night, no rainbow slabs in daylight
+	# #219: one ad panel on the sign face slowly cycles its glow color at night
+	var adp = Node3D.new()
+	adp.position = Vector3(x, 13.5, fz - sgn * 0.5)
+	add_child(adp)
+	ad_panel = add_box(adp, Vector3(4.6, 2.0, 0.16), Vector3.ZERO, Color(0.2, 0.9, 1.0))
+	ad_mat = mat(Color(0.2, 0.9, 1.0), true, true)
+	ad_panel.material_override = ad_mat
 	var nb = _box_m(self, Vector3(4.6, 2.2, 0.2), Vector3(x, 13.5, fz), glow_mat(Color(1.0, 0.85, 0.3)), false)
 	neon_nodes.append(nb)
 
@@ -2783,6 +2806,8 @@ func next_ball():
 	if String(pending_dd.get("length", "")) == "bouncer" and bstyle.bowl == "bowl_fast":
 		bstyle.bowl = "bowl_bounce"
 	bowler.position = Vector3(0, 0, bstyle.z0)
+	if bowler_walk_tw != null and bowler_walk_tw.is_valid():
+		bowler_walk_tw.kill()  # #221: run-up wins over the walk-back
 	Chars.play(bowler, bstyle.run, bstyle.rs)
 
 func innings_end():
@@ -3169,8 +3194,19 @@ func end_ball(r: int, wicket: bool, note: String):
 	state = BETWEEN
 	between_t = 0.0
 	# #209: on hot afternoons the bowler wipes his brow after his delivery
+	var wiped209 = false
 	if (tod_name == "day" or tod_name == "golden") and bowler != null and bowler.has_meta("chars") and randf() < 0.45:
 		Chars.play_oneshot_then_idle(bowler, "wipe", "idle", 0.9)
+		wiped209 = true
+	# #221: otherwise the bowler jogs back to his mark between deliveries
+	if bowler != null and bowler.has_meta("chars") and not wiped209 and not walk_pending:
+		Chars.play(bowler, "run", 1.3, 0.0)
+		bowler_walk_tw = create_tween()
+		bowler_walk_tw.tween_property(bowler, "position:z", bstyle.z0, 0.85)
+		bowler_walk_tw.tween_callback(func():
+			if state == BETWEEN:
+				Chars.play(bowler, "idle", 0.9, 0.0)
+		)
 	if walk_pending:
 		walk_pending = false
 		between_t = -2.95 if not flow.innings_done() else -0.8   # time for the walk off and the next batter walking in
@@ -3991,6 +4027,33 @@ func _process(delta):
 		var dcy = fmod(anim_t * d2["sp"] + d2["ph"], 1.0)
 		dn.position.y = d2["top"] - dcy * d2["fall"]
 		(dn.material_override as StandardMaterial3D).albedo_color.a = 0.5 * (1.0 - dcy * 0.6)
+	# #218: planter bushes bob in the wind, rain-amplified, LOW MOTION softened
+	for bn2 in bush_nodes:
+		var bsh5: MeshInstance3D = bn2["n"]
+		if not is_instance_valid(bsh5):
+			continue
+		bsh5.position.y = bn2["y0"] + sin(anim_t * 1.6 + bn2["ph"]) * 0.03 * sway_amt
+		var bsq = 1.0 + sin(anim_t * 1.6 + bn2["ph"]) * 0.035 * sway_amt
+		bsh5.scale = Vector3(bsq, 2.0 - bsq, bsq)
+	# #217: moths orbit the lantern strings when the bulbs are on
+	var bulbs_on = string_bulbs.size() > 0 and string_bulbs[0]["n"].visible
+	for mo2 in moth_nodes:
+		var mn3: MeshInstance3D = mo2["n"]
+		mn3.visible = bulbs_on
+		if bulbs_on:
+			var mph = mo2["ph"]
+			mn3.position = mo2["home"] + Vector3(sin(anim_t * 3.1 + mph) * mo2["r"], sin(anim_t * 4.3 + mph * 2.0) * 0.12, cos(anim_t * 2.7 + mph) * mo2["r"] * 0.6)
+	# #219: the rooftop ad panel drifts through a neon palette at night
+	if ad_panel != null and ad_mat != null:
+		ad_panel.visible = (tod_name != "day" and tod_name != "golden")
+		if ad_panel.visible:
+			ad_mat.albedo_color = Color.from_hsv(fmod(anim_t * 0.03, 1.0), 0.75, 1.0)
+			ad_mat.emission = ad_mat.albedo_color
+	# #220: crane beacon beam sweeps the skyline at night
+	if beacon_sweep != null:
+		beacon_sweep.visible = (tod_name == "night")
+		if beacon_sweep.visible:
+			beacon_sweep.rotation.y += delta * 0.22 * (0.35 if (cam_rig != null and cam_rig.reduce_motion) else 1.0)
 	# #204: trigger the delayed warm-up once the skyline cut hands back
 	if warm_t > 0.0:
 		warm_t -= d
@@ -4966,7 +5029,9 @@ func build_planters():
 	for x in range(-18, 19, 4):
 		var pos = Vector3(x + rng.randf_range(-0.6, 0.6), 0, -ROOF_HALF + 1.2)
 		add_cyl(self, 0.42, 0.65, pos + Vector3(0, 0.32, 0), Color(0.78, 0.40, 0.25))
-		add_sphere(self, 0.55, pos + Vector3(0, 1.0, 0), Color(0.25, 0.52, 0.28))
+		var bsh = add_sphere(self, 0.55, pos + Vector3(0, 1.0, 0), Color(0.25, 0.52, 0.28))
+		bush_nodes.append({"n": bsh, "y0": pos.y + 1.0, "ph": randf() * TAU})
+		bush_meshes.append(bsh)
 		for j in range(7):
 			add_flower(pos + Vector3(rng.randf_range(-0.45, 0.45), 1.15 + rng.randf_range(-0.1, 0.5), rng.randf_range(-0.4, 0.4)), cols[(idx + j) % 4])
 		idx += 1
@@ -4976,8 +5041,12 @@ func build_planters():
 		# UI pass: bigger foreground pots and fuller foliage like the mockup corners
 		add_cyl(self, 0.5, 0.75, pp + Vector3(0, 0.37, 0), Color(0.85, 0.42, 0.26))
 		add_cyl(self, 0.56, 0.12, pp + Vector3(0, 0.78, 0), Color(0.7, 0.34, 0.2))
-		add_sphere(self, 0.66, pp + Vector3(0, 1.25, 0), Color(0.27, 0.56, 0.3))
-		add_sphere(self, 0.45, pp + Vector3(0.3, 1.0, 0.15), Color(0.22, 0.50, 0.28))
+		var bsh2 = add_sphere(self, 0.66, pp + Vector3(0, 1.25, 0), Color(0.27, 0.56, 0.3))
+		bush_nodes.append({"n": bsh2, "y0": pp.y + 1.25, "ph": randf() * TAU})
+		bush_meshes.append(bsh2)
+		var bsh3 = add_sphere(self, 0.45, pp + Vector3(0.3, 1.0, 0.15), Color(0.22, 0.50, 0.28))
+		bush_nodes.append({"n": bsh3, "y0": pp.y + 1.0, "ph": randf() * TAU})
+		bush_meshes.append(bsh3)
 		for j in range(6):
 			add_flower(pp + Vector3(rng.randf_range(-0.45, 0.45), 1.45 + rng.randf() * 0.4, rng.randf_range(-0.45, 0.45)), cols[(idx + j) % 4])
 		idx += 1
@@ -4985,7 +5054,9 @@ func build_planters():
 		for sx in [-1.0, 1.0]:
 			var pos2 = Vector3(sx * (ROOF_HALF - 1.0), 0, z)
 			add_cyl(self, 0.38, 0.6, pos2 + Vector3(0, 0.3, 0), Color(0.78, 0.40, 0.25))
-			add_sphere(self, 0.5, pos2 + Vector3(0, 0.95, 0), Color(0.25, 0.52, 0.28))
+			var bsh4 = add_sphere(self, 0.5, pos2 + Vector3(0, 0.95, 0), Color(0.25, 0.52, 0.28))
+			bush_nodes.append({"n": bsh4, "y0": pos2.y + 0.95, "ph": randf() * TAU})
+			bush_meshes.append(bsh4)
 			for j in range(5):
 				add_flower(pos2 + Vector3(rng.randf_range(-0.4, 0.4), 1.1 + rng.randf() * 0.4, rng.randf_range(-0.4, 0.4)), cols[(idx + j) % 4])
 			idx += 1
@@ -5306,6 +5377,12 @@ func build_night_props():
 		var dh = add_sphere(self, 0.15, dspot + Vector3(0, 0.09, 0), Color(1.0, 0.72, 0.30), true)
 		dh.material_override = mat(Color(1.0, 0.72, 0.30), true, true, 0.20)
 		night_nodes.append(dh)
+	# #217: moths around the lantern strings at dusk and night
+	for mi2 in range(6):
+		if string_bulbs.size() <= mi2 * 2:
+			break
+		var mh = add_sphere(self, 0.022, string_bulbs[mi2 * 2]["home"], Color(0.95, 0.88, 0.70), true)
+		moth_nodes.append({"n": mh, "home": string_bulbs[mi2 * 2]["home"], "ph": randf() * TAU, "r": randf_range(0.22, 0.40)})
 	var lamp_spots = [
 		Vector3(-18.5, 2.2, -16.6), Vector3(-15.5, 2.3, 1.6), Vector3(-15.5, 2.3, -3.6), Vector3(20.2, 2.0, -8.0),
 	]

@@ -527,6 +527,14 @@ integration-30 at the fork point).
 - #199 Branded loading splash - the web build's loading splash is now Rooftop XI art (skyline, shield and logo fading to navy) instead of the default engine image; iOS PWA startup image added for portrait and landscape; both cached by the service worker
 - #200 tod palette audit - code-level audit across day/golden/sunset/dusk/night: sun elevation descends and halo strength follows the sun down consistently; the two apparent outliers check out as intentional (sunset cloud cover is the D145 thinning, dusk sun disc sizing stays per the D141 deferral). No change shipped; annotated in the ledger, not counted
 
+## batch-93 (ui-pass-58)
+
+- #217 Lantern moths - tiny specks orbit the lantern strings at dusk and night
+- #218 Planter bushes bob - the potted bushes along the parapets bob gently in the wind, rain-amplified, LOW MOTION softened
+- #219 Cycling ad panel - one rooftop ad panel on the neon sign face slowly drifts through a color palette at dusk and night (smooth drift, no flicker)
+- #220 Crane beacon sweep - a soft light beam rotates slowly from the construction crane beacon at night
+- #221 Bowler walk-back - between deliveries the bowler jogs back to his mark (skipped when the #209 heat wipe plays or a new batter is walking in)
+
 ## batch-92 (ui-pass-57)
 
 - #212 Diya row - a line of small steady oil lamps along the far and right parapet caps at dusk and night (no flicker)
