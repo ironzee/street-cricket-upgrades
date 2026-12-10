@@ -1,4 +1,4 @@
-# Changelog (upgrade #185)
+# Changelog (upgrade #226)
 
 ## batch-79 (players/crowd cluster, ui-pass-45)
 
@@ -526,6 +526,15 @@ integration-30 at the fork point).
 - #198 Frame-rate adaptive effect scaling - the one-shot quality drop is now bi-directional: sustained fps under 40 steps effects down a tier (toasts PERF: EFFECTS BALANCED), sustained recovery over 55 restores a tier (PERF: EFFECTS RESTORED), never above the player's configured cap and never while BATTERY saver is on
 - #199 Branded loading splash - the web build's loading splash is now Rooftop XI art (skyline, shield and logo fading to navy) instead of the default engine image; iOS PWA startup image added for portrait and landscape; both cached by the service worker
 - #200 tod palette audit - code-level audit across day/golden/sunset/dusk/night: sun elevation descends and halo strength follows the sun down consistently; the two apparent outliers check out as intentional (sunset cloud cover is the D145 thinning, dusk sun disc sizing stays per the D141 deferral). No change shipped; annotated in the ledger, not counted
+
+## batch-94 (rooftop life cluster, ui-pass-59)
+
+- #222 Field mynas - three mynas peck around the outfield between deliveries, scatter when the bowler starts his run, and wander back once things settle
+- #223 Rooftop dog - a dog dozes by the charpai, head lifting now and then, tail thumping; substitutes for a solar-panel array dropped pre-ship (every candidate roof spot was occluded from the gameplay camera)
+- #224 Coconut clusters - all five palms now carry a cluster of coconuts under the crown
+- #225 Hot air balloon - a balloon drifts across the far skyline at golden hour and sunset only
+- #226 Dugout bench - a bench with two seated subs near the far parapet; they hop up cheering on a six
+- fix (not counted): #213 whirlybird vent moved to the far parapet cap - its original neighbor-roof spot was buried behind a blank facade at all gameplay angles, so it never earned its point; the point stays suspended until the vent is seen rotating in the live build
 
 ## batch-93 (ui-pass-58)
 

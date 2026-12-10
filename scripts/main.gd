@@ -981,6 +981,11 @@ func build_palms():
 			fr.rotation.y = -a
 			fr.rotation.z = -0.4
 			palm_fronds.append({"n": fr, "base": -0.4, "ph": p.x * 0.7 + p.z * 0.4 + i * 0.9})  # sway candidate
+	# #224: coconut clusters under the palm crowns
+	for p2 in [Vector3(-16, 0, -12), Vector3(17, 0, -9), Vector3(-18, 0, 2), Vector3(19, 0, 6), Vector3(23, 0, -19)]:
+		for ci3 in range(3):
+			var ca2 = ci3 * TAU / 3.0 + p2.x
+			add_sphere(self, 0.16, p2 + Vector3(cos(ca2) * 0.38, 5.6, sin(ca2) * 0.38), Color(0.35, 0.23, 0.12))
 	# lattice radio tower over the skyline, red beacon on top
 	var tb = Vector3(15, 0, -70)
 	for sx in [-1.0, 1.0]:
@@ -1095,6 +1100,11 @@ var ad_panel: MeshInstance3D = null  # #219: cycling rooftop ad panel
 var ad_mat: StandardMaterial3D = null
 var beacon_sweep: Node3D = null  # #220: rotating night beam on the crane
 var bowler_walk_tw: Tween = null  # #221: bowler jogs back to his mark
+var mynas: Array = []  # #222: field mynas {n, home, away, ph, flying, tw}
+var balloon_node: Node3D = null  # #225: distant hot air balloon at golden/sunset
+var dugout_subs: Array = []  # #226: seated substitutes on the far-parapet bench {n, home, tw}
+var dog_head: Node3D = null  # #223: the charpai dog's head pivot
+var dog_tail: MeshInstance3D = null  # #223: its tail
 var sil_node: Node3D = null  # #210: lit-window silhouette
 var sil_base_x := 0.0
 var petals: Array = []  # #202: drifting blossom petals {n, life, ph}
@@ -2646,6 +2656,7 @@ func show_callout(text: String, c: Color):
 			Chars.play(batter, "six_pose")
 			_crowd_moment()
 			_wave_spectator()  # #215: balcony kid joins in
+			_dugout_cheer()  # #226: the bench leaps up
 			spawn_reaction(["WOW!", "HUGE!", "MASSIVE!"][randi() % 3])
 	elif text.begins_with("BOWLED") or text.begins_with("CAUGHT") or text.begins_with("RUN OUT") or text.begins_with("WICKET"):
 		_celebrate([bowler, keeper] + fielders)
@@ -2808,6 +2819,7 @@ func next_ball():
 	bowler.position = Vector3(0, 0, bstyle.z0)
 	if bowler_walk_tw != null and bowler_walk_tw.is_valid():
 		bowler_walk_tw.kill()  # #221: run-up wins over the walk-back
+	mynas_scatter()  # #222: the run-up flushes the mynas
 	Chars.play(bowler, bstyle.run, bstyle.rs)
 
 func innings_end():
@@ -3193,6 +3205,7 @@ func end_ball(r: int, wicket: bool, note: String):
 	meta.on_ball(r, wicket)
 	state = BETWEEN
 	between_t = 0.0
+	mynas_return()  # #222: mynas settle back once the ball is dead
 	# #209: on hot afternoons the bowler wipes his brow after his delivery
 	var wiped209 = false
 	if (tod_name == "day" or tod_name == "golden") and bowler != null and bowler.has_meta("chars") and randf() < 0.45:
@@ -3989,6 +4002,24 @@ func _process(delta):
 			clouds[i].position.x = -70
 	for i in range(cloths.size()):
 		cloths[i].rotation_degrees.x = sin(anim_t * 1.8 + i * 1.3) * 9.0
+	# #222: mynas peck at the outfield while they are on the ground
+	for m in mynas:
+		if not m["flying"] and is_instance_valid(m["n"]):
+			m["n"].rotation.x = 0.5 * pow(maxf(0.0, sin(anim_t * 2.1 + m["ph"])), 3.0)
+	# #223: the charpai dog raises its head in a slow doze cycle, tail thumps while up
+	if dog_head != null and is_instance_valid(dog_head):
+		var d_lift = maxf(0.0, sin(anim_t * 0.45)) * (0.35 if (cam_rig != null and cam_rig.reduce_motion) else 1.0)
+		dog_head.rotation.z = d_lift * 0.7
+		dog_head.position.y = 0.24 + d_lift * 0.10
+		if dog_tail != null and is_instance_valid(dog_tail):
+			dog_tail.rotation.y = sin(anim_t * 6.0) * 0.45 * (1.0 if d_lift > 0.25 else 0.0)
+	# #225: the hot air balloon only flies at golden hour and sunset
+	if balloon_node != null and is_instance_valid(balloon_node):
+		var bal_on = (tod_name == "golden" or tod_name == "sunset")
+		balloon_node.visible = bal_on
+		if bal_on:
+			balloon_node.position = Vector3(-80.0 + fposmod(anim_t * 1.1, 160.0), 58.0 + sin(anim_t * 0.12) * 2.0, -95.0)
+			balloon_node.rotation.y = anim_t * 0.05
 	# gentle palm sway: weather-scaled, softened under LOW MOTION
 	var sway_amt = (1.7 if rain_on else 1.0) * (0.3 if (cam_rig != null and cam_rig.reduce_motion) else 1.0)
 	for f in palm_fronds:
@@ -5279,6 +5310,47 @@ func _cat_face(dst: Vector3):
 	if cat_node != null and is_instance_valid(cat_node) and cat_node.position.distance_to(dst) > 0.05:
 		cat_node.look_at(Vector3(dst.x, 0, dst.z))
 
+func mynas_scatter():
+	# #222: run-up flushes the field mynas to the far parapet
+	for m in mynas:
+		if m["flying"] or not is_instance_valid(m["n"]):
+			continue
+		m["flying"] = true
+		if m["tw"] != null and (m["tw"] as Tween).is_valid():
+			(m["tw"] as Tween).kill()
+		m["n"].rotation = Vector3.ZERO
+		var tw2 = create_tween()
+		m["tw"] = tw2
+		tw2.tween_property(m["n"], "position", m["away"], 0.8).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
+func mynas_return():
+	# #222: mynas settle back on the outfield once the ball is dead
+	for m in mynas:
+		if not m["flying"] or not is_instance_valid(m["n"]):
+			continue
+		if m["tw"] != null and (m["tw"] as Tween).is_valid():
+			(m["tw"] as Tween).kill()
+		var tw3 = create_tween()
+		m["tw"] = tw3
+		tw3.tween_interval(randf_range(6.0, 14.0))
+		tw3.tween_property(m["n"], "position", m["home"], 1.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		tw3.tween_callback(func(): m["flying"] = false)
+
+func _dugout_cheer():
+	# #226: the substitutes hop off the bench for a six, then settle back
+	for sb in dugout_subs:
+		if not is_instance_valid(sb["n"]):
+			continue
+		if sb["tw"] != null and (sb["tw"] as Tween).is_valid():
+			(sb["tw"] as Tween).kill()
+		var tw4 = create_tween()
+		sb["tw"] = tw4
+		tw4.tween_property(sb["n"], "position:y", sb["home"].y + 0.35, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tw4.tween_property(sb["n"], "position:y", sb["home"].y, 0.25)
+		tw4.tween_interval(0.12)
+		tw4.tween_property(sb["n"], "position:y", sb["home"].y + 0.30, 0.16)
+		tw4.tween_property(sb["n"], "position:y", sb["home"].y, 0.28)
+
 var practice_targets: Node3D = null
 var crowd: Array = []
 var traffic: Array = []
@@ -5760,9 +5832,9 @@ func build_rooftop_set():
 		add_box(bd, Vector3(0.05, 0.02, 0.12), Vector3(0, 0.05, -0.12), bcol)
 		bd.visible = false
 		perch_birds.append({"n": bd, "home": bp[0]})
-	# #213: whirlybird turbine vent on the left house roof, spins with the wind
+	# #213: whirlybird turbine vent on the far parapet cap, spins with the wind (relocated twice: first inside a blank facade, then behind the palm line)
 	var wb = Node3D.new()
-	wb.position = Vector3(-28.5, 0.0, -7.0)
+	wb.position = Vector3(-2.0, 1.07, -19.9)
 	add_child(wb)
 	add_cyl(wb, 0.09, 0.5, Vector3(0, 0.25, 0), Color(0.55, 0.55, 0.58))
 	var wbh = Node3D.new()
@@ -5774,6 +5846,60 @@ func build_rooftop_set():
 		var fin = add_box(wbh, Vector3(0.02, 0.30, 0.20), Vector3(sin(fa) * 0.16, 0, cos(fa) * 0.16), Color(0.70, 0.71, 0.73))
 		fin.rotation.y = fa + 0.5
 	whirly = {"head": wbh}
+	# #223: a dog dozing by the charpai lifts its head now and then (substitute: solar panels dropped, no visible spot)
+	var dg = Node3D.new()
+	dg.position = Vector3(12.2, 0, -16.6)
+	dg.rotation.y = -0.6
+	add_child(dg)
+	var dcol = Color(0.62, 0.45, 0.28)
+	var dbody = add_sphere(dg, 0.22, Vector3(0, 0.16, 0), dcol)
+	dbody.scale = Vector3(1.4, 0.8, 0.9)
+	dog_head = Node3D.new()
+	dog_head.position = Vector3(0.28, 0.24, 0)
+	dg.add_child(dog_head)
+	add_sphere(dog_head, 0.13, Vector3(0.05, 0.02, 0), Color(0.66, 0.48, 0.30))
+	add_box(dog_head, Vector3(0.04, 0.09, 0.03), Vector3(0.02, 0.12, 0.06), dcol)
+	add_box(dog_head, Vector3(0.04, 0.09, 0.03), Vector3(0.02, 0.12, -0.06), dcol)
+	add_box(dog_head, Vector3(0.10, 0.06, 0.06), Vector3(0.16, -0.02, 0), Color(0.55, 0.38, 0.22))
+	dog_tail = add_box(dg, Vector3(0.20, 0.04, 0.04), Vector3(-0.30, 0.12, 0), dcol)
+	# #222: mynas pottering on the outfield scatter when the bowler runs in
+	for mspot in [Vector3(4.5, 0.0, -2.0), Vector3(-2.5, 0.0, 5.5), Vector3(7.5, 0.0, 3.5)]:
+		var mn = Node3D.new()
+		mn.position = mspot
+		mn.rotation.y = randf() * TAU
+		add_child(mn)
+		add_sphere(mn, 0.10, Vector3(0, 0.09, 0), Color(0.30, 0.22, 0.16))
+		add_sphere(mn, 0.055, Vector3(0, 0.17, 0.06), Color(0.26, 0.19, 0.14))
+		add_box(mn, Vector3(0.03, 0.02, 0.07), Vector3(0, 0.16, 0.13), Color(0.95, 0.75, 0.20))
+		var mtail = add_box(mn, Vector3(0.05, 0.02, 0.14), Vector3(0, 0.09, -0.13), Color(0.24, 0.17, 0.12))
+		mtail.rotation.x = -0.35
+		mynas.append({"n": mn, "home": mspot, "away": Vector3(mspot.x * 0.5, 2.3, -19.6), "ph": randf() * 9.0, "flying": false, "tw": null})
+	# #225: a hot air balloon drifts across the far skyline at golden hour and sunset
+	balloon_node = Node3D.new()
+	add_child(balloon_node)
+	var env2 = add_sphere(balloon_node, 2.3, Vector3.ZERO, Color(0.85, 0.30, 0.25))
+	env2.scale = Vector3(1, 1.15, 1)
+	var eq2 = add_sphere(balloon_node, 2.34, Vector3(0, -0.2, 0), Color(0.95, 0.85, 0.60))
+	eq2.scale = Vector3(1, 0.22, 1)
+	add_box(balloon_node, Vector3(0.9, 0.7, 0.9), Vector3(0, -4.4, 0), Color(0.45, 0.30, 0.18))
+	balloon_node.visible = false
+	# #226: substitutes on a far-parapet bench leap up when a six is hit
+	var dg0 = Vector3(-8.5, 0, -16.8)
+	add_box(self, Vector3(2.2, 0.10, 0.45), dg0 + Vector3(0, 0.42, 0), COL.wood)
+	add_box(self, Vector3(0.14, 0.42, 0.45), dg0 + Vector3(-0.9, 0.21, 0), COL.wood)
+	add_box(self, Vector3(0.14, 0.42, 0.45), dg0 + Vector3(0.9, 0.21, 0), COL.wood)
+	for sx2 in [-0.55, 0.55]:
+		var sub = Node3D.new()
+		sub.position = dg0 + Vector3(sx2, 0.47, 0.0)
+		add_child(sub)
+		add_box(sub, Vector3(0.30, 0.42, 0.20), Vector3(0, 0.21, 0), COL.teal)
+		add_sphere(sub, 0.12, Vector3(0, 0.55, 0), Color(0.85, 0.65, 0.50))
+		add_box(sub, Vector3(0.34, 0.12, 0.24), Vector3(0, 0.62, 0), Color(0.15, 0.20, 0.35))
+		add_box(sub, Vector3(0.09, 0.34, 0.09), Vector3(-0.20, 0.24, 0), Color(0.85, 0.65, 0.50))
+		add_box(sub, Vector3(0.09, 0.34, 0.09), Vector3(0.20, 0.24, 0), Color(0.85, 0.65, 0.50))
+		add_box(sub, Vector3(0.11, 0.11, 0.30), Vector3(-0.09, 0.02, 0.16), Color(0.15, 0.20, 0.35))
+		add_box(sub, Vector3(0.11, 0.11, 0.30), Vector3(0.09, 0.02, 0.16), Color(0.15, 0.20, 0.35))
+		dugout_subs.append({"n": sub, "home": sub.position, "tw": null})
 	# #214: monsoon gutter drips - thin streaks falling off the tank rim and far parapet
 	var drip_spots = [
 		[Vector3(-24.6, 3.6, -16.0), 3.6], [Vector3(-27.4, 3.6, -15.2), 3.6],
