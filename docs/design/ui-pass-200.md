@@ -46,3 +46,7 @@ Target: `art/mockups/` (hero: warm hazy sunset, LOW skyline of mid-rise building
 179. [x] (label added) Shot timing bar: PERFECT! callout above bar, label SHOT TIMING under it
 180. [x] Hide the left debug-style buttons behind a menu
 181-200. Fonts, spacing, safe areas on iPhone, pause menu, result screens, team select, match setup pages (ui-pages, ui-more)
+
+## Z gameplay items (added 2026-12-09, phonemsg-01M9F27M4F5ESEFJWQ1W54DJRZ)
+- [x] G1 fielders run (not glide) when chasing - batch-60
+- [x] G2 score matches actual ball travel - batch-60
