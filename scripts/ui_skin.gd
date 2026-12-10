@@ -1,6 +1,6 @@
 extends Control
 
-const BUILD_TAG := "batch-84"
+const BUILD_TAG := "batch-85"
 const Chars = preload("res://scripts/chars.gd")
 const TITLE_TIPS := [
 	"swipe early to drive straight",
@@ -83,6 +83,20 @@ class Icons:
 					ci.draw_circle(c + Vector2(s * (0.2 + i * 0.22), s * 0.0), s * 0.12, col)
 
 # ------------------------------------------------------------------ decorative base
+# #177: speaker glyph whose waves follow the volume level (0 = muted slash)
+class SoundIcon extends Control:
+	var level := 3
+	func _init():
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+	func _draw():
+		var c = Color(1, 1, 1, 0.92)
+		draw_colored_polygon(PackedVector2Array([Vector2(8, 16), Vector2(15, 16), Vector2(23, 8), Vector2(23, 32), Vector2(15, 24), Vector2(8, 24)]), c)
+		if level <= 0:
+			draw_line(Vector2(8, 8), Vector2(34, 34), Color(1, 0.35, 0.3, 0.95), 3.0)
+			return
+		for i in range(level):
+			draw_arc(Vector2(23, 20), 8.0 + i * 6.0, -0.75, 0.75, 10, c, 2.4)
+
 class Deco extends Control:
 	func _init():
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -729,6 +743,13 @@ var stick: Stick
 var lefty := false
 var lefty_btn: Btn
 var sens_btn: Btn
+var mus_sl: HSlider
+var sfx_sl: HSlider
+var mus_lbl: Label
+var sfx_lbl: Label
+var mus_icon: SoundIcon
+var sfx_icon: SoundIcon
+var hint_ov: Control = null  # #173 first-match hints overlay
 const SENS_NAMES = ["LOW", "NORMAL", "HIGH"]
 const SENS_VALS = [0.8, 1.0, 1.25]
 var sens_i := 1
@@ -753,6 +774,86 @@ func cycle_vol(music: bool):
 	m.meta.save_all()
 	sync_vol_btns()
 
+# #173: one-time first-match how-to overlay, dismissed by a tap and never shown again
+func build_hints():
+	hint_ov = Control.new()
+	hint_ov.set_anchors_preset(Control.PRESET_FULL_RECT)
+	m.ui_root.add_child(hint_ov)
+	var dim = ColorRect.new()
+	dim.color = Color(0.02, 0.05, 0.09, 0.55)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hint_ov.add_child(dim)
+	var t = lab(hint_ov, "FIRST MATCH!", 34, Color(1.0, 0.85, 0.35), true)
+	t.set_anchors_preset(Control.PRESET_FULL_RECT)
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	t.offset_top = 200
+	var l1 = lab(hint_ov, "SWIPE UP TO SWING THE BAT", 22, Color(1, 1, 1, 0.95), false)
+	l1.set_anchors_preset(Control.PRESET_FULL_RECT)
+	l1.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l1.offset_top = 290
+	var l2 = lab(hint_ov, "TIME IT IN THE GREEN FOR A PERFECT HIT", 22, Color(1, 1, 1, 0.95), false)
+	l2.set_anchors_preset(Control.PRESET_FULL_RECT)
+	l2.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l2.offset_top = 338
+	var l3 = lab(hint_ov, "CLEAR THE ROOF FOR SIX. EDGES ARE RISKY.", 22, Color(1, 1, 1, 0.95), false)
+	l3.set_anchors_preset(Control.PRESET_FULL_RECT)
+	l3.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l3.offset_top = 386
+	var tap = lab(hint_ov, "TAP ANYWHERE TO PLAY", 16, Color(1, 1, 1, 0.6), false)
+	tap.set_anchors_preset(Control.PRESET_FULL_RECT)
+	tap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	tap.offset_top = 470
+	hint_ov.gui_input.connect(func(ev):
+		if ev is InputEventMouseButton and ev.pressed:
+			dismiss_hints())
+	if preview != "hints":
+		get_tree().create_timer(12.0).timeout.connect(func():
+			if hint_ov != null and is_instance_valid(hint_ov):
+				dismiss_hints())
+
+func dismiss_hints():
+	if hint_ov != null:
+		hint_ov.queue_free()
+		hint_ov = null
+	if preview != "hints" and m != null and m.meta != null:
+		m.meta.hints_seen = true
+		m.meta.save_all()
+
+func vol_level(v: float) -> int:
+	if v <= 0.01:
+		return 0
+	if v < 0.45:
+		return 1
+	if v < 0.9:
+		return 2
+	return 3
+
+# #176: drag sliders for music / sfx volume (replaces the 100/75/50/25 step buttons)
+func mk_slider(par: Node, pos: Vector2, size: Vector2, music: bool) -> HSlider:
+	var sl = HSlider.new()
+	sl.min_value = 0.0
+	sl.max_value = 100.0
+	sl.step = 5.0
+	var cur = 0.5
+	if m.meta != null:
+		cur = m.meta.music_vol if music else m.meta.sfx_vol
+	sl.value = cur * 100.0
+	mk(par, sl, pos, size)
+	sl.value_changed.connect(func(v):
+		if m.meta == null:
+			return
+		if music:
+			m.meta.music_vol = v / 100.0
+		else:
+			m.meta.sfx_vol = v / 100.0
+		m.meta.apply_volumes()
+		sync_vol_btns())
+	sl.drag_ended.connect(func(_changed):
+		if m.meta != null:
+			m.meta.save_all())
+	return sl
+
 func sync_vol_btns():
 	if m == null or m.meta == null:
 		return
@@ -760,6 +861,16 @@ func sync_vol_btns():
 		music_btn.text = "MUSIC: %d%%" % int(m.meta.music_vol * 100)
 	if sfx_btn != null:
 		sfx_btn.text = "SFX: %d%%" % int(m.meta.sfx_vol * 100)
+	if mus_lbl != null:
+		mus_lbl.text = "MUSIC: %d%%" % int(m.meta.music_vol * 100)
+	if sfx_lbl != null:
+		sfx_lbl.text = "SFX: %d%%" % int(m.meta.sfx_vol * 100)
+	if mus_icon != null:
+		mus_icon.level = vol_level(m.meta.music_vol)
+		mus_icon.queue_redraw()
+	if sfx_icon != null:
+		sfx_icon.level = vol_level(m.meta.sfx_vol)
+		sfx_icon.queue_redraw()
 
 func toggle_walls():
 	m.walls_on = not m.walls_on
@@ -1102,6 +1213,11 @@ func _apply_preview():
 			get_tree().create_timer(1.0).timeout.connect(func(): m._on_pause())
 		"overcard":
 			get_tree().create_timer(1.0).timeout.connect(func(): over_card(2, ["1", "4", ".", "W", "2", "6"]))
+		"settings":
+			goto("")
+			m.pause_panel.visible = true
+		"hints":
+			goto("")
 		"tossflow":
 			goto("toss")
 			get_tree().create_timer(0.8).timeout.connect(func(): _toss_call(true))
@@ -2030,13 +2146,22 @@ func build_result_pause():
 	assist_btn.pressed.connect(func(): toggle_assist())
 	walls_btn = mk_btn(st2, "WALLS: ON", "teal_d", "", Vector2(237, 352), Vector2(200, 46), 20)
 	walls_btn.pressed.connect(func(): toggle_walls())
-	music_btn = mk_btn(st2, "MUSIC", "teal_d", "", Vector2(457, 352), Vector2(200, 46), 20)
-	music_btn.pressed.connect(func(): cycle_vol(true))
-	sfx_btn = mk_btn(st2, "SFX", "teal_d", "", Vector2(237, 408), Vector2(200, 46), 20)
-	sfx_btn.pressed.connect(func(): cycle_vol(false))
+	# volume sliders (#176) with speaker state icons (#177)
+	mus_icon = SoundIcon.new()
+	mk(st2, mus_icon, Vector2(457, 355), Vector2(40, 40))
+	mus_sl = mk_slider(st2, Vector2(503, 367), Vector2(154, 22), true)
+	mus_lbl = lab(st2, "", 13, Color(0.75, 0.85, 0.85), false)
+	mus_lbl.position = Vector2(503, 346)
+	mus_lbl.size = Vector2(154, 18)
+	sfx_icon = SoundIcon.new()
+	mk(st2, sfx_icon, Vector2(237, 411), Vector2(40, 40))
+	sfx_sl = mk_slider(st2, Vector2(283, 423), Vector2(154, 22), false)
+	sfx_lbl = lab(st2, "", 13, Color(0.75, 0.85, 0.85), false)
+	sfx_lbl.position = Vector2(283, 402)
+	sfx_lbl.size = Vector2(154, 18)
 	var glos_btn = mk_btn(st2, "GLOSSARY", "teal_d", "", Vector2(457, 408), Vector2(200, 46), 20)
 	glos_btn.pressed.connect(func(): toggle_glossary())
-	sync_vol_btns()
+	sync_vol_btns.call_deferred()
 	sync_quality_btn()
 	var pg = RoundBtn.new()
 	pg.icon = "gear"
@@ -2160,8 +2285,11 @@ func _process(delta):
 		goto("")
 		in_menu = false
 	var show_hud = not in_menu and m.state != 0
-	if preview in ["bowl", "tutorial", "hud", "six", "four", "perfect", "runs", "out", "pause", "overcard"]:
+	if preview in ["bowl", "tutorial", "hud", "six", "four", "perfect", "runs", "out", "pause", "overcard", "hints"]:
 		show_hud = not in_menu
+	# #173: one-time how-to hints on a new player's first match
+	if hint_ov == null and (preview == "hints" or (show_hud and m.meta != null and m.meta.stats.get("matches", 0) == 0 and not m.meta.hints_seen and m.flow.mode != "practice" and m.balls == 0)):
+		build_hints()
 	for n in [hud_c, hud_l, hud_r, get_node("top_l"), get_node("top_r")]:
 		n.visible = show_hud
 	# score pill data

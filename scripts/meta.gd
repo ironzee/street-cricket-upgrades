@@ -10,6 +10,7 @@ var cfg := ConfigFile.new()
 var sfx_vol = 1.0
 var music_vol = 0.5
 var stats = {"matches": 0, "wins": 0, "streak": 0, "best_streak": 0, "best_score": 0, "total_runs": 0, "balls": 0, "sixes": 0, "fours": 0, "super_wins": 0}
+var hints_seen := false  # #173: one-time first-match how-to overlay
 var unlocked: Array = []
 
 var layer: CanvasLayer
@@ -81,6 +82,7 @@ func load_all():
 		music_vol = cfg.get_value("settings", "music", 0.5)
 		for k in stats.keys():
 			stats[k] = cfg.get_value("stats", k, stats[k])
+		hints_seen = cfg.get_value("settings", "hints", false)
 		unlocked = cfg.get_value("ach", "unlocked", [])
 		tourn = cfg.get_value("tournament", "state", tourn)
 		gear_unlocked = cfg.get_value("gear", "unlocked", [])
@@ -100,6 +102,7 @@ func save_all():
 	cfg.set_value("settings", "tod", tod_mode)
 	cfg.set_value("settings", "team", team_kind)
 	cfg.set_value("settings", "weather", weather_mode)
+	cfg.set_value("settings", "hints", hints_seen)
 	for k in stats.keys():
 		cfg.set_value("stats", k, stats[k])
 	cfg.set_value("ach", "unlocked", unlocked)
