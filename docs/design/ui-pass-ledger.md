@@ -111,22 +111,22 @@ and infra/QA changes are listed at the bottom and do NOT count toward the 200.
 90. [x batch-71] Neon sign color variety, 2 more hues
 91. [x batch-73] Second fire escape style
 92. Rooftop party group on one far roof
-93. Clothesline garment color variety
+93. [verified existing: clothesline has 6 garment colors in build_palms, NOT counted] Clothesline garment color variety
 94. [x batch-71] Pigeons perched on parapets
-95. Occasional pigeon flock fly-by
-96. Steam wisps from a rooftop vent
-97. Glass facades pick up warm sunset tint
+95. [x batch-74] Occasional pigeon flock fly-by
+96. [x batch-74] Steam wisps from a rooftop vent
+97. [x batch-74] Glass facades pick up warm sunset tint
 98. [x batch-72] Cornice style variety
-99. Billboard content variety, 3 ad styles
-100. Lit traffic streak layer at the base of the far row
+99. [x batch-74] Billboard content variety, 3 ad styles
+100. [verified existing: _build_traffic has moving headlights/taillights, NOT counted] Lit traffic streak layer at the base of the far row
 101. Monsoon tod: wet roof sheen
 102. Monsoon tod: rain streak overlay
 103. Dawn tod: low mist band between far towers
 
 ### Trees and greenery (104-111)
-104. More trees between mid-row buildings
+104. [x batch-74] More trees between mid-row buildings
 105. Tree canopy gentle wind sway
-106. Flowering krishnachura tree near the pitch
+106. [x batch-74] Flowering krishnachura tree near the pitch
 107. Potted plant variety on the pitch roof
 108. Vines on the bulkhead wall
 109. Hanging planters from the pergola
