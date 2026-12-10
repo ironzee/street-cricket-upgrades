@@ -12,6 +12,7 @@ var punch = 0.0
 var was_bowling = false
 var slow_token = 0
 var follow_on = true
+var skippable := false  # #189: a tap cuts the current beauty shot short
 
 # framing limits that keep the whole roof in view
 const POS_MIN = Vector3(-7.0, 4.64, 16.6)
@@ -82,6 +83,8 @@ func _damp(rate: float, dt: float) -> float:
 
 # returns false while another system (bowling view) owns the camera
 func update(dt: float, shake: Vector3) -> bool:
+	if cine_t <= 0.0:
+		skippable = false
 	if m.state == m.BOWLING:
 		was_bowling = true
 		return false
@@ -128,6 +131,25 @@ func update(dt: float, shake: Vector3) -> bool:
 	m.cam.fov = fov - punch
 	m.cam.look_at(look, Vector3.UP)
 	return true
+
+# #187: tight cut on the batters meeting mid-pitch after a milestone
+func close_up(p: Vector3, dur := 1.9):
+	cine_t = dur
+	cine_pos = p + Vector3(3.4, 1.2, 2.6)
+	cine_look = p
+
+# #188: pre-match establishing shot across the rooftop skyline
+func establish():
+	cine_t = 2.0
+	cine_pos = m.cam_base + Vector3(-14.0, 6.0, 6.0)
+	cine_look = Vector3(4.0, 7.0, -40.0)
+
+# #189: a beat on the skyline between overs, skippable with a tap
+func skyline_cut():
+	cine_t = 1.1
+	skippable = true
+	cine_pos = m.cam_base + Vector3(6.0, 5.0, 3.0)
+	cine_look = Vector3(-6.0, 9.0, -50.0)
 
 # FOUR / SIX: slow-mo beat, FOV punch, longer hold on the ball before gliding back
 func highlight(kind: String):

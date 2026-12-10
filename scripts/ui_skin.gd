@@ -1,6 +1,6 @@
 extends Control
 
-const BUILD_TAG := "batch-86"
+const BUILD_TAG := "batch-87"
 const Chars = preload("res://scripts/chars.gd")
 const TITLE_TIPS := [
 	"swipe early to drive straight",
@@ -722,6 +722,7 @@ var vig: TextureRect = null  # #157
 var info_head: Brush
 var info_body: Label
 var info_go: Btn
+var share_gold: Label  # #190: golden-hour nudge near SHARE on the result screen
 var info_p1: Label
 var info_arr: Label
 var info_p2: Label
@@ -1717,8 +1718,10 @@ func build_title():
 	mk(st, tg, Vector2(796, 12), Vector2(44, 44))
 	var v = lab(st, "Rooftop XI " + BUILD_TAG, 13, Color(1, 1, 1, 0.6))
 	v.position = Vector2(14, 462)
-	var tip = lab(st, "TIP: " + TITLE_TIPS[randi() % TITLE_TIPS.size()], 13, Color(1, 1, 1, 0.75))
-	tip.position = Vector2(330, 446)
+	var tip = lab(st, "TIP: " + TITLE_TIPS[randi() % TITLE_TIPS.size()], 11, Color(1, 1, 1, 0.75))
+	tip.position = Vector2(290, 462)
+	tip.size = Vector2(330, 16)
+	tip.clip_text = true  # never reach the right-column controls
 	# #164: team stories, cycled from the title screen
 	team_btn = mk_btn(st, "TEAM: " + STORIES[team_kind()].get_slice(" -", 0), "teal", "", Vector2(14, 378), Vector2(270, 38), 15)
 	team_btn.pressed.connect(func(): open_team_pick())
@@ -1746,8 +1749,6 @@ func build_title():
 	amb_btn.pressed.connect(func():
 		m.ambient_cycle = not m.ambient_cycle
 		amb_btn.text = "AMBIENT: ON" if m.ambient_cycle else "AMBIENT: OFF")
-	tip.size = Vector2(440, 20)
-	tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	s.gui_input.connect(func(e):
 		if ((e is InputEventMouseButton and e.pressed) or (e is InputEventScreenTouch and e.pressed)) and U.tap_ok("title_tap", 400):
 			goto("lobby"))
@@ -2095,7 +2096,7 @@ func style_info(handoff: bool):
 	for c in [info_p1, info_arr, info_p2]:
 		c.visible = handoff
 	if info_go != null:
-		info_go.text = "PLAYER 2 - TAP TO BAT" if handoff else "START BATTING"
+		info_go.text = "TAP TO BAT" if handoff else "START BATTING"
 
 func sync_daily_badge():
 	if daily_badge != null and m != null:
@@ -2140,6 +2141,13 @@ func build_result_pause():
 	rm.pressed.connect(func(): m._on_rematch())
 	var sh = mk_btn(st, "SHARE", "teal_d", "", Vector2(447, 340), Vector2(150, 60), 20)  # #180
 	sh.pressed.connect(func(): m.share_card())
+	share_gold = lab(st, "GOLDEN HOUR", 12, Color(0.45, 0.32, 0.05), false)  # #190
+	share_gold.position = Vector2(447, 404)
+	share_gold.size = Vector2(150, 20)
+	share_gold.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	share_gold.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	share_gold.add_theme_stylebox_override("normal", U.sbox(Color(0.99, 0.80, 0.28), Color(1.0, 0.95, 0.75), 10, 2))
+	share_gold.visible = false
 	var rg = RoundBtn.new()
 	rg.icon = "gear"
 	rg.pressed.connect(func(): m.meta.toggle_panel())
@@ -2323,6 +2331,8 @@ func set_vignette(tod: String):
 func _process(delta):
 	if m == null:
 		return
+	if share_gold != null:
+		share_gold.visible = m.result_panel != null and m.result_panel.visible and m.tod_name in ["golden", "sunset"]  # #190
 	var fl = m.flow
 	# take over the old flow panels: they stay as logic only, the skin draws the screens
 	if fl.panel_setup.visible:
