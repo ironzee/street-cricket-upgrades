@@ -407,3 +407,10 @@ integration-30 at the fork point).
 - C91-140 verified: keeper gloves exist (bone-attached), partial tick
 - C91-140 verified: 6 skin tones in the SKINS palette, partial tick
 - C86 verified: back/crown hair volume work confirmed in teen.gd, per-character styles confirmed
+
+## batch-68 (ui-pass-34: HUD pages + lighting ticks)
+- E181-200 real: pause screen now shows "NEED x OFF y" when chasing a target
+- E181-200 ticked: pause menu and result screens verified styled (rounded panels, REMATCH/RESUME)
+- D146-175 ticked: lamp glow halos on shed/pergola/bulkhead verified (night_nodes)
+- D146-175 ticked: bloom at dusk/night verified (set_facade_glow glow_enabled)
+- A11-45 ticked: haze layering by distance covered by env fog (fog_density per tod)

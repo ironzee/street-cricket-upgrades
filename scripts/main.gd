@@ -2051,6 +2051,8 @@ func _on_pause():
 		prev_state = state
 		state = PAUSED
 		pause_score.text = "Sun Chasers %d/%d (%s)" % [runs, wickets, over_text(balls)]
+		if flow.chase_target > 0 and runs < flow.chase_target:
+			pause_score.text += "\nNEED %d OFF %d" % [flow.chase_target - runs, TOTAL_BALLS - balls]
 		pause_panel.visible = true
 		sfx("tap", -10.0)
 
