@@ -1184,6 +1184,20 @@ func _building(x: float, z: float, w: float, h: float, row: int, sgn: float):
 		tkm.material_override = mat(Color(0.30, 0.42, 0.44))
 		tkm.position = Vector3(cx - w * 0.2, top + 0.55, z)
 		add_child(tkm)
+	if row >= 2 and not glass and int(abs(x) * 2.3 + h) % 4 == 1:
+		# UI pass A8: satellite dish on some roofs, hash-placed like the tanks so the layout stays put
+		var dx2 = cx + w * 0.22
+		_box_m(self, Vector3(0.08, 0.9, 0.08), Vector3(dx2, top + 0.45, z), iron_mat)
+		var dsh = SphereMesh.new()
+		dsh.radius = 0.42
+		dsh.height = 0.45
+		dsh.radial_segments = 10
+		var dshm = MeshInstance3D.new()
+		dshm.mesh = dsh
+		dshm.material_override = mat(Color(0.85, 0.87, 0.90))
+		dshm.position = Vector3(dx2, top + 0.95, z)
+		dshm.rotation_degrees.x = -35.0
+		add_child(dshm)
 	if row >= 1 and h > 7.0 and not glass:
 		# UI pass: balconies with AC units on the roof-facing wall, laundry on some. Hash of x, no rng, so the layout stays put
 		var hx = int(abs(x) * 3.1 + h * 1.3)
@@ -1466,9 +1480,10 @@ func make_roof_texture() -> ImageTexture:
 			if abs(wx + 1.3) < 0.08 and wz > 5.4 and wz < 8.6: chalk = true
 			if abs(wz + 7.8) < 0.10 and abs(wx) < 1.8: chalk = true
 			if chalk:
-				r = 0.95
-				gg = 0.93
-				b = 0.88
+				var cw = 0.55 + 0.30 * n
+				r = lerp(r, 0.93, cw)
+				gg = lerp(gg, 0.90, cw)
+				b = lerp(b, 0.85, cw)
 			data[i] = int(clamp(r * 255.0, 0, 255))
 			data[i + 1] = int(clamp(gg * 255.0, 0, 255))
 			data[i + 2] = int(clamp(b * 255.0, 0, 255))
@@ -1517,8 +1532,8 @@ var stump_sets := {}
 
 func build_stumps(base: Vector3):
 	var parts: Array = []
-	for dx in [-0.18, 0.0, 0.18]:
-		parts.append(add_cyl(self, 0.05, 0.85, base + Vector3(dx, 0.425, 0), COL.cream))
+	for dx in [-0.20, 0.0, 0.20]:
+		parts.append(add_cyl(self, 0.065, 0.85, base + Vector3(dx, 0.425, 0), Color(0.80, 0.62, 0.40)))
 	parts.append(add_box(self, Vector3(0.16, 0.04, 0.05), base + Vector3(-0.09, 0.87, 0), COL.wood))
 	parts.append(add_box(self, Vector3(0.16, 0.04, 0.05), base + Vector3(0.09, 0.87, 0), COL.wood))
 	var homes: Array = []
@@ -4108,7 +4123,7 @@ const TODS = {
 		"sun_col": Color(1.0, 0.90, 0.68), "sun_e": 0.95, "amb": Color(0.70, 0.74, 0.92), "amb_e": 0.45, "fog": Color(1.0, 0.84, 0.58), "fog_d": 0.005,
 		"disc": true, "disc_col": Color(1.0, 0.9, 0.6), "cloud": Color(1.0, 0.88, 0.78), "cloud_a": 0.5, "night": false, "sun_rot": Vector3(-38, 178, 0)},
 	"sunset": {"top": Color(0.36, 0.52, 0.64), "hor": Color(1.00, 0.66, 0.34), "gh": Color(0.80, 0.55, 0.34), "gb": Color(0.22, 0.12, 0.24),
-		"sun_col": Color(1.0, 0.80, 0.55), "sun_e": 0.85, "amb": Color(0.62, 0.64, 0.84), "amb_e": 0.44, "fog": Color(0.98, 0.66, 0.42), "fog_d": 0.006,
+		"sun_col": Color(1.0, 0.80, 0.55), "sun_e": 0.85, "amb": Color(0.62, 0.64, 0.84), "amb_e": 0.44, "fog": Color(1.0, 0.70, 0.40), "fog_d": 0.0068,
 		"disc": true, "disc_col": Color(1.0, 0.92, 0.6), "cloud": Color(1.0, 0.80, 0.72), "cloud_a": 0.55, "night": false, "sun_rot": Vector3(-28, 178, 0)},
 	"dusk": {"top": Color(0.30, 0.22, 0.52), "hor": Color(1.0, 0.52, 0.52), "gh": Color(0.70, 0.40, 0.50), "gb": Color(0.15, 0.10, 0.22),
 		"sun_col": Color(1.0, 0.62, 0.58), "sun_e": 0.6, "amb": Color(0.62, 0.48, 0.70), "amb_e": 0.5, "fog": Color(0.95, 0.52, 0.58), "fog_d": 0.007,

@@ -364,3 +364,11 @@ integration-30 at the fork point).
 ## batch-60 (ui-pass-26)
 - Fielders play the real "run" clip while chasing the ball instead of gliding with a legless bob (Z: "they need to actually run for the ball"). Run starts on chase, stops to idle on arrival, ball death and per-ball reset.
 - Scoring now follows the ball's ACTUAL travel, not the contact-time prediction (Z: ball dies close but 3 runs; boundary-looking hit scores 1). Fielder stops and natural ball death both score clamp(int(rest_distance / 6), 0, 3) from the live position. decided_runs remains only as the trigger for the early batters-running animation; end_ball already reconciles positions and strike from the final value.
+
+## batch-61 (ui-pass-27, first stacked batch: 6 items)
+- B49 stumps: thicker (0.065 radius, wider spacing) and warm wood tone instead of pale cream
+- B50 chalk: crease and boundary lines blended with the pitch grain instead of hard white, reads worn
+- B46 ticked: pitch wear patches were already in (verified in render)
+- A8 completed: satellite dishes added on some skyline roofs (hash-placed, deterministic) alongside existing tanks and antennas
+- A10 ticked: lattice radio tower with blinking red beacon already in (verified in code + renders)
+- D144: sunset haze tinted deeper orange toward the horizon (fog 1.0/0.70/0.40, density 0.0068)
