@@ -378,3 +378,7 @@ integration-30 at the fork point).
 - A7 ticked: window emission gated by time of day (day 0.0 -> night 1.8) in set_facade_glow
 - D143 ticked: shadow_opacity 0.7 for softer lower-contrast shadows was already in
 - B51-85 props: milk-crate stack by the bulkhead shed, a cat sitting on the right parapet, a kid's bike leaning on the shed. All fixed positions, no rng, skyline layout unchanged.
+
+## batch-63 (ui-pass-29: verification sweep, doc-only, no republish)
+- Verified already in from earlier batches and ticked: A9 hanging laundry (balcony laundry + roof lines), C87 four team kits (KITS table + apply_kit), C90 face eyes/brows (teen.gd), and in B51-85: crowd on neighbouring roof, pergola shade structure, string lights.
+- No game code changed; no new build published (tag stays batch-62).
