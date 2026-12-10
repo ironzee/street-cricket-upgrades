@@ -1770,6 +1770,14 @@ func break_stumps(zkey: float, away: Vector3):
 		return
 	dust_puff(Vector3(0, 0.2, zkey))  # wicket explosion dust (#68)
 	var parts: Array = stump_sets[zkey][0]
+	# #119: the stumps flash white for a beat on the hit before they scatter
+	for pn in parts:
+		var m0 = pn.material_override
+		if m0:
+			m0.emission_enabled = true
+			m0.emission = Color(1.0, 0.95, 0.75)
+			m0.emission_energy_multiplier = 2.5
+			create_tween().tween_property(m0, "emission_energy_multiplier", 0.0, 0.4)
 	for i in range(parts.size()):
 		var pn: Node3D = parts[i]
 		var bail = i >= 3
@@ -2832,6 +2840,20 @@ func end_ball(r: int, wicket: bool, note: String):
 		if f.get_meta("last_clip", "") == "run":
 			Chars.play(f, "idle", 0.9, randf())
 			f.set_meta("last_clip", "idle")
+	# #116: the nearest fielder tosses the ball back to the keeper
+	if flow.mode == "match" and not wicket and keeper != null and keeper.has_meta("chars"):
+		var best: Node3D = null
+		var bd := 1e9
+		for f2 in fielders:
+			var d2: float = Vector2(f2.position.x - ball_pos.x, f2.position.z - ball_pos.z).length()
+			if d2 < bd:
+				bd = d2
+				best = f2
+		if best and bd < 6.0:
+			best.look_at(Vector3(keeper.position.x, best.position.y, keeper.position.z), Vector3.UP)
+			Chars.play_oneshot_then_idle(best, "throw")
+			var btw = create_tween()
+			btw.tween_property(self, "ball_pos", Vector3(keeper.position.x, 1.0, keeper.position.z), 0.45).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
 	# auto broadcast replay after a six, four or wicket (match mode, not the fast sim)
 	if flow.mode == "match" and not fast and rp != null and (r == 4 or r == 6 or wicket) and (contacted or wicket) and (not auto_play or replay_test):
 		rp.request("wicket" if wicket else "boundary", note)
@@ -2868,6 +2890,7 @@ func end_ball(r: int, wicket: bool, note: String):
 		if prev_runs < mark and runs >= mark:
 			show_callout("%d UP!" % mark, COL.gold)
 			sfx("cheer", -8.0)
+			_high_five()
 	if legal:
 		balls += 1
 	if cur_noball:
@@ -3162,6 +3185,21 @@ func _pop_result(celebrate: bool):
 		spawn_confetti(Vector3(-3, 6, -5), 30, COL.teal)
 		spawn_confetti(Vector3(0, 7, 0), 30, COL.gold)
 
+# #120: on a win the kids swarm the middle of the pitch and celebrate together
+func _victory_pile():
+	var ctr = Vector3(0, 0, 1.0)
+	var n = 0
+	for k in [batter, nonstriker, bowler, keeper] + fielders:
+		if k and is_instance_valid(k) and k.has_meta("chars"):
+			var ang = n * 0.9
+			var tgt = ctr + Vector3(cos(ang), 0, sin(ang)) * (0.6 + 0.4 * (n % 2))
+			n += 1
+			var tw = create_tween()
+			tw.tween_property(k, "position", tgt, 0.7).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+			tw.tween_callback(func():
+				if is_instance_valid(k):
+					Chars.play(k, "celebrate", 1.0, randf() * 0.3))
+
 func finish_match():
 	state = RESULT
 	chase_ticker.visible = false
@@ -3246,6 +3284,7 @@ func finish_user_chase():
 	print("[result] %s (chasing %d) you=%d/%d" % ["WIN" if win else "LOSS", flow.chase_target, runs, wickets])
 	if win:
 		spawn_confetti(Vector3(0, 6, 0), 40)
+		_victory_pile()
 	if quit_at_result and not result_printed:
 		result_printed = true
 		await get_tree().create_timer(0.5).timeout
@@ -3758,7 +3797,32 @@ func _trail_dot(ay: float, az: float, st: float, life := 0.22):
 	tw.tween_property(mi.material_override, "albedo_color:a", 0.0, life)
 	tw.chain().tween_callback(mi.queue_free)
 
+var hifive_t := 0.0
+# #121: the batters meet mid-pitch for a high-five on a team milestone
+func _high_five():
+	if flow.mode != "match" or batter == null or nonstriker == null:
+		return
+	if not batter.has_meta("chars") or not nonstriker.has_meta("chars"):
+		return
+	hifive_t = 2.0
+	var bh = batter.position
+	var nh = nonstriker.position
+	var mid = (bh + nh) * 0.5
+	for pair in [[batter, mid + Vector3(0, 0, 0.7), bh], [nonstriker, mid - Vector3(0, 0, 0.7), nh]]:
+		var k: Node3D = pair[0]
+		var tw = create_tween()
+		tw.tween_property(k, "position", pair[1], 0.7).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+		tw.tween_callback(func():
+			if is_instance_valid(k):
+				k.look_at(Vector3(mid.x, k.position.y, mid.z), Vector3.UP)
+				Chars.play_oneshot_then_idle(k, "highfive"))
+		tw.tween_interval(1.0)
+		tw.tween_property(k, "position", pair[2], 0.7).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+
 func update_batter_pose(d: float):
+	if hifive_t > 0.0:
+		hifive_t -= d
+		return
 	if swing_age >= 1.0:
 		var tapx = 0.0
 		if bat_tap_t > 0.0:
@@ -4058,8 +4122,13 @@ func move_fielders(d: float):
 					Chars.play(f, "run", 1.15)
 					f.set_meta("last_clip", "run")
 			elif f.get_meta("last_clip", "") == "run":
-				Chars.play(f, "idle", 0.9, randf())
-				f.set_meta("last_clip", "idle")
+				# #118: a chase that ends by the rope finishes in a slide
+				if i == 0 and (abs(target_xz.x) > ROOF_HALF - 2.5 or abs(target_xz.y) > ROOF_HALF - 2.5):
+					Chars.play_oneshot_then_idle(f, "slide")
+					f.set_meta("last_clip", "slide")
+				else:
+					Chars.play(f, "idle", 0.9, randf())
+					f.set_meta("last_clip", "idle")
 
 
 # landing marker for the bowling aim (#48): teal disc on the pitch, moves with

@@ -141,12 +141,12 @@ list counted repeated tuning passes as separate upgrades.
 113. [x batch-76] Bat twirl between deliveries
 114. [x batch-76] Batter taps crease between balls
 115. [x batch-76] Keeper arm-raise appeal on close calls
-116. Fielder throw-in to the keeper after ball death
+116. [x batch-77] Fielder throw-in to the keeper after ball death
 117. Bowler follow-through polish
-118. Fielder sliding stop near the boundary
-119. Stumps flash on a direct hit
-120. Celebration pile on match win
-121. High-five between batters on a milestone
+118. [x batch-77] Fielder sliding stop near the boundary
+119. [x batch-77] Stumps flash on a direct hit
+120. [x batch-77] Celebration pile on match win
+121. [x batch-77] High-five between batters on a milestone
 122. [verified-existing] Batter head tracks the ball after a shot (head_look.gd already tracks it; not counted)
 123. Cap color variety within a kit
 124. Wrist bands on some players
@@ -258,10 +258,10 @@ list counted repeated tuning passes as separate upgrades.
 - Baseline deduplicated: 73 counted lines -> 57 distinct upgrades (16 same-feature
   tuning iterations merged inline above). No fabricated removals: every merge is
   the same feature shipped in several passes.
-- New distinct since the audit: b71 5, b72 6, b73 6, b74 6, b76 6 = 29.
+- New distinct since the audit: b71 5, b72 6, b73 6, b74 6, b76 6, b77 5 = 34.
 - Verified-existing, never counted: #75 kites, #93 clothesline colors, #100 traffic, #122 head tracking.
-- TOTAL DISTINCT SHIPPED: 86 of 200.
+- TOTAL DISTINCT SHIPPED: 91 of 200.
 - Hidden at all normal angles (flagged, not counted as player-visible): #86 dome,
   #87 helipad. Sub-pixel but present: #76 flags, #94 pigeons, #82 tanks.
-- Remaining to 200: 114. Numbered backlog slots left: 95; 19 more to define if Z
+- Remaining to 200: 109. Numbered backlog slots left: 90; 19 more to define if Z
   wants the full 200 - tell parent before padding beyond meaningful scope.

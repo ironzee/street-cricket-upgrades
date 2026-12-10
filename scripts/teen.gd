@@ -356,6 +356,17 @@ static func build_anims() -> AnimationLibrary:
 		[0.5, {"spine": V(0.45, 0.55), "shL": V(-0.6, 0.2, 0.15), "shR": V(-0.6, -0.1, -0.1), "elL": V(-0.5), "elR": V(-0.55)}],
 		[0.8, bk[0][1]]], 0.8, false))
 	# #115: keeper appeal, both arms shoot up
+	lib.add_animation("throw", _clip([
+		[0.0, {"spine": V(0.1, 0.0)}],
+		[0.18, {"spine": V(0.12, -0.35), "shR": V(-0.5, 0.55, -0.35), "elR": V(-1.5)}],
+		[0.38, {"spine": V(0.14, 0.3), "shR": V(-2.3, -0.4, 0.0), "elR": V(-0.15)}],
+		[0.6, {"spine": V(0.1, 0.1), "shR": V(-0.9, -0.25, 0.1), "elR": V(-0.5)}]], 0.6, false))
+	# #121: one arm straight up for the milestone high-five
+	lib.add_animation("highfive", _clip([
+		[0.0, {"spine": V(0.1, 0.0)}],
+		[0.2, {"spine": V(-0.06, 0.0), "shR": V(-2.95, 0.0, -0.12), "elR": V(-0.05), "y": 0.04}],
+		[0.5, {"spine": V(-0.06, 0.0), "shR": V(-2.9, 0.0, -0.12), "elR": V(-0.05), "y": 0.04}],
+		[0.7, {"spine": V(0.1, 0.0), "shR": V(-0.2, 0.0, -0.05), "elR": V(-0.3)}]], 0.7, false))
 	lib.add_animation("appeal", _clip([
 		[0.0, {"spine": V(0.15, 0.1), "y": -0.1}],
 		[0.22, {"spine": V(-0.12, 0.05), "shL": V(-2.7, 0.0, 0.35), "shR": V(-2.7, 0.0, -0.35), "elL": V(-0.1), "elR": V(-0.1), "y": 0.05}],
