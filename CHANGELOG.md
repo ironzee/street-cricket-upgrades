@@ -459,3 +459,12 @@ integration-30 at the fork point).
 - #88: small graffiti pieces low on some mid-rise walls
 - #89: corner shop annexes with lit sign strips (dusk/night)
 - #91: zigzag stair variant on alternating fire escapes
+
+## batch-74 (ui-pass-40: sky life + greenery, real-200 items 95, 96, 97, 99, 104, 106)
+- #95: pigeon flock crossing the sky in a loose V (wraps, follows the birds visibility flag)
+- #96: steam wisps rising from rooftop vents (slow loop, fades as it climbs)
+- #97: glass facades pick up a warm tint at golden/sunset, cool at night
+- #99: billboard style variety (badge disc, extra stacked bar, heavy top border)
+- #104: street trees poking up between mid-row buildings
+- #106: flowering krishnachura at the pitch corner
+- corrections: #93 clothesline colors and #100 traffic streaks verified already in (6 garment colors; moving headlights/taillights), not counted

@@ -25,6 +25,8 @@ var mat: ShaderMaterial
 var base_pos := Vector3(-2.4, 4.8, 18.6)
 var birds: Array = []
 var kites: Array = []
+var flock: Array = []  # ledger #95: pigeon flock fly-by
+var wisps: Array = []  # ledger #96: rooftop steam wisps
 var t := 0.0
 var bird_mat: StandardMaterial3D
 
@@ -46,6 +48,8 @@ func setup(env: Environment, cam_pos: Vector3):
 	env.background_mode = Environment.BG_SKY
 	_build_birds()
 	_build_kites()
+	_build_flock()
+	_build_wisps()
 
 func _unshaded(c: Color) -> StandardMaterial3D:
 	var m = StandardMaterial3D.new()
@@ -138,6 +142,41 @@ func apply(tod: String):
 		b["n"].visible = p["birds"]
 	for k in kites:
 		k["n"].visible = p["kites"]
+	for f in flock:
+		f["n"].visible = p["birds"]
+
+func _build_flock():
+	# ledger #95: a loose V of pigeons crossing the sky, wraps around
+	var g = Node3D.new()
+	g.position = Vector3(-70.0, 33.0, -80.0)
+	add_child(g)
+	for i in range(6):
+		var b = MeshInstance3D.new()
+		b.mesh = _tri_mesh(PackedVector3Array([Vector3(0, 0, 0.3), Vector3(-0.5, 0.15, -0.2), Vector3(0, 0, -0.1), Vector3(0, 0, 0.3), Vector3(0.5, 0.15, -0.2), Vector3(0, 0, -0.1)]))
+		b.material_override = _unshaded(Color(0.25, 0.26, 0.30))
+		b.position = Vector3(i * 1.1 * (1 if i % 2 == 0 else -1), i * 0.3, i * 0.8)
+		g.add_child(b)
+	flock.append({"n": g})
+
+func _build_wisps():
+	# ledger #96: steam wisps rising from rooftop vents, slow loop
+	for i in range(3):
+		var wm = StandardMaterial3D.new()
+		wm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		wm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		wm.albedo_color = Color(0.95, 0.93, 0.90, 0.30)
+		wm.disable_fog = true
+		var wsp = SphereMesh.new()
+		wsp.radius = 0.5
+		wsp.height = 1.0
+		wsp.radial_segments = 8
+		var wi = MeshInstance3D.new()
+		wi.mesh = wsp
+		wi.material_override = wm
+		var bp = [Vector3(-12.0, 12.0, -40.0), Vector3(8.0, 15.0, -48.0), Vector3(30.0, 10.0, -38.0)][i]
+		wi.position = bp
+		add_child(wi)
+		wisps.append({"n": wi, "p0": bp, "ph": i * 2.1, "m": wm})
 
 func _process(delta):
 	t += delta
@@ -162,3 +201,17 @@ func _process(delta):
 			continue
 		n.position = k["p0"] + Vector3(sin(t * 0.4 + k["ph"]) * 2.5, cos(t * 0.55 + k["ph"]) * 1.5, 0)
 		n.rotation.z = sin(t * 0.8 + k["ph"]) * 0.18
+	for f in flock:
+		var fn: Node3D = f["n"]
+		if fn.visible:
+			fn.position.x += delta * 3.5
+			fn.position.y = 33.0 + sin(t * 0.5) * 1.2
+			if fn.position.x > 75.0:
+				fn.position.x = -75.0
+	for w in wisps:
+		var wn: MeshInstance3D = w["n"]
+		var cy = fmod(t * 0.25 + w["ph"], 1.0)
+		wn.position = w["p0"] + Vector3(sin(t * 0.8 + w["ph"]) * 0.4, cy * 5.0, 0)
+		var ws = 1.0 + cy * 1.5
+		wn.scale = Vector3(ws, ws, ws)
+		w["m"].albedo_color.a = 0.30 * (1.0 - cy)

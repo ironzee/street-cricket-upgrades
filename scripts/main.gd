@@ -782,6 +782,13 @@ func build_palms():
 		add_box(self, Vector3(3.0, 0.18, 0.18), tb + Vector3(0, 3.0 + i * 3.2, 1.4), Color(0.30, 0.34, 0.36))
 		add_box(self, Vector3(0.18, 0.18, 3.0), tb + Vector3(1.4, 3.0 + i * 3.2, 0), Color(0.30, 0.34, 0.36))
 	add_sphere(self, 0.4, tb + Vector3(0, 35.0, 0), Color(1.0, 0.2, 0.2), true)
+	# ledger #106: flowering krishnachura at the pitch corner
+	var kp = Vector3(-23, 0, 6)
+	add_cyl(self, 0.22, 5.0, kp + Vector3(0, 2.5, 0), Color(0.40, 0.28, 0.18))
+	for ki2 in range(5):
+		var ka = ki2 * TAU / 5.0
+		add_sphere(self, 1.3, kp + Vector3(cos(ka) * 1.2, 5.2 + (ki2 % 2) * 0.5, sin(ka) * 1.2), Color(0.85, 0.25, 0.15))
+	add_sphere(self, 1.5, kp + Vector3(0, 5.8, 0), Color(0.90, 0.35, 0.18))
 	# clothesline on the left, on poles on the house roof in front of the tank, like the mockup
 	add_cyl(self, 0.06, 1.0, Vector3(-17.0, 7.64, -10.2), COL.plum)
 	add_cyl(self, 0.06, 1.0, Vector3(-11.5, 7.64, -10.2), COL.plum)
@@ -1006,6 +1013,12 @@ func set_facade_glow(tod: String):
 	tod_glow = e
 	for m in facade_mats:
 		m.emission_energy_multiplier = e
+	# ledger #97: glass facades pick up a warm tint at golden/sunset, cool at night
+	var tints2 = [Color(0.58, 0.66, 0.86), Color(0.72, 0.78, 0.94), Color(0.88, 0.92, 1.0), Color(0.98, 0.99, 1.0)]
+	var warm2 = {"day": Color(1, 1, 1), "golden": Color(1.08, 0.97, 0.88), "sunset": Color(1.12, 0.94, 0.78), "dusk": Color(0.98, 0.90, 0.97), "night": Color(0.85, 0.88, 1.0)}.get(tod, Color(1, 1, 1))
+	for gk in [2, 3]:
+		for r3 in range(4):
+			facade_emit[gk][r3].albedo_color = tints2[r3] * warm2
 	var neon_on = tod == "sunset" or tod == "dusk" or tod == "night"
 	for n in neon_nodes:
 		n.visible = neon_on
@@ -1345,6 +1358,19 @@ func _building(x: float, z: float, w: float, h: float, row: int, sgn: float):
 		var gcols = [Color(0.90, 0.30, 0.45), Color(0.30, 0.70, 0.90), Color(0.95, 0.75, 0.25)]
 		for gi in range(3):
 			_box_m(self, Vector3(0.7 - gi * 0.12, 0.5, 0.04), Vector3(cx - w * 0.2 + gi * 0.55, 1.6 + gi * 0.35, gz), mat(gcols[gi]), false)
+	if row >= 1 and row <= 2 and int(abs(x) * 2.3 + h) % 5 == 0:
+		# ledger #104: street tree poking up in front of the building
+		var txx = cx + w * 0.28
+		_box_m(self, Vector3(0.18, 2.2, 0.18), Vector3(txx, 1.1, z - sgn * (d / 2.0 + 0.9)), wood_mat)
+		var tcan = SphereMesh.new()
+		tcan.radius = 1.0
+		tcan.height = 1.7
+		tcan.radial_segments = 8
+		var tcm = MeshInstance3D.new()
+		tcm.mesh = tcan
+		tcm.material_override = mat(Color(0.24, 0.46, 0.26))
+		tcm.position = Vector3(txx, 2.8, z - sgn * (d / 2.0 + 0.9))
+		add_child(tcm)
 	if row == 0 and not glass and int(abs(x) * 2.1 + h) % 4 == 0:
 		# ledger #89: corner shop annex with a lit sign strip, dusk/night via neon_nodes
 		var shx = cx + w * 0.2
@@ -1491,6 +1517,15 @@ func _billboards(x: float, zm: float, sgn: float):
 		_box_m(self, Vector3(bw + 0.35, bh + 0.35, 0.12), sp + Vector3(0, 0, -sgn * 0.10), dk, false)
 		for bi in range(2):
 			_box_m(self, Vector3(bw * (0.7 - 0.25 * bi), bh * 0.14, 0.26), sp + Vector3(-bw * 0.1 * bi, bh * (0.18 - 0.36 * bi), -sgn * 0.26), dk, false)
+		if i % 3 == 0:
+			# ledger #99: badge disc style
+			add_sphere(self, min(bw, bh) * 0.32, sp + Vector3(bw * 0.25, bh * 0.1, -sgn * 0.28), Color(0.95, 0.92, 0.88))
+		elif i % 3 == 1:
+			# ledger #99: extra stacked bar style
+			_box_m(self, Vector3(bw * 0.45, bh * 0.14, 0.26), sp + Vector3(bw * 0.18, -bh * 0.34, -sgn * 0.26), dk, false)
+		else:
+			# ledger #99: heavy top-border style
+			_box_m(self, Vector3(bw + 0.5, 0.14, 0.16), sp + Vector3(0, bh * 0.5 + 0.16, -sgn * 0.12), dk, false)
 		neon_nodes.append(slab)  # UI pass: signs only light up at sunset/dusk/night, no rainbow slabs in daylight
 	var nb = _box_m(self, Vector3(4.6, 2.2, 0.2), Vector3(x, 13.5, fz), glow_mat(Color(1.0, 0.85, 0.3)), false)
 	neon_nodes.append(nb)
