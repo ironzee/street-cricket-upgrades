@@ -903,6 +903,12 @@ func make_facade_tex(kind: int, emit: bool) -> ImageTexture:
 				elif frame:
 					out = Color(0.86, 0.84, 0.80)
 				else:
+					# UI pass A11-45: rain streaks under the sills - subtle vertical weathering
+					# per window column, fading down the cell (mockup facades are lived-in)
+					var st_h = fract2(sin(float(int(x / 8) * 31 + fx * 7 + fy * 13 + kind * 5) * 12.9898) * 43758.5)
+					if st_h < 0.30 and cy > 56:
+						var fade = clamp(1.0 - float(cy - 56) / 8.0, 0.0, 1.0)
+						c = c * (1.0 - 0.12 * fade)
 					out = c
 				if emit:
 					out = (Color(1.0, 0.70, 0.38) if warm else Color(1.0, 0.78, 0.50)) if (inwin and lit and cx != 32 and cy != 33) else Color(0, 0, 0)
