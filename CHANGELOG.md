@@ -382,3 +382,10 @@ integration-30 at the fork point).
 ## batch-63 (ui-pass-29: verification sweep, doc-only, no republish)
 - Verified already in from earlier batches and ticked: A9 hanging laundry (balcony laundry + roof lines), C87 four team kits (KITS table + apply_kit), C90 face eyes/brows (teen.gd), and in B51-85: crowd on neighbouring roof, pergola shade structure, string lights.
 - No game code changed; no new build published (tag stays batch-62).
+
+## batch-64 (ui-pass-30: 3 HUD ticks + golden/dusk tune + rooftop gardens)
+- E176 ticked: score bar matches mockup (dark teal pill, team name, big score, overs)
+- E177 ticked: LIVE pill top right (ping badge not included)
+- E178 ticked: player list with avatars top left (crown-for-you not included)
+- D146-175 partial: golden preset warmer haze (fog 1.0/0.80/0.52, d 0.0058), dusk horizon softened
+- A11-45: rooftop garden planters on some skyline roofs (hash-placed, deterministic)
