@@ -179,6 +179,7 @@ var font: Font = null
 
 var cam: Camera3D
 var cam_base := Vector3(-2.15, 4.64, 16.6)
+var title_t := 0.0  # #175: title camera drift accumulator
 const BAT_FOV = 64.0
 const BAT_LOOK = Vector3(0.4, 3.0, -4.0)
 var batter: Node3D
@@ -3854,6 +3855,10 @@ func _process(delta):
 		shake_off = Vector3(rng.randf_range(-1, 1), rng.randf_range(-1, 1), 0) * 0.12 * shake_t
 	if not cam_rig.update(d, shake_off):
 		cam.position = cam_base + shake_off
+		if state == TITLE:  # #175: slow cinematic camera drift behind the title
+			title_t += delta
+			cam.position += Vector3(sin(title_t * 0.11) * 0.55, sin(title_t * 0.07) * 0.18, 0.0)
+			cam.look_at(BAT_LOOK + Vector3(sin(title_t * 0.09) * 0.9, sin(title_t * 0.06) * 0.22, 0.0), Vector3.UP)
 	match state:
 		BOWL_RUNUP:
 			runup_t += d

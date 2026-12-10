@@ -258,10 +258,12 @@ list counted repeated tuning passes as separate upgrades.
 - Baseline deduplicated: 73 counted lines -> 57 distinct upgrades (16 same-feature
   tuning iterations merged inline above). No fabricated removals: every merge is
   the same feature shipped in several passes.
-- New distinct since the audit: b71 5, b72 6, b73 6, b74 6, b76 6, b77 5, b78 6, b79 6, b80 6, b81 6, b82 6, b83 4, b84 5 = 73.
-- Verified-existing, never counted: #75 kites, #93 clothesline colors, #100 traffic, #122 head tracking.
-- TOTAL DISTINCT SHIPPED: 130 of 200.
+- New distinct since the audit: b71 5, b72 6, b73 6, b74 6, b76 6, b77 5, b78 6, b79 6, b80 6, b81 6, b82 6, b83 4, b84 5, b85 5 = 78.
+- Verified-existing, never counted: #75 kites, #93 clothesline colors, #100 traffic, #122 head tracking,
+  #174 loading tips (index.html already rotates rx-tip every 4s), #178 replay watermark
+  (replay overlay already shows REPLAY + TAP TO SKIP, scripts/replay.gd).
+- TOTAL DISTINCT SHIPPED: 135 of 200.
 - Hidden at all normal angles (flagged, not counted as player-visible): #86 dome,
   #87 helipad. Sub-pixel but present: #76 flags, #94 pigeons, #82 tanks.
-- Remaining to 200: 70. Numbered backlog slots left: 47; 19 more to define if Z
+- Remaining to 200: 65. Numbered backlog slots left: 41; 19 more to define if Z
   wants the full 200 - tell parent before padding beyond meaningful scope.

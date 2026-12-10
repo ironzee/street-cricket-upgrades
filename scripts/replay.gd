@@ -20,6 +20,7 @@ var clip: Array = []
 var angles: Array = []
 var seg := 0
 var tpos := 0.0
+var ramp_t := 0.0  # #179: ease-in ramp into slow-mo
 var last_ms := 0
 var cam_look := Vector3.ZERO
 var cam_pos := Vector3.ZERO
@@ -181,6 +182,7 @@ func begin(kind: String):
 		angles.append("high")
 	seg = 0
 	tpos = 0.0
+	ramp_t = 0.0
 	last_ms = Time.get_ticks_msec()
 	cam_pos = Vector3(6.2, 2.6, 0.0)
 	cam_look = Vector3(0, 1.0, 0.0)
@@ -216,11 +218,17 @@ func tick(delta: float) -> bool:
 	var now = Time.get_ticks_msec()
 	var dt = float(now - last_ms) / 1000.0
 	last_ms = now
-	tpos += dt * SPEED / STEP
+	# #179: start near real-time, ease into slow-mo over the first 0.6s of each angle
+	ramp_t += dt
+	var k = minf(ramp_t / 0.6, 1.0)
+	k = k * k * (3.0 - 2.0 * k)
+	var sp = SPEED * lerp(1.6, 1.0, k)
+	tpos += dt * sp / STEP
 	var idx = int(tpos)
 	if idx >= clip.size() - 1:
 		seg += 1
 		tpos = 0.0
+		ramp_t = 0.0
 		idx = 0
 		if seg >= angles.size():
 			finish()

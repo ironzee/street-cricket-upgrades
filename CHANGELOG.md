@@ -521,6 +521,14 @@ integration-30 at the fork point).
 - #142: fireworks volley on a match win (win path had confetti only; sixes already had them)
 - corrections: #138 moon and stars verified already in (moon_node + 70 star spheres shown at night), not counted
 
+## batch-85 (ui-pass-51)
+
+- #173 First-match how-to hint overlay (one-time, tap to dismiss, saved)
+- #175 Slow cinematic camera drift behind the title screen
+- #176 Volume sliders replace the 100/75/50/25 step buttons (music + sfx)
+- #177 Speaker state icons beside the sliders (waves by level, slash when muted)
+- #179 Replay playback eases into slow-mo over the first 0.6s of each angle
+
 ## batch-84 (ui-pass-50)
 
 - #164 Partnership counter (PTR) under the squad strip
