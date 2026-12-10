@@ -521,6 +521,14 @@ integration-30 at the fork point).
 - #142: fireworks volley on a match win (win path had confetti only; sixes already had them)
 - corrections: #138 moon and stars verified already in (moon_node + 70 star spheres shown at night), not counted
 
+## batch-84 (ui-pass-50)
+
+- #164 Partnership counter (PTR) under the squad strip
+- #165 Over-summary card between overs under the score bar
+- #166 Ball-by-ball mini ticker on the pause page
+- #168 Per-over run graph on the result screen
+- #172 Target chip pulses when the chase gets close (need <= 12)
+
 ## batch-83 (ui-pass-49)
 
 - #157 Per-tod vignette (corner darkening tuned per preset)

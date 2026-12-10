@@ -192,15 +192,15 @@ list counted repeated tuning passes as separate upgrades.
 160. Wicket flash on the score bar
 161. FOUR/SIX edge pill on the score bar (not floating over the field)
 162. Milestone callout pill (50!, 100!)
-163. Required run rate chip when chasing
+163. Required run rate chip when chasing (verified ALREADY SHIPPED: #122 NEED x OFF y (r.r/OV) label)
 164. Partnership counter
 165. Over-summary card between overs
 166. Ball-by-ball mini ticker in the pause page
-167. Wagon wheel on the result screen
+167. Wagon wheel on the result screen (verified ALREADY SHIPPED: extras show_summary wheel)
 168. Per-over run graph on the result screen
-169. Player of the match card
-170. Confetti burst on win
-171. Coin flip toss animation
+169. Player of the match card (verified ALREADY SHIPPED: PLAYER OF THE MATCH line on the result screen)
+170. Confetti burst on win (verified ALREADY SHIPPED: #70 win shower + #142 fireworks)
+171. Coin flip toss animation (verified ALREADY SHIPPED: flow.gd coin tween)
 172. Target chip pulses when the chase gets close
 173. First-launch hint overlays
 174. Loading screen with rotating tips
@@ -258,10 +258,10 @@ list counted repeated tuning passes as separate upgrades.
 - Baseline deduplicated: 73 counted lines -> 57 distinct upgrades (16 same-feature
   tuning iterations merged inline above). No fabricated removals: every merge is
   the same feature shipped in several passes.
-- New distinct since the audit: b71 5, b72 6, b73 6, b74 6, b76 6, b77 5, b78 6, b79 6, b80 6, b81 6, b82 6, b83 4 = 68.
+- New distinct since the audit: b71 5, b72 6, b73 6, b74 6, b76 6, b77 5, b78 6, b79 6, b80 6, b81 6, b82 6, b83 4, b84 5 = 73.
 - Verified-existing, never counted: #75 kites, #93 clothesline colors, #100 traffic, #122 head tracking.
-- TOTAL DISTINCT SHIPPED: 125 of 200.
+- TOTAL DISTINCT SHIPPED: 130 of 200.
 - Hidden at all normal angles (flagged, not counted as player-visible): #86 dome,
   #87 helipad. Sub-pixel but present: #76 flags, #94 pigeons, #82 tanks.
-- Remaining to 200: 75. Numbered backlog slots left: 52; 19 more to define if Z
+- Remaining to 200: 70. Numbered backlog slots left: 47; 19 more to define if Z
   wants the full 200 - tell parent before padding beyond meaningful scope.
