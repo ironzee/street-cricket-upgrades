@@ -241,6 +241,30 @@ func record(r: int, legal: bool, extra: int, wicket: bool, wide: bool, noball: b
 	if r == 4 or r == 6:
 		c_boundary_runs += r
 
+# #166: one-line ball-by-ball ticker, overs separated by bars
+func overs_ticker_text() -> String:
+	var parts = []
+	for ov in _all_overs():
+		parts.append(" ".join(ov))
+	return "  |  ".join(parts) if parts.size() > 0 else "no balls yet"
+
+# #168: runs per over, token values summed (extras count as 1)
+func over_runs() -> Array:
+	var out = []
+	for ov in _all_overs():
+		var tot = 0
+		for tok in ov:
+			if tok == "W" or tok == ".":
+				pass
+			elif tok == "Wd":
+				tot += 1
+			elif tok.begins_with("Nb"):
+				tot += 1 + (tok.substr(2).to_int() if tok.length() > 2 else 0)
+			else:
+				tot += tok.to_int()
+		out.append(tot)
+	return out
+
 func scorecard_text() -> String:
 	var sr = 0.0
 	if c_balls > 0:
@@ -320,6 +344,7 @@ var wheel: Control
 var over_label: Label
 var wheel_title: Label
 var over_panel: Panel
+var graph: Control  # #168
 
 func reset_summary():
 	shots.clear()
@@ -340,6 +365,9 @@ func record_ball_token(r: int, legal: bool, wicket: bool, wide: bool, noball: bo
 		legal_in_over += 1
 		if legal_in_over >= 6:
 			over_tokens.append(cur_over)
+			# #165: quick card between overs so the last over reads at a glance
+			if m != null and m.ui != null and m.ui.has_method("over_card"):
+				m.ui.over_card(over_tokens.size(), cur_over.duplicate())
 			cur_over = []
 			legal_in_over = 0
 
@@ -432,10 +460,40 @@ func show_summary():
 		txt += "OV %d (%d)\n%s\n\n" % [i, tot, line.strip_edges()]
 		i += 1
 	over_label.text = txt
+	# #168: per-over run graph under the wagon wheel
+	if graph == null:
+		graph = Control.new()
+		graph.position = Vector2(8, 376)
+		graph.size = Vector2(205, 96)
+		graph.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		graph.draw.connect(_draw_graph)
+		sum_layer.get_child(0).add_child(graph)
+		var gt = Label.new()
+		gt.text = "RUNS PER OVER"
+		gt.position = Vector2(8, 4)
+		gt.add_theme_font_size_override("font_size", 13)
+		gt.add_theme_color_override("font_color", Color(0.10, 0.42, 0.42))
+		graph.add_child(gt)
+	graph.visible = true
+	graph.queue_redraw()
 	wheel.visible = true
 	over_label.visible = true
 	over_panel.visible = true
 	wheel.queue_redraw()
+
+func _draw_graph():
+	graph.draw_style_box(U.sbox(Color(0.98, 0.93, 0.82), Color(0.10, 0.42, 0.42), 12, 3), Rect2(0, 0, 205, 96))
+	var vals = over_runs()
+	if vals.size() == 0:
+		return
+	var peak = max(6, vals.max())
+	var bw = min(26.0, 180.0 / vals.size())
+	for i in range(vals.size()):
+		var h = 8.0 + 56.0 * vals[i] / peak
+		var x = 12.0 + i * bw
+		graph.draw_rect(Rect2(x, 84 - h, bw - 5, h), Color(0.10, 0.42, 0.42))
+		graph.draw_rect(Rect2(x, 84 - h, bw - 5, 4), Color(0.98, 0.80, 0.25))
+	graph.draw_line(Vector2(10, 85), Vector2(195, 85), Color(0.10, 0.42, 0.42), 2.0)
 
 func hide_summary():
 	if wheel:

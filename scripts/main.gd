@@ -235,9 +235,11 @@ var result_lines: Label
 var chase_ticker: Label
 var pause_panel: Control
 var pause_score: Label
+var pause_overs: Label  # #166
 var result_stats: Label
 
 var runs = 0
+var partnership_runs := 0  # #164
 var wickets = 0
 var balls = 0
 var ai_runs = 0
@@ -2393,6 +2395,7 @@ func begin_innings():
 	title_panel.visible = false
 	result_panel.visible = false
 	runs = 0
+	partnership_runs = 0
 	wickets = 0
 	balls = 0
 	target = 0
@@ -2424,6 +2427,8 @@ func _on_pause():
 		prev_state = state
 		state = PAUSED
 		pause_score.text = "Sun Chasers %d/%d (%s)" % [runs, wickets, over_text(balls)]
+		if pause_overs != null:
+			pause_overs.text = ex.overs_ticker_text()  # #166
 		if flow.chase_target > 0 and runs < flow.chase_target:
 			pause_score.text += "\nNEED %d OFF %d" % [flow.chase_target - runs, TOTAL_BALLS - balls]
 		pause_panel.visible = true
@@ -3055,6 +3060,7 @@ func end_ball(r: int, wicket: bool, note: String):
 		show_timing("FREE HIT: NOT OUT")
 	var prev_runs = runs
 	runs += r + extra
+	partnership_runs += r + extra  # #164
 	for mark in [50, 100]:
 		if prev_runs < mark and runs >= mark:
 			show_callout("%d UP!" % mark, COL.gold)
@@ -3076,6 +3082,7 @@ func end_ball(r: int, wicket: bool, note: String):
 		ex.record_shot(r, wicket, ball_pos)
 	if wicket:
 		wickets += 1
+		partnership_runs = 0  # #164
 	print("  -> %s (+%d, wk=%s) score %d/%d %s" % [note, r, str(wicket), runs, wickets, over_text(balls)])
 	update_score_hud()
 	flow.on_ball_end(r, wicket)

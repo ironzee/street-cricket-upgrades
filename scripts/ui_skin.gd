@@ -1,6 +1,6 @@
 extends Control
 
-const BUILD_TAG := "batch-83"
+const BUILD_TAG := "batch-84"
 const Chars = preload("res://scripts/chars.gd")
 const TITLE_TIPS := [
 	"swipe early to drive straight",
@@ -697,6 +697,10 @@ var team_saved := ""
 var fh_pill: Pill
 var bnd_pill: Pill = null  # #161
 var bnd_t := 0.0  # #161
+var oc_pill: Pill = null  # #165
+var oc_t := 0.0  # #165
+var part_lbl: Label = null  # #164
+var u_t := 0.0  # #172
 var _prev_score_txt := ""  # #159/#160
 var score_pop := 0.0  # #159
 var wkt_flash := 0.0  # #160
@@ -1079,6 +1083,8 @@ func _apply_preview():
 				{"a": 0.2, "d": 0.6, "r": 0, "w": true},
 			]
 			m.result_panel.visible = true
+			m.ex.over_tokens = [["1", "4", ".", "W", "2", "6"], ["6", ".", "4", "4", "1", "."]]
+			m.ex.show_summary()
 		"bowl":
 			show_bowl_hud(true)
 		"six", "four", "perfect", "runs", "out":
@@ -1092,7 +1098,10 @@ func _apply_preview():
 				elif preview == "out":
 					wkt_flash = 1.0)
 		"pause":
+			m.ex.over_tokens = [["1", "4", ".", "W", "2", "6"], [".", "4", "1"]]
 			get_tree().create_timer(1.0).timeout.connect(func(): m._on_pause())
+		"overcard":
+			get_tree().create_timer(1.0).timeout.connect(func(): over_card(2, ["1", "4", ".", "W", "2", "6"]))
 		"tossflow":
 			goto("toss")
 			get_tree().create_timer(0.8).timeout.connect(func(): _toss_call(true))
@@ -1148,6 +1157,9 @@ func build_hud():
 	# #161: boundary result rides on the score bar itself, never floats over the field
 	bnd_pill = mk_pill(sp, "SIX", Vector2(240, 52), Vector2(76, 26), GOLD, 14, Color(0.3, 0.15, 0.0), Color(1, 1, 1, 0.8))
 	bnd_pill.visible = false
+	# #165: last-over card between overs, rides under the score bar
+	oc_pill = mk_pill(sp, "", Vector2(240, 84), Vector2(240, 26), TEAL_D, 13, CREAM, Color(1, 1, 1, 0.6))
+	oc_pill.visible = false
 	s_live = mk_pill(sp, "LIVE", Vector2(348, 10), Vector2(76, 30), Color(0.78, 0.12, 0.10), 15, Color.WHITE, Color(1, 1, 1, 0.8))
 	# players strip under the wordmark (mockup top-left)
 	# 6-a-side lineup strip: one avatar per batter, striker ringed, out batters dimmed (squad_update)
@@ -1157,6 +1169,9 @@ func build_hud():
 	top_l.add_child(squad_ring)
 	squad_ring.size = Vector2(30, 32)
 	squad_ring.position = Vector2(12, 44)
+	# #164: current pair's partnership, small under the squad strip
+	part_lbl = lab(top_l, "", 12, CREAM, false, 4)
+	part_lbl.position = Vector2(14, 106)
 	var styles = ["curly", "glasses", "braid", "cap", "long", "curly"]
 	var skins = [Color(0.80, 0.56, 0.40), Color(0.82, 0.60, 0.44), Color(0.76, 0.52, 0.36), Color(0.70, 0.48, 0.34), Color(0.84, 0.62, 0.46), Color(0.74, 0.50, 0.36)]
 	for i in range(6):
@@ -1988,6 +2003,12 @@ func build_result_pause():
 	m.pause_score.position = Vector2(227, 128)
 	m.pause_score.size = Vector2(400, 40)
 	m.pause_score.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	# #166: ball-by-ball mini ticker on the pause page
+	m.pause_overs = lab(st2, "", 13, Color(0.30, 0.38, 0.40), false)
+	m.pause_overs.position = Vector2(227, 158)
+	m.pause_overs.size = Vector2(400, 34)
+	m.pause_overs.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	m.pause_overs.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var pr = mk_btn(st2, "RESUME", "orange", "", Vector2(237, 180), Vector2(200, 46), 22)
 	pr.pressed.connect(func(): m._on_pause())
 	var prs = mk_btn(st2, "MENU", "teal", "", Vector2(457, 180), Vector2(200, 46), 22)
@@ -2091,6 +2112,16 @@ func boundary_pill(kind: String):
 	bnd_pill.queue_redraw()
 	bnd_t = 3.5
 
+# #165
+func over_card(ov: int, tokens: Array):
+	if oc_pill == null:
+		return
+	oc_pill.text = "OVER %d:  %s" % [ov, " ".join(tokens)]
+	oc_pill.visible = true
+	oc_pill.modulate.a = 1.0
+	oc_pill.queue_redraw()
+	oc_t = 4.0
+
 # #157
 func set_vignette(tod: String):
 	if vig == null:
@@ -2129,7 +2160,7 @@ func _process(delta):
 		goto("")
 		in_menu = false
 	var show_hud = not in_menu and m.state != 0
-	if preview in ["bowl", "tutorial", "hud", "six", "four", "perfect", "runs", "out", "pause"]:
+	if preview in ["bowl", "tutorial", "hud", "six", "four", "perfect", "runs", "out", "pause", "overcard"]:
 		show_hud = not in_menu
 	for n in [hud_c, hud_l, hud_r, get_node("top_l"), get_node("top_r")]:
 		n.visible = show_hud
@@ -2148,6 +2179,13 @@ func _process(delta):
 		var runs_need = max(0, fl.chase_target - m.runs)
 		# #122: required rate, not just the raw need
 		need_lbl.text = "NEED %d OFF %d (%.1f/OV)" % [runs_need, balls_left, (6.0 * runs_need / balls_left) if balls_left > 0 else 0.0]
+		# #172: the target chip pulses once the chase gets close
+		if runs_need > 0 and runs_need <= 12:
+			var pk = 1.0 + 0.07 * sin(u_t * 7.0)
+			s_target.pivot_offset = Vector2(66, 18)
+			s_target.scale = Vector2(pk, pk)
+		elif s_target.scale != Vector2.ONE:
+			s_target.scale = Vector2.ONE
 	m.squad_refresh()
 	# opponent's innings (user bowling): the floating ticker text moves into the top scoreboard
 	var tick_txt: String = m.chase_ticker.text
@@ -2201,6 +2239,14 @@ func _process(delta):
 		pill_back.bg = Color(0.06, 0.29, 0.31).lerp(Color(0.78, 0.12, 0.10), wkt_flash)
 		pill_back.queue_redraw()
 	# #161: boundary pill fades off
+	u_t += delta
+	if oc_t > 0.0:
+		oc_t -= delta
+		oc_pill.modulate.a = clamp(oc_t, 0.0, 1.0)
+		if oc_t <= 0.0:
+			oc_pill.visible = false
+	if part_lbl != null:
+		part_lbl.text = ("PTR %d" % m.partnership_runs) if show_hud else ""
 	if bnd_t > 0.0:
 		bnd_t -= delta
 		bnd_pill.modulate.a = clamp(bnd_t, 0.0, 1.0)
