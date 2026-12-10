@@ -1,6 +1,6 @@
 extends Control
 
-const BUILD_TAG := "batch-81"
+const BUILD_TAG := "batch-82"
 const Chars = preload("res://scripts/chars.gd")
 const TITLE_TIPS := [
 	"swipe early to drive straight",
@@ -1541,6 +1541,11 @@ func build_title():
 	daily_btn.pressed.connect(func():
 		m.daily_on = not m.daily_on
 		daily_btn.text = ("DAILY: " + m.daily_challenge().name) if m.daily_on else "DAILY: OFF")
+	# #150: ambient tod auto-cycle demo toggle
+	amb_btn = mk_btn(st, "AMBIENT: OFF", "teal_d", "", Vector2(600, 344), Vector2(240, 32), 12)
+	amb_btn.pressed.connect(func():
+		m.ambient_cycle = not m.ambient_cycle
+		amb_btn.text = "AMBIENT: ON" if m.ambient_cycle else "AMBIENT: OFF")
 	tip.size = Vector2(440, 20)
 	tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	s.gui_input.connect(func(e):
@@ -1991,6 +1996,7 @@ var grade_rect: ColorRect = null
 var team_story: Label = null
 var team_btn: Btn = null
 var daily_btn: Btn = null  # #167
+var amb_btn: Btn = null  # #150
 var tourn_lbl: Label = null  # #165
 
 const GLOSSARY_TEXT = """SHOTS

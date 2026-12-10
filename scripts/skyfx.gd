@@ -27,6 +27,7 @@ var birds: Array = []
 var kites: Array = []
 var flock: Array = []  # ledger #95: pigeon flock fly-by
 var wisps: Array = []  # ledger #96: rooftop steam wisps
+var circlers: Array = []  # ledger #154: birds circling at dusk
 var t := 0.0
 var bird_mat: StandardMaterial3D
 
@@ -50,6 +51,7 @@ func setup(env: Environment, cam_pos: Vector3):
 	_build_kites()
 	_build_flock()
 	_build_wisps()
+	_build_circlers()
 
 func _unshaded(c: Color) -> StandardMaterial3D:
 	var m = StandardMaterial3D.new()
@@ -144,6 +146,8 @@ func apply(tod: String):
 		k["n"].visible = p["kites"]
 	for f in flock:
 		f["n"].visible = p["birds"]
+	for c2 in circlers:
+		c2["n"].visible = tod == "dusk"
 
 func _build_flock():
 	# ledger #95: a loose V of pigeons crossing the sky, wraps around
@@ -178,6 +182,22 @@ func _build_wisps():
 		add_child(wi)
 		wisps.append({"n": wi, "p0": bp, "ph": i * 2.1, "m": wm})
 
+func _build_circlers():
+	# ledger #154: a few birds circle a thermal over the roof at dusk (straight-flight birds already exist)
+	for i in range(4):
+		var b = Node3D.new()
+		var r = MeshInstance3D.new()
+		r.mesh = _tri_mesh(PackedVector3Array([Vector3(0, 0, 0), Vector3(0.55, 0.05, 0), Vector3(1.3, -0.25, 0), Vector3(0, 0, 0), Vector3(1.3, -0.25, 0), Vector3(0.45, -0.18, 0)]))
+		var l = MeshInstance3D.new()
+		l.mesh = _tri_mesh(PackedVector3Array([Vector3(0, 0, 0), Vector3(-1.3, -0.25, 0), Vector3(-0.55, 0.05, 0), Vector3(0, 0, 0), Vector3(-0.45, -0.18, 0), Vector3(-1.3, -0.25, 0)]))
+		r.material_override = bird_mat
+		l.material_override = bird_mat
+		b.add_child(r)
+		b.add_child(l)
+		add_child(b)
+		b.visible = false
+		circlers.append({"n": b, "r": r, "l": l, "ph": i * 1.57, "fl": 4.0 + i * 0.7, "rad": 9.0 + i * 1.5, "h": 16.0 + i * 1.2})
+
 func _process(delta):
 	t += delta
 	if OS.get_cmdline_user_args().has("--skycam"):
@@ -208,6 +228,16 @@ func _process(delta):
 			fn.position.y = 33.0 + sin(t * 0.5) * 1.2
 			if fn.position.x > 75.0:
 				fn.position.x = -75.0
+	for c in circlers:
+		var cn: Node3D = c["n"]
+		if not cn.visible:
+			continue
+		var ca = t * 0.45 + c["ph"]
+		cn.position = Vector3(cos(ca) * c["rad"], c["h"] + sin(t * 0.5 + c["ph"]) * 0.8, -10.0 + sin(ca) * c["rad"])
+		cn.look_at(cn.position + Vector3(-sin(ca), 0.0, cos(ca)), Vector3.UP)
+		var cf = sin(t * c["fl"] + c["ph"]) * 0.35
+		c["r"].rotation.z = cf + 0.15
+		c["l"].rotation.z = -cf - 0.15
 	for w in wisps:
 		var wn: MeshInstance3D = w["n"]
 		var cy = fmod(t * 0.25 + w["ph"], 1.0)

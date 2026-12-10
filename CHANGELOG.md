@@ -521,6 +521,15 @@ integration-30 at the fork point).
 - #142: fireworks volley on a match win (win path had confetti only; sixes already had them)
 - corrections: #138 moon and stars verified already in (moon_node + 70 star spheres shown at night), not counted
 
+## batch-82 (ui-pass-48)
+
+- #149 Golden-hour god rays brighter (shaft alpha 0.16 vs 0.09)
+- #150 AMBIENT tod auto-cycle toggle on the title screen (cycles 5 tods every 8s)
+- #151 Floodlight rigs on 4 roof corners + 2 SpotLights (night)
+- #152 Lens-flare streak quads on the floodlight heads
+- #153 Sunset glint sweep streak across the skyline
+- #154 Circling birds at dusk (orbit in skyfx)
+
 ## batch-81 (ui-pass-47: weather and atmosphere pass)
 - #143: fireflies drift and pulse over the back planter row at dusk
 - #144: soft cloud-shadow patches drift across the skyline facades on sunny hours
