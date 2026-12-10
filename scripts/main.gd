@@ -2357,7 +2357,11 @@ func _celebrate(who: Array):
 	_cheer_neighbors()
 	for k in who:
 		if k and is_instance_valid(k) and k != catcher:
-			Chars.play(k, "celebrate", 1.0, randf() * 0.3)
+			# #115: half the time the keeper appeals first, then joins the celebration
+			if k == keeper and k.has_meta("anim") and randf() < 0.5:
+				Chars.play_oneshot_then_idle(k, "appeal", "celebrate")
+			else:
+				Chars.play(k, "celebrate", 1.0, randf() * 0.3)
 
 func show_callout(text: String, c: Color):
 	if text.begins_with("SIX") or text.begins_with("FOUR"):
@@ -2502,6 +2506,13 @@ func next_ball():
 		ex.react("extra")
 	state = BOWL_RUNUP
 	runup_t = 0.0
+	# #113/#114: the striker fidgets between deliveries instead of freezing in stance
+	if batter != null and batter.has_meta("chars") and flow.mode == "match":
+		var rr := randf()
+		if rr < 0.35:
+			Chars.play_oneshot_then_idle(batter, "bat_twirl")
+		elif rr < 0.6:
+			Chars.play_oneshot_then_idle(batter, "bat_tap")
 	# the delivery is chosen now so the bowler's run-up and action match it
 	if flow.mode == "practice":
 		pending_dd = ph.make_delivery("fast", "good", "off")

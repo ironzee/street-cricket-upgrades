@@ -27,13 +27,14 @@ static func make(cap := false, hair_kind := "") -> Node3D:
 	counter += 1
 	if USE_TEEN:
 		var tr = Node3D.new()
-		var tskin = SKINS[(i * 2 + 1) % SKINS.size()]
+		var tskin = SKINS[i % SKINS.size()]  # #135: round-robin so all six tones show evenly (the old stride skipped half)
 		var thair = HAIRS[i % HAIRS.size()]
 		var tm: Node3D = Teen.make(i, cap, hair_kind, tskin, thair)
-		tm.scale = Vector3(Teen.SCALE, Teen.SCALE, Teen.SCALE)
+		tm.scale = Vector3(Teen.SCALE, Teen.SCALE, Teen.SCALE) * (0.94 + (i % 4) * 0.04)  # #126: kid heights vary a little
 		tr.add_child(tm)
 		tr.set_meta("chars", true)
 		tr.set_meta("teen", true)
+		tr.set_meta("i", i)
 		tr.set_meta("model", tm)
 		tr.set_meta("anim", tm.get_meta("anim"))
 		tr.set_meta("bat", tm.get_meta("bat_node"))
@@ -64,7 +65,7 @@ static func make(cap := false, hair_kind := "") -> Node3D:
 	if bt: bt.visible = false
 	root.set_meta("bat", bt)
 	root.set_meta("gloves", kg)
-	var skin = SKINS[(i * 2 + 1) % SKINS.size()]
+	var skin = SKINS[(i + 2) % SKINS.size()]  # #135: offset round-robin so kids do not mirror the teen tones
 	var hair = HAIRS[i % HAIRS.size()]
 	for mi in c.find_children("*", "MeshInstance3D", true, false):
 		for s in range(mi.mesh.get_surface_count()):
@@ -104,6 +105,21 @@ static func play_at(k: Node3D, clip: String, speed: float, start: float):
 		ap.play(clip, 0.07, speed)
 		ap.seek(start, true)
 
+static func play_oneshot_then_idle(k: Node3D, clip: String, then := "idle", speed := 1.0):
+	if not k or not k.has_meta("anim"):
+		return
+	var ap: AnimationPlayer = k.get_meta("anim")
+	if not ap.has_animation(clip):
+		return
+	play(k, clip, speed)
+	if ap.animation_finished.is_connected(_oneshot_done):
+		ap.animation_finished.disconnect(_oneshot_done)
+	ap.animation_finished.connect(_oneshot_done.bind(ap, k, then), CONNECT_ONE_SHOT)
+
+static func _oneshot_done(_n: StringName, ap: AnimationPlayer, k: Node3D, then: String):
+	if is_instance_valid(k) and is_instance_valid(ap):
+		play(k, then, 1.0, randf() * 0.4)
+
 static func set_role(k: Node3D, role: String):
 	if not k.has_meta("chars"):
 		return
@@ -117,7 +133,7 @@ static func set_role(k: Node3D, role: String):
 			for p in tm.get_meta("pad_nodes"):
 				p.visible = (role == "bat")
 		if role == "bat":
-			k.set_meta("idle_alias", "bat_idle")
+			k.set_meta("idle_alias", ["bat_idle", "bat_idle_open", "bat_idle_crouch"][int(k.get_meta("i", 0)) % 3])  # #112: stance variety per kid
 			play(k, "idle")
 		elif role == "keeper":
 			k.set_meta("idle_alias", "keeper_ready")

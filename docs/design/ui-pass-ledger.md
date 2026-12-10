@@ -137,21 +137,21 @@ list counted repeated tuning passes as separate upgrades.
 111. Planter soil color variation
 
 ### Players (112-136)
-112. Two more batting stance variants
-113. Bat twirl between deliveries
-114. Batter taps crease between balls
-115. Keeper arm-raise appeal on close calls
+112. [x batch-76] Two more batting stance variants
+113. [x batch-76] Bat twirl between deliveries
+114. [x batch-76] Batter taps crease between balls
+115. [x batch-76] Keeper arm-raise appeal on close calls
 116. Fielder throw-in to the keeper after ball death
 117. Bowler follow-through polish
 118. Fielder sliding stop near the boundary
 119. Stumps flash on a direct hit
 120. Celebration pile on match win
 121. High-five between batters on a milestone
-122. Batter head tracks the ball after a shot
+122. [verified-existing] Batter head tracks the ball after a shot (head_look.gd already tracks it; not counted)
 123. Cap color variety within a kit
 124. Wrist bands on some players
 125. Bat grip color variety
-126. Subtle player height variety
+126. [x batch-76] Subtle player height variety
 127. Neighbouring-roof crowd stands on a six or wicket
 128. Crowd settles back down after the moment
 129. Keeper pads distinct from batter pads
@@ -160,7 +160,7 @@ list counted repeated tuning passes as separate upgrades.
 132. Trudge-off variety for the out batter
 133. Player shadow softness per tod
 134. Second stripe style per team kit
-135. Skin tones balanced per squad (fewer duplicates)
+135. [x batch-76] Skin tones balanced per squad (fewer duplicates)
 136. Hair styles balanced per squad
 
 ### Lighting and atmosphere (137-158)
@@ -258,10 +258,10 @@ list counted repeated tuning passes as separate upgrades.
 - Baseline deduplicated: 73 counted lines -> 57 distinct upgrades (16 same-feature
   tuning iterations merged inline above). No fabricated removals: every merge is
   the same feature shipped in several passes.
-- New distinct since the audit: b71 5, b72 6, b73 6, b74 6 = 23.
-- Verified-existing, never counted: #75 kites, #93 clothesline colors, #100 traffic.
-- TOTAL DISTINCT SHIPPED: 80 of 200.
+- New distinct since the audit: b71 5, b72 6, b73 6, b74 6, b76 6 = 29.
+- Verified-existing, never counted: #75 kites, #93 clothesline colors, #100 traffic, #122 head tracking.
+- TOTAL DISTINCT SHIPPED: 86 of 200.
 - Hidden at all normal angles (flagged, not counted as player-visible): #86 dome,
   #87 helipad. Sub-pixel but present: #76 flags, #94 pigeons, #82 tanks.
-- Remaining to 200: 120. Numbered backlog slots left: 101; 19 more to define if Z
+- Remaining to 200: 114. Numbered backlog slots left: 95; 19 more to define if Z
   wants the full 200 - tell parent before padding beyond meaningful scope.
