@@ -751,6 +751,7 @@ func build_world():
 	aim_ring.material_override = mat(COL.gold, false, true, 0.5)
 	aim_ring.visible = false
 	build_rain()
+	build_weatherfx()
 	build_scene_looks()
 
 func build_rain():
@@ -763,6 +764,107 @@ func build_rain():
 		st.material_override = mat(Color(0.62, 0.72, 0.95), false, true, 0.65)
 		st.visible = false
 		rain_nodes.append(st)
+
+func build_weatherfx():
+	# batch-81: fireflies, cloud shadows, lightning, puddles, rainbow, heat haze
+	var holder = Node3D.new()
+	add_child(holder)
+	# #143: fireflies drift over the back planter row at dusk
+	for i in range(12):
+		var ff = add_sphere(holder, 0.09, Vector3(-17.0 + i * 3.0 + randf() * 1.5, 1.3 + randf() * 0.9, -18.6 + randf() * 0.8), Color(0.8, 1.0, 0.5), true)
+		ff.material_override = mat(Color(0.8, 1.0, 0.5), true, true, 0.85)
+		ff.material_override.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		ff.visible = false
+		firefly_nodes.append(ff)
+		firefly_base.append(ff.position)
+	# #144: soft cloud-shadow patches drifting across the skyline
+	for i in range(4):
+		var cs = MeshInstance3D.new()
+		var q = QuadMesh.new()
+		q.size = Vector2(9.0 + i * 2.5, 5.0 + i)
+		cs.mesh = q
+		cs.material_override = mat(Color(0.08, 0.10, 0.18), false, true, 0.13)
+		cs.position = Vector3(-30.0 + i * 16.0, 8.0 + i * 1.5, -20.9)
+		holder.add_child(cs)
+		cshadow_nodes.append(cs)
+	var css = MeshInstance3D.new()
+	var qs = QuadMesh.new()
+	qs.size = Vector2(11.0, 6.0)
+	css.mesh = qs
+	css.material_override = mat(Color(0.08, 0.10, 0.18), false, true, 0.13)
+	css.position = Vector3(20.9, 9.0, -6.0)
+	css.rotation_degrees.y = -90
+	holder.add_child(css)
+	cshadow_nodes.append(css)
+	# #145: rare distant lightning flash during monsoon matches
+	lightning_flash = MeshInstance3D.new()
+	var lq = QuadMesh.new()
+	lq.size = Vector2(50.0, 18.0)
+	lightning_flash.mesh = lq
+	lightning_flash.material_override = mat(Color(0.95, 0.97, 1.0), true, true, 0.5)
+	lightning_flash.material_override.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	lightning_flash.position = Vector3(0, 14, -42)
+	lightning_flash.visible = false
+	holder.add_child(lightning_flash)
+	# #146: puddles spread on the roof while it rains
+	for pp in [Vector3(-6, 0.03, 2), Vector3(5, 0.03, -3), Vector3(10, 0.03, 6), Vector3(-9, 0.03, -8), Vector3(2, 0.03, 10)]:
+		var pd = add_sphere(holder, 1.1, pp, Color(0.10, 0.13, 0.20), false)
+		pd.scale = Vector3(1.0, 0.03, 0.7 + randf() * 0.5)
+		var pm = mat(Color(0.10, 0.13, 0.20), false, false, 0.0)
+		pm.metallic = 0.85
+		pm.roughness = 0.08
+		pd.material_override = pm
+		pd.visible = false
+		puddle_nodes.append(pd)
+	# #147: rainbow over the skyline when the sun is out in a monsoon match
+	var img = Image.create(128, 64, false, Image.FORMAT_RGBA8)
+	var rcols = [Color(1, 0.2, 0.2), Color(1, 0.6, 0.1), Color(1, 0.95, 0.2), Color(0.3, 0.85, 0.3), Color(0.25, 0.55, 1.0), Color(0.6, 0.35, 0.9)]
+	for py in range(64):
+		for px in range(128):
+			var dx = px - 64.0
+			var dy = 62.0 - py
+			var r = Vector2(dx, dy).length()
+			var band = (r - 34.0) / 24.0
+			if band >= 0.0 and band < 1.0 and dy > 0.0:
+				var c = rcols[min(5, int(band * 6.0))]
+				var edge = min(band, 1.0 - band) * 2.0
+				img.set_pixel(px, py, Color(c.r, c.g, c.b, 0.35 * clamp(edge, 0.0, 1.0)))
+	rainbow_node = MeshInstance3D.new()
+	var rq = QuadMesh.new()
+	rq.size = Vector2(44.0, 22.0)
+	rainbow_node.mesh = rq
+	var rm = StandardMaterial3D.new()
+	rm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	rm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	rm.albedo_texture = ImageTexture.create_from_image(img)
+	rainbow_node.material_override = rm
+	rainbow_node.position = Vector3(6, 11, -44)
+	rainbow_node.visible = false
+	holder.add_child(rainbow_node)
+	# #148: heat shimmer rising off the pitch on hot days
+	var himg = Image.create(32, 128, false, Image.FORMAT_RGBA8)
+	for hy in range(128):
+		for hx in range(32):
+			var w = sin(hy * 0.25 + sin(hx * 0.5) * 2.0) * 0.5 + 0.5
+			var fade = 1.0 - abs(hy / 127.0 - 0.5) * 2.0
+			himg.set_pixel(hx, hy, Color(1.0, 0.95, 0.85, w * fade * 0.10))
+	var htex = ImageTexture.create_from_image(himg)
+	for hz in [-2.0, 3.0]:
+		var hm = MeshInstance3D.new()
+		var hq = QuadMesh.new()
+		hq.size = Vector2(3.4, 2.6)
+		hm.mesh = hq
+		var hmat = StandardMaterial3D.new()
+		hmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		hmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		hmat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		hmat.albedo_texture = htex
+		hmat.uv1_scale = Vector3(1.0, 2.0, 1.0)
+		hm.material_override = hmat
+		hm.position = Vector3(0, 1.3, hz)
+		hm.visible = false
+		holder.add_child(hm)
+		haze_nodes.append(hm)
 
 func build_palms():
 	for p in [Vector3(-16, 0, -12), Vector3(17, 0, -9), Vector3(-18, 0, 2), Vector3(19, 0, 6), Vector3(23, 0, -19)]:
@@ -3472,6 +3574,44 @@ func _process(delta):
 			var bs = mote_base[mi]
 			var tm = Time.get_ticks_msec() / 1000.0 * (0.4 + mi * 0.05)
 			mo2.position = bs + Vector3(sin(tm + mi) * 0.5, sin(tm * 0.7 + mi * 2.0) * 0.4, cos(tm * 0.5 + mi) * 0.3)
+	var dusk_now = tod_name == "dusk"
+	for fi in range(firefly_nodes.size()):
+		var ff2 = firefly_nodes[fi]
+		ff2.visible = dusk_now
+		if dusk_now:
+			var ft = Time.get_ticks_msec() / 1000.0 * (0.5 + fi * 0.07)
+			ff2.position = firefly_base[fi] + Vector3(sin(ft + fi * 1.7) * 0.6, sin(ft * 1.3 + fi) * 0.35, cos(ft * 0.8 + fi) * 0.4)
+			var pulse = 0.7 + 0.5 * sin(ft * 2.6 + fi * 2.3)
+			ff2.scale = Vector3.ONE * pulse
+	for cs2 in cshadow_nodes:
+		cs2.visible = ["day", "golden", "sunset"].has(tod_name)
+		if cs2.visible:
+			cs2.position.x += delta * 0.55
+			if cs2.position.x > 38.0:
+				cs2.position.x = -38.0
+	if rain_on:
+		lightning_t -= delta
+		if lightning_t <= 0.0:
+			lightning_t = randf_range(6.0, 14.0)
+			lightning_flash.visible = true
+			get_tree().create_timer(0.12).timeout.connect(func(): lightning_flash.visible = false)
+			if randf() < 0.35:
+				get_tree().create_timer(0.25).timeout.connect(func(): lightning_flash.visible = true)
+				get_tree().create_timer(0.33).timeout.connect(func(): lightning_flash.visible = false)
+	for pd2 in puddle_nodes:
+		var pm3 = pd2.material_override as StandardMaterial3D
+		if rain_on:
+			pd2.visible = true
+			pm3.albedo_color.a = min(0.85, pm3.albedo_color.a + delta * 0.25)
+		else:
+			pm3.albedo_color.a = max(0.0, pm3.albedo_color.a - delta * 0.5)
+			if pm3.albedo_color.a <= 0.01:
+				pd2.visible = false
+	rainbow_node.visible = rain_on and ["day", "golden", "sunset"].has(tod_name)
+	for hz2 in haze_nodes:
+		hz2.visible = tod_name == "day" and not rain_on
+		if hz2.visible:
+			(hz2.material_override as StandardMaterial3D).uv1_offset.y -= delta * 0.35
 	if rp != null:
 		if rp.tick(delta):
 			return
@@ -4442,6 +4582,14 @@ var string_bulbs: Array = []
 var shaft_nodes: Array = []
 var mote_nodes: Array = []
 var mote_base: Array = []
+var firefly_nodes: Array = []
+var firefly_base: Array = []
+var cshadow_nodes: Array = []
+var puddle_nodes: Array = []
+var haze_nodes: Array = []
+var rainbow_node: MeshInstance3D = null
+var lightning_flash: MeshInstance3D = null
+var lightning_t := 8.0
 var neighbor_kids: Array = []
 var moon_node: MeshInstance3D
 var night_lights: Array = []

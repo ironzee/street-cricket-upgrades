@@ -520,3 +520,11 @@ integration-30 at the fork point).
 - #141: dust motes drift in the golden light shafts over the skyline
 - #142: fireworks volley on a match win (win path had confetti only; sixes already had them)
 - corrections: #138 moon and stars verified already in (moon_node + 70 star spheres shown at night), not counted
+
+## batch-81 (ui-pass-47: weather and atmosphere pass)
+- #143: fireflies drift and pulse over the back planter row at dusk
+- #144: soft cloud-shadow patches drift across the skyline facades on sunny hours
+- #145: rare distant lightning flashes over the skyline during monsoon matches
+- #146: glossy puddles spread on the roof while it rains, dry off after
+- #147: rainbow arc over the skyline when the sun is out in a monsoon match
+- #148: heat shimmer rises off the pitch on hot days

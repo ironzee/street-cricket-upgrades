@@ -170,12 +170,12 @@ list counted repeated tuning passes as separate upgrades.
 140. [x batch-80] Night: lamp pools of light on the pitch roof
 141. [x batch-80] Golden: dust motes in the light shafts
 142. [x batch-80] Fireworks burst on match win
-143. Fireflies at dusk near the planters
-144. Drifting cloud shadows on facades, subtle
-145. Monsoon tod: rare distant lightning
-146. Monsoon tod: puddle reflections
-147. Monsoon tod: rare rainbow after rain
-148. Noon: subtle heat haze
+143. [x batch-81] Fireflies at dusk near the planters
+144. [x batch-81] Drifting cloud shadows on facades, subtle
+145. [x batch-81] Monsoon tod: rare distant lightning
+146. [x batch-81] Monsoon tod: puddle reflections
+147. [x batch-81] Monsoon tod: rare rainbow after rain
+148. [x batch-81] Noon: subtle heat haze
 149. Stronger golden-hour god rays (careful: shimmer-safe intensity)
 150. Ambient tod auto-cycle demo option
 151. Night match under roof floodlights
@@ -258,10 +258,10 @@ list counted repeated tuning passes as separate upgrades.
 - Baseline deduplicated: 73 counted lines -> 57 distinct upgrades (16 same-feature
   tuning iterations merged inline above). No fabricated removals: every merge is
   the same feature shipped in several passes.
-- New distinct since the audit: b71 5, b72 6, b73 6, b74 6, b76 6, b77 5, b78 6, b79 6, b80 6 = 52.
+- New distinct since the audit: b71 5, b72 6, b73 6, b74 6, b76 6, b77 5, b78 6, b79 6, b80 6, b81 6 = 58.
 - Verified-existing, never counted: #75 kites, #93 clothesline colors, #100 traffic, #122 head tracking.
-- TOTAL DISTINCT SHIPPED: 109 of 200.
+- TOTAL DISTINCT SHIPPED: 115 of 200.
 - Hidden at all normal angles (flagged, not counted as player-visible): #86 dome,
   #87 helipad. Sub-pixel but present: #76 flags, #94 pigeons, #82 tanks.
-- Remaining to 200: 91. Numbered backlog slots left: 72; 19 more to define if Z
+- Remaining to 200: 85. Numbered backlog slots left: 66; 19 more to define if Z
   wants the full 200 - tell parent before padding beyond meaningful scope.
