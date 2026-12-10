@@ -970,6 +970,7 @@ func build_floodlights():
 		flood_nodes.append(sl)
 
 func build_palms():
+	palm_fronds.clear()
 	for p in [Vector3(-16, 0, -12), Vector3(17, 0, -9), Vector3(-18, 0, 2), Vector3(19, 0, 6), Vector3(23, 0, -19)]:
 		var trunk = add_cyl(self, 0.26, 6.0, p + Vector3(0, 3.0, 0), Color(0.42, 0.30, 0.20))
 		trunk.rotation_degrees.z = rng.randf_range(-7, 7)
@@ -978,6 +979,7 @@ func build_palms():
 			var fr = add_box(self, Vector3(3.6, 0.08, 0.6), p + Vector3(cos(a) * 1.7, 6.0, sin(a) * 1.7), Color(0.18, 0.42, 0.24))
 			fr.rotation.y = -a
 			fr.rotation.z = -0.4
+			palm_fronds.append({"n": fr, "base": -0.4, "ph": p.x * 0.7 + p.z * 0.4 + i * 0.9})  # sway candidate
 	# lattice radio tower over the skyline, red beacon on top
 	var tb = Vector3(15, 0, -70)
 	for sx in [-1.0, 1.0]:
@@ -1078,6 +1080,8 @@ var glow_cache := {}
 var back_mats: Dictionary = {}
 var flick_t = 0.0
 var tod_glow = 0.5
+var win_ramp_until := -1.0  # #137: steady-write held off while the dusk window ramp plays
+var palm_fronds: Array = []  # gentle palm sway: {n, base, ph}
 var facade_mats: Array = []   # [kind][row]
 var facade_emit: Array = []
 var iron_mat: StandardMaterial3D = null
@@ -1219,12 +1223,15 @@ func set_facade_glow(tod: String):
 	tod_glow = e
 	if e >= 1.0:
 		# #137: the skyline windows light up one after another instead of all at once
+		# (b89 repair: _flicker's steady-write stomped the ramp within 0.12s, so the
+		# sequence never played; hold the steady-write off until the ramp finishes)
 		var mi = 0
 		for m in facade_mats:
 			m.emission_energy_multiplier = 0.2
 			var mm = m
 			get_tree().create_timer(0.2 + mi * 0.09).timeout.connect(func(): mm.emission_energy_multiplier = e)
 			mi += 1
+		win_ramp_until = Time.get_ticks_msec() / 1000.0 + 0.2 + facade_mats.size() * 0.09 + 0.3
 	else:
 		for m in facade_mats:
 			m.emission_energy_multiplier = e
@@ -1259,8 +1266,9 @@ func _flicker(delta: float):
 	flick_t = 0.0
 	var t = Time.get_ticks_msec() / 1000.0
 	# windows and neon stay steady: the old 10% pulse made whole facades and signs visibly twitch on the back and side buildings
-	for i in range(facade_mats.size()):
-		facade_mats[i].emission_energy_multiplier = tod_glow
+	if t >= win_ramp_until:  # #137: do not stomp the dusk light-up ramp
+		for i in range(facade_mats.size()):
+			facade_mats[i].emission_energy_multiplier = tod_glow
 	for j in range(neon_nodes.size()):
 		neon_nodes[j].visible = (tod_name != "day" and tod_name != "golden")
 	for b2 in range(beacon_nodes.size()):
@@ -3927,6 +3935,11 @@ func _process(delta):
 			clouds[i].position.x = -70
 	for i in range(cloths.size()):
 		cloths[i].rotation_degrees.x = sin(anim_t * 1.8 + i * 1.3) * 9.0
+	# gentle palm sway: weather-scaled, softened under LOW MOTION
+	var sway_amt = (1.7 if rain_on else 1.0) * (0.3 if (cam_rig != null and cam_rig.reduce_motion) else 1.0)
+	for f in palm_fronds:
+		if is_instance_valid(f["n"]):
+			f["n"].rotation.z = f["base"] + sin(anim_t * 1.1 + f["ph"]) * 0.05 * sway_amt
 	if batter:
 		batter.position.y = 0.03 + 0.03 * sin(anim_t * 2.2)
 	update_batter_pose(d)
