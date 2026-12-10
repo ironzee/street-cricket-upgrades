@@ -14,12 +14,17 @@ const JOINT = {
 const SHADER = """
 shader_type spatial;
 uniform vec4 pal[10];
+uniform vec4 rim_col : source_color = vec4(1.0, 0.72, 0.42, 1.0);
+uniform float rim_amt = 0.30;
 void fragment() {
 	int s = int(COLOR.r * 16.0 + 0.5);
 	vec3 c = pal[s].rgb;
 	ALBEDO = c;
 	ROUGHNESS = 0.85;
 	if (s == 7) { EMISSION = c * 0.4; }
+	// UI pass D142: warm rim on silhouette edges so the kids read against the sunset
+	float rim = pow(1.0 - clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0), 3.0);
+	EMISSION += rim_col.rgb * rim * rim_amt;
 }
 """
 static var shader: Shader
@@ -529,9 +534,9 @@ static func make(i: int, cap: bool, hair_kind: String, skin: Color, hair: Color)
 	bat.add_child(hm)
 	var bm2 = MeshInstance3D.new()
 	var bx2 = BoxMesh.new()
-	bx2.size = Vector3(0.10, 0.05, 0.50)
+	bx2.size = Vector3(0.115, 0.038, 0.55)  # UI pass C91: flatter, wider blade
 	bm2.mesh = bx2
-	bm2.position = Vector3(0, 0, 0.36)
+	bm2.position = Vector3(0, 0, 0.385)
 	bm2.material_override = bmat
 	bat.add_child(bm2)
 	bat.position = Vector3(0.0, -0.30, 0.0)

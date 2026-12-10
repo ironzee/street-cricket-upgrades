@@ -400,3 +400,10 @@ integration-30 at the fork point).
 - C89: baggier trousers on the teen rig (thigh 0.078->0.088, shin 0.060->0.068), closer to the mockup kids
 - C91-140 partial tick: fielder/keeper ready stances verified (keeper visibly crouched in ready stance at reset and between balls)
 - C87-group verified: contrast raglan sleeves on kits (teen.gd), ticked with the kits entry
+
+## batch-67 (ui-pass-33: characters)
+- D142: warm fresnel rim light on all characters in the teen palette shader (rim_col 1.0/0.72/0.42, amount 0.30) so the kids read against the sunset
+- C91: bat blade flatter and wider (0.115 x 0.038 x 0.55) like a real cricket bat
+- C91-140 verified: keeper gloves exist (bone-attached), partial tick
+- C91-140 verified: 6 skin tones in the SKINS palette, partial tick
+- C86 verified: back/crown hair volume work confirmed in teen.gd, per-character styles confirmed
