@@ -1082,6 +1082,9 @@ var flick_t = 0.0
 var tod_glow = 0.5
 var win_ramp_until := -1.0  # #137: steady-write held off while the dusk window ramp plays
 var palm_fronds: Array = []  # gentle palm sway: {n, base, ph}
+var petals: Array = []  # #202: drifting blossom petals {n, life, ph}
+var petal_t := 0.0
+const PETAL_SRCS = [Vector3(-15.5, 3.9, -1.0), Vector3(-23.0, 5.6, 6.0)]  # pergola vine + krishnachura
 var facade_mats: Array = []   # [kind][row]
 var facade_emit: Array = []
 var iron_mat: StandardMaterial3D = null
@@ -3940,6 +3943,32 @@ func _process(delta):
 	for f in palm_fronds:
 		if is_instance_valid(f["n"]):
 			f["n"].rotation.z = f["base"] + sin(anim_t * 1.1 + f["ph"]) * 0.05 * sway_amt
+	# #202: blossom petals drift off the pergola vine and krishnachura at golden
+	# and sunset; they always drift outward (-x, away from the pitch) so they
+	# never cross the ball line, and never spawn at LOW quality
+	# (petals are ~10 tiny boxes: cheap enough to keep at every quality tier)
+	if (tod_name == "golden" or tod_name == "sunset") and petals != null:
+		petal_t -= d
+		if petal_t <= 0.0 and petals.size() < (6 if quality == 0 else 12):
+			petal_t = 1.4 if (cam_rig != null and cam_rig.reduce_motion) else 0.7
+			var src = PETAL_SRCS[randi() % PETAL_SRCS.size()]
+			var pq = add_box(self, Vector3(0.2, 0.03, 0.14), src + Vector3(rng.randf_range(-1.2, 1.2), rng.randf_range(-0.2, 0.2), rng.randf_range(-1.0, 1.0)), Color(1.0, 0.50, 0.75))
+			petals.append({"n": pq, "life": 5.0, "ph": rng.randf() * TAU})
+	for i in range(petals.size() - 1, -1, -1):
+		var pt = petals[i]
+		if not is_instance_valid(pt["n"]):
+			petals.remove_at(i)
+			continue
+		pt["life"] -= d
+		var n3 = pt["n"]
+		n3.position += Vector3(-0.45 + sin(anim_t * 2.0 + pt["ph"]) * 0.25, -0.4, -0.12) * d
+		n3.rotation.y += d * 1.5
+		n3.rotation.z = sin(anim_t * 2.4 + pt["ph"]) * 0.6
+		if pt["life"] < 1.0:
+			n3.scale = Vector3.ONE * maxf(pt["life"], 0.05)
+		if pt["life"] <= 0.0 or n3.position.y < 0.15:
+			n3.queue_free()
+			petals.remove_at(i)
 	if batter:
 		batter.position.y = 0.03 + 0.03 * sin(anim_t * 2.2)
 	update_batter_pose(d)
