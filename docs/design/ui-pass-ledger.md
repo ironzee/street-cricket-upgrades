@@ -222,16 +222,16 @@ list counted repeated tuning passes as separate upgrades.
 188. Cinematic pre-match rooftop pan
 189. Between-overs skyline beauty shot, skippable
 190. Auto share-card moment at golden hour
-191. Share card layout refresh
-192. Match summary share image v2
-193. High-contrast HUD option
-194. Larger text option
-195. Reduced-motion option
-196. Rotate-screen art polish
-197. Battery-saver visual mode
-198. Frame-rate adaptive effect scaling
-199. iOS PWA splash screen art
-200. Final palette consistency audit across all tod presets
+191. [x batch-88] Share card layout refresh
+192. [merged into #191, batch-88, same artifact] Match summary share image v2
+193. [x batch-88] High-contrast HUD option
+194. [x batch-88] Larger text option
+195. [x batch-88] Reduced-motion option
+196. [shipped batch-88 in inject.js, NOT counted: web-shell, code-verified only] Rotate-screen art polish
+197. [x batch-88] Battery-saver visual mode
+198. [x batch-89] Frame-rate adaptive effect scaling
+199. [x batch-89: branded loading splash + iOS startup image] iOS PWA splash screen art
+200. [audited batch-89, no change shipped, NOT counted: outliers are intentional per D145/D141] Final palette consistency audit across all tod presets
 
 ## Not counted
 - Gameplay-logic changes shipped during the pass: score from actual ball
@@ -258,7 +258,7 @@ list counted repeated tuning passes as separate upgrades.
 - Baseline deduplicated: 73 counted lines -> 57 distinct upgrades (16 same-feature
   tuning iterations merged inline above). No fabricated removals: every merge is
   the same feature shipped in several passes.
-- New distinct since the audit: b71 5, b72 6, b73 6, b74 6, b76 6, b77 5, b78 6, b79 6, b80 6, b81 6, b82 6, b83 4, b84 5, b85 4, b86 4, b87 5, b88 5 = 91.
+- New distinct since the audit: b71 5, b72 6, b73 6, b74 6, b76 6, b77 5, b78 6, b79 6, b80 6, b81 6, b82 6, b83 4, b84 5, b85 4, b86 4, b87 5, b88 5, b89 2 = 93.
   (b85 counted 4: #173's hint overlay shipped with a layout bug flagged by Z's side; it was
   uncounted until the fixed layout shipped in b86, where it is counted once.)
   (b86 counted 4: #181 shipped in b86 but was held out for the go-button fit fix; it is
@@ -271,10 +271,14 @@ list counted repeated tuning passes as separate upgrades.
   (b87 counted 5: #181 recount after the go-button fit fix, plus #187, #188, #189, #190.)
   (b88 counted 5: #191 share card refresh (#192 typography merged into it, same artifact), plus
   #193 CONTRAST, #194 BIG TEXT, #195 LOW MOTION, #197 BATTERY settings toggles. #196 portrait
+  (b89 counted 2: #198 adaptive effect scaling, #199 branded loading splash. #200 palette audit
+  shipped no change: the two outliers found are intentional (D145 sunset cloud thinning, D141
+  deferral on sun disc sizing); audited and annotated, not counted. Backlog exhausted at #200.)
   rotate-overlay shipped in web/inject.js but is not counted: no device evidence, code-verified only,
   and it is web-shell rather than in-game UI - flagged, not counted.)
-- TOTAL DISTINCT SHIPPED: 148 of 200.
+- TOTAL DISTINCT SHIPPED: 150 of 200.
 - Hidden at all normal angles (flagged, not counted as player-visible): #86 dome,
   #87 helipad. Sub-pixel but present: #76 flags, #94 pigeons, #82 tanks.
-- Remaining to 200: 52. Numbered backlog slots left: 22; 27 more to define if Z
+- Remaining to 200: 50. Numbered backlog slots left: 0 - all 200 numbered items resolved;
+  the remaining 50 need new items defined (parent/Z decision before padding scope). 27 more to define if Z
   wants the full 200 - tell parent before padding beyond meaningful scope.

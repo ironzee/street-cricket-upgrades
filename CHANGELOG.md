@@ -521,6 +521,12 @@ integration-30 at the fork point).
 - #142: fireworks volley on a match win (win path had confetti only; sixes already had them)
 - corrections: #138 moon and stars verified already in (moon_node + 70 star spheres shown at night), not counted
 
+## batch-89 (ui-pass-55)
+
+- #198 Frame-rate adaptive effect scaling - the one-shot quality drop is now bi-directional: sustained fps under 40 steps effects down a tier (toasts PERF: EFFECTS BALANCED), sustained recovery over 55 restores a tier (PERF: EFFECTS RESTORED), never above the player's configured cap and never while BATTERY saver is on
+- #199 Branded loading splash - the web build's loading splash is now Rooftop XI art (skyline, shield and logo fading to navy) instead of the default engine image; iOS PWA startup image added for portrait and landscape; both cached by the service worker
+- #200 tod palette audit - code-level audit across day/golden/sunset/dusk/night: sun elevation descends and halo strength follows the sun down consistently; the two apparent outliers check out as intentional (sunset cloud cover is the D145 thinning, dusk sun disc sizing stays per the D141 deferral). No change shipped; annotated in the ledger, not counted
+
 ## batch-88 (ui-pass-54)
 
 - #191 Share card layout refresh - the share image is now a designed 1080x1350 card (SubViewport render): header band with ROOFTOP XI, gold rule, result title, score lines, stats block, career line, and the build-tagged footer (was a plain text overlay)

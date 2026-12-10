@@ -266,7 +266,9 @@ var bat_tap_t := 0.0
 var deject_tw: Tween = null
 var aim_ring: MeshInstance3D = null
 var low_fps_t := 0.0
-var quality_dropped := false
+var quality_cap := 2  # #198: player's configured quality ceiling for adaptive scaling
+var good_fps_t := 0.0  # #198: sustained-good-fps timer
+var auto_q_cd := 0.0  # #198: cooldown between auto quality steps
 var confetti: Array = []
 
 var hud_score: Label
@@ -3560,6 +3562,7 @@ func apply_display_opts():
 	else:
 		Engine.max_fps = 60
 		apply_quality(meta.battery_prev_q)
+		quality_cap = meta.battery_prev_q  # #198
 
 func apply_quality(q: int):
 	quality = clamp(q, 0, 2)
@@ -3786,14 +3789,32 @@ func _process(delta):
 		var tw = create_tween()
 		tw.tween_property(batter, "position:z", batter_home.z - 0.85, 0.22)
 		show_callout("STEP OUT!", COL.teal)
-	if not quality_dropped:
-		if Engine.get_frames_per_second() < 40.0:
+	# #198: frame-rate adaptive effect scaling - steps effects down under
+	# sustained load and restores them when the frame rate recovers; never
+	# above the player's configured cap, never while BATTERY saver is on
+	if not (meta != null and meta.battery_saver):
+		var fps_now = Engine.get_frames_per_second()
+		if auto_q_cd > 0.0:
+			auto_q_cd -= delta
+		elif fps_now < 40.0 and quality > 0:
 			low_fps_t += delta
+			good_fps_t = 0.0
 			if low_fps_t > 3.0:
-				quality_dropped = true
+				low_fps_t = 0.0
+				auto_q_cd = 5.0
 				apply_quality(quality - 1)
+				if meta != null: meta.show_toast("PERF: EFFECTS BALANCED")
+		elif fps_now > 55.0 and quality < quality_cap:
+			good_fps_t += delta
+			low_fps_t = 0.0
+			if good_fps_t > 8.0:
+				good_fps_t = 0.0
+				auto_q_cd = 5.0
+				apply_quality(quality + 1)
+				if meta != null: meta.show_toast("PERF: EFFECTS RESTORED")
 		else:
 			low_fps_t = 0.0
+			good_fps_t = 0.0
 	elapsed += delta
 	_flicker(delta)
 	if pose_test != "" and state == TITLE and elapsed > 0.4:
@@ -5331,6 +5352,7 @@ func set_team_kits(bat: String, field: String):
 	if wet_shine:
 		wet_shine.visible = rain_on
 	apply_quality(quality)
+	quality_cap = quality  # #198
 	if meta and meta.has_method("_apply_weather"):
 		meta._apply_weather()
 	bat_team = bat
