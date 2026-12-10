@@ -4,7 +4,7 @@ Adds the installable-web-app tags, fullscreen CSS, icons and inject.js."""
 import sys, shutil, os
 out = sys.argv[1] if len(sys.argv) > 1 else 'out'
 here = os.path.dirname(os.path.abspath(__file__))
-for f in ['manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'inject.js']:
+for f in ['manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'inject.js', 'splash.png', 'splash-portrait.png']:
     shutil.copy(os.path.join(here, f), os.path.join(out, f))
 # service worker (#158): network-first with cache fallback for offline play. Cache-first made the first load after each publish run the PREVIOUS build while the new worker installed in the background (Z phone report: stale build after reopen)
 import re as _re
@@ -21,7 +21,7 @@ try:
 except Exception:
     pass
 sw = """const V = 'rxi-""" + _tag + """';
-const FILES = ['./', 'index.html', 'index.js', 'index.wasm', 'index.pck', 'index.audio.worklet.js', 'index.audio.position.worklet.js', 'manifest.webmanifest', 'inject.js', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
+const FILES = ['./', 'index.html', 'index.js', 'index.wasm', 'index.pck', 'index.audio.worklet.js', 'index.audio.position.worklet.js', 'manifest.webmanifest', 'inject.js', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'splash.png', 'splash-portrait.png'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(V).then(function (c) { return Promise.allSettled(FILES.map(function (f) { return c.add(f); })); }).then(function () { return self.skipWaiting(); })); });
 self.addEventListener('activate', function (e) { e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k !== V; }).map(function (k) { return caches.delete(k); })); }).then(function () { return self.clients.claim(); })); });
 self.addEventListener('fetch', function (e) { if (e.request.method !== 'GET') return; e.respondWith(fetch(e.request).then(function (resp) { var cp = resp.clone(); caches.open(V).then(function (c) { c.put(e.request, cp); }); return resp; }).catch(function () { return caches.match(e.request, { ignoreSearch: true }); })); });
@@ -31,6 +31,9 @@ p = os.path.join(out, 'index.html')
 s = open(p).read()
 s = s.replace('width=device-width, user-scalable=no, initial-scale=1.0', 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover')
 s = s.replace('<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>', '<link rel="apple-touch-icon" href="icon-180.png"/>')
+# #199: branded loading splash + iOS PWA startup image (was the default engine splash)
+s = s.replace('<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="index.png" alt="">', '<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="splash.png" alt="">')
+s = s.replace('<link rel="apple-touch-icon" href="icon-180.png"/>', '<link rel="apple-touch-icon" href="icon-180.png"/>\n<link rel="apple-touch-startup-image" href="splash-portrait.png" media="(orientation: portrait)"/>\n<link rel="apple-touch-startup-image" href="splash.png" media="(orientation: landscape)"/>')
 head = '''<link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">

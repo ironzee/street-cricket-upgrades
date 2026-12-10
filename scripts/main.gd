@@ -266,7 +266,9 @@ var bat_tap_t := 0.0
 var deject_tw: Tween = null
 var aim_ring: MeshInstance3D = null
 var low_fps_t := 0.0
-var quality_dropped := false
+var quality_cap := 2  # #198: player's configured quality ceiling for adaptive scaling
+var good_fps_t := 0.0  # #198: sustained-good-fps timer
+var auto_q_cd := 0.0  # #198: cooldown between auto quality steps
 var confetti: Array = []
 
 var hud_score: Label
@@ -324,6 +326,7 @@ var bstyle: Dictionary = {"run": "run", "bowl": "bowl_fast", "dur": 1.15, "z0": 
 var pending_dd: Dictionary = {}
 var arm_t = 0.0
 var between_t = 0.0
+var warm_t = 0.0  # #204: pending fielder warm-up after the over-change skyline cut
 var chase_t = 0.0
 var freeze_t = 0.0
 var shake_t = 0.0
@@ -968,6 +971,7 @@ func build_floodlights():
 		flood_nodes.append(sl)
 
 func build_palms():
+	palm_fronds.clear()
 	for p in [Vector3(-16, 0, -12), Vector3(17, 0, -9), Vector3(-18, 0, 2), Vector3(19, 0, 6), Vector3(23, 0, -19)]:
 		var trunk = add_cyl(self, 0.26, 6.0, p + Vector3(0, 3.0, 0), Color(0.42, 0.30, 0.20))
 		trunk.rotation_degrees.z = rng.randf_range(-7, 7)
@@ -976,6 +980,7 @@ func build_palms():
 			var fr = add_box(self, Vector3(3.6, 0.08, 0.6), p + Vector3(cos(a) * 1.7, 6.0, sin(a) * 1.7), Color(0.18, 0.42, 0.24))
 			fr.rotation.y = -a
 			fr.rotation.z = -0.4
+			palm_fronds.append({"n": fr, "base": -0.4, "ph": p.x * 0.7 + p.z * 0.4 + i * 0.9})  # sway candidate
 	# lattice radio tower over the skyline, red beacon on top
 	var tb = Vector3(15, 0, -70)
 	for sx in [-1.0, 1.0]:
@@ -1076,6 +1081,11 @@ var glow_cache := {}
 var back_mats: Dictionary = {}
 var flick_t = 0.0
 var tod_glow = 0.5
+var win_ramp_until := -1.0  # #137: steady-write held off while the dusk window ramp plays
+var palm_fronds: Array = []  # gentle palm sway: {n, base, ph}
+var petals: Array = []  # #202: drifting blossom petals {n, life, ph}
+var petal_t := 0.0
+const PETAL_SRCS = [Vector3(-15.5, 3.9, -1.0), Vector3(-23.0, 5.6, 6.0)]  # pergola vine + krishnachura
 var facade_mats: Array = []   # [kind][row]
 var facade_emit: Array = []
 var iron_mat: StandardMaterial3D = null
@@ -1217,12 +1227,15 @@ func set_facade_glow(tod: String):
 	tod_glow = e
 	if e >= 1.0:
 		# #137: the skyline windows light up one after another instead of all at once
+		# (b89 repair: _flicker's steady-write stomped the ramp within 0.12s, so the
+		# sequence never played; hold the steady-write off until the ramp finishes)
 		var mi = 0
 		for m in facade_mats:
 			m.emission_energy_multiplier = 0.2
 			var mm = m
 			get_tree().create_timer(0.2 + mi * 0.09).timeout.connect(func(): mm.emission_energy_multiplier = e)
 			mi += 1
+		win_ramp_until = Time.get_ticks_msec() / 1000.0 + 0.2 + facade_mats.size() * 0.09 + 0.3
 	else:
 		for m in facade_mats:
 			m.emission_energy_multiplier = e
@@ -1257,8 +1270,9 @@ func _flicker(delta: float):
 	flick_t = 0.0
 	var t = Time.get_ticks_msec() / 1000.0
 	# windows and neon stay steady: the old 10% pulse made whole facades and signs visibly twitch on the back and side buildings
-	for i in range(facade_mats.size()):
-		facade_mats[i].emission_energy_multiplier = tod_glow
+	if t >= win_ramp_until:  # #137: do not stomp the dusk light-up ramp
+		for i in range(facade_mats.size()):
+			facade_mats[i].emission_energy_multiplier = tod_glow
 	for j in range(neon_nodes.size()):
 		neon_nodes[j].visible = (tod_name != "day" and tod_name != "golden")
 	for b2 in range(beacon_nodes.size()):
@@ -2712,6 +2726,9 @@ func next_ball():
 	for f in fielders:
 		Chars.play(f, "keeper_ready", 0.6, randf())
 		f.set_meta("last_clip", "keeper_ready")
+	# #204: queue a fielder warm-up once the over-change skyline cut hands back
+	if flow.mode != "practice" and balls > 0 and balls % 6 == 0 and not fast:
+		warm_t = 1.2
 	if batter:
 		batter.position = Vector3(0.55, 0.0, 7.0)
 		batter.rotation = Vector3(0, PI, 0)
@@ -3560,6 +3577,7 @@ func apply_display_opts():
 	else:
 		Engine.max_fps = 60
 		apply_quality(meta.battery_prev_q)
+		quality_cap = meta.battery_prev_q  # #198
 
 func apply_quality(q: int):
 	quality = clamp(q, 0, 2)
@@ -3786,14 +3804,32 @@ func _process(delta):
 		var tw = create_tween()
 		tw.tween_property(batter, "position:z", batter_home.z - 0.85, 0.22)
 		show_callout("STEP OUT!", COL.teal)
-	if not quality_dropped:
-		if Engine.get_frames_per_second() < 40.0:
+	# #198: frame-rate adaptive effect scaling - steps effects down under
+	# sustained load and restores them when the frame rate recovers; never
+	# above the player's configured cap, never while BATTERY saver is on
+	if not (meta != null and meta.battery_saver):
+		var fps_now = Engine.get_frames_per_second()
+		if auto_q_cd > 0.0:
+			auto_q_cd -= delta
+		elif fps_now < 40.0 and quality > 0:
 			low_fps_t += delta
+			good_fps_t = 0.0
 			if low_fps_t > 3.0:
-				quality_dropped = true
+				low_fps_t = 0.0
+				auto_q_cd = 5.0
 				apply_quality(quality - 1)
+				if meta != null: meta.show_toast("PERF: EFFECTS BALANCED")
+		elif fps_now > 55.0 and quality < quality_cap:
+			good_fps_t += delta
+			low_fps_t = 0.0
+			if good_fps_t > 8.0:
+				good_fps_t = 0.0
+				auto_q_cd = 5.0
+				apply_quality(quality + 1)
+				if meta != null: meta.show_toast("PERF: EFFECTS RESTORED")
 		else:
 			low_fps_t = 0.0
+			good_fps_t = 0.0
 	elapsed += delta
 	_flicker(delta)
 	if pose_test != "" and state == TITLE and elapsed > 0.4:
@@ -3906,6 +3942,46 @@ func _process(delta):
 			clouds[i].position.x = -70
 	for i in range(cloths.size()):
 		cloths[i].rotation_degrees.x = sin(anim_t * 1.8 + i * 1.3) * 9.0
+	# gentle palm sway: weather-scaled, softened under LOW MOTION
+	var sway_amt = (1.7 if rain_on else 1.0) * (0.3 if (cam_rig != null and cam_rig.reduce_motion) else 1.0)
+	for f in palm_fronds:
+		if is_instance_valid(f["n"]):
+			f["n"].rotation.z = f["base"] + sin(anim_t * 1.1 + f["ph"]) * 0.05 * sway_amt
+	# #204: trigger the delayed warm-up once the skyline cut hands back
+	if warm_t > 0.0:
+		warm_t -= d
+		if warm_t <= 0.0:
+			var warm = fielders.duplicate()
+			warm.shuffle()
+			for wi in range(min(2, warm.size())):
+				Chars.play_oneshot_then_idle(warm[wi], ["catch", "bowl"][wi % 2], "keeper_ready", 0.8)
+				warm[wi].set_meta("last_clip", "keeper_ready")
+	# #202: blossom petals drift off the pergola vine and krishnachura at golden
+	# and sunset; they always drift outward (-x, away from the pitch) so they
+	# never cross the ball line, and never spawn at LOW quality
+	# (petals are ~10 tiny boxes: cheap enough to keep at every quality tier)
+	if (tod_name == "golden" or tod_name == "sunset") and petals != null:
+		petal_t -= d
+		if petal_t <= 0.0 and petals.size() < (6 if quality == 0 else 12):
+			petal_t = 1.4 if (cam_rig != null and cam_rig.reduce_motion) else 0.7
+			var src = PETAL_SRCS[randi() % PETAL_SRCS.size()]
+			var pq = add_box(self, Vector3(0.2, 0.03, 0.14), src + Vector3(rng.randf_range(-1.2, 1.2), rng.randf_range(-0.2, 0.2), rng.randf_range(-1.0, 1.0)), Color(1.0, 0.50, 0.75))
+			petals.append({"n": pq, "life": 5.0, "ph": rng.randf() * TAU})
+	for i in range(petals.size() - 1, -1, -1):
+		var pt = petals[i]
+		if not is_instance_valid(pt["n"]):
+			petals.remove_at(i)
+			continue
+		pt["life"] -= d
+		var n3 = pt["n"]
+		n3.position += Vector3(-0.45 + sin(anim_t * 2.0 + pt["ph"]) * 0.25, -0.4, -0.12) * d
+		n3.rotation.y += d * 1.5
+		n3.rotation.z = sin(anim_t * 2.4 + pt["ph"]) * 0.6
+		if pt["life"] < 1.0:
+			n3.scale = Vector3.ONE * maxf(pt["life"], 0.05)
+		if pt["life"] <= 0.0 or n3.position.y < 0.15:
+			n3.queue_free()
+			petals.remove_at(i)
 	if batter:
 		batter.position.y = 0.03 + 0.03 * sin(anim_t * 2.2)
 	update_batter_pose(d)
@@ -5331,6 +5407,7 @@ func set_team_kits(bat: String, field: String):
 	if wet_shine:
 		wet_shine.visible = rain_on
 	apply_quality(quality)
+	quality_cap = quality  # #198
 	if meta and meta.has_method("_apply_weather"):
 		meta._apply_weather()
 	bat_team = bat

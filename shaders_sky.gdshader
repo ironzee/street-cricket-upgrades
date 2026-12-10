@@ -115,6 +115,9 @@ void sky() {
 		float crater = 0.88 + 0.12 * vnoise(mp * 3.0);
 		col += vec3(0.55, 0.62, 0.9) * pow(md, 14.0) * 0.65 * moon_vis;
 		col += vec3(0.4, 0.5, 0.85) * pow(md, 90.0) * 0.5 * moon_vis;
+		// #203: moon halo - a soft ice-halo ring around the disc, night only
+		float ring = smoothstep(0.9950, 0.9968, md) * (1.0 - smoothstep(0.9968, 0.9982, md));
+		col += vec3(0.60, 0.68, 0.90) * ring * 0.75 * moon_vis;
 		col = mix(col, vec3(1.0, 0.98, 0.9) * crater * 1.15, lit * moon_vis);
 	}
 
