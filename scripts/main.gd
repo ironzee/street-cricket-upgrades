@@ -440,7 +440,6 @@ func _ready():
 	# keep the world-building seed fixed for stable visuals, then re-seed for gameplay
 	_build_grass_patch()
 	_build_satellite_dish()
-	_kites()
 	_build_practice_targets()
 	_build_crowd()
 	_spawn_vent_smoke()
@@ -860,7 +859,6 @@ func _skyline_edges():
 # ---- NYC-style skyline: textured brick/stone facades with window grids, cornices, setbacks,
 # water towers, fire escapes. Windows live in the texture (one emission map) so it stays light on phones.
 var neon_nodes: Array = []
-var kite_nodes: Array = []  # ledger #75: kites bob in _flicker
 var beacon_nodes: Array = []
 var glow_cache := {}
 var back_mats: Dictionary = {}
@@ -1031,11 +1029,6 @@ func _flicker(delta: float):
 	for b2 in range(beacon_nodes.size()):
 		if is_instance_valid(beacon_nodes[b2]):
 			beacon_nodes[b2].visible = tod_name == "day" or (int(t * 1.4 + b2 * 0.7) % 2 == 0)
-	for kn2 in range(kite_nodes.size()):
-		var kn3 = kite_nodes[kn2]
-		if is_instance_valid(kn3):
-			kn3.position.y = 30.0 + kn2 * 3.0 + sin(t * 0.6 + kn2 * 2.1) * 0.8
-			kn3.rotation_degrees.z = 45 + sin(t * 0.4 + kn2) * 6.0
 
 var batch_on := false
 var batch_target: Node = null
@@ -1307,24 +1300,6 @@ func _building(x: float, z: float, w: float, h: float, row: int, sgn: float):
 			_box_m(self, Vector3(1.8, 0.6, 0.04), Vector3(fx, f * 3.0 + 0.3, fz - sgn * 0.33), iron_mat)
 		_box_m(self, Vector3(0.06, floors * 3.0, 0.06), Vector3(fx - 0.9, floors * 1.5, fz), iron_mat)
 		_box_m(self, Vector3(0.06, floors * 3.0, 0.06), Vector3(fx + 0.9, floors * 1.5, fz), iron_mat)
-
-func _kites():
-	# ledger #75: paper kites over the skyline, gentle 8 Hz bob in _flicker
-	var kcols = [Color(0.95, 0.35, 0.30), Color(0.30, 0.65, 0.90), Color(0.95, 0.80, 0.30)]
-	for ki in range(3):
-		var kn = Node3D.new()
-		kn.position = Vector3(-18.0 + ki * 9.0, 30.0 + ki * 3.0, -52.0)
-		kn.rotation_degrees = Vector3(12, 8 - ki * 6, 45)
-		add_child(kn)
-		var kd = BoxMesh.new()
-		kd.size = Vector3(0.9, 0.9, 0.03)
-		var kdm = MeshInstance3D.new()
-		kdm.mesh = kd
-		kdm.material_override = mat(kcols[ki])
-		kn.add_child(kdm)
-		for ti2 in range(3):
-			_box_m(kn, Vector3(0.10, 0.06, 0.02), Vector3(0, -0.7 - ti2 * 0.4, 0), mat(kcols[ki].lightened(0.3)), false)
-		kite_nodes.append(kn)
 
 func _spire(cx: float, top: float, z: float, h: float):
 	_box_m(self, Vector3(0.3, h, 0.3), Vector3(cx, top + h / 2.0, z), iron_mat)
