@@ -833,6 +833,13 @@ func _skyline_edges():
 			var z = -26.0  # past |z| ~30 the side rows own the space; overlapping rows z-fought on phones
 			while z < 26.0:
 				var w = rng.randf_range(5.0, 10.0)
+				if z + w > 26.0:
+					# clamp the last block by EXTENT, not just start: a block starting
+					# before 26 but ending past ~30 interpenetrated the z=34 side row
+					# (replay-cam z-fight, batch-58)
+					w = 26.0 - z
+					if w < 1.5:
+						break
 				var dep = rng.randf_range(6.0, 10.0)
 				var h = [rng.randf_range(6.0, 16.0), rng.randf_range(10.0, 26.0)][row]
 				h *= [0.7, 0.72, 1.9][skyline_profile]  # UI pass: lower mid-rise skyline  # #163
@@ -1060,6 +1067,12 @@ func _batch_box(size: Vector3, pos: Vector3, m: Material):
 		g["i"].append(ai[i] + base)
 
 func _box_m(parent, size: Vector3, pos: Vector3, m: Material, batch := true) -> MeshInstance3D:
+	if batch_target and parent == self:
+		# #batch-58: during build_skyline every box belongs to the CURRENT profile group.
+		# Boxes created with parent=self (heroes, billboards, deck plane) escaped the group
+		# node and stayed visible for ALL THREE profiles: exact-coplanar duplicates with
+		# different rng facades fought per-pixel (the replay-cam tearing Z recorded).
+		parent = batch_target
 	if batch_on and batch and parent == (batch_target if batch_target else self):
 		_batch_box(size, pos, m)
 		return null
@@ -1260,7 +1273,7 @@ func _billboards(x: float, zm: float, sgn: float):
 	# Times Square style stacked neon billboards on a near building face
 	var z = sgn * zm
 	_box_m(self, Vector3(13.0, 16.0, 6.0), Vector3(x, 8.0, z), facade_emit[0][3])
-	var fz = z - sgn * 3.1
+	var fz = z - sgn * 3.3
 	var cols = [Color(1.0, 0.25, 0.55), Color(0.2, 0.9, 1.0), Color(1.0, 0.7, 0.2), Color(0.55, 1.0, 0.45), Color(1.0, 0.35, 0.25), Color(0.7, 0.5, 1.0)]
 	for i in range(6):
 		var bw = rng.randf_range(2.2, 4.2)
@@ -1269,9 +1282,9 @@ func _billboards(x: float, zm: float, sgn: float):
 		var slab = _box_m(self, Vector3(bw, bh, 0.18), sp, glow_c(cols[i % cols.size()]), false)
 		# UI pass E: dark frame and two "text" bars so the signs read as signs, not flat slabs
 		var dk = mat(Color(0.12, 0.10, 0.14))
-		_box_m(self, Vector3(bw + 0.35, bh + 0.35, 0.12), sp, dk, false)
+		_box_m(self, Vector3(bw + 0.35, bh + 0.35, 0.12), sp + Vector3(0, 0, -sgn * 0.10), dk, false)
 		for bi in range(2):
-			_box_m(self, Vector3(bw * (0.7 - 0.25 * bi), bh * 0.14, 0.26), sp + Vector3(-bw * 0.1 * bi, bh * (0.18 - 0.36 * bi), 0.0), dk, false)
+			_box_m(self, Vector3(bw * (0.7 - 0.25 * bi), bh * 0.14, 0.26), sp + Vector3(-bw * 0.1 * bi, bh * (0.18 - 0.36 * bi), -sgn * 0.26), dk, false)
 		neon_nodes.append(slab)  # UI pass: signs only light up at sunset/dusk/night, no rainbow slabs in daylight
 	var nb = _box_m(self, Vector3(4.6, 2.2, 0.2), Vector3(x, 13.5, fz), glow_mat(Color(1.0, 0.85, 0.3)), false)
 	neon_nodes.append(nb)
