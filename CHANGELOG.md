@@ -527,6 +527,15 @@ integration-30 at the fork point).
 - #199 Branded loading splash - the web build's loading splash is now Rooftop XI art (skyline, shield and logo fading to navy) instead of the default engine image; iOS PWA startup image added for portrait and landscape; both cached by the service worker
 - #200 tod palette audit - code-level audit across day/golden/sunset/dusk/night: sun elevation descends and halo strength follows the sun down consistently; the two apparent outliers check out as intentional (sunset cloud cover is the D145 thinning, dusk sun disc sizing stays per the D141 deferral). No change shipped; annotated in the ledger, not counted
 
+## batch-92 (ui-pass-57)
+
+- #212 Diya row - a line of small steady oil lamps along the far and right parapet caps at dusk and night (no flicker)
+- #213 Whirlybird roof vent - a spinning turbine vent on the left house roof; spins faster in wind and rain, LOW MOTION softened
+- #214 Monsoon gutter drips - thin water streaks fall off the tank rim and far parapet while it rains
+- #215 Waving spectator - a kid on the left house roof pumps an arm when a six is hit
+- #216 Shooting star - a rare brief streak crosses the night sky, sparse and subtle
+- cleanup (not counted): the toast banner moved to center-top under the scoreboard; at top-left it covered the PTR readout (parent catch)
+
 ## batch-91 (ui-pass-56)
 
 - #207 Keeper anticipation shuffle - while the bowler runs in, the keeper does a small side-to-side crouch shuffle (softened under LOW MOTION)

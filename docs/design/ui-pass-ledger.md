@@ -243,6 +243,11 @@ list counted repeated tuning passes as separate upgrades.
 209. [x batch-91] Bowler heat wipe on day/golden afternoons
 210. [x batch-91] Lit-window silhouette drifting past the hut window
 211. [x batch-91] Lantern string sway in the wind
+212. [x batch-92] Diya row along the parapet caps at dusk and night (steady)
+213. [x batch-92] Whirlybird roof vent spinning with the wind
+214. [x batch-92] Monsoon gutter drips off the tank rim and parapet
+215. [x batch-92] Balcony kid waves after a six
+216. [x batch-92] Rare shooting star on night skies
 
 ## Not counted
 - Gameplay-logic changes shipped during the pass: score from actual ball
@@ -269,7 +274,7 @@ list counted repeated tuning passes as separate upgrades.
 - Baseline deduplicated: 73 counted lines -> 57 distinct upgrades (16 same-feature
   tuning iterations merged inline above). No fabricated removals: every merge is
   the same feature shipped in several passes.
-- New distinct since the audit: b71 5, b72 6, b73 6, b74 6, b76 6, b77 5, b78 6, b79 6, b80 6, b81 6, b82 6, b83 4, b84 5, b85 4, b86 4, b87 5, b88 5, b89 2, b90 4, b91 5 = 102.
+- New distinct since the audit: b71 5, b72 6, b73 6, b74 6, b76 6, b77 5, b78 6, b79 6, b80 6, b81 6, b82 6, b83 4, b84 5, b85 4, b86 4, b87 5, b88 5, b89 2, b90 4, b91 5, b92 5 = 107.
   (b85 counted 4: #173's hint overlay shipped with a layout bug flagged by Z's side; it was
   uncounted until the fixed layout shipped in b86, where it is counted once.)
   (b86 counted 4: #181 shipped in b86 but was held out for the go-button fit fix; it is
@@ -292,10 +297,12 @@ list counted repeated tuning passes as separate upgrades.
   silhouette, #211 lantern sway. #205 star twinkle and #206 laundry sway DROPPED: both already
   existed from the original integration; substituted #210/#211 from the approved proposal list.
   The PERF toast scoreboard overlap fix shipped uncounted.)
+  (b92 counted 5: #212 diya row, #213 whirlybird vent, #214 gutter drips, #215 six wave
+  spectator, #216 shooting star. The toast PTR-readout overlap fix shipped uncounted.)
   rotate-overlay shipped in web/inject.js but is not counted: no device evidence, code-verified only,
   and it is web-shell rather than in-game UI - flagged, not counted.)
-- TOTAL DISTINCT SHIPPED: 159 of 200.
+- TOTAL DISTINCT SHIPPED: 164 of 200.
 - Hidden at all normal angles (flagged, not counted as player-visible): #86 dome,
   #87 helipad. Sub-pixel but present: #76 flags, #94 pigeons, #82 tanks.
-- Remaining to 200: 41. Numbered backlog slots left: 0 - all 200 numbered items resolved;
-  the remaining 41 need new items defined (parent/Z decision before padding scope).
+- Remaining to 200: 36. Numbered backlog slots left: 0 - all 200 numbered items resolved;
+  the remaining 36 need new items defined (parent/Z decision before padding scope).
