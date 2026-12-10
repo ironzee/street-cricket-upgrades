@@ -461,7 +461,7 @@ func refresh_panel():
 # ---------- toasts ----------
 func _build_toast():
 	toast = _lab("", 17, Color(0.25, 0.13, 0.02), root, true)
-	toast.position = Vector2(12, -60)
+	toast.position = Vector2(282, -60)  # centered in 854-wide canvas: clears the left cluster (PTR) and the scoreboard
 	toast.size = Vector2(290, 38)
 	toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	toast.vertical_alignment = VERTICAL_ALIGNMENT_CENTER

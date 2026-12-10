@@ -574,7 +574,7 @@ func merge_flush():
 	merge_on = false
 	var groups := {}
 	for mi in merge_pending:
-		if cloths.has(mi) or night_nodes.has(mi) or neon_nodes.has(mi) or chalk_nodes.has(mi):
+		if cloths.has(mi) or night_nodes.has(mi) or neon_nodes.has(mi) or chalk_nodes.has(mi) or drip_meshes.has(mi):
 			add_child(mi)
 			continue
 		var mt: StandardMaterial3D = mi.material_override
@@ -1084,6 +1084,10 @@ var tod_glow = 0.5
 var win_ramp_until := -1.0  # #137: steady-write held off while the dusk window ramp plays
 var palm_fronds: Array = []  # gentle palm sway: {n, base, ph}
 var perch_birds: Array = []  # #208: dusk perching birds {n, home}
+var waver_kid: Node3D = null  # #215: balcony kid waves after a six
+var whirly: Dictionary = {}  # #213: wind-driven whirlybird roof vent {head}
+var drip_nodes: Array = []  # #214: monsoon gutter drips {n, top, fall, sp, ph}
+var drip_meshes: Array = []  # #214: keeps drip streaks out of merge_flush
 var sil_node: Node3D = null  # #210: lit-window silhouette
 var sil_base_x := 0.0
 var petals: Array = []  # #202: drifting blossom petals {n, life, ph}
@@ -2618,6 +2622,7 @@ func show_callout(text: String, c: Color):
 		if text.begins_with("SIX") and batter and batter.has_meta("chars"):
 			Chars.play(batter, "six_pose")
 			_crowd_moment()
+			_wave_spectator()  # #215: balcony kid joins in
 			spawn_reaction(["WOW!", "HUGE!", "MASSIVE!"][randi() % 3])
 	elif text.begins_with("BOWLED") or text.begins_with("CAUGHT") or text.begins_with("RUN OUT") or text.begins_with("WICKET"):
 		_celebrate([bowler, keeper] + fielders)
@@ -3973,6 +3978,19 @@ func _process(delta):
 		var sb = string_bulbs[i3]
 		if sb["n"].visible:
 			sb["n"].position = sb["home"] + sb["ax"] * (sin(anim_t * 1.4 + i3 * 0.9) * 0.05 * sway_amt)
+	# #213: whirlybird spins with the wind, faster in rain, LOW MOTION softened
+	if whirly.has("head") and is_instance_valid(whirly["head"]):
+		whirly["head"].rotation.y += delta * (2.6 if rain_on else 1.2) * (0.35 if (cam_rig != null and cam_rig.reduce_motion) else 1.0)
+	# #214: gutter drips fall only while it rains
+	for d2 in drip_nodes:
+		var dn: MeshInstance3D = d2["n"]
+		if not rain_on:
+			dn.visible = false
+			continue
+		dn.visible = true
+		var dcy = fmod(anim_t * d2["sp"] + d2["ph"], 1.0)
+		dn.position.y = d2["top"] - dcy * d2["fall"]
+		(dn.material_override as StandardMaterial3D).albedo_color.a = 0.5 * (1.0 - dcy * 0.6)
 	# #204: trigger the delayed warm-up once the skyline cut hands back
 	if warm_t > 0.0:
 		warm_t -= d
@@ -5085,6 +5103,14 @@ func build_neighbors():
 		k.rotate_y(PI)
 		Chars.play(k, "idle", 0.9, randf())
 		neighbor_kids.append(k)
+	# #215: a kid on the left house roof who waves when a six is hit
+	waver_kid = build_kid(Color(0.95, 0.45, 0.20), true)
+	waver_kid.scale = Vector3.ONE * 1.2
+	waver_kid.position = Vector3(-23.5, 0.05, -8.5)
+	add_child(waver_kid)
+	waver_kid.look_at(Vector3(0, 0.05, 2.0))
+	waver_kid.rotate_y(PI)
+	Chars.play(waver_kid, "idle", 0.9, randf())
 
 func _cheer_neighbors():
 	for k in neighbor_kids:
@@ -5094,6 +5120,17 @@ func _cheer_neighbors():
 		var tw = create_tween()
 		tw.tween_interval(2.2 + randf())
 		tw.tween_callback(Chars.play.bind(k, "idle", 0.9, randf()))
+
+func _wave_spectator():
+	# #215: the balcony kid pumps an arm at a six, then settles
+	if waver_kid == null or not is_instance_valid(waver_kid):
+		return
+	Chars.play(waver_kid, "appeal", 1.1, 0.0)
+	var wtw = create_tween()
+	wtw.tween_interval(1.0)
+	wtw.tween_callback(Chars.play.bind(waver_kid, "appeal", 1.1, 0.0))
+	wtw.tween_interval(1.0)
+	wtw.tween_callback(Chars.play.bind(waver_kid, "idle", 0.9, 0.0))
 
 var walk_pending := false
 var wicket_test := false
@@ -5255,6 +5292,20 @@ func _build_grass_patch():
 
 func build_night_props():
 	# wall lamps on the shed, pergola and bulkhead - warm halos for the night roof
+	# #212: steady diya row along the far and right parapet caps, dusk/night via night_nodes
+	var diya_spots: Array = []
+	for dx2 in range(10):
+		diya_spots.append(Vector3(-13.5 + dx2 * 3.0, PARAPET_H + 0.14, -ROOF_HALF - 0.5))
+	for dz2 in range(5):
+		diya_spots.append(Vector3(ROOF_HALF + 0.5, PARAPET_H + 0.14, -13.5 + dz2 * 3.0))
+	for dspot in diya_spots:
+		add_box(self, Vector3(0.12, 0.05, 0.12), dspot + Vector3(0, 0.025, 0), Color(0.45, 0.25, 0.15))
+		var dfl = add_sphere(self, 0.045, dspot + Vector3(0, 0.09, 0), Color(1.0, 0.72, 0.30), true)
+		dfl.material_override = glow_mat(Color(1.0, 0.72, 0.30))
+		night_nodes.append(dfl)
+		var dh = add_sphere(self, 0.15, dspot + Vector3(0, 0.09, 0), Color(1.0, 0.72, 0.30), true)
+		dh.material_override = mat(Color(1.0, 0.72, 0.30), true, true, 0.20)
+		night_nodes.append(dh)
 	var lamp_spots = [
 		Vector3(-18.5, 2.2, -16.6), Vector3(-15.5, 2.3, 1.6), Vector3(-15.5, 2.3, -3.6), Vector3(20.2, 2.0, -8.0),
 	]
@@ -5632,6 +5683,31 @@ func build_rooftop_set():
 		add_box(bd, Vector3(0.05, 0.02, 0.12), Vector3(0, 0.05, -0.12), bcol)
 		bd.visible = false
 		perch_birds.append({"n": bd, "home": bp[0]})
+	# #213: whirlybird turbine vent on the left house roof, spins with the wind
+	var wb = Node3D.new()
+	wb.position = Vector3(-28.5, 0.0, -7.0)
+	add_child(wb)
+	add_cyl(wb, 0.09, 0.5, Vector3(0, 0.25, 0), Color(0.55, 0.55, 0.58))
+	var wbh = Node3D.new()
+	wbh.position = Vector3(0, 0.62, 0)
+	wb.add_child(wbh)
+	add_sphere(wbh, 0.22, Vector3.ZERO, Color(0.75, 0.76, 0.78))
+	for fi2 in range(6):
+		var fa = fi2 * PI / 3.0
+		var fin = add_box(wbh, Vector3(0.02, 0.30, 0.20), Vector3(sin(fa) * 0.16, 0, cos(fa) * 0.16), Color(0.70, 0.71, 0.73))
+		fin.rotation.y = fa + 0.5
+	whirly = {"head": wbh}
+	# #214: monsoon gutter drips - thin streaks falling off the tank rim and far parapet
+	var drip_spots = [
+		[Vector3(-24.6, 3.6, -16.0), 3.6], [Vector3(-27.4, 3.6, -15.2), 3.6],
+		[Vector3(-6.0, PARAPET_H + 0.1, -ROOF_HALF + 0.6), PARAPET_H + 0.1], [Vector3(8.0, PARAPET_H + 0.1, -ROOF_HALF + 0.6), PARAPET_H + 0.1],
+	]
+	for ds in drip_spots:
+		var dr = add_box(self, Vector3(0.03, 0.35, 0.03), ds[0], Color(0.75, 0.85, 0.95))
+		dr.material_override = mat(Color(0.75, 0.85, 0.95), false, true, 0.5)
+		dr.visible = false
+		drip_nodes.append({"n": dr, "top": ds[0].y, "fall": ds[1], "sp": randf_range(1.4, 2.2), "ph": randf()})
+		drip_meshes.append(dr)
 	add_cyl(G, 1.3, 1.9, Vector3(-0.4, 6.2, 0), Color(0.20, 0.52, 0.45))
 	add_cyl(G, 0.18, 0.2, Vector3(-0.4, 7.25, 0), Color(0.16, 0.4, 0.36))
 	for lx in [-0.8, 0.8]:

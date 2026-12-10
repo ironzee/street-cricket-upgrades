@@ -28,6 +28,13 @@ var kites: Array = []
 var flock: Array = []  # ledger #95: pigeon flock fly-by
 var wisps: Array = []  # ledger #96: rooftop steam wisps
 var circlers: Array = []  # ledger #154: birds circling at dusk
+var meteor: MeshInstance3D = null  # #216: rare night shooting star
+var meteor_mat: StandardMaterial3D = null
+var meteor_t := 0.0
+var meteor_wait := 12.0
+var meteor_from := Vector3.ZERO
+var meteor_to := Vector3.ZERO
+var night_now := false
 var t := 0.0
 var bird_mat: StandardMaterial3D
 
@@ -52,6 +59,7 @@ func setup(env: Environment, cam_pos: Vector3):
 	_build_flock()
 	_build_wisps()
 	_build_circlers()
+	_build_meteor()
 
 func _unshaded(c: Color) -> StandardMaterial3D:
 	var m = StandardMaterial3D.new()
@@ -148,6 +156,22 @@ func apply(tod: String):
 		f["n"].visible = p["birds"]
 	for c2 in circlers:
 		c2["n"].visible = tod == "dusk"
+	night_now = (tod == "night")
+	if meteor != null:
+		meteor.visible = false
+		meteor_t = 0.0
+
+func _build_meteor():
+	# #216: a rare shooting star, night only - one quick streak, then gone
+	meteor_mat = _unshaded(Color(1.0, 0.98, 0.90))
+	meteor_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	meteor = MeshInstance3D.new()
+	var mq = QuadMesh.new()
+	mq.size = Vector2(3.2, 0.18)
+	meteor.mesh = mq
+	meteor.material_override = meteor_mat
+	meteor.visible = false
+	add_child(meteor)
 
 func _build_flock():
 	# ledger #95: a loose V of pigeons crossing the sky, wraps around
@@ -245,3 +269,22 @@ func _process(delta):
 		var ws = 1.0 + cy * 1.5
 		wn.scale = Vector3(ws, ws, ws)
 		w["m"].albedo_color.a = 0.30 * (1.0 - cy)
+	# #216: rare shooting star - a brief diagonal streak on night skies only
+	if night_now and meteor != null:
+		if meteor_t > 0.0:
+			meteor_t -= delta
+			var mp = 1.0 - max(meteor_t, 0.0) / 0.7
+			meteor.position = meteor_from.lerp(meteor_to, mp)
+			meteor_mat.albedo_color.a = (1.0 - mp) * 0.85
+			if meteor_t <= 0.0:
+				meteor.visible = false
+				meteor_wait = randf_range(22.0, 45.0)
+		else:
+			meteor_wait -= delta
+			if meteor_wait <= 0.0:
+				meteor_t = 0.7
+				meteor_from = Vector3(randf_range(-55.0, 5.0), randf_range(38.0, 46.0), -95.0)
+				meteor_to = meteor_from + Vector3(randf_range(14.0, 22.0), -randf_range(7.0, 11.0), 0)
+				meteor.position = meteor_from
+				meteor.rotation.z = atan2(meteor_to.y - meteor_from.y, meteor_to.x - meteor_from.x)
+				meteor.visible = true
