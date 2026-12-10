@@ -1,5 +1,14 @@
 # Changelog (upgrade #185)
 
+## batch-79 (players/crowd cluster, ui-pass-45)
+
+- #127 neighbouring-roof crowd stands on a six or wicket - the roof kids now watch quietly and jump up cheering when the moment lands (they used to dance nonstop)
+- #128 crowd settles back down - about 3.5s after the moment everyone on the roofs goes back to watching
+- #130 bowler run-up chalk mark - chalk dash with end ticks where the bowler marks his run
+- #132 trudge-off variety - three exits for the dismissed batter: the standard drag left, a slower head-down trudge, or off to the right past the incoming batter
+- #134 second stripe style per kit - kites and monsoon get stripe-colored cuff bands at the sleeve ends; sun and six keep plain raglans
+- #136 hair styles balanced per squad - non-cap hair now cycles per kid made instead of by global index, so every squad shows mop, braid, band and wavy (the old stride repeated mop on the fielding side)
+
 ## batch-78 (players cluster, ui-pass-44)
 
 - #117 bowler follow-through polish - after release the arm carries across to the opposite hip, the off arm tucks, and the head stays on the ball; each of the five delivery clips gets its own settle (bouncer keeps the glare, yorker stays low)

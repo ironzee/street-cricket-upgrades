@@ -1703,6 +1703,8 @@ func make_roof_texture() -> ImageTexture:
 			if abs(wx - 1.3) < 0.08 and wz > 5.4 and wz < 8.6: chalk = true
 			if abs(wx + 1.3) < 0.08 and wz > 5.4 and wz < 8.6: chalk = true
 			if abs(wz + 7.8) < 0.10 and abs(wx) < 1.8: chalk = true
+			if abs(wz + 13.8) < 0.06 and abs(wx) < 0.55: chalk = true  # #130: bowler's run-up mark
+			if abs(abs(wx) - 0.55) < 0.05 and wz > -13.95 and wz < -13.65: chalk = true  # #130: mark end ticks
 			if chalk:
 				var cw = 0.55 + 0.30 * n
 				r = lerp(r, 0.93, cw)
@@ -2377,9 +2379,11 @@ func show_callout(text: String, c: Color):
 		_celebrate([batter, nonstriker])
 		if text.begins_with("SIX") and batter and batter.has_meta("chars"):
 			Chars.play(batter, "six_pose")
+			_crowd_moment()
 			spawn_reaction(["WOW!", "HUGE!", "MASSIVE!"][randi() % 3])
 	elif text.begins_with("BOWLED") or text.begins_with("CAUGHT") or text.begins_with("RUN OUT") or text.begins_with("WICKET"):
 		_celebrate([bowler, keeper] + fielders)
+		_crowd_moment()
 		_deject(batter)
 		spawn_reaction(["OHH!", "GONE!", "OUT!"][randi() % 3])
 	if ui != null:
@@ -4448,10 +4452,10 @@ const TODS = {
 }
 
 const KITS = {
-	"sun": {"shirt": Color(0.13, 0.62, 0.60), "pants": Color(0.14, 0.17, 0.30), "cap": Color(0.96, 0.90, 0.78), "stripe": Color(1.0, 0.85, 0.3), "badge": Color(1.0, 0.8, 0.25)},
-	"kites": {"shirt": Color(0.40, 0.25, 0.62), "pants": Color(0.30, 0.20, 0.48), "cap": Color(0.40, 0.25, 0.62), "stripe": Color(0.55, 0.9, 0.75), "badge": Color(0.55, 0.9, 0.75)},
-	"monsoon": {"shirt": Color(0.20, 0.42, 0.88), "pants": Color(0.12, 0.16, 0.45), "cap": Color(0.96, 0.80, 0.25), "stripe": Color(0.98, 0.8, 0.25), "badge": Color(0.98, 0.85, 0.3)},
-	"six": {"shirt": Color(0.85, 0.25, 0.35), "pants": Color(0.30, 0.12, 0.20), "cap": Color(0.85, 0.25, 0.35), "stripe": Color(1.0, 0.9, 0.5), "badge": Color(1.0, 0.9, 0.5)},
+	"sun": {"shirt": Color(0.13, 0.62, 0.60), "pants": Color(0.14, 0.17, 0.30), "cap": Color(0.96, 0.90, 0.78), "stripe": Color(1.0, 0.85, 0.3), "badge": Color(1.0, 0.8, 0.25), "stripe2": 0},
+	"kites": {"shirt": Color(0.40, 0.25, 0.62), "pants": Color(0.30, 0.20, 0.48), "cap": Color(0.40, 0.25, 0.62), "stripe": Color(0.55, 0.9, 0.75), "badge": Color(0.55, 0.9, 0.75), "stripe2": 1},
+	"monsoon": {"shirt": Color(0.20, 0.42, 0.88), "pants": Color(0.12, 0.16, 0.45), "cap": Color(0.96, 0.80, 0.25), "stripe": Color(0.98, 0.8, 0.25), "badge": Color(0.98, 0.85, 0.3), "stripe2": 1},
+	"six": {"shirt": Color(0.85, 0.25, 0.35), "pants": Color(0.30, 0.12, 0.20), "cap": Color(0.85, 0.25, 0.35), "stripe": Color(1.0, 0.9, 0.5), "badge": Color(1.0, 0.9, 0.5), "stripe2": 0},
 }
 
 func build_scene_looks():
@@ -4654,17 +4658,19 @@ func _deject(k: Node3D):
 	if fast or flow.mode != "match" or k != batter:
 		Chars.play(k, "dejected", 0.85)
 		return
-	# dismissed batter: head down, walks off to the left, then the next batter walks in from the right
+	# dismissed batter: head down, walks off, then the next batter walks in
+	# #132: three exits - the standard drag off to the left, a slower head-down trudge, or off to the right past the incoming batter
+	var dstyle = randi() % 3
 	walk_pending = true
-	Chars.play(k, "dejected", 0.85)
+	Chars.play(k, "dejected", [0.85, 0.65, 0.85][dstyle])
 	if deject_tw and deject_tw.is_valid():
 		deject_tw.kill()
 	deject_tw = create_tween()
-	deject_tw.tween_interval(0.6)
+	deject_tw.tween_interval([0.6, 1.1, 0.6][dstyle])
 	deject_tw.tween_callback(func():
-		k.rotation.y = -PI / 2.0
-		Chars.play(k, "run", 0.5))
-	deject_tw.tween_property(k, "position", Vector3(-10.0, 0.0, 8.5), 1.8)
+		k.rotation.y = -PI / 2.0 if dstyle < 2 else PI / 2.0
+		Chars.play(k, "run", [0.5, 0.38, 0.45][dstyle]))
+	deject_tw.tween_property(k, "position", Vector3(-10.0 if dstyle < 2 else 10.0, 0.0, 8.5), [1.8, 2.4, 1.9][dstyle])
 	# #131: the new batter walks in three ways - brisk jog, easy jog with a twirl, slow swagger with a bat salute
 	var wstyle = randi() % 3
 	deject_tw.tween_callback(func():
@@ -4733,7 +4739,7 @@ func _build_crowd():
 		k.scale = Vector3.ONE * 0.8
 		add_child(k)
 		k.look_at(Vector3(0, roof_y, 0), Vector3.UP)
-		Chars.play(k, "celebrate", 0.85 + 0.12 * i, 0.23 * i)
+		Chars.play(k, "idle", 0.9, 0.23 * i)  # #127: the crowd watches quietly until a six or a wicket lifts them
 		crowd.append(k)
 	# #118: their cheering comes from their roof on the left, not from everywhere
 	crowd_3d = AudioStreamPlayer3D.new()
@@ -4742,6 +4748,22 @@ func _build_crowd():
 	crowd_3d.unit_size = 5.0
 	crowd_3d.max_distance = 60.0
 	add_child(crowd_3d)
+
+var crowd_settle_tw: Tween = null
+# #127/#128: on a six or a wicket the roof crowd and the neighbours jump up cheering, then settle back down
+func _crowd_moment():
+	var group = crowd + neighbor_kids
+	for k in group:
+		if k and is_instance_valid(k) and k.has_meta("chars"):
+			Chars.play(k, "celebrate", 1.0, randf() * 0.3)
+	if crowd_settle_tw and crowd_settle_tw.is_valid():
+		crowd_settle_tw.kill()
+	crowd_settle_tw = create_tween()
+	crowd_settle_tw.tween_interval(3.5)
+	crowd_settle_tw.tween_callback(func():
+		for k2 in group:
+			if k2 and is_instance_valid(k2) and k2.has_meta("chars"):
+				Chars.play(k2, "idle", 0.9, randf()))
 
 func crowd_cheer():
 	# #118: positional cheer from the neighbor roof on big moments

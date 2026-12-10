@@ -9,6 +9,7 @@ const LOOPING = ["idle", "run", "keeper_ready"]
 const SCALE = 2.0
 static var scene: PackedScene
 static var counter := 0
+static var hair_counter := 0  # #136: non-cap hair cycles per kid made, not by global index, so every squad shows all four styles
 
 const Teen = preload("res://scripts/teen.gd")
 const USE_TEEN = true
@@ -29,7 +30,11 @@ static func make(cap := false, hair_kind := "") -> Node3D:
 		var tr = Node3D.new()
 		var tskin = SKINS[i % SKINS.size()]  # #135: round-robin so all six tones show evenly (the old stride skipped half)
 		var thair = HAIRS[i % HAIRS.size()]
-		var tm: Node3D = Teen.make(i, cap, hair_kind, tskin, thair)
+		var hk = hair_kind
+		if not cap and hk == "":
+			hk = ["hair_mop", "hair_braid", "hair_headband", "hair_wavy"][hair_counter % 4]
+			hair_counter += 1
+		var tm: Node3D = Teen.make(i, cap, hk, tskin, thair)
 		tm.scale = Vector3(Teen.SCALE, Teen.SCALE, Teen.SCALE) * (0.94 + (i % 4) * 0.04)  # #126: kid heights vary a little
 		tr.add_child(tm)
 		tr.set_meta("chars", true)
