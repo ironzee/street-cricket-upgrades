@@ -389,3 +389,8 @@ integration-30 at the fork point).
 - E178 ticked: player list with avatars top left (crown-for-you not included)
 - D146-175 partial: golden preset warmer haze (fog 1.0/0.80/0.52, d 0.0058), dusk horizon softened
 - A11-45: rooftop garden planters on some skyline roofs (hash-placed, deterministic)
+
+## batch-65 (ui-pass-31: facade variety sweep)
+- A11-45 verified ticks: cornices (per-row stone caps), neon sign shapes (vertical + horizontal, dusk/night only), fire escapes on brick buildings - all already in from earlier batches
+- A11-45 new: shop awnings over ground floors on some brick buildings (angled canvas strips, terracotta/teal)
+- A11-45 new: street-level traffic glow strips at building bases on the far row, lit dusk/night via neon_nodes gating

@@ -1212,6 +1212,15 @@ func _building(x: float, z: float, w: float, h: float, row: int, sgn: float):
 			bm3.material_override = mat(Color(0.30, 0.50, 0.28) if pi != 1 else Color(0.42, 0.55, 0.26))
 			bm3.position = Vector3(px, top + 0.55, z + d * 0.18)
 			add_child(bm3)
+	if row >= 2 and not glass and kind <= 1 and int(abs(x) * 2.7 + h) % 3 == 0:
+		# UI pass A11-45: shop awning over the ground floor, angled canvas strip
+		var awc = Color(0.75, 0.35, 0.25) if int(abs(x) * 2.7) % 2 == 0 else Color(0.25, 0.55, 0.55)
+		var aw = _box_m(self, Vector3(w * 0.5, 0.08, 1.1), Vector3(cx, 3.1, z - sgn * (d / 2.0 + 0.55)), mat(awc), false)
+		aw.rotation_degrees.x = sgn * 18.0
+	if row >= 3 and int(abs(x) * 1.3 + h) % 4 == 2:
+		# UI pass A11-45: street-level traffic glow at the building base, lit at dusk/night via neon_nodes
+		var tg = _box_m(self, Vector3(w * 0.7, 0.22, 0.10), Vector3(cx, 0.35, z - sgn * (d / 2.0 + 0.12)), glow_mat(Color(1.0, 0.62, 0.25)), false)
+		neon_nodes.append(tg)
 	if row >= 1 and h > 7.0 and not glass:
 		# UI pass: balconies with AC units on the roof-facing wall, laundry on some. Hash of x, no rng, so the layout stays put
 		var hx = int(abs(x) * 3.1 + h * 1.3)
