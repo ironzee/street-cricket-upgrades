@@ -512,6 +512,12 @@ static func build_anims() -> AnimationLibrary:
 		[0.22, {"spine": V(-0.12, 0.05), "shL": V(-2.7, 0.0, 0.35), "shR": V(-2.7, 0.0, -0.35), "elL": V(-0.1), "elR": V(-0.1), "y": 0.05}],
 		[0.55, {"spine": V(-0.1, 0.05), "shL": V(-2.6, 0.0, 0.35), "shR": V(-2.6, 0.0, -0.35), "y": 0.05}],
 		[0.8, {"spine": V(0.1, 0.1), "shL": V(-1.6, 0.0, 0.3), "shR": V(-1.6, 0.0, -0.3), "y": -0.05}]], 0.8, false))
+	var wide_pose := {"shR": V(0,0,1.47),"shL": V(0,0,-1.47),"elR": V(-0.05),"elL": V(-0.05)}
+	var no_ball_pose := {"shR": V(0,0,1.47),"elR": V(-0.05),"elL": V(-0.12)}
+	var leg_bye_pose := {"spine": V(0.25,0,0.07),"hipR": V(-1.05),"knR": V(1.76),"shR": V(-0.73,0,0.05),"elR": V(-0.23),"head": V(0.3),"y": -0.06}
+	var dead_pose := {"shR": V(-0.91,0,-0.29),"shL": V(-0.91,0,0.29),"elR": V(-0.52),"elL": V(-0.52)}
+	for cue in [["signal_wide",wide_pose],["signal_no_ball",no_ball_pose],["signal_leg_bye",leg_bye_pose],["signal_dead",dead_pose]]:
+		lib.add_animation(cue[0],_clip([[0.0,{}],[0.19,cue[1]],[0.80,cue[1]],[1.03,{}]],1.03,false))
 	lib.add_animation("signal_out", _clip([
 		[0.0, {}], [0.20, {"shR": V(-2.9,0.07,-0.22), "elR": V(-0.10)}],
 		[0.78, {"shR": V(-2.9,0.07,-0.22), "elR": V(-0.10)}], [0.94, {}]], 0.94, false))

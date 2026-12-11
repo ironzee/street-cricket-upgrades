@@ -41,3 +41,9 @@ Run `godot --headless --path . --script tools/qa/bowling_actions.gd -- --auto --
 By default catches must be taken on the full and every delivery begins the innings normally. Settings can turn the first delivery into a no-score trial, or allow a first-bounce dismissal. One-tip-one-hand has the smaller reach window. Neither catch variant permits a dismissal on a free hit or a no-ball. Player bowling can overstep at the top of the pace meter; the same one-run penalty and rebowl apply as when batting. The settings do not change the standalone bowling challenge's delivery count.
 
 When batting, a ball that gets away from the keeper may send the batters off for a bye. A ball off the pads can do the same for a leg-bye; it can still hit the stumps, but street play does not call LBW. The same crease checks apply to these runs as to an ordinary fielding return. The scorecard puts them under extras, leaving the batter's runs unchanged. This is a house rule; the keeper chase while batting has more detail than the opposition scoring preview when you bowl.
+
+## Batch 110 street-scoring notes
+
+Rain removes one chase over in monsoon matches with at least two scheduled overs. The target is one above the par calculated by the game's small, fixed resource table. This is an arcade rule, not official Duckworth-Lewis-Stern. See the [ICC resource explanation](https://www.icc-cricket.com/news/icc-media-information-duckworthlewis-calculations-explained) for the real method.
+
+The leg-bye knee gesture and arm signals follow the [MCC umpire signals](https://lawsofcricket.lords.org/umpire-signals). Pause or Results > Card shows the two innings' player figures. When the opponent's innings is simulated, it does not invent a spatial shot map.

@@ -94,6 +94,7 @@ func load_all():
 		team_kind = cfg.get_value("settings", "team", "sun")
 		weather_mode = cfg.get_value("settings", "weather", "auto")
 		trial_ball = bool(cfg.get_value("settings", "trial_ball", false))
+		retire_limit = int(cfg.get_value("settings", "retire_limit", 0))
 		bounce_rule = clampi(int(cfg.get_value("settings", "bounce_rule", 0)),0,2)
 		high_contrast = cfg.get_value("settings", "contrast", false)
 		big_text = cfg.get_value("settings", "big_text", false)
@@ -110,6 +111,7 @@ func save_all():
 	cfg.set_value("settings", "team", team_kind)
 	cfg.set_value("settings", "weather", weather_mode)
 	cfg.set_value("settings", "trial_ball", trial_ball)
+	cfg.set_value("settings", "retire_limit", retire_limit)
 	cfg.set_value("settings", "bounce_rule", bounce_rule)
 	cfg.set_value("settings", "hints", hints_seen)
 	cfg.set_value("settings", "contrast", high_contrast)
@@ -159,6 +161,8 @@ func play_contact(kind: String, quality: float):
 var tod_mode := "auto"      # auto, day, sunset, night
 var team_kind := "sun"
 var trial_ball := false
+var retire_limit := 0
+var retire_btn: Button
 var bounce_rule := 0 # Standard catch, one tip with one hand, one bounce with either hand
 var weather_mode := "auto"  # auto (team-based), clear, rain
 var session_tod := "sunset"
@@ -359,7 +363,12 @@ func _build_panel():
 		bounce_rule = (bounce_rule + 1) % 3
 		_sync_opt_btns()
 		save_all(),Color(0.16,0.34,0.34))
-	_btn(box, "CLOSE", 12, Vector2(150, 408), Vector2(140, 22), toggle_panel, Color(0.95, 0.48, 0.09))
+	retire_btn = _btn(box,"",13,Vector2(24,408),Vector2(190,24),func():
+		var levels := [0,25,50]
+		retire_limit = levels[(levels.find(retire_limit)+1)%3]
+		_sync_opt_btns()
+		save_all(),Color(.28,.32,.22))
+	_btn(box, "CLOSE", 12, Vector2(268, 408), Vector2(140, 24), toggle_panel, Color(0.95, 0.48, 0.09))
 	_sync_opt_btns()
 
 var high_contrast := false
@@ -391,6 +400,7 @@ func _sync_opt_btns():
 	battery_btn.text = "BATTERY: " + ("ON" if battery_saver else "OFF")
 	if trial_btn:
 		trial_btn.text = "TRIAL BALL: " + ("ON" if trial_ball else "OFF")
+	if retire_btn: retire_btn.text = "RETIRE: " + (str(retire_limit) if retire_limit > 0 else "OFF")
 	if bounce_btn:
 		bounce_btn.text = ["CATCH: ON THE FULL", "CATCH: 1 TIP, 1 HAND", "CATCH: 1 BOUNCE"][bounce_rule]
 

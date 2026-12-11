@@ -26,6 +26,8 @@ var cam_look := Vector3.ZERO
 var cam_pos := Vector3.ZERO
 var ov: Array = []
 var kind_note := ""
+var review_end := 0.0
+var review_frame := -1
 var shot_acc := 0.0
 var shot_n := 0
 const MAX_FRAMES = 240
@@ -111,6 +113,7 @@ func record(delta: float):
 func mark_release():
 	rel_frame = frame
 	contact_frame = -1
+	review_frame = -1
 	collect()
 	buf.clear()
 	first_frame = frame
@@ -145,6 +148,13 @@ func _close_contact_gap(ci: int):
 		tf.origin = tf.origin.lerp(fr[3], w)
 		fr[0][bi] = tf
 
+func request_runout(z: float, out: bool) -> bool:
+	if pending or playing or buf.size() < 20 or m.fast or m.cam_rig.reduce_motion: return false
+	review_end = z
+	review_frame = frame
+	request("runout", "OUT" if out else "NOT OUT")
+	return true
+
 func request(kind: String, note: String):
 	if playing or pending or m.fast or buf.size() < 20:
 		return
@@ -158,25 +168,30 @@ func request(kind: String, note: String):
 
 func begin(kind: String):
 	var a = 0
-	if contact_frame >= 0:
+	if kind == "runout":
+		a = clampi(review_frame-first_frame-35,0,maxi(0,buf.size()-14))
+	elif contact_frame >= 0:
 		a = clamp(contact_frame - first_frame - 14, 0, buf.size() - 1)
 	else:
 		a = clamp(rel_frame - first_frame + 20, 0, buf.size() - 1)
 	clip = buf.slice(a)
-	_close_contact_gap(contact_frame - first_frame - a)
+	if kind != "runout": _close_contact_gap(contact_frame - first_frame - a)
 	if clip.size() < 6:
 		return
 	live = snap()
 	playing = true
 	if m.ui != null:
 		m.ui.visible = false
+	if kind == "runout": m.hud_timing.modulate.a = 0.0
 	m.cam_rig.slow_token += 1
 	Engine.time_scale = 0.0
 	for ap in aps:
 		if is_instance_valid(ap):
 			ap.active = false
 	angles = ["side"]
-	if kind == "wicket" and (kind_note.contains("bowled") or kind_note.contains("lbw")):
+	if kind == "runout":
+		angles = ["crease", "crease_high"]
+	elif kind == "wicket" and (kind_note.contains("bowled") or kind_note.contains("lbw")):
 		angles.append("stumps")
 	else:
 		angles.append("high")
@@ -186,10 +201,10 @@ func begin(kind: String):
 	last_ms = Time.get_ticks_msec()
 	cam_pos = Vector3(6.2, 2.6, 0.0)
 	cam_look = Vector3(0, 1.0, 0.0)
-	_overlay()
+	_overlay(kind)
 	print("[replay] start %s frames=%d angles=%s" % [kind, clip.size(), str(angles)])
 
-func _overlay():
+func _overlay(kind: String):
 	var top = ColorRect.new()
 	top.color = Color(0, 0, 0, 0.78)
 	top.set_anchors_preset(Control.PRESET_TOP_WIDE)
@@ -202,13 +217,15 @@ func _overlay():
 	bot.offset_top = -34
 	bot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	m.ui_root.add_child(bot)
-	var l1 = m.label("REPLAY", 22, m.COL.gold, m.ui_root)
+	var l1 = m.label("RUN-OUT REVIEW  •  " + kind_note.to_upper() if kind == "runout" else "REPLAY", 22, m.COL.gold, m.ui_root)
 	l1.position = Vector2(16, 3)
 	l1.name = "replay_l1"
+	var stamp = m.label(m.ui.BUILD_TAG.replace("batch-","b"), 12, m.COL.cream, m.ui_root)
+	stamp.position = Vector2(809,3)
 	var l2 = m.label("TAP TO SKIP", 16, Color(1, 1, 1, 0.85), m.ui_root)
 	l2.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	l2.position = Vector2(16, m.ui_root.size.y - 28)
-	ov = [top, bot, l1, l2]
+	ov = [top, bot, l1, l2, stamp]
 	for o in ov:
 		o.z_index = 100
 
@@ -256,6 +273,14 @@ func _camera(fr: Array, dt: float):
 	var want_pos = cam_pos
 	var want_look = cam_look
 	match angles[seg]:
+		"crease":
+			want_pos = Vector3(4.5,.88,review_end - signf(review_end)*.65)
+			want_look = Vector3(0,.46,review_end-signf(review_end)*.65)
+			cam.fov = 43.0
+		"crease_high":
+			want_pos = Vector3(-4.0,3.9,review_end+signf(review_end)*3.2)
+			want_look = Vector3(0,.35,review_end-signf(review_end)*.64)
+			cam.fov = 43.0
 		"side":
 			want_pos = Vector3(6.2, 2.6, clamp(bp.z, -5.0, 7.0))
 			want_look = Vector3(0.0, 1.2, clamp(bp.z, -6.0, 8.0))
