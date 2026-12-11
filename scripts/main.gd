@@ -5989,6 +5989,41 @@ func build_night_props():
 	for sx262b in [-0.03, 0.39]:
 		var arm262 = add_box(tv, Vector3(0.08, 0.46, 0.08), Vector3(sx262b, 1.26, 0.38), Color(0.15, 0.25, 0.45))
 		arm262.rotation.x = -0.9
+	# #263: a chai thela by the right boundary serves the match, vendor at the counter
+	# (shop awnings #A11-45 and lit sign strips #89 live on skyline facades; nothing on the roof itself)
+	var thela = Node3D.new()
+	thela.position = Vector3(14.8, 0, -1.2)
+	thela.rotation.y = PI * 0.5
+	add_child(thela)
+	var wood263 = Color(0.55, 0.38, 0.22)
+	add_box(thela, Vector3(1.5, 0.7, 0.8), Vector3(0, 0.72, 0), wood263)
+	add_box(thela, Vector3(1.56, 0.06, 0.86), Vector3(0, 1.10, 0), Color(0.68, 0.50, 0.30))
+	for wz in [-0.48, 0.48]:
+		var wheel263 = add_cyl(thela, 0.30, 0.08, Vector3(wz, 0.30, 0.42), Color(0.20, 0.16, 0.12))
+		wheel263.rotation.z = PI * 0.5
+	for lz263 in [-0.6, 0.6]:
+		add_box(thela, Vector3(0.07, 0.35, 0.07), Vector3(lz263, 0.17, -0.35), wood263)
+	for pz263 in [-0.62, 0.62]:
+		for px263 in [-0.36, 0.36]:
+			add_cyl(thela, 0.03, 1.25, Vector3(pz263, 1.72, px263), Color(0.30, 0.24, 0.16))
+	for si263 in range(5):
+		add_box(thela, Vector3(0.30, 0.05, 1.0), Vector3(-0.60 + si263 * 0.30, 2.36 + si263 * 0.012, 0), Color(0.80, 0.36, 0.22) if si263 % 2 == 0 else Color(0.92, 0.88, 0.78))
+	add_cyl(thela, 0.13, 0.24, Vector3(-0.35, 1.25, 0.05), Color(0.75, 0.75, 0.78))
+	var spout263 = add_cyl(thela, 0.03, 0.18, Vector3(-0.24, 1.32, 0.12), Color(0.75, 0.75, 0.78))
+	spout263.rotation.z = -0.7
+	for gi263 in range(4):
+		add_cyl(thela, 0.035, 0.10, Vector3(0.10 + gi263 * 0.14, 1.18, 0.18), Color(0.92, 0.90, 0.84))
+	add_box(thela, Vector3(0.5, 0.34, 0.4), Vector3(0.55, 0.17, 0.75), Color(0.45, 0.30, 0.16))
+	var vw263 = Color(0.60, 0.42, 0.28)
+	for sx263 in [-0.10, 0.10]:
+		add_box(thela, Vector3(0.11, 0.80, 0.11), Vector3(0.15 + sx263, 0.40, 0.78), Color(0.30, 0.26, 0.20))
+	add_box(thela, Vector3(0.36, 0.58, 0.22), Vector3(0.15, 1.10, 0.78), Color(0.88, 0.84, 0.72))
+	add_sphere(thela, 0.15, Vector3(0.15, 1.54, 0.78), vw263)
+	add_box(thela, Vector3(0.22, 0.06, 0.22), Vector3(0.15, 1.66, 0.78), Color(0.30, 0.22, 0.14))
+	add_box(thela, Vector3(0.10, 0.42, 0.06), Vector3(0.02, 1.22, 0.66), Color(0.95, 0.93, 0.88))
+	var arm263 = add_box(thela, Vector3(0.08, 0.40, 0.08), Vector3(0.32, 1.24, 0.60), Color(0.88, 0.84, 0.72))
+	arm263.rotation.x = -1.1
+	add_cyl(thela, 0.035, 0.10, Vector3(0.32, 1.38, 0.42), Color(0.92, 0.90, 0.84))
 	var cot = Node3D.new()
 	cot.position = Vector3(13.5, 0, -ROOF_HALF + 2.8)
 	cot.rotation.y = 0.35
