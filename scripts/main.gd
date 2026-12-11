@@ -6085,6 +6085,18 @@ func build_night_props():
 		var sp267 = leaf_spots267[li267]
 		var leaf = add_sphere(peepal, 0.55, Vector3(sp267[0], sp267[1], sp267[2]), leaf_cols267[li267 % 3])
 		leaf.scale = Vector3(1.35, 0.72, 1.15)
+	# #268: a rangoli brightens the roof floor in front of the house door
+	# (the mural #256 is on the wall face; the floor has only the boundary markings)
+	var rang = Node3D.new()
+	rang.position = Vector3(-12.3, 0, -7.4)
+	add_child(rang)
+	add_cyl(rang, 0.28, 0.02, Vector3(0, 0.02, 0), COL.gold)
+	for ri268 in range(8):
+		var ra268 = ri268 * PI / 4.0
+		add_cyl(rang, 0.22, 0.02, Vector3(sin(ra268) * 0.62, 0.02, cos(ra268) * 0.62), [Color(0.85, 0.40, 0.16), Color(0.10, 0.45, 0.48), Color(0.92, 0.90, 0.84), Color(0.80, 0.20, 0.35)][ri268 % 4])
+	for ri268b in range(12):
+		var rb268 = ri268b * PI / 6.0
+		add_cyl(rang, 0.09, 0.02, Vector3(sin(rb268) * 1.05, 0.02, cos(rb268) * 1.05), Color(0.92, 0.90, 0.84) if ri268b % 2 == 0 else Color(0.85, 0.40, 0.16))
 	var cot = Node3D.new()
 	cot.position = Vector3(13.5, 0, -ROOF_HALF + 2.8)
 	cot.rotation.y = 0.35
