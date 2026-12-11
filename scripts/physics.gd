@@ -242,8 +242,8 @@ const SHOTS = {
 	"REVERSE SWEEP": {"clip":"reverse_sweep", "ang":2.28, "arc":0.31, "p":0.67, "lift":0.36, "h":[0.12,1.03], "x":[-0.32,0.86], "risk":1.62, "air":false},
 	"PADDLE SWEEP": {"clip":"paddle_sweep", "ang":-2.78, "arc":0.22, "p":0.29, "lift":0.15, "h":[0.11,0.92], "x":[-1.21,-0.10], "risk":0.78, "air":false},
 	"LOFTED STRAIGHT DRIVE": {"clip":"loft", "ang":0.0, "arc":0.37, "p":1.12, "lift":1.4, "h":[0.18,1.14], "x":[-0.55,0.94], "risk":1.38, "air":true},
-	"SLOG SWEEP": {"clip":"slog", "ang":-1.00, "arc":0.61, "p":1.17, "lift":1.6, "h":[0.13,1.23], "x":[-0.83,0.46], "risk":1.85, "air":true},
-	"RAMP SHOT": {"clip":"ramp", "ang":PI, "arc":0.62, "p":0.80, "lift":1.5, "h":[0.10,1.02], "x":[-0.53,0.78], "risk":2.02, "air":true},
+	"SLOG SWEEP": {"clip":"slog", "ang":-1.12, "arc":0.29, "p":1.17, "lift":1.6, "h":[0.13,1.23], "x":[-0.83,0.46], "risk":1.85, "air":true},
+	"RAMP SHOT": {"clip":"ramp", "ang":-3.03, "arc":0.30, "p":0.80, "lift":1.5, "h":[0.10,1.02], "x":[-0.53,0.78], "risk":2.02, "air":true},
 }
 
 func choose_shot(aim: float, loft: bool, tapped: bool, d: Dictionary, h: float, line_x := INF, block := false, point_up := false) -> String:
@@ -258,9 +258,9 @@ func choose_shot(aim: float, loft: bool, tapped: bool, d: Dictionary, h: float, 
 	if block:
 		return "BACK-FOOT DEFENCE" if rise else "FORWARD DEFENCE"
 	if loft and not rise:
-		if absf(a) > 2.37 and not spin:
+		if absf(a) >= 2.68 and not spin and ln == "full" and x >= -0.20 and x <= 0.72 and h <= 1.02:
 			return "RAMP SHOT"
-		if spin and a < -0.64 and h < 1.23:
+		if spin and ln in ["full", "good"] and a <= -0.74 and a >= -1.58 and x >= -0.74 and x <= 0.43 and h <= 1.17:
 			return "SLOG SWEEP"
 		if ln == "full" and absf(x) <= 0.44 and h <= 1.14 and absf(a) <= 0.68:
 			return "LOFTED STRAIGHT DRIVE"
@@ -383,30 +383,40 @@ func resolve_shot(ctx: Dictionary) -> Dictionary:
 	var p_edge = clamp((0.65 - Q) * 0.75 * spec.risk * air_risk, 0.0, 0.65)
 	if d.moves > 0.5:
 		p_edge *= 1.25
-	var r2 = rng.randf()
-	if r2 < p_edge:
-		res.type = "edge"
-		var side = 1.0 if err >= 0.0 else -1.0
-		res.edge_side = side
-		var sp = rng.randf_range(6.0, 14.0)
-		# outside edge runs away behind the wicket on the off side, inside edge fine/leg side
-		var a = side * rng.randf_range(0.3, 0.9)
-		res.vel = Vector3(handed * sin(a) * sp, rng.randf_range(0.5, 5.0), cos(a) * sp * 0.9)
-		res.label = "OUTSIDE EDGE" if side > 0 else "INSIDE EDGE"
-		return res
+	var blade: Dictionary = ctx.get("blade", {})
+	var across := float(blade.get("across", 0.0))
+	var along := float(blade.get("along", 0.0))
+	var grazed := absf(across) > 1.32 or absf(along) > 1.13
+	if grazed or rng.randf() < p_edge:
+		var edge := "outside" if err >= 0.0 else "inside"
+		if name in ["HOOK SHOT", "RAMP SHOT"] and not grazed and rng.randf() < 0.72:
+			edge = "top"
+		elif along < -1.13 or (h < 0.76 and absf(err) > 0.08 and rng.randf() < 0.40):
+			edge = "bottom"
+		elif along > 1.13 and name in ["HOOK SHOT", "RAMP SHOT", "SLOG SWEEP"]:
+			edge = "top"
+		return edge_result(edge, name, handed, ctx.ball_pos, ctx.ball_vel, res)
 	# clean contact: direction by aim and timing, power by timing, fit and ball pace
 	var ang := shot_heading(spec, ctx.aim, err, qt)
 	var pace_bonus = 0.12 * clamp(ctx.ball_vel.z, 0.0, 14.0)
 	var speed = spec.p * (5.0 + 17.0 * Q * Q + pace_bonus) + 2.0
 	if name in ["LEG GLANCE", "PADDLE SWEEP"]:
 		speed = minf(speed, 10.2 if name == "LEG GLANCE" else 8.8)
+	if spec.air:
+		# Give up some horizontal exit pace for elevation.
+		speed *= 0.82 if name == "LOFTED STRAIGHT DRIVE" else 0.89
+	elif name == "BACK-FOOT PUNCH":
+		speed = minf(speed, 17.0)
 	if defence:
 		speed = (1.15 if name == "FORWARD DEFENCE" else 2.55) + 1.6 * (1.0 - Q)
 	var vel = Vector3(handed * sin(ang) * speed, 0.0, -cos(ang) * speed)
 	if spec.air:
 		# a lofted shot needs timing: under-hit = skier, clean = carry
 		var lift_q = Q * (0.5 + 0.5 * f_h)
-		vel.y = 2.4 + 7.9 * lift_q + float(spec.lift) - 2.4 * minf(absf(err) / 0.2, 1.0)
+		vel.y = 2.4 + (10.0 if name == "LOFTED STRAIGHT DRIVE" else 8.7) * lift_q + float(spec.lift) - 2.4 * minf(absf(err) / 0.2, 1.0)
+		if name == "RAMP SHOT" and lift_q >= 0.64:
+			vel *= Vector3(1.08, 1.0, 1.08)
+			vel.z += 0.18 * float(ctx.ball_vel.z)
 		if lift_q < 0.5:
 			vel.y = 5.0 + rng.randf_range(0.0, 3.5)
 			vel = vel * Vector3(0.62, 1.0, 0.62)
@@ -424,6 +434,35 @@ func resolve_shot(ctx: Dictionary) -> Dictionary:
 	if not res.has("label"):
 		res.label = ""
 	return res
+
+# Keep edge families separate so their flight can produce the corresponding
+# catch, bowled, ground stop, or deflection in the live simulation.
+func edge_result(kind: String, shot: String, hand: float, pos: Vector3, incoming: Vector3, result: Dictionary) -> Dictionary:
+	result.type = "edge"
+	result.edge_kind = kind
+	result.label = kind.to_upper() + " EDGE"
+	var pace := clampf(incoming.length(), 6.0, 18.0)
+	match kind:
+		"outside":
+			var a := rng.randf_range(0.46, 0.94) if float(SHOTS[shot].ang) >= 0.0 else rng.randf_range(0.16, 0.54)
+			result.vel = Vector3(hand * sin(a) * pace * 0.78, rng.randf_range(0.75, 2.8), cos(a) * pace * 0.78)
+		"inside":
+			var route := rng.randf()
+			if route < 0.36:
+				# Chopped back toward the actual wicket, not a forced dismissal.
+				var t := maxf(0.05, (Z_STUMPS - pos.z) / maxf(4.0, pace * 0.62))
+				result.vel = Vector3(-pos.x / t, -0.55, pace * 0.62)
+			elif route < 0.67:
+				var t := maxf(0.035, (7.1 - pos.z) / maxf(2.5, pace * 0.37))
+				result.vel = Vector3((hand * 0.50 - pos.x) / t, -1.2, pace * 0.37)
+			else:
+				result.vel = Vector3(-hand * pace * 0.59, 0.25, pace * 0.14)
+		"top":
+			result.vel = Vector3(hand * rng.randf_range(-1.0, 2.6), rng.randf_range(7.1, 10.5), pace * 0.31)
+		"bottom":
+			result.vel = Vector3(hand * rng.randf_range(-0.65, 1.2), -rng.randf_range(2.6, 4.4), pace * 0.22)
+	result.edge_side = 1 if kind == "outside" else (-1 if kind == "inside" else 0)
+	return result
 
 # ---------- AI batter against the user's bowling ----------
 # returns {outcome, runs} using the same strings as bowling.gd ("dot","run","four","six","bowled","caught","wide")

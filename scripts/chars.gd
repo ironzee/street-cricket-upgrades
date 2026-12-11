@@ -98,6 +98,7 @@ static func play(k: Node3D, clip: String, speed := 1.0, start := 0.0):
 		clip = k.get_meta("idle_alias")
 	if ap.has_animation(clip):
 		_clear_oneshot(k, ap)
+		ap.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE
 		ap.play(clip, 0.12, speed)
 		if start > 0.0:
 			ap.seek(start, true)
@@ -109,9 +110,95 @@ static func play_controlled(k: Node3D, clip: String):
 	var ap: AnimationPlayer = k.get_meta("anim")
 	if ap.has_animation(clip):
 		_clear_oneshot(k, ap)
+		ap.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 		ap.play(clip, 0.0, 0.0)
 		ap.advance(0.0)
 		ap.seek(0.0, true)
+
+# BoneAttachment transforms may lag one frame behind a manually sampled clip.
+static func bat_transform(k: Node3D) -> Transform3D:
+	var model: Node3D = k.get_meta("model")
+	var sk: Skeleton3D = model.get_node("Skeleton3D")
+	var bat: Node3D = k.get_meta("bat")
+	return model.global_transform * sk.get_bone_global_pose(sk.find_bone("elR")) * bat.transform
+
+static func blade_contact(k: Node3D, center: Vector3, radius: float) -> Dictionary:
+	var blade := bat_transform(k)
+	var local := blade.affine_inverse() * center - Teen.BLADE_CENTER
+	var half := Teen.BLADE_SIZE * 0.5
+	var spot := local.clamp(-half, half)
+	var world := blade * (Teen.BLADE_CENTER + spot)
+	return {"point": world, "distance": center.distance_to(world), "touch": center.distance_squared_to(world) <= radius * radius, "across": local.x / half.x, "along": local.z / half.z}
+
+static func pad_touch(k: Node3D, center: Vector3, radius: float) -> bool:
+	var model: Node3D = k.get_meta("model")
+	var sk: Skeleton3D = model.get_node("Skeleton3D")
+	for pad: MeshInstance3D in model.get_meta("pad_nodes"):
+		var bone_id := sk.find_bone(pad.get_parent().bone_name)
+		var pose := model.global_transform * sk.get_bone_global_pose(bone_id) * pad.transform
+		var local := pose.affine_inverse() * center
+		var half: Vector3 = pad.mesh.size * 0.5
+		if center.distance_squared_to(pose * local.clamp(-half, half)) <= radius * radius:
+			return true
+	return false
+
+# Move the visible grip to the same ball the physics sees. Use fixed-length
+# shoulder/elbow bones and let the hips lend a short, bounded reach adjustment.
+static func guide_blade(k: Node3D, ball_goal: Vector3, weight: float, reverse_grip: bool):
+	if weight <= 0.0:
+		return
+	var model: Node3D = k.get_meta("model")
+	var sk: Skeleton3D = model.get_node("Skeleton3D")
+	var bat: Node3D = k.get_meta("bat")
+	var hips_id := sk.find_bone("hips")
+	var el_id := sk.find_bone("elR")
+	var sh_id := sk.find_bone("shR")
+	var lead_el := sk.find_bone("elL")
+	var lead_sh := sk.find_bone("shL")
+	var inverse := model.global_transform.affine_inverse()
+	var authored := sk.get_bone_global_pose(el_id) * bat.transform
+	var shift := inverse * ball_goal - authored * Teen.BLADE_CENTER
+	var normal := authored.basis.y.normalized()
+	# Contact is on the incoming face, not through the center of the blade.
+	if (model.global_transform.basis * normal).z > 0.0:
+		normal = -normal
+	shift -= normal * (0.16 / model.global_transform.basis.x.length() + Teen.BLADE_SIZE.y * 0.5 - 0.005)
+	var body := Vector3(shift.x * 0.72, shift.y * 0.58, shift.z * 0.58).clamp(Vector3(-0.68, -0.37, -0.42), Vector3(0.68, 0.29, 0.42))
+	sk.set_bone_pose_position(hips_id, sk.get_bone_pose_position(hips_id) + body * weight)
+	var wrist := authored.origin + shift * weight
+	var rotation := authored.basis.orthonormalized()
+	_fit_wrist(sk, sh_id, el_id, wrist, rotation, bat)
+	var grip := sk.get_bone_global_pose(el_id) * bat.transform
+	var leading := grip.origin + grip.basis.z * (-0.075 if reverse_grip else 0.075)
+	var original := sk.get_bone_global_pose(lead_el) * Vector3(0, -0.30, 0)
+	_fit_wrist(sk, lead_sh, lead_el, original.lerp(leading, weight), Basis.IDENTITY, null)
+	sk.force_update_all_bone_transforms()
+
+static func _fit_wrist(sk: Skeleton3D, sh_id: int, el_id: int, wrist: Vector3, blade_basis: Basis, bat: Node3D):
+	var shoulder := sk.get_bone_global_pose(sh_id)
+	var elbow := sk.get_bone_global_pose(el_id)
+	var dp := wrist - shoulder.origin
+	if dp.length_squared() < 0.000001:
+		return
+	var upper := (elbow.origin - shoulder.origin).length()
+	var lower := 0.30
+	var axis := dp.normalized()
+	var dist := clampf(dp.length(), 0.067, upper + lower - 0.003)
+	var projection := (upper * upper + dist * dist - lower * lower) / (2.0 * dist)
+	var upper_authored := (elbow.origin - shoulder.origin).normalized()
+	var side := (upper_authored - axis * upper_authored.dot(axis)).normalized()
+	if side.length_squared() < 0.5:
+		side = axis.cross(Vector3.RIGHT if absf(axis.x) < 0.8 else Vector3.UP).normalized()
+	var upper_goal := (axis * projection + side * sqrt(maxf(0.0, upper * upper - projection * projection))).normalized()
+	var shoulder_goal := Basis(Quaternion(upper_authored, upper_goal)) * shoulder.basis
+	var parent := sk.get_bone_global_pose(sk.get_bone_parent(sh_id))
+	sk.set_bone_pose_rotation(sh_id, (parent.basis.inverse() * shoulder_goal).get_rotation_quaternion())
+	var elbow_new := sk.get_bone_global_pose(el_id)
+	var lower_goal := (shoulder.origin + axis * dist - elbow_new.origin).normalized()
+	var elbow_goal := Basis(Quaternion(-elbow_new.basis.y.normalized(), lower_goal)) * elbow_new.basis
+	sk.set_bone_pose_rotation(el_id, (shoulder_goal.inverse() * elbow_goal).get_rotation_quaternion())
+	if bat:
+		bat.basis = (elbow_goal.inverse() * blade_basis).orthonormalized()
 
 static func _clear_oneshot(k: Node3D, ap: AnimationPlayer):
 	var prev: Callable = k.get_meta("oneshot_callback", Callable())

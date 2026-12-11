@@ -6,6 +6,8 @@ const BAT_REST = Vector3(PI, 0, 0)
 const BAT_TAP_MARKS = [0.24, 0.45, 0.66]
 const BONES = ["hips", "spine", "head", "shL", "elL", "shR", "elR", "hipL", "knL", "hipR", "knR"]
 const PARENT = {"hips": "", "spine": "hips", "head": "spine", "shL": "spine", "elL": "shL", "shR": "spine", "elR": "shR", "hipL": "hips", "knL": "hipL", "hipR": "hips", "knR": "hipR"}
+const BLADE_CENTER := Vector3(0.0, 0.0, 0.385)
+const BLADE_SIZE := Vector3(0.115, 0.038, 0.55)
 const JOINT = {
 	"hips": Vector3(0, 0.92, 0), "spine": Vector3(0, 0.98, 0), "head": Vector3(0, 1.58, 0),
 	"shL": Vector3(-0.20, 1.48, 0), "elL": Vector3(-0.225, 1.22, 0.0),
@@ -510,6 +512,10 @@ static func build_anims() -> AnimationLibrary:
 		"paddle_sweep": {1:{"x": 0.11, "z": 0.04, "y": -0.39, "shR": V(-0.6,0.19,-0.13)}, 2:{"bat": V(0.430, 2.293, 2.547), "x": 0.21, "z": 0.08, "y": -0.49, "spine": V(0.83,0.37,0.23), "head": V(0.15,-0.46,-0.07), "shR": V(-0.61,0.30,-0.09), "elR": V(-0.57), "hipL": V(-1.08,0.10,-0.26), "hipR": V(0.12,0.06,0.10), "knL": V(1.15), "knR": V(1.66)}, 3:{"bat": V(0.284, 2.171, 2.768), "x": 0.21, "z": 0.06, "y": -0.49, "spine": V(0.72,0.51,0.21), "shR": V(-0.58,0.50,-0.08), "elR": V(-0.77), "hipL": V(-1.08,0.10,-0.26), "hipR": V(0.12,0.06,0.10), "knL": V(1.15), "knR": V(1.66)}, 4:{"bat": V(0.284, 2.171, 2.768), "x": 0.17, "z": 0.03, "y": -0.42}},
 		# A long high-elbow finish sends the loft back past the bowler.
 		"loft": {1:{"z": 0.10, "y": -0.11, "shR": V(-2.04,-0.10,-0.04), "elR": V(-1.43)}, 2:{"bat": V(0.762, 2.789, 2.619), "x": 0.015, "z": 0.20, "y": -0.15, "spine": V(0.07,-0.11,-0.08), "head": V(-0.12,0.02,-0.05), "shR": V(-1.12,-0.16,-0.10), "elR": V(-0.13), "hipL": V(-0.63,0,-0.12), "knL": V(0.64)}, 3:{"bat": V(1.394, 2.792, 0.047), "z": 0.25, "y": -0.12, "spine": V(-0.18,-0.08,-0.08), "head": V(-0.36,0.09,0.1), "shR": V(-2.32,-0.21,-0.15), "elR": V(-0.4)}, 4:{"bat": V(1.394, 2.792, 0.047), "z": 0.24, "y": -0.09, "shR": V(-2.68,-0.35,-0.18), "elR": V(-0.55)}},
+		# Slog sweep drives from the dropping rear knee into an upward, full-body arc.
+		"slog": {1:{"z": 0.15, "y": -0.32, "hips": V(0.01,-0.45,0.05), "spine": V(0.31,-0.38,0.15), "shR": V(-1.58,-0.26,-0.04), "elR": V(-0.83)}, 2:{"bat": V(0.961, 0.109, 1.239), "x": 0.04, "z": 0.23, "y": -0.43, "hips": V(0.04,0.24,0.09), "spine": V(0.46,0.52,0.17), "shR": V(-0.85,0.45,-0.13), "elR": V(-0.20), "hipL": V(-1.14,0.18,-0.19), "hipR": V(0.15,0.15,0.08), "knL": V(1.1), "knR": V(1.58)}, 3:{"bat": V(1.147, -0.406, 0.298), "x": 0.17, "z": 0.22, "y": -0.32, "hips": V(0.15,0.76,0.11), "spine": V(0.12,0.78,0.08), "shR": V(-2.04,0.96,-0.13), "elR": V(-0.48)}, 4:{"bat": V(1.147, -0.406, 0.298), "x": 0.21, "z": 0.19, "y": -0.19, "hips": V(0.08,0.93,0.06), "shR": V(-2.45,1.18,-0.1), "elR": V(-0.62)}},
+		# The ramp waits low, keeps the eyes on the ball, then gives it a short upward face.
+		"ramp": {1:{"x": -0.12, "z": -0.10, "y": -0.27, "head": V(-0.12,0.03,0.02), "shR": V(-0.52,-0.16,-0.11), "elR": V(-0.42)}, 2:{"bat": V(0.008, -2.903, 2.780), "x": -0.16, "z": -0.17, "y": -0.36, "spine": V(0.27,-0.19,-0.10), "head": V(-0.06,0.18,0.05), "shR": V(-0.49,-0.23,-0.18), "elR": V(-0.55), "hipL": V(-0.58,-0.13,-0.20), "hipR": V(0.03,0.12,0.12), "knL": V(0.98), "knR": V(1.10)}, 3:{"bat": V(-0.954, -1.318, -2.085), "x": -0.18, "z": -0.19, "y": -0.35, "spine": V(0.22,-0.13,-0.08), "head": V(-0.09,0.13,0.05), "shR": V(-0.84,-0.26,-0.12), "elR": V(-0.67)}, 4:{"bat": V(-0.954, -1.318, -2.085), "x": -0.16, "z": -0.18, "y": -0.28, "head": V(-0.08,0.15,0.05), "shR": V(-0.69,-0.21,-0.16), "elR": V(-0.71)}},
 	}
 	for sk_kind in SHOT_CLIPS:
 		if sk_kind not in ["defend", "straight_drive"]:
@@ -716,9 +722,9 @@ static func make(i: int, cap: bool, hair_kind: String, skin: Color, hair: Color)
 	bat.add_child(hm)
 	var bm2 = MeshInstance3D.new()
 	var bx2 = BoxMesh.new()
-	bx2.size = Vector3(0.115, 0.038, 0.55)  # UI pass C91: flatter, wider blade
+	bx2.size = BLADE_SIZE  # UI pass C91: flatter, wider blade
 	bm2.mesh = bx2
-	bm2.position = Vector3(0, 0, 0.385)
+	bm2.position = BLADE_CENTER
 	bm2.material_override = bmat
 	bat.add_child(bm2)
 	bat.position = Vector3(0.0, -0.30, 0.0)
