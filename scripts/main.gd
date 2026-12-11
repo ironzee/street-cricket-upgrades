@@ -5942,7 +5942,7 @@ func build_rooftop_set():
 		add_box(sub, Vector3(0.11, 0.11, 0.30), Vector3(0.09, 0.02, 0.16), Color(0.15, 0.20, 0.35))
 		dugout_subs.append({"n": sub, "home": sub.position, "tw": null})
 	# #229: an elevated metro line crosses the far skyline; the train runs at dusk and night
-	var track_y = 18.0
+	var track_y = 27.0
 	add_box(self, Vector3(230.0, 0.5, 2.6), Vector3(0, track_y - 0.4, -85.0), Color(0.30, 0.31, 0.34))
 	for px2 in range(-5, 6):
 		add_box(self, Vector3(1.1, track_y - 0.6, 1.7), Vector3(px2 * 21.0, (track_y - 0.6) * 0.5, -85.0), Color(0.36, 0.36, 0.38))
