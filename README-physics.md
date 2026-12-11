@@ -27,3 +27,11 @@ Run the return/catch scenario probe with `godot --headless --path . --script too
 - Spin and seam have different keeper depths. The keeper chases a miss; scoring byes and leg-byes separately is later rules work. Boundary escapes still settle as dots or wides under the existing street rules.
 
 Run `godot --headless --path . --script tools/qa/field_play.gd -- --auto --seed=1 --tod=day` for the new fielding scenarios.
+
+## Fielding gate and bowling release (batch-108)
+
+The wet gather and bobble run on longer clocks than the dry pickup. The bowler's mark is reached after the live return, never by moving the bowler in a competing tween. The chase reach tests cover the reachable and too-late cases. A fielder's head follows the live ball and blends away as the delivery ends.
+
+Both playing modes sample the same procedure at release: choose the delivery first, play its actual run-up and wrist pose, then start flight at the ball attached to the bowling hand. Physics still sets pitch length, velocity and movement. Release timings and hand heights are game scale, not measurements of real bowlers. The animation shows the wrist direction, but the hands do not have articulated fingers.
+
+Run `godot --headless --path . --script tools/qa/bowling_actions.gd -- --auto --seed=1 --tod=day` to check hand positions, timing, wrist variants, wet pickups, gaze and walk-back ownership.

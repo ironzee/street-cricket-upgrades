@@ -883,6 +883,7 @@ func build_world():
 		fielder_home.append(f.position)
 	# #92: heads track the ball (target bound after the ball is built)
 	head_look = load("res://scripts/head_look.gd").new()
+	head_look.game = self
 	add_child(head_look)
 	for f in fielders:
 		head_look.add_watcher(f)
@@ -1225,6 +1226,7 @@ var ad_mat: StandardMaterial3D = null
 var beacon_sweep: Node3D = null  # #220: rotating night beam on the crane
 var bowling_follow_tw: Tween = null
 var bowler_walk_tw: Tween = null  # #221: bowler jogs back to his mark
+var queued_walkback := {}
 var mynas: Array = []  # #222: field mynas {n, home, away, ph, flying, tw}
 var balloon_node: Node3D = null  # #225: distant hot air balloon at golden/sunset
 var dugout_subs: Array = []  # #226: seated substitutes on the far-parapet bench {n, home, tw}
@@ -2974,6 +2976,7 @@ func next_ball():
 	if bowling_follow_tw and bowling_follow_tw.is_valid():
 		bowling_follow_tw.kill()
 	pickup.clear()
+	queued_walkback.clear()
 	last_return.clear()
 	catch_plan.clear()
 	catch_caller = null
@@ -3109,12 +3112,11 @@ func next_ball():
 	else:
 		pending_dd = planned_over_delivery(int(balls / 6.0))
 	set_preball_depth(String(pending_dd.get("type", "fast")))
-	bstyle = Chars.Teen.bowl_style(String(pending_dd.get("type", "fast")))
-	if String(pending_dd.get("length", "")) == "bouncer" and bstyle.bowl == "bowl_fast":
-		bstyle.bowl = "bowl_bounce"
+	bstyle = style_for_delivery(pending_dd, balls, [0.9, 1.0, 1.08][ex.diff_i] * [1.0, 0.92, 1.03][ball_kind])
+	claim_bowler_for_return()
 	bowler.position = Vector3(0, 0, bstyle.z0)
-	if bowler_walk_tw != null and bowler_walk_tw.is_valid():
-		bowler_walk_tw.kill()  # #221: run-up wins over the walk-back
+	bowler.rotation = Vector3.ZERO
+	hold_ball_with(bowler)
 	# #246: the square-leg umpire leans in, hands on knees, as the ball comes live
 	if sq_umpire != null and is_instance_valid(sq_umpire) and sq_umpire.has_meta("chars") and flow.mode == "match":
 		Chars.play(sq_umpire, "keeper_ready")
@@ -3156,7 +3158,69 @@ func next_ball():
 func start_tap_runup():
 	if bat_setup_player:
 		Chars.play_controlled(batter, "bat_tap")
-	Chars.play(bowler, bstyle.run, bstyle.rs)
+	Chars.play_controlled(bowler, bstyle.run)
+
+func style_for_delivery(delivery: Dictionary, seq: int, speed_factor := 1.0) -> Dictionary:
+	var t: String = delivery.get("type", "fast")
+	var length: String = delivery.get("length", "good")
+	if t not in SPIN_TYPES and t not in ["slower", "knuckle"] and length in ["yorker", "bouncer"]:
+		t = length
+	return Chars.Teen.bowl_style(t, float(delivery.get("kmh", 120.0)) * speed_factor, seq)
+
+func animate_bowler_approach(style: Dictionary, t: float):
+	var u := clampf(t / float(style.dur), 0, 1)
+	var distance := Chars.Teen.approach_alpha(u, style.spin)
+	var stride: int = style.stride
+	var spread := 0.31 if style.spin else 0.48
+	var skip := smoothstep(0.70, 0.9, u)
+	var leg := (u - 0.80) / 0.20
+	var bound := sin(clampf(leg,0,1)*PI)
+	var lateral := sin(PI*u) * (0.11 if stride == 2 else (spread if stride == 0 else -spread*0.72))
+	var y := bound * (0.17 if stride == 0 else (0.065 if stride == 1 else 0.022)) * (0.44 if style.spin else 1.0)
+	bowler.position = Vector3(lateral, y, lerpf(style.z0, -8.8, distance))
+	bowler.rotation.y = -lateral * 0.14 * (1.0 - skip)
+	var ap: AnimationPlayer = bowler.get_meta("anim")
+	var playback: float = fposmod(t * float(style.rs) + float(stride) * 0.09, float(style.gait_cycle))
+	ap.seek(playback, true)
+
+func begin_bowler_arm(style: Dictionary):
+	Chars.play_controlled(bowler, style.bowl)
+
+func animate_bowler_arm(style: Dictionary, at: float):
+	var ap: AnimationPlayer = bowler.get_meta("anim")
+	ap.seek(minf(at, 0.85), true)
+	if arm_pivot.visible:
+		arm_pivot.rotation_degrees.x = lerpf(0, 260, clampf(at / float(style.release), 0, 1))
+
+func bowler_release_point() -> Vector3:
+	return hand_point(bowler) if bowler.has_meta("teen") else bowler.global_position + Vector3(0.34, 1.55, 0.40)
+
+func continue_bowler_action(style: Dictionary, interactive := false):
+	var ap: AnimationPlayer = bowler.get_meta("anim")
+	var release: float = style.release
+	bowling_follow_tw = create_tween()
+	var finish := Vector3(-1.05, 0, -7.89) if style.spin else Vector3(-1.68, 0, -7.18)
+	bowling_follow_tw.set_parallel(true)
+	bowling_follow_tw.tween_property(bowler,"position",finish, 0.55).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	bowling_follow_tw.tween_method(func(t: float): ap.seek(t,true),release,0.85,0.55)
+	bowling_follow_tw.chain().tween_callback(func():
+		if interactive:
+			Chars.play(bowler,"keeper_ready")
+			return
+		if not (state in [FLIGHT,HITBALL] and keeper_exchange.is_empty() and pickup.is_empty()):
+			if (bowler.get_meta("anim") as AnimationPlayer).current_animation == style.bowl:
+				Chars.play(bowler,"keeper_ready")
+			return
+		var direction := BOWL_RETURN_SPOT - bowler.position
+		bowler.rotation.y = atan2(direction.x, direction.z)
+		Chars.play(bowler, "field_walk", 1.12)
+		var back := create_tween()
+		back.tween_property(bowler, "position", BOWL_RETURN_SPOT, 0.44).set_trans(Tween.TRANS_SINE)
+		back.tween_callback(func():
+			if pickup.is_empty() and keeper_exchange.is_empty() and state in [FLIGHT,HITBALL]:
+				bowler.rotation.y = 0.0
+				Chars.play(bowler, "keeper_ready"))
+		bowling_follow_tw = back)
 
 func innings_end():
 	flow.hide_hud()
@@ -3234,11 +3298,8 @@ func deliver():
 			_umpire_signal()  # #227: the umpire mirrors the call
 			ex.react("extra")
 	# PHYSICS: real delivery types (pace, swing, seam, spin) with line and length
-	if flow.mode == "practice":
-		dd = ph.make_delivery("fast", "good", "off")
-	else:
-		dd = pending_dd if not pending_dd.is_empty() else ph.roll_delivery(balls / 6, max(1, TOTAL_BALLS / 6), ex.diff_i)
-		pending_dd = {}
+	dd = pending_dd if not pending_dd.is_empty() else ph.make_delivery("fast", "good", "off")
+	pending_dd = {}
 	dd.kmh *= [0.9, 1.0, 1.08][ex.diff_i]
 	dd.kmh *= [1.0, 0.92, 1.03][ball_kind]  # #171: tennis floats, tape zips
 	if cur_wide:
@@ -3246,7 +3307,7 @@ func deliver():
 		dd.swing = 0.0
 	elif flow.mode != "match" or true:
 		x_t = dd.x_t
-	ball_pos = bowler.global_position + Vector3(0.34, 1.55, 0.4)
+	ball_pos = bowler_release_point()
 	inbound_clock = 0.0
 	delivery_launch = ph.launch(dd, ball_pos, ball_kind)
 	ball_vel = delivery_launch.vel
@@ -3643,7 +3704,10 @@ func end_ball(r: int, wicket: bool, note: String):
 			deject_tw.kill()
 	mynas_return()  # #222: mynas settle back once the ball is dead
 	# #209: on hot afternoons the bowler wipes his brow after his delivery
-	schedule_bowler_walkback(false)
+	if not queued_walkback.is_empty():
+		schedule_bowler_walkback(queued_walkback.interactive, queued_walkback.z)
+	else:
+		schedule_bowler_walkback(false)
 	if walk_pending:
 		walk_pending = false
 		between_t = -2.95 if not flow.innings_done() else -0.8   # time for the walk off and the next batter walking in
@@ -3851,7 +3915,17 @@ func crease_margin(z: float) -> float:
 	# Ground proxy: a planted lead foot (or grounded bat in the reach pose), not the torso centre.
 	return runner.position.z + 0.28 - CREASE_NEAR if z > 0.0 else CREASE_FAR - runner.position.z + 0.28
 
+func claim_bowler_for_return():
+	if bowling_follow_tw and bowling_follow_tw.is_valid():
+		bowling_follow_tw.kill()
+	if bowler_walk_tw and bowler_walk_tw.is_valid():
+		bowler_walk_tw.kill()
+
 func schedule_bowler_walkback(interactive: bool, mark_z := 0.0):
+	if not interactive and (not pickup.is_empty() or not keeper_exchange.is_empty()):
+		queued_walkback = {"interactive": interactive, "z": mark_z}
+		return
+	queued_walkback.clear()
 	if bowler_walk_tw and bowler_walk_tw.is_valid():
 		bowler_walk_tw.kill()
 	if bowling_follow_tw and bowling_follow_tw.is_valid():
@@ -3917,6 +3991,8 @@ func hold_ball_with(f):
 		return
 	var hb = f.get_meta("model").get_meta("hand_ball") if f.has_meta("teen") else null
 	if hb:
+		if held_hb and held_hb != hb:
+			held_hb.visible = false
 		hb.visible = true
 		held_hb = hb
 		ball.visible = false
@@ -4814,40 +4890,21 @@ func _process(delta):
 					reveal_guard()
 				sfx("tap", -15.0, 1.08 - 0.05 * bat_tap_index)
 				bat_tap_index += 1
-			# ease in then hold pace into the crease
-			bowler.position.z = lerp(float(bstyle.z0), -8.8, st * (2.0 - st) * 0.5 + st * 0.5)
+			animate_bowler_approach(bstyle, runup_t)
 			if runup_t >= bstyle.dur:
 				state = BOWL_ARM
 				arm_t = 0.0
 				bat_setup_player = null
 				Chars.play(batter, "bat_trigger")
 				backup_at_gather()
-				Chars.play(bowler, bstyle.bowl, 1.0)
+				begin_bowler_arm(bstyle)
 		BOWL_ARM:
-			arm_t += d
-			if arm_pivot.visible:
-				arm_pivot.rotation_degrees.x = lerp(0.0, 260.0, clamp(arm_t / 0.45, 0.0, 1.0))
-			if arm_t >= 0.32 and not ball_live:
+			arm_t = minf(arm_t + d, float(bstyle.release))
+			animate_bowler_arm(bstyle, arm_t)
+			if arm_t >= float(bstyle.release):
 				deliver()
-				# follow-through: carry on a couple of strides, off the line of the ball
-				bowling_follow_tw = create_tween()
-				bowling_follow_tw.tween_property(bowler, "position:x", -1.5, 0.6).set_trans(Tween.TRANS_SINE)
-				bowling_follow_tw.parallel().tween_property(bowler, "position:z", -7.4, 0.6).set_trans(Tween.TRANS_SINE)
-				bowling_follow_tw.tween_callback(func():
-					if state in [BOWL_ARM, FLIGHT, HITBALL] and keeper_exchange.is_empty() and (pickup.is_empty() or pickup.get("backup") != bowler):
-						if pickup.is_empty() or pickup.get("end", 0.0) >= 0.0:
-							var direction := BOWL_RETURN_SPOT - bowler.position
-							bowler.rotation.y = atan2(direction.x, direction.z)
-							Chars.play(bowler, "field_walk", 1.25)
-							var back := create_tween()
-							back.tween_property(bowler, "position", BOWL_RETURN_SPOT, 0.38).set_trans(Tween.TRANS_SINE)
-							back.tween_callback(func():
-								if pickup.is_empty() and keeper_exchange.is_empty() and state in [BOWL_ARM, FLIGHT, HITBALL]:
-									bowler.rotation.y = 0.0
-									Chars.play(bowler, "keeper_ready"))
-							bowling_follow_tw = back)
-			if arm_t >= 0.9 and state == BOWL_ARM:
 				state = FLIGHT
+				continue_bowler_action(bstyle)
 		FLIGHT:
 			if keeper_exchange.is_empty() or keeper_exchange.get("phase") == "bye_chase":
 				step_ball(d)
@@ -5474,8 +5531,7 @@ func interception_orders(path: Array) -> Array:
 			if p.y > (0.52 if row.ground else 2.3):
 				continue
 			var at := Vector2(p.x, p.z)
-			var reach := maxf(0.0, from.distance_to(at) - 0.62)
-			var reach_time := 0.12 + (minf(reach, 1.4) / 1.75 + minf(maxf(reach - 1.4, 0.0), 4.6) / 3.85 + maxf(reach - 6.0, 0.0) / FIELDER_SPEED) / effort
+			var reach_time: float = ph.field_reach_seconds(from.distance_to(at), effort)
 			if crossing > 0.0 and reach_time > crossing + 0.18:
 				continue
 			var vel3: Vector3 = row.get("v", Vector3.ZERO)
@@ -5654,6 +5710,11 @@ func field_ground_contact(previous: Vector3) -> bool:
 			return false # Ball has actually deflected. Don't hand him the ball in the same frame.
 	return false
 
+func pickup_profile(speed: float, wet: bool) -> Dictionary:
+	var baseline := clampf((speed - 4.9) * 0.042, 0.08, 0.29) if speed > 6.2 else 0.0
+	var chance := minf(0.54, baseline + 0.14 + speed * 0.017) if wet else baseline
+	return {"chance": chance, "duration": 0.39 if wet else 0.28, "recovery": 0.46 if wet else 0.34}
+
 func begin_pickup(f: Node3D):
 	catch_plan.clear()
 	var speed := Vector2(ball_vel.x, ball_vel.z).length()
@@ -5664,15 +5725,17 @@ func begin_pickup(f: Node3D):
 		f.rotation.y = atan2(face.x, face.y) + (0.27 if style == "field_attack" else 0.0)
 	f.position.y = 0.0
 	Chars.play_controlled(f, style)
+	var profile := pickup_profile(speed, rain_on)
 	pickup = {"f": f, "style": style, "phase": "gather", "elapsed": 0.0, "start": ball_pos,
 		"runs": ground_runs(Vector2(ball_pos.x, ball_pos.z - Z_CONTACT).length(), 6.0),
-		"fumble": speed > 6.2 and rng.randf() < clampf((speed - 4.9) * 0.042, 0.08, 0.29)}
+		"duration": profile.duration, "recovery_time": profile.recovery,
+		"fumble": float(profile.chance) > 0.0 and rng.randf() < float(profile.chance)}
 
 func hand_point(f: Node3D) -> Vector3:
 	var model: Node3D = f.get_meta("model")
 	var sk: Skeleton3D = model.get_node("Skeleton3D")
 	var hb: Node3D = model.get_meta("hand_ball")
-	return model.global_transform * sk.get_bone_global_pose(sk.find_bone("elR")) * hb.position
+	return model.global_transform * sk.get_bone_global_pose(sk.find_bone("wrR")) * hb.position
 
 func show_flying_ball(at: Vector3):
 	ball_pos = at
@@ -5692,7 +5755,9 @@ func advance_pickup(d: float):
 	var start: Vector3 = pickup.start
 	match pickup.phase:
 		"gather":
-			ap.seek(minf(0.28, t), true)
+			var duration: float = pickup.get("duration", 0.28)
+			var frame := minf(0.28, 0.28 * t / duration)
+			ap.seek(frame, true)
 			if pickup.style == "field_attack":
 				var drift := Vector2(start.x - f.position.x, start.z - f.position.z).limit_length(1.1 * d)
 				f.position += Vector3(drift.x, 0.0, drift.y)
@@ -5700,10 +5765,10 @@ func advance_pickup(d: float):
 			var wanted := f.position + approach.limit_length(0.31)
 			if approach.length_squared() > 0.01 and pickup.style != "field_attack":
 				f.position = f.position.move_toward(wanted, d * 0.74)
-			var collect := start.lerp(f.position + Vector3(0, 0.16, 0), 0.20 * smoothstep(0.0, 0.22, t))
-			Chars.field_hand_to(f, collect, smoothstep(0.10, 0.25, t))
-			show_flying_ball(collect.lerp(hand_point(f), smoothstep(0.25, 0.28, t)))
-			if t >= 0.28:
+			var collect := start.lerp(f.position + Vector3(0, 0.16, 0), 0.20 * smoothstep(0.0, 0.22, frame))
+			Chars.field_hand_to(f, collect, smoothstep(0.10, 0.25, frame))
+			show_flying_ball(collect.lerp(hand_point(f), smoothstep(0.25, 0.28, frame)))
+			if t >= duration:
 				if pickup.fumble:
 					pickup.phase = "fumble"
 					pickup.start = ball_pos
@@ -5717,13 +5782,14 @@ func advance_pickup(d: float):
 						start_early_runs(int(pickup.runs))
 		"fumble":
 			ap.seek(0.14 + minf(0.14, t * 0.42), true)
-			var progress := clampf(t / 0.34, 0.0, 1.0)
+			var recover: float = pickup.get("recovery_time", 0.34)
+			var progress := clampf(t / recover, 0.0, 1.0)
 			var from := start + Vector3(0.18, 0, 0.22) * sin(progress * PI)
 			Chars.field_hand_to(f, from, smoothstep(0.25, 0.85, progress))
 			var at := from.lerp(hand_point(f), smoothstep(0.62, 1.0, progress))
 			at.y = maxf(0.18, at.y + 0.37 * sin(progress * PI))
 			show_flying_ball(at)
-			if t >= 0.34:
+			if t >= recover:
 				hold_ball_with(f)
 				pickup.phase = "rise"
 				pickup.elapsed = 0.0
@@ -5739,8 +5805,6 @@ func advance_pickup(d: float):
 					plan_field_return(f)
 		"throw":
 			if pickup.end < 0.0:
-				if bowling_follow_tw and bowling_follow_tw.is_valid():
-					bowling_follow_tw.kill()
 				bowler_back_for_return(d)
 			move_return_backup(d)
 			ap.seek(minf(0.36, t * 1.47), true)
@@ -5816,8 +5880,8 @@ func reserve_return_backup(primary: Node3D, z: float, from: Vector3):
 			cost = value
 	pickup.backup = best
 	pickup.back_at = target
-	if best == bowler and bowling_follow_tw and bowling_follow_tw.is_valid():
-		bowling_follow_tw.kill()
+	if best == bowler:
+		claim_bowler_for_return()
 
 func move_return_backup(dt: float):
 	var b: Node3D = pickup.get("backup")
@@ -5831,6 +5895,8 @@ func prepare_return_throw(f: Node3D, z: float):
 	pickup.elapsed = 0.0
 	pickup.relay = null
 	pickup.recv = keeper if z > 0.0 else bowler
+	if z < 0.0:
+		claim_bowler_for_return()
 	if z > 0.0:
 		keeper.position = Vector3(0, 0, Z_STUMPS + 0.72)
 		keeper.rotation.y = PI
@@ -6019,6 +6085,7 @@ func advance_overthrow(dt: float):
 			pickup.phase = "gather"
 			pickup.elapsed = 0.0
 			pickup.fumble = false
+			pickup.duration = 0.30 if rain_on else 0.23
 			pickup.backed = quick
 			Chars.play_controlled(cover, "field_collect")
 			if delta.length_squared() > 0.01:
@@ -6104,8 +6171,7 @@ func advance_keeper_exchange(d: float):
 		"hold":
 			ap.seek(0.24 + minf(t, 0.17), true)
 			if t >= 0.16:
-				if bowling_follow_tw and bowling_follow_tw.is_valid():
-					bowling_follow_tw.kill()
+				claim_bowler_for_return()
 				bowler_back_for_return(0.24)
 				keeper.look_at(Vector3(bowler.position.x, keeper.position.y, bowler.position.z), Vector3.UP, true)
 				Chars.play_controlled(keeper, "throw")

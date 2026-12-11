@@ -290,6 +290,8 @@ func build_extra_fielders():
 		f.scale *= SIZES[(i + 3) % SIZES.size()]
 		_tint(f, SKINS[(i * 3 + 2) % SKINS.size()], HAIRS[(i + 1) % HAIRS.size()], [0.1, -0.1][i % 2])
 		f.visible = false
+		if m.head_look:
+			m.head_look.add_watcher(f)
 		extra_f.append(f)
 
 func apply_field():

@@ -554,3 +554,7 @@ func ai_batter(d: Dictionary, skill: float, over_i: int) -> Dictionary:
 	r -= four
 	if r < six: return {"outcome": "six", "runs": 6}
 	return {"outcome": "caught", "runs": 0}
+
+static func field_reach_seconds(distance: float, effort: float) -> float:
+	var reach := maxf(0.0, distance - 0.62)
+	return 0.12 + (minf(reach, 1.4) / 1.75 + minf(maxf(reach - 1.4, 0.0), 4.6) / 3.85 + maxf(reach - 6.0, 0.0) / 5.5) / maxf(0.1, effort)

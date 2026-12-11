@@ -178,6 +178,7 @@ func bowl_release():
 	elif phase == "power":
 		m.ui.show_bowl_hud(false)
 		show_selector(false)
+		prepare_delivery()
 		phase = "run"
 		t = 0.0
 		arm_t = 0.0
@@ -212,13 +213,14 @@ func _process(delta):
 			if shots_dir != "" and r_balls == 2 and t > 0.55 and not run_shot:
 				run_shot = true
 				m.save_shot("%s/run.png" % shots_dir)
-			if t >= 0.9:
+			if t >= float(bstyle.dur):
 				phase = "arm"
 				arm_t = 0.0
+				m.begin_bowler_arm(bstyle)
 		"arm":
-			arm_t += d
-			anim_bowler_arm(arm_t)
-			if arm_t >= 0.3:
+			arm_t = minf(arm_t + d, float(bstyle.release))
+			m.animate_bowler_arm(bstyle,arm_t)
+			if arm_t >= float(bstyle.release):
 				deliver()
 		"fly":
 			step_fly(d)
@@ -228,7 +230,7 @@ func _process(delta):
 			if t >= 0.9:
 				next_ball_or_end()
 
-func deliver():
+func prepare_delivery():
 	var p = pow_v
 	var key = sel_type
 	match sel_type:
@@ -242,13 +244,23 @@ func deliver():
 	var hi = tk.kmh[1] + 4.0
 	dd.kmh = lerp(lo, hi, clamp(p, 0.0, 1.0))
 	dd.x_t = locked_dir * 1.6 + m.rng.randf_range(-0.07, 0.07)
-	pos = m.bowler.global_position + Vector3(0.34, 1.55, 0.4)
+	bstyle = m.style_for_delivery(dd, ball_seq)
+	m.claim_bowler_for_return()
+	m.bowler.position = Vector3(0,0,bstyle.z0)
+	m.bowler.rotation = Vector3.ZERO
+	m.hold_ball_with(m.bowler)
+	m.Chars.play_controlled(m.bowler,bstyle.run)
+
+func deliver():
+	var p = pow_v
+	pos = m.bowler_release_point()
+	m.clear_held_ball()
 	launch_data = m.ph.launch(dd, pos, m.ball_kind)
 	vel = launch_data.vel
 	bounced = false
 	stump_checked = false
 	is_miss = false
-	anim_bowler_follow()
+	m.continue_bowler_action(bstyle,true)
 	outcome = "dot"
 	out_runs = 0
 	if abs(dd.x_t) > 1.35:
@@ -667,30 +679,7 @@ func anim_reset():
 var bstyle: Dictionary = {}
 
 func anim_bowler_run(rt: float):
-	if rt < 0.06:
-		# run-up and delivery action follow the chosen type (pace, swing, spin, yorker, bouncer)
-		var ty = "fast"
-		if sel_type == "spin": ty = "offspin"
-		elif sel_type == "swing": ty = "swing_in"
-		elif sel_type in m.ph.TYPES: ty = sel_type
-		bstyle = m.Chars.Teen.bowl_style(ty)
-		m.Chars.play(m.bowler, bstyle.run, bstyle.rs)
-	var st = clamp(rt / 0.9, 0.0, 1.0)
-	m.bowler.position.z = lerp(float(bstyle.get("z0", -13.5)), -8.8, st * (2.0 - st) * 0.5 + st * 0.5)
-
-func anim_bowler_arm(at: float):
-	if at < 0.03:
-		m.Chars.play(m.bowler, bstyle.get("bowl", "bowl_fast"), 1.0)
-	if m.arm_pivot.visible:
-		m.arm_pivot.rotation_degrees.x = lerp(0.0, 260.0, clamp(at / 0.45, 0.0, 1.0))
-
-func anim_bowler_follow():
-	# after release the bowler carries on and steps off the line so the batter stays in view
-	m.bowler.position.y = 0.0
-	var tw = create_tween()
-	tw.tween_property(m.bowler, "position:x", -1.6, 0.6).set_trans(Tween.TRANS_SINE)
-	tw.parallel().tween_property(m.bowler, "position:z", -7.4, 0.6).set_trans(Tween.TRANS_SINE)
-	move_tweens.append(tw)
+	m.animate_bowler_approach(bstyle,rt)
 
 func anim_bat_swing(shot: String):
 	var spec: Dictionary = m.ph.SHOTS.get(shot, m.ph.SHOTS["COVER DRIVE"])
@@ -743,7 +732,7 @@ func touch_step():
 # estimated bounce spot for the landing marker (#48), by chosen delivery type
 func mark_off() -> float:
 	match sel_type:
-		"yorker": return 0.7
+		"yorker": return 2.6 # same neutral aim marker as pace; no hidden length telegraph
 		"bouncer": return 4.5
 		"fast": return 2.6
 		"swing": return 2.4

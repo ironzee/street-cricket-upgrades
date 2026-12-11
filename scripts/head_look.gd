@@ -1,35 +1,44 @@
 extends Node
-## #92: heads track the ball. Runs after the AnimationPlayers (high priority)
-## and adds a small extra rotation on top of the animated head pose.
+## Add ball gaze to the current authored head pose. Late priority follows model animation.
 var watchers: Array = []
-var target: Node3D = null
+var target: Node3D
+var game: Node
 
 func _init():
 	process_priority = 100
 
-func add_watcher(model: Node3D) -> void:
+func add_watcher(root: Node3D) -> void:
+	var model := root.get_meta("model", root) as Node3D
 	var skel := model.find_child("Skeleton3D", true, false) as Skeleton3D
-	if skel == null:
+	if skel == null or skel.find_bone("head") < 0:
 		return
-	var h := skel.find_bone("head")
-	if h < 0:
-		return
-	watchers.append({"skel": skel, "head": h, "root": model, "prev": Quaternion.IDENTITY})
+	watchers.append({"skel": skel, "head": skel.find_bone("head"), "root": root,
+		"ap": root.get_meta("anim", null), "axis": Vector2.ZERO, "applied": Quaternion.IDENTITY,
+		"raw": Quaternion.IDENTITY})
 
-func _process(_delta: float) -> void:
-	if target == null:
+func _process(delta: float) -> void:
+	if not is_instance_valid(target) or not is_instance_valid(game):
 		return
-	var tp = target.global_position
-	for w in watchers:
-		if not is_instance_valid(w.root):
+	var game_live: bool = game.state in [game.FLIGHT, game.HITBALL] and game.ball_live and target.visible
+	for w: Dictionary in watchers:
+		var node: Node3D = w.root
+		if not is_instance_valid(node) or not node.visible:
 			continue
-		var head_pos = w.root.global_position + Vector3(0, 1.7, 0)
-		var dir = tp - head_pos
-		var flat = Vector2(dir.x, dir.z).length()
-		var yaw = wrapf(atan2(dir.x, dir.z) - w.root.rotation.y, -PI, PI)
-		yaw = clamp(yaw, -0.75, 0.75)
-		var pitch = clamp(atan2(dir.y, flat), -0.45, 0.45)
-		var extra = Quaternion(Vector3(1, 0, 0), -pitch * 0.6) * Quaternion(Vector3(0, 1, 0), yaw * 0.7)
-		var q = w.skel.get_bone_pose_rotation(w.head) * w.prev.inverse() * extra
-		w.prev = extra
-		w.skel.set_bone_pose_rotation(w.head, q)
+		var skel: Skeleton3D = w.skel
+		var authored := skel.get_bone_pose_rotation(w.head)
+		if absf(authored.dot(w.applied)) > 0.999999:
+			authored = w.raw
+		var aim := Vector2.ZERO
+		var player: AnimationPlayer = w.ap
+		var clip: String = player.current_animation if player else ""
+		if game_live and clip in ["", "idle", "keeper_ready", "keeper_up", "field_set", "run", "field_walk", "field_sprint"]:
+			var gaze_from := node.global_position + Vector3.UP * 1.69
+			var local_dir := node.global_basis.orthonormalized().inverse() * (target.global_position - gaze_from)
+			aim = Vector2(clampf(atan2(local_dir.x,local_dir.z), -0.85, 0.85), clampf(atan2(local_dir.y, Vector2(local_dir.x,local_dir.z).length()), -0.37, 0.54))
+			if clip in ["run", "field_walk", "field_sprint"]:
+				aim *= 0.48
+		w.axis = (w.axis as Vector2).lerp(aim, 1.0 - exp(-11.0 * delta))
+		w.raw = authored
+		var extra := Quaternion(Vector3.UP, w.axis.x) * Quaternion(Vector3.RIGHT, -w.axis.y)
+		w.applied = authored * extra
+		skel.set_bone_pose_rotation(w.head, w.applied)
