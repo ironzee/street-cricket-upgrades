@@ -1,17 +1,18 @@
 extends RefCounted
-# Rooftop XI teen character: one skinned mesh per kid (1 draw call), 11 bones, palette shader.
+# Rooftop XI teen character: one skinned mesh per kid (1 draw call), 13 bones, palette shader.
 # Built fully in code. Front of the model is +Z. Palette slots: 0 skin 1 hair 2 shirt 3 stripe 4 pants 5 shoes 6 dark 7 badge 8 band
 const SCALE = 1.32
 const BAT_REST = Vector3(PI, 0, 0)
 const BAT_TAP_MARKS = [0.24, 0.45, 0.66]
-const BONES = ["hips", "spine", "head", "shL", "elL", "shR", "elR", "hipL", "knL", "hipR", "knR"]
-const PARENT = {"hips": "", "spine": "hips", "head": "spine", "shL": "spine", "elL": "shL", "shR": "spine", "elR": "shR", "hipL": "hips", "knL": "hipL", "hipR": "hips", "knR": "hipR"}
+const BONES = ["hips", "spine", "head", "shL", "elL", "shR", "elR", "hipL", "knL", "hipR", "knR", "wrL", "wrR"]
+const PARENT = {"hips": "", "spine": "hips", "head": "spine", "shL": "spine", "elL": "shL", "shR": "spine", "elR": "shR", "hipL": "hips", "knL": "hipL", "hipR": "hips", "knR": "hipR", "wrL": "elL", "wrR": "elR"}
 const BLADE_CENTER := Vector3(0.0, 0.0, 0.385)
 const BLADE_SIZE := Vector3(0.115, 0.038, 0.55)
 const JOINT = {
 	"hips": Vector3(0, 0.92, 0), "spine": Vector3(0, 0.98, 0), "head": Vector3(0, 1.58, 0),
 	"shL": Vector3(-0.20, 1.48, 0), "elL": Vector3(-0.225, 1.22, 0.0),
 	"shR": Vector3(0.20, 1.48, 0), "elR": Vector3(0.225, 1.22, 0.0),
+	"wrL": Vector3(-0.25, 0.95, 0.0), "wrR": Vector3(0.25, 0.95, 0.0),
 	"hipL": Vector3(-0.095, 0.90, 0), "knL": Vector3(-0.10, 0.50, 0.01),
 	"hipR": Vector3(0.095, 0.90, 0), "knR": Vector3(0.10, 0.50, 0.01),
 }
@@ -160,7 +161,7 @@ static func build_mesh(kind: String, cap_slot := 2) -> ArrayMesh:
 		tube(g, sh.lerp(el, 0.40), sh.lerp(el, 0.50), V(0.060, 0, 0.060), 3, "sh" + side, false)
 		tube(g, sl, el, V(0.045, 0, 0.045), 0, "sh" + side)
 		tube(g, el, wr, V(0.040, 0, 0.040), 0, "el" + side)
-		sphere(g, wr + V(0, -0.04, 0), V(0.042, 0.05, 0.045), 0, "el" + side)
+		sphere(g, wr + V(0, -0.04, 0), V(0.042, 0.05, 0.045), 0, "wr" + side)
 	# legs
 	for side in ["L", "R"]:
 		var sx = -1.0 if side == "L" else 1.0
@@ -318,21 +319,68 @@ static func match_grip_hand(pose: Dictionary, reverse_grip: bool):
 	pose.shL = (spine.basis.inverse() * shoulder_basis).get_euler()
 	pose.elL = (shoulder_basis.inverse() * elbow_basis).get_euler()
 
-# bowler style by delivery type: which run-up loop, which delivery clip, run-up length (s) and start z
-static func bowl_style(t: String) -> Dictionary:
-	match t:
-		"offspin", "legspin", "googly", "doosra", "carrom":
-			return {"run": "runup_spin", "bowl": "bowl_spin", "dur": 0.8, "z0": -11.6, "rs": 1.0}
-		"slower", "knuckle":
-			return {"run": "runup_fast", "bowl": "bowl_slow", "dur": 1.0, "z0": -13.0, "rs": 0.85}
-		"bouncer":
-			return {"run": "runup_fast", "bowl": "bowl_bounce", "dur": 1.2, "z0": -13.8, "rs": 1.0}
-		"yorker":
-			return {"run": "runup_fast", "bowl": "bowl_yorker", "dur": 1.2, "z0": -13.8, "rs": 1.05}
-		"fast":
-			return {"run": "runup_fast", "bowl": "bowl_fast", "dur": 1.2, "z0": -13.8, "rs": 1.0}
-		_:
-			return {"run": "runup_fast", "bowl": "bowl_fast", "dur": 1.1, "z0": -13.3, "rs": 0.95}
+const BOWL_ACTIONS := {
+	"fast":     [1.35, -15.4, 0.32, 0.91, 147.0],
+	"seam":     [1.34, -15.0, 0.32, 0.87, 133.0],
+	"swing_in": [1.38, -14.8, 0.32, 0.83, 131.0],
+	"swing_out":[1.38, -14.8, 0.32, 0.83, 131.0],
+	"yorker":   [1.35, -15.4, 0.278, 0.91, 143.0],
+	"bouncer":  [1.35, -15.4, 0.369, 0.91, 146.0],
+	"slower":   [1.36, -14.0, 0.309, 0.76, 108.0],
+	"knuckle":  [1.38, -13.8, 0.322, 0.73, 102.0],
+	"offspin":  [1.21, -11.0, 0.29, 0.59, 84.0],
+	"legspin":  [1.23, -11.25, 0.32, 0.61, 85.0],
+	"googly":   [1.23, -11.25, 0.32, 0.61, 86.0],
+	"doosra":   [1.22, -11.0, 0.30, 0.57, 83.0],
+	"carrom":   [1.22, -11.0, 0.315, 0.56, 87.0],
+}
+
+static func bowl_style(key: String, speed := 0.0, variant := 0) -> Dictionary:
+	var t := key if BOWL_ACTIONS.has(key) else "fast"
+	var a: Array = BOWL_ACTIONS[t]
+	var spin := t in ["offspin", "legspin", "googly", "doosra", "carrom"]
+	var pace := clampf(speed / float(a[4]), 0.77, 1.19) if speed > 0.0 else 1.0
+	return {"run": "runup_" + t, "bowl": "bowl_" + t, "dur": float(a[0]) / sqrt(pace), "z0": float(a[1]), "release": float(a[2]),
+		"rs": pace, "stride": posmod(variant, 3), "spin": spin, "gait_cycle": float(a[3])}
+
+static func approach_alpha(u: float, spin: bool) -> float:
+	return (0.67 * u + 0.33 * u * u) if spin else (0.20 * u + 0.54 * u * u + 0.26 * u * u * u)
+
+static func release_target(key: String) -> Vector3:
+	match key:
+		"yorker": return V(0.66, 1.58, 0.38)
+		"slower": return V(0.71, 1.71, 0.32)
+		"knuckle": return V(0.50, 1.84, 0.38)
+		"bouncer": return V(0.25, 2.92, 0.31)
+		"offspin": return V(0.33, 2.28, 0.32)
+		"legspin", "googly": return V(0.39, 2.31, 0.30)
+		"carrom": return V(0.59, 2.13, 0.29)
+		"doosra": return V(0.48, 2.22, 0.32)
+		"swing_in": return V(0.30, 2.42, 0.37)
+		"swing_out": return V(0.45, 2.41, 0.40)
+		"seam": return V(0.28, 2.46, 0.37)
+		_: return V(0.26, 2.78, 0.36)
+
+# Inverse-chain aim: solve shoulder and elbow to place the animated held ball at release.
+# Both hands stay in the original mesh; the right wrist rotates independently.
+static func fit_bowling_hand(pose: Dictionary, target: Vector3, wrist: Vector3) -> Dictionary:
+	var hips := Transform3D(Basis.from_euler(pose.get("hips", Vector3.ZERO)), JOINT.hips + V(float(pose.get("x",0.0)),float(pose.get("y",0.0)),float(pose.get("z",0.0))))
+	var spine := hips * Transform3D(Basis.from_euler(pose.get("spine", Vector3.ZERO)), JOINT.spine - JOINT.hips)
+	var arm: Transform3D = spine * Transform3D(Basis.IDENTITY, JOINT.shR - JOINT.spine)
+	var ray := target / SCALE - arm.origin
+	var upper: Vector3 = JOINT.elR - JOINT.shR
+	var lower: Vector3 = JOINT.wrR - JOINT.elR + Basis.from_euler(wrist) * V(-0.095,-0.06,0.07)
+	var u := upper.length()
+	var l := lower.length()
+	var d := clampf(ray.length(), absf(u-l) + 0.015, u+l-0.005)
+	var aim := ray.normalized()
+	var bend := (Vector3.RIGHT - aim * aim.x).normalized()
+	var along := (u*u + d*d - l*l) / (2.0*d)
+	var elbow_dir := aim * along + bend * sqrt(maxf(0.0,u*u-along*along))
+	var upper_basis := Basis(Quaternion(upper.normalized(),elbow_dir.normalized()))
+	var fore_basis := Basis(Quaternion(lower.normalized(),(aim*d-elbow_dir).normalized()))
+	return pose.merged({"shR": (spine.basis.inverse()*upper_basis).get_euler(),
+		"elR": (upper_basis.inverse()*fore_basis).get_euler(), "wrR": wrist},true)
 
 static func _clip(keys: Array, length: float, loop: bool) -> Animation:
 	# keys: [[t, {bone: euler, "y": hips_y_delta}], ...]
@@ -651,75 +699,41 @@ static func build_anims() -> AnimationLibrary:
 		sp.append([i * 0.2, {"spine": V(-0.22), "head": V(-0.35), "shR": V(-3.1, 0, -0.15), "shL": V(-3.1, 0, 0.15), "elR": V(-0.1), "elL": V(-0.1), "hipL": V(-0.05), "hipR": V(-0.05), "knL": V(0.2), "knR": V(0.2), "y": -0.04 + jump2}])
 	lib.add_animation("six_pose", _clip(sp, 0.8, true))
 
-	# ---- bowler clips (bowler-anim): run-ups and delivery strides per bowling style. Release is at 0.32s in every bowl_* clip. ----
-	var rf = []
-	for i in range(9):
-		var p3 = i / 8.0 * TAU
-		var c3 = cos(p3)
-		var s3 = sin(p3)
-		rf.append([i * 0.0625, {"hipL": V(-1.15 * s3), "hipR": V(1.15 * s3), "knL": V(0.3 + 1.3 * maxf(0.0, c3)), "knR": V(0.3 + 1.3 * maxf(0.0, -c3)), "shL": V(0.9 * s3, 0, 0.1), "shR": V(-0.5 - 0.15 * s3, 0, -0.1), "elL": V(-1.3), "elR": V(-1.5), "spine": V(0.3, 0.12 * s3), "head": V(-0.2, -0.1 * s3), "y": -0.08 + 0.05 * absf(c3)}])
-	lib.add_animation("runup_fast", _clip(rf, 0.5, true))
-	var rs = []
-	for i in range(9):
-		var p4 = i / 8.0 * TAU
-		var c4 = cos(p4)
-		var s4 = sin(p4)
-		rs.append([i * 0.06, {"hipL": V(-0.55 * s4), "hipR": V(0.55 * s4), "knL": V(0.15 + 0.6 * maxf(0.0, c4)), "knR": V(0.15 + 0.6 * maxf(0.0, -c4)), "shL": V(0.45 * s4, 0, 0.12), "shR": V(-0.35, 0, -0.1), "elL": V(-1.0), "elR": V(-1.3), "spine": V(0.12, 0.08 * s4), "head": V(-0.08), "y": -0.04 + 0.03 * absf(c4)}])
-	lib.add_animation("runup_spin", _clip(rs, 0.48, true))
-	# fast: gather jump, side-on load, over-the-top release at 0.32, heavy follow-through
-	var bf = [
-		[0.0, {"spine": V(0.25), "shR": V(-0.6), "shL": V(-1.0, 0, 0.1), "elL": V(-1.2), "elR": V(-1.4), "hipL": V(-0.9), "hipR": V(0.5), "knL": V(0.9), "knR": V(0.4), "y": 0.02}],
-		[0.1, {"spine": V(0.0, 0.3), "shR": V(-0.9), "shL": V(-1.9, 0, 0.15), "elL": V(-0.2), "elR": V(-0.8), "hipL": V(-1.2), "hipR": V(0.3), "knL": V(1.3), "knR": V(0.6), "y": 0.1}],
-		[0.2, {"spine": V(0.05, 0.6), "head": V(-0.1, -0.5), "shR": V(1.0, 0, -0.2), "shL": V(-2.3, 0, 0.2), "elR": V(-0.1), "elL": V(-0.1), "hipL": V(-0.9), "hipR": V(0.4), "knL": V(0.4), "knR": V(0.5), "y": -0.1}],
-		[0.32, {"spine": V(0.55, -0.1), "head": V(0.1), "shR": V(-3.2, 0, -0.1), "shL": V(0.6, 0, 0.3), "elR": V(-0.05), "elL": V(-0.9), "hipL": V(-0.55), "hipR": V(0.5), "knL": V(0.12), "knR": V(0.5), "y": -0.12}],
-		[0.55, {"spine": V(1.0, -0.2), "head": V(0.2), "shR": V(-4.4, 0, -0.1), "shL": V(0.9, 0, 0.3), "elR": V(-0.3), "elL": V(-0.7), "hipL": V(-0.3), "hipR": V(0.9), "knL": V(0.3), "knR": V(1.0), "y": -0.2}],
-		[0.8, {"spine": V(0.6, -0.15), "head": V(0.15), "shR": V(-4.9, 0, -0.2), "shL": V(0.4, 0, 0.2), "elR": V(-0.5), "elL": V(-0.6), "hipL": V(0.4), "hipR": V(-0.5), "knL": V(0.5), "knR": V(0.6), "y": -0.1}],
-		[1.0, {"spine": V(0.3, -0.2), "head": V(0.2), "shR": V(-6.3, 0, -0.35), "shL": V(-0.35, 0, 0.18), "elR": V(-0.55), "elL": V(-0.3), "hipL": V(-0.2), "hipR": V(-0.1), "knL": V(0.2), "knR": V(0.2), "y": -0.04}],
-	]
-	lib.add_animation("bowl_fast", _clip(bf, 1.0, false))
-	# bouncer: bigger gather, more upright high release, snap forward, glare down the pitch
-	var bb = [
-		[0.0, {"spine": V(0.2), "shR": V(-0.7), "shL": V(-1.1, 0, 0.1), "elL": V(-1.2), "elR": V(-1.4), "hipL": V(-1.0), "hipR": V(0.5), "knL": V(1.0), "knR": V(0.4), "y": 0.04}],
-		[0.1, {"spine": V(-0.05, 0.3), "shR": V(-1.0), "shL": V(-2.2, 0, 0.15), "elL": V(-0.2), "elR": V(-0.8), "hipL": V(-1.3), "hipR": V(0.3), "knL": V(1.4), "knR": V(0.6), "y": 0.14}],
-		[0.2, {"spine": V(-0.1, 0.6), "head": V(-0.15, -0.5), "shR": V(1.2, 0, -0.2), "shL": V(-2.6, 0, 0.2), "elR": V(-0.1), "elL": V(-0.1), "hipL": V(-0.9), "hipR": V(0.4), "knL": V(0.4), "knR": V(0.5), "y": -0.1}],
-		[0.32, {"spine": V(0.25, -0.1), "head": V(-0.1), "shR": V(-3.3, 0, -0.1), "shL": V(0.9, 0, 0.3), "elR": V(-0.05), "hipL": V(-0.6), "hipR": V(0.5), "knL": V(0.1), "knR": V(0.5), "y": -0.1}],
-		[0.55, {"spine": V(1.05, -0.2), "head": V(0.0), "shR": V(-4.5, 0, -0.1), "shL": V(1.0, 0, 0.3), "elR": V(-0.3), "hipL": V(-0.3), "hipR": V(0.9), "knL": V(0.3), "knR": V(1.0), "y": -0.2}],
-		[0.85, {"spine": V(0.5), "head": V(0.05, -0.25), "shR": V(-5.2, 0, -0.15), "shL": V(0.3, 0, 0.2), "elR": V(-0.4), "hipL": V(0.3), "hipR": V(-0.4), "knL": V(0.4), "knR": V(0.5), "y": -0.08}],
-		[1.0, {"spine": V(0.15), "head": V(-0.08, -0.35), "shR": V(-6.25, 0, -0.3), "shL": V(-0.4, 0, 0.15), "elR": V(-0.5), "elL": V(-0.25), "hipL": V(-0.15), "hipR": V(-0.05), "knL": V(0.15), "knR": V(0.15), "y": 0.0}],
-	]
-	lib.add_animation("bowl_bounce", _clip(bb, 1.0, false))
-	# spin: short skip and gather, side-on, quick arm with a wrist flick, follow across the body
-	var bs = [
-		[0.0, {"spine": V(0.12), "shR": V(-0.5), "shL": V(-0.6, 0, 0.1), "elL": V(-1.0), "elR": V(-1.2), "hipL": V(-0.6), "hipR": V(0.25), "knL": V(0.6), "knR": V(0.25), "y": 0.0}],
-		[0.15, {"spine": V(0.1, 0.6), "head": V(-0.05, -0.5), "shR": V(0.4, 0, -0.2), "shL": V(-1.7, 0, 0.2), "elR": V(-0.2), "elL": V(-0.2), "hipL": V(-0.7), "hipR": V(0.3), "knL": V(0.6), "knR": V(0.3), "y": -0.08}],
-		[0.32, {"spine": V(0.35, -0.5), "head": V(0.0, 0.3), "shR": V(-3.0, 0, 0.35), "shL": V(0.3, 0, 0.4), "elR": V(-0.15), "hipL": V(-0.55), "hipR": V(0.35), "knL": V(0.2), "knR": V(0.4), "y": -0.1}],
-		[0.5, {"spine": V(0.6, -0.9), "head": V(0.1, 0.6), "shR": V(-3.9, -0.5, 0.3), "shL": V(-0.4, 0, 0.5), "elR": V(-0.3), "hipL": V(-0.4), "hipR": V(0.6), "knL": V(0.3), "knR": V(0.7), "y": -0.14}],
-		[0.75, {"spine": V(0.3, -0.4), "head": V(0.12, 0.3), "shR": V(-5.0, -0.2, 0.1), "shL": V(0.1, 0, 0.2), "elR": V(-0.4), "hipL": V(-0.1), "hipR": V(0.1), "knL": V(0.2), "knR": V(0.3), "y": -0.06}],
-		[0.9, {"spine": V(0.15, -0.25), "head": V(0.15, 0.2), "shR": V(-6.3, -0.3, 0.25), "shL": V(-0.3, 0, 0.15), "elR": V(-0.6), "elL": V(-0.3), "hipL": V(-0.1), "hipR": V(-0.05), "knL": V(0.15), "knR": V(0.15), "y": -0.03}],
-	]
-	lib.add_animation("bowl_spin", _clip(bs, 0.9, false))
-	# slower ball: same action but a loose bent arm (knuckle / back-of-hand), rolls out of the hand late
-	var bw = [
-		[0.0, {"spine": V(0.25), "shR": V(-0.6), "shL": V(-1.0, 0, 0.1), "elL": V(-1.2), "elR": V(-1.4), "hipL": V(-0.9), "hipR": V(0.5), "knL": V(0.9), "knR": V(0.4), "y": 0.02}],
-		[0.12, {"spine": V(0.0, 0.3), "shR": V(-0.8), "shL": V(-1.7, 0, 0.15), "elL": V(-0.3), "elR": V(-1.0), "hipL": V(-1.0), "hipR": V(0.3), "knL": V(1.1), "knR": V(0.6), "y": 0.06}],
-		[0.22, {"spine": V(0.1, 0.5), "head": V(-0.1, -0.4), "shR": V(0.9, 0, -0.2), "shL": V(-2.0, 0, 0.2), "elR": V(-0.5), "elL": V(-0.2), "hipL": V(-0.8), "hipR": V(0.4), "knL": V(0.5), "knR": V(0.5), "y": -0.1}],
-		[0.32, {"spine": V(0.4, -0.2), "shR": V(-3.0, 0, 0.1), "shL": V(0.4, 0, 0.3), "elR": V(-0.7), "elL": V(-0.7), "hipL": V(-0.5), "hipR": V(0.4), "knL": V(0.2), "knR": V(0.5), "y": -0.1}],
-		[0.6, {"spine": V(0.8, -0.2), "head": V(0.2), "shR": V(-4.2, 0, -0.15), "shL": V(0.7, 0, 0.3), "elR": V(-0.4), "elL": V(-0.6), "hipL": V(-0.2), "hipR": V(0.7), "knL": V(0.3), "knR": V(0.8), "y": -0.16}],
-		[1.0, {"spine": V(0.25, -0.1), "head": V(0.25), "shR": V(-6.35, 0, -0.2), "shL": V(-0.3, 0, 0.2), "elR": V(-0.4), "elL": V(-0.3), "hipL": V(-0.2), "hipR": V(-0.1), "knL": V(0.2), "knR": V(0.2), "y": -0.04}],
-	]
-	lib.add_animation("bowl_slow", _clip(bw, 1.0, false))
-
-	# yorker: low skiddy release, long stride, arm slung through lower and later, big dive forward
-	var by = [
-		[0.0, {"spine": V(0.3), "shR": V(-0.6), "shL": V(-1.0, 0, 0.1), "elL": V(-1.2), "elR": V(-1.4), "hipL": V(-1.0), "hipR": V(0.5), "knL": V(1.0), "knR": V(0.4), "y": 0.0}],
-		[0.12, {"spine": V(0.1, 0.35), "shR": V(-0.8), "shL": V(-1.8, 0, 0.15), "elL": V(-0.3), "elR": V(-0.9), "hipL": V(-1.3), "hipR": V(0.3), "knL": V(1.4), "knR": V(0.7), "y": 0.05}],
-		[0.22, {"spine": V(0.3, 0.5), "head": V(-0.2, -0.4), "shR": V(1.3, 0, -0.2), "shL": V(-2.0, 0, 0.2), "elR": V(-0.1), "elL": V(-0.2), "hipL": V(-1.1), "hipR": V(0.5), "knL": V(0.9), "knR": V(0.6), "y": -0.2}],
-		[0.32, {"spine": V(0.9, -0.1), "head": V(0.2), "shR": V(-2.6, 0, -0.1), "shL": V(0.5, 0, 0.3), "elR": V(-0.05), "hipL": V(-0.9), "hipR": V(0.6), "knL": V(0.7), "knR": V(0.7), "y": -0.28}],
-		[0.55, {"spine": V(1.2, -0.2), "head": V(0.3), "shR": V(-3.9, 0, -0.1), "shL": V(0.9, 0, 0.3), "elR": V(-0.3), "hipL": V(-0.5), "hipR": V(0.9), "knL": V(0.6), "knR": V(1.0), "y": -0.3}],
-		[0.85, {"spine": V(0.6, -0.2), "head": V(0.3), "shR": V(-5.0, 0, -0.2), "shL": V(0.4, 0, 0.2), "elR": V(-0.5), "hipL": V(0.2), "hipR": V(-0.3), "knL": V(0.4), "knR": V(0.5), "y": -0.12}],
-		[1.0, {"spine": V(0.35, -0.25), "head": V(0.3), "shR": V(-6.3, 0, -0.3), "shL": V(-0.35, 0, 0.15), "elR": V(-0.55), "elL": V(-0.3), "hipL": V(-0.15), "hipR": V(-0.05), "knL": V(0.2), "knR": V(0.2), "y": -0.06}],
-	]
-	lib.add_animation("bowl_yorker", _clip(by, 1.0, false))
+	# Distinct cricket actions, with distinct timed hand paths, wrist keys and approach clips.
+	for t: String in BOWL_ACTIONS:
+		var a := bowl_style(t)
+		var spin: bool = a.spin
+		var sidestep := 0.10 if t in ["legspin","googly","swing_out"] else (-0.08 if t in ["offspin","swing_in"] else 0.0)
+		var power := 0.35 if spin else (0.71 if t in ["slower","knuckle"] else 1.0)
+		var gait := []
+		var cycle: float = a.gait_cycle
+		for i in range(9):
+			var beat := i / 8.0 * TAU
+			var swing := sin(beat)
+			var heel := cos(beat)
+			gait.append([cycle * i / 8.0, {"hipL": V(-0.91*power*swing,0.0,-sidestep), "hipR": V(0.91*power*swing,0.0,sidestep),
+				"knL": V(0.14+(0.24+0.82*power)*maxf(0.0,heel)), "knR": V(0.14+(0.24+0.82*power)*maxf(0.0,-heel)),
+				"shL": V((0.32+0.42*power)*swing,0.0,0.10),"shR": V(-0.27-0.43*power*swing,0.0,-0.12),"elL": V(-0.77-0.39*power),"elR": V(-1.26),
+				"spine": V(0.02+0.29*power,0.07*swing+sidestep),"head": V(-0.02-0.20*power,-0.06*swing-sidestep),
+				"y": -0.04+0.06*power*absf(heel), "wrR": V(0,-sidestep,0)}])
+		lib.add_animation(a.run,_clip(gait,cycle,true))
+		var release: float = a.release
+		var side := 0.72 if t in ["legspin","googly"] else (0.18 if t == "offspin" else (0.32 if spin else 0.42))
+		var low := t in ["yorker","slower"]
+		var cock := V(-0.91,0.61,0.21) if t == "offspin" else (V(-0.23,-0.76,-0.61) if t == "legspin" else (V(-0.53,0.90,0.50) if t == "googly" else (V(-0.76,-0.37,-0.70) if t == "doosra" else (V(-0.88,0.27,0.61) if t == "carrom" else V(-0.12,0.06,-0.05)))))
+		var flick := V(0.55,-0.38,-0.18) if t == "offspin" else (V(0.51,0.99,0.43) if t == "legspin" else (V(0.40,-1.12,-0.61) if t == "googly" else (V(0.47,1.14,0.96) if t == "doosra" else (V(1.08,-0.69,-0.96) if t == "carrom" else V(0.13,0.12,0.06)))))
+		var load_pose := {"spine":V(0.04,side),"head":V(-0.05,-side*0.82),"hipL":V(-0.61 if spin else -0.98),"hipR":V(0.28 if spin else 0.45),"knL":V(0.49 if spin else 1.11),"knR":V(0.33),"shL":V(-1.47 if spin else -2.12,0.12,0.22),"elL":V(-0.41),"y":0.04 if spin else 0.10}
+		var snap_pose := {"spine":V(0.45 if low else (0.09 if t == "bouncer" else 0.17),0.37 if t in ["legspin","googly"] else -0.06),"head":V(-0.05,-sidestep),"hipL":V(-0.61),"hipR":V(0.54 if not spin else 0.21),"knL":V(0.27),"knR":V(0.63 if not spin else 0.32),"shL":V(0.44,0.07,0.36),"elL":V(-0.88),"y":-0.10 if low else (0.23 if t == "bouncer" else 0.16),"z":0.13}
+		var release_at := release_target(t)
+		var load_at := V(0.46 if spin else 0.39,1.50,-0.32 if spin else -0.53)
+		var up_at := release_at + V(0.06,-0.20,-0.40)
+		var follow := {"spine":V(0.72 if not spin else 0.39,-0.41),"head":V(-0.11,0.23),"hipL":V(-0.31),"hipR":V(0.81 if not spin else 0.42),"knR":V(0.72),"shL":V(0.76,0.22,0.31),"shR":V(-4.55,-0.40,0.24),"elR":V(-0.28),"wrR":flick,"y":-0.18,"z":0.27}
+		var start_pose := {"spine":V(0.20*power,side*0.3),"shR":V(-0.65),"elR":V(-1.26),"shL":V(-0.95),"elL":V(-0.99),"hipL":V(-0.5*power),"hipR":V(0.22),"knL":V(0.41*power),"wrR":cock*0.18}
+		var keys := [[0.0,start_pose],[0.105,fit_bowling_hand(load_pose,load_at,cock)],
+			[release-0.063,fit_bowling_hand(snap_pose,up_at,cock)], [release,fit_bowling_hand(snap_pose,release_at,cock.lerp(flick,0.92))],
+			[release+0.07, follow.merged({"shR":V(-3.88,-0.3,0.20),"wrR":flick},true)], [0.58,follow],
+			[0.85,{"spine":V(0.22,-0.18),"head":V(-0.11,0.14),"hipR":V(-0.37),"hipL":V(0.20),"knL":V(0.32),"knR":V(0.48),"shR":V(-0.54),"elR":V(-0.38),"y":-0.065}]]
+		lib.add_animation(a.bowl,_clip(keys,0.85,false))
 
 	# Dejected walk: slow trudge, head down, shoulders slumped, arms hanging.
 	var jk = []
@@ -811,13 +825,13 @@ static func make(i: int, cap: bool, hair_kind: String, skin: Color, hair: Color)
 		gl.append(gm)
 	# catch ball held in both hands (attached to the right hand bone)
 	var cba = BoneAttachment3D.new()
-	cba.bone_name = "elR"
+	cba.bone_name = "wrR"
 	sk.add_child(cba)
 	var cbm = MeshInstance3D.new()
 	var cbs = SphereMesh.new()
 	cbs.radius = 0.062; cbs.height = 0.124; cbs.radial_segments = 8; cbs.rings = 4
 	cbm.mesh = cbs
-	cbm.position = Vector3(-0.07, -0.33, 0.07)
+	cbm.position = Vector3(-0.095, -0.06, 0.07)
 	var cbmat = StandardMaterial3D.new()
 	cbmat.albedo_color = Color(0.8, 0.12, 0.1)
 	cbm.material_override = cbmat

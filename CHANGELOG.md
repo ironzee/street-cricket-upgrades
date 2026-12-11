@@ -1,5 +1,23 @@
 # Changelog (upgrade #231)
 
+## batch-108 (fielding gate and bowling actions)
+
+- #389 Wet fielding raises the fumble chance and slows gathers and recovery.
+- #390 The bowler's walk-back waits for the live return; only one movement owns the bowler at a time.
+- #391 Fielders smoothly look toward the live ball even before their feet move, and relax their gaze once it is dead.
+- #392 gdUnit now checks intercept reach and a reachable pickup before the boundary versus an impossible chase.
+- #393 Spin run-ups are shorter and upright, with smaller steps.
+- #394 Pace starts deeper, accelerates and bounds into the crease.
+- #395 Fast delivery uses an over-the-top release; the launched ball starts in the animated hand.
+- #396 Yorker and slower actions sling closer to shoulder height.
+- #397 Off-spin cocks the wrist in the gather and rolls it over in a more front-on action.
+- #398 Leg spin loads side-on; the googly turns the wrist in the opposite direction.
+- #399 Carrom and doosra use their own wrist flick and release poses.
+- #400 Bowling actions cycle jump-out, slide-through and quick-stride paths across each family.
+- #401 Yorkers release earliest and lowest; bouncers release latest and highest.
+- #402 Delivery speed scales the cadence and timing of the run-up in batting and player bowling.
+- #403 The yorker uses the same approach and aiming marker as pace. Its lower arm action shows up late.
+
 ## batch-107 (fielding decisions and keeper play)
 
 - #374 One fielder calls “Mine,” signals and takes the catch lane. Nearby teammates clear space.
