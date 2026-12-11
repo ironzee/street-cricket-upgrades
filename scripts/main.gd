@@ -4286,6 +4286,9 @@ func _process(delta):
 	# #261: the sleeping dog's flank rises and falls
 	if dog_body != null:
 		dog_body.scale.y = 0.6 + sin(anim_t * 1.1) * (0.0 if (cam_rig != null and cam_rig.reduce_motion) else 0.035)
+	# #265: the team flag waves over the crowd roof
+	for i265b in range(flag_strips.size()):
+		flag_strips[i265b].rotation.y = sin(anim_t * 2.4 + i265b * 0.9) * (0.05 if (cam_rig != null and cam_rig.reduce_motion) else 0.28)
 	# #234: pennant bunting flutters in the rooftop breeze
 	for i in range(pennants.size()):
 		var pn = pennants[i]
@@ -5746,6 +5749,7 @@ var traffic: Array = []
 var sight_screen: Node3D = null
 var elder_fan_pivot: Node3D = null
 var dog_body: Node3D = null
+var flag_strips: Array = []
 var crowd_3d: AudioStreamPlayer3D = null
 var target_cool := {}
 
@@ -6042,6 +6046,13 @@ func build_night_props():
 		var bat264 = add_box(bag, Vector3(0.09, 0.85, 0.05), Vector3(0.38, 0.55, 0.10), Color(0.82, 0.72, 0.52))
 		bat264.rotation.z = -0.5 - bi264 * 0.15
 		add_box(bag, Vector3(0.05, 0.30, 0.05), Vector3(0.58, 0.96, 0.10), Color(0.20, 0.16, 0.12))
+	# #265: a big team flag flies over the crowd roof, waving in strips
+	# (#234 is small pennant triangles on the far skyline wires; #211 is a hanging lantern)
+	add_cyl(self, 0.045, 2.8, Vector3(-11.5, 7.14 + 1.4, -9.5), Color(0.50, 0.50, 0.54))
+	add_sphere(self, 0.09, Vector3(-11.5, 7.14 + 2.86, -9.5), COL.gold)
+	for i265 in range(5):
+		var strip = add_box(self, Vector3(0.34, 0.52, 0.02), Vector3(-11.5 + 0.19 + i265 * 0.33, 7.14 + 2.42, -9.5), COL.gold if i265 != 2 else Color(0.10, 0.45, 0.48))
+		flag_strips.append(strip)
 	var cot = Node3D.new()
 	cot.position = Vector3(13.5, 0, -ROOF_HALF + 2.8)
 	cot.rotation.y = 0.35
