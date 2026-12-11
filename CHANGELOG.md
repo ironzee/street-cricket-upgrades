@@ -527,6 +527,18 @@ integration-30 at the fork point).
 - #199 Branded loading splash - the web build's loading splash is now Rooftop XI art (skyline, shield and logo fading to navy) instead of the default engine image; iOS PWA startup image added for portrait and landscape; both cached by the service worker
 - #200 tod palette audit - code-level audit across day/golden/sunset/dusk/night: sun elevation descends and halo strength follows the sun down consistently; the two apparent outliers check out as intentional (sunset cloud cover is the D145 thinning, dusk sun disc sizing stays per the D141 deferral). No change shipped; annotated in the ledger, not counted
 
+## batch-96 (players cluster, ui-pass-61..70)
+
+- #235 Guard ritual - the incoming batter takes guard with a bat raise while settling at the crease (COUNTED: batter motion)
+- #236 Appeal chorus - the close fielders join the bowler's appeal on a big shout (COUNTED)
+- #240 Non-striker shadow drive - between deliveries the non-striker shimmies across and plays a full practice drive (strengthened in ui-pass-70 after the plain in-place swing proved unreadable from the batting cam)
+- #241 Close ring edges in - the three nearest fielders walk in with the bowler's run-up, legs moving (strengthened in ui-pass-70: run clip during the walk after the plain glide proved unreadable)
+- #242 Bowler ball-toss - reaching the top of his mark between deliveries, the bowler tosses the ball up and takes it again
+- #232 Kid-flown kite over the crowd roof - NOT COUNTED: reads as another bobbing kite at normal view; #75 already has the skyline kites (see the batch-71 note). Code stays as uncounted ambient
+- #239 Crow on the roof rail - NOT COUNTED: the perch-to-perch flight is not distinguishable from the gulls at normal view
+- #233 Floodlight warm-up - NOT COUNTED: marginal
+- #234 Pennant flutter - NOT COUNTED: sub-visible
+
 ## batch-95 (players and skyline cluster, ui-pass-60)
 
 - #227 Standing umpire - an umpire in white stands behind the bowler's-end stumps and raises his arms in an appeal signal on wickets, wides and no-balls

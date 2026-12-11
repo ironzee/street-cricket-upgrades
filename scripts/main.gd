@@ -2839,14 +2839,18 @@ func next_ball():
 	bowler.position = Vector3(0, 0, bstyle.z0)
 	if bowler_walk_tw != null and bowler_walk_tw.is_valid():
 		bowler_walk_tw.kill()  # #221: run-up wins over the walk-back
-	# #240: the non-striker practices the drive between deliveries
+	# #240: the non-striker practices the drive between deliveries - a shimmy across and a full swing
 	if nonstriker != null and is_instance_valid(nonstriker) and nonstriker.has_meta("anim") and flow.mode == "match" and randf() < 0.45:
 		Chars.play_oneshot_then_idle(nonstriker, "swing", "idle")
+		var nsx: float = nonstriker.position.x
+		var ns_tw = create_tween()
+		ns_tw.tween_property(nonstriker, "position:x", nsx + 0.45, 0.5).set_trans(Tween.TRANS_SINE)
+		ns_tw.tween_property(nonstriker, "position:x", nsx, 0.5).set_trans(Tween.TRANS_SINE)
 	mynas_scatter()  # #222: the run-up flushes the mynas
 	if nonstriker != null and is_instance_valid(nonstriker):  # #228: the non-striker backs up as the bowler runs in
 		var nstw = create_tween()
 		nstw.tween_property(nonstriker, "position:z", -6.4, 1.0).set_trans(Tween.TRANS_SINE)
-	# #241: the close ring edges in with the bowler's run-up
+	# #241: the close ring edges in with the bowler's run-up, legs moving
 	var walkin := 0
 	for f in fielders:
 		if walkin >= 3:
@@ -2854,9 +2858,15 @@ func next_ball():
 		if not is_instance_valid(f) or f == keeper:
 			continue
 		if f.global_position.distance_to(Vector3(0, 0, Z_STUMPS)) < 9.0:
-			var fdir = (Vector3(0, 0, 4.0) - f.global_position).normalized() * 1.1
+			var fdir = (Vector3(0, 0, 4.0) - f.global_position).normalized() * 1.6
+			if f.has_meta("chars"):
+				Chars.play(f, "run", 1.1, 0.0)
 			var ftw = create_tween()
 			ftw.tween_property(f, "global_position", f.global_position + fdir, 1.4).set_trans(Tween.TRANS_SINE)
+			ftw.tween_callback(func():
+				if state == BOWL_RUNUP and is_instance_valid(f) and f.has_meta("chars"):
+					Chars.play(f, "idle", 0.9, 0.0)
+			)
 			walkin += 1
 	Chars.play(bowler, bstyle.run, bstyle.rs)
 
@@ -3273,6 +3283,15 @@ func end_ball(r: int, wicket: bool, note: String):
 		bowler_walk_tw.tween_callback(func():
 			if state == BETWEEN:
 				Chars.play(bowler, "idle", 0.9, 0.0)
+				# #242: at the top of his mark the bowler tosses the ball up and takes it again
+				if flow.mode == "match" and randf() < 0.5:
+					Chars.play_oneshot_then_idle(bowler, "catch", "idle")
+					var tb = add_sphere(self, 0.11, bowler.position + Vector3(0.14, 1.35, 0.0), Color(0.72, 0.10, 0.08), true)
+					var tby: float = tb.position.y
+					var ttw = create_tween()
+					ttw.tween_property(tb, "position:y", tby + 1.2, 0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+					ttw.tween_property(tb, "position:y", tby, 0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+					ttw.tween_callback(tb.queue_free)
 		)
 	if walk_pending:
 		walk_pending = false
