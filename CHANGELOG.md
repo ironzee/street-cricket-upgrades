@@ -538,6 +538,8 @@ integration-30 at the fork point).
 - #239 Crow on the roof rail - NOT COUNTED: the perch-to-perch flight is not distinguishable from the gulls at normal view
 - #233 Floodlight warm-up - NOT COUNTED: marginal
 - #234 Pennant flutter - NOT COUNTED: sub-visible
+- #244 Keeper up for spin, back for pace - NOT COUNTED, reverted: upgrade #29 already positions the keeper by delivery type (scripts/main.gd keeper stands up to spin, back to pace); the b96 pair showed the pre-existing #29 behavior
+- #245 Boundary bat-twirl flourish - the striker twirls the bat after a four or six (distinct from #113 between-delivery twirl and #131 walk-in twirl: trigger is the striker's own boundary)
 
 ## batch-95 (players and skyline cluster, ui-pass-60)
 
