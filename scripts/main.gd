@@ -1035,6 +1035,28 @@ func build_palms():
 	for i in range(6):
 		var cl2 = add_box(self, Vector3(1.05, 1.25, 0.05), Vector3(-16.9 + i * 0.95, 7.32, -10.2), lcols[i])
 		cloths.append(cl2)
+	build_mural()
+
+# #256: a big hand-painted mural on the near house wall facing the pitch:
+# sun disc and rays over a teal field with an XI mark (distinct from #88's
+# 0.7m graffiti stamps on far mid-rise walls; static set dressing, off the field)
+func build_mural():
+	var mr = Node3D.new()
+	mr.position = Vector3(-14.25, 0, -9.30)
+	add_child(mr)
+	add_box(mr, Vector3(6.6, 3.8, 0.08), Vector3(0, 5.2, 0), Color(0.92, 0.88, 0.78))
+	add_box(mr, Vector3(6.0, 3.2, 0.05), Vector3(0, 5.2, 0.06), Color(0.10, 0.35, 0.38))
+	var sun = add_cyl(mr, 1.05, 0.06, Vector3(0, 5.75, 0.11), Color(0.96, 0.60, 0.16))
+	sun.rotation_degrees.x = 90
+	for ri in range(8):
+		var ra = ri * TAU / 8.0
+		var ray = add_box(mr, Vector3(0.42, 0.12, 0.04), Vector3(cos(ra) * 1.45, 5.75 + sin(ra) * 1.45, 0.11), Color(0.96, 0.60, 0.16))
+		ray.rotation_degrees.z = rad_to_deg(ra)
+	var x1 = add_box(mr, Vector3(0.20, 1.25, 0.05), Vector3(-0.55, 3.85, 0.11), Color(0.92, 0.88, 0.78))
+	x1.rotation_degrees.z = 24
+	var x2 = add_box(mr, Vector3(0.20, 1.25, 0.05), Vector3(-0.55, 3.85, 0.11), Color(0.92, 0.88, 0.78))
+	x2.rotation_degrees.z = -24
+	add_box(mr, Vector3(0.20, 1.25, 0.05), Vector3(0.55, 3.85, 0.11), Color(0.92, 0.88, 0.78))
 
 func build_skyline():
 	# #163: three neighborhood backdrops, one visible per match
