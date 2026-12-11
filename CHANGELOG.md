@@ -535,6 +535,7 @@ integration-30 at the fork point).
 - #251 Umpire waves the four - the standing umpire sweeps his right arm horizontally across his body on a four (new signal_four clip; distinct from the #227 appeal finger, which is vertical) - NOT COUNTED: hard to spot at the far stumps at normal view (parent ruling); code stays as uncounted ambient
 - #252 Square-leg umpire tracks the ball - the #246 umpire swivels to watch the ball off the bat, then turns back to the pitch once it is dead - NOT COUNTED: reads mostly as the existing lean at normal view (parent ruling); code stays as uncounted ambient
 - #253 Broadcast push-in - the batting camera eases in and tightens while the bowler runs in, releasing back at the delivery (camera_rig update; reduced-motion keeps the static frame)
+- #254 Field jog-out - on the first ball of an innings the fielders jog out from behind the bowler to their marks as the run-up begins (staggered tween + run clip, timed to land in the batting view after the intro; the #241 close-ring edge-in yields to it on ball 1; reduced-motion keeps the field set)
 
 ## batch-96 (players cluster, ui-pass-61..70)
 

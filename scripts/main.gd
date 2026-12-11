@@ -2780,6 +2780,30 @@ func next_ball():
 			if ui != null and ui.pp_chip: ui.pp_chip.visible = false
 	if flow.mode != "practice" and balls > 0 and balls % 6 == 0 and not fast:
 		cam_rig.skyline_cut()  # #189: between-overs skyline beauty shot
+	# #254: on the first ball of an innings the field jogs out to its marks
+	# as the bowler runs in (begin_innings itself fires under the intro cam;
+	# placed after the powerplay preset so the jog targets the ATTACK spots)
+	if balls == 0 and (cam_rig == null or not cam_rig.reduce_motion):
+		var fan_i254 := 0
+		for f254 in fielders:
+			if f254 == null or not is_instance_valid(f254) or not f254.visible:
+				continue
+			var home254: Vector3 = f254.position
+			f254.position = Vector3(home254.x * 0.15, home254.y, -7.0 - fan_i254 * 0.5)
+			f254.look_at(Vector3(home254.x, home254.y, home254.z + 0.01), Vector3.UP)
+			if f254.has_meta("chars"):
+				Chars.play(f254, "run")
+			var tw254 := create_tween()
+			tw254.tween_interval(1.2 + 0.12 * fan_i254)
+			tw254.tween_property(f254, "position", home254, 1.9).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+			var cap254: Node3D = f254
+			tw254.tween_callback(func():
+				if is_instance_valid(cap254):
+					cap254.look_at(Vector3(0, 0, 6), Vector3.UP)
+					cap254.rotate_y(PI)
+					if cap254.has_meta("chars"):
+						Chars.play(cap254, "idle"))
+			fan_i254 += 1
 	catcher = null
 	decided_runs = -1
 	runs_started = false
@@ -2873,6 +2897,8 @@ func next_ball():
 	# #241: the close ring edges in with the bowler's run-up, legs moving
 	var walkin := 0
 	for f in fielders:
+		if balls == 0:
+			break  # #254: the innings-opening jog-out owns the fielders on ball 1
 		if walkin >= 3:
 			break
 		if not is_instance_valid(f) or f == keeper:
