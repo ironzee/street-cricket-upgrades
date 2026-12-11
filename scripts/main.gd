@@ -258,6 +258,10 @@ var rain_on := false
 var wet_shine: MeshInstance3D = null
 var clouds: Array = []
 var cloths: Array = []
+var diya_flames: Array = []  # #232: diya flames flicker {n, halo, ph}
+var pennants: Array = []  # #234: parapet pennants flutter {n, ph}
+var anim_meshes_extra: Array = []  # #232/#234: animated meshes kept out of merge_flush
+var night_warmup := 0.0  # #233: seconds since the floodlights switched on
 var pigeons: Array = []
 var ghosts: Array = []
 var ghost_cap := 24
@@ -574,7 +578,7 @@ func merge_flush():
 	merge_on = false
 	var groups := {}
 	for mi in merge_pending:
-		if cloths.has(mi) or night_nodes.has(mi) or neon_nodes.has(mi) or chalk_nodes.has(mi) or drip_meshes.has(mi) or bush_meshes.has(mi):
+		if cloths.has(mi) or night_nodes.has(mi) or neon_nodes.has(mi) or chalk_nodes.has(mi) or drip_meshes.has(mi) or bush_meshes.has(mi) or anim_meshes_extra.has(mi):
 			add_child(mi)
 			continue
 		var mt: StandardMaterial3D = mi.material_override
@@ -3842,8 +3846,18 @@ func _process(delta):
 		hz2.visible = tod_name == "day" and not rain_on
 		if hz2.visible:
 			(hz2.material_override as StandardMaterial3D).uv1_offset.y -= delta * 0.35
-	for fn2 in flood_nodes:
-		fn2.visible = tod_name == "night"
+	# #233: floodlights warm up with a staggered flicker when night falls
+	var night_now2 = tod_name == "night"
+	night_warmup = (night_warmup + delta) if night_now2 else 0.0
+	for i in range(flood_nodes.size()):
+		var fn2 = flood_nodes[i]
+		if not night_now2:
+			fn2.visible = false
+		elif night_warmup < 3.4:
+			var wt = night_warmup - i * 0.25
+			fn2.visible = wt > 0.0 and (wt > 1.6 or fmod(wt * 7.0 + i * 0.5, 1.0) > 0.45)
+		else:
+			fn2.visible = true
 	if tod_name == "sunset":
 		glint_t -= delta
 		if glint_t <= 0.0:
@@ -4028,6 +4042,16 @@ func _process(delta):
 			clouds[i].position.x = -70
 	for i in range(cloths.size()):
 		cloths[i].rotation_degrees.x = sin(anim_t * 1.8 + i * 1.3) * 9.0
+	# #232: diya flames breathe instead of burning steady, halos pulse with them
+	for i in range(diya_flames.size()):
+		var df2 = diya_flames[i]
+		var fl = 0.72 + 0.28 * sin(anim_t * 6.3 + df2["ph"]) + 0.08 * sin(anim_t * 16.1 + df2["ph"] * 2.3)
+		df2["n"].scale = Vector3.ONE * fl
+		df2["halo"].scale = Vector3.ONE * (0.80 + 0.45 * (fl - 0.72))
+	# #234: pennant bunting flutters in the rooftop breeze
+	for i in range(pennants.size()):
+		var pn = pennants[i]
+		pn["n"].rotation.z = 0.78 + sin(anim_t * 2.4 + pn["ph"]) * 0.30
 	# #222: mynas peck at the outfield while they are on the ground
 	for m in mynas:
 		if not m["flying"] and is_instance_valid(m["n"]):
@@ -5221,6 +5245,8 @@ func build_dressing_extras():
 		var bx = -19.0 + i * 1.58
 		var pen = add_box(self, Vector3(0.34, 0.42, 0.03), Vector3(bx, PARAPET_H + 0.22, ROOF_HALF + 0.4), bcols[i % 5])
 		pen.rotation.z = 0.78
+		pennants.append({"n": pen, "ph": bx * 0.35})  # #234
+		anim_meshes_extra.append(pen)
 
 
 
@@ -5490,6 +5516,9 @@ func build_night_props():
 		var dh = add_sphere(self, 0.15, dspot + Vector3(0, 0.09, 0), Color(1.0, 0.72, 0.30), true)
 		dh.material_override = mat(Color(1.0, 0.72, 0.30), true, true, 0.20)
 		night_nodes.append(dh)
+		diya_flames.append({"n": dfl, "halo": dh, "ph": dspot.x * 0.7 + dspot.z * 1.1})  # #232
+		anim_meshes_extra.append(dfl)
+		anim_meshes_extra.append(dh)
 	# #217: moths around the lantern strings at dusk and night
 	for mi2 in range(6):
 		if string_bulbs.size() <= mi2 * 2:
