@@ -227,13 +227,13 @@ const SHOTS = {
 	"FORWARD DEFENCE": {"clip":"defend", "ang":0.0, "arc":0.20, "p":0.09, "lift":-0.6, "h":[0.0,1.14], "x":[-0.35,0.49], "risk":0.33, "air":false},
 	"BACK-FOOT DEFENCE": {"clip":"back_defend", "ang":1.77, "arc":0.23, "p":0.14, "lift":-0.8, "h":[0.74,1.51], "x":[-0.34,0.62], "risk":0.42, "air":false},
 	"STRAIGHT DRIVE": {"clip":"straight_drive", "ang":0.0, "arc":0.24, "p":1.0, "lift":0.38, "h":[0.16,0.91], "x":[-0.36,0.43], "risk":0.88, "air":false},
-	"OFF DRIVE": {"clip":"off_drive", "ang":0.38, "arc":0.14, "p":0.93, "lift":0.34, "h":[0.20,0.94], "x":[0.22,0.72], "risk":1.0, "air":false},
-	"COVER DRIVE": {"clip":"cover_drive", "ang":0.72, "arc":0.20, "p":0.95, "lift":0.34, "h":[0.17,0.98], "x":[0.44,1.33], "risk":1.08, "air":false},
-	"ON DRIVE": {"clip":"on_drive", "ang":-0.43, "arc":0.19, "p":0.93, "lift":0.35, "h":[0.19,0.93], "x":[-0.64,0.14], "risk":1.05, "air":false},
-	"SQUARE DRIVE": {"clip":"square_drive", "ang":1.38, "arc":0.23, "p":0.89, "lift":0.28, "h":[0.19,0.96], "x":[0.83,1.75], "risk":1.32, "air":false},
-	"BACK-FOOT PUNCH": {"clip":"back_punch", "ang":0.91, "arc":0.24, "p":0.71, "lift":0.24, "h":[0.79,1.64], "x":[0.36,1.08], "risk":0.92, "air":false},
-	"SQUARE CUT": {"clip":"cut", "ang":1.78, "arc":0.23, "p":0.90, "lift":0.32, "h":[0.85,1.79], "x":[0.67,1.78], "risk":1.35, "air":false},
-	"LATE CUT": {"clip":"late_cut", "ang":2.50, "arc":0.34, "p":0.66, "lift":0.20, "h":[0.67,1.52], "x":[0.72,1.79], "risk":1.67, "air":false},
+	"OFF DRIVE": {"clip":"off_drive", "ang":0.37, "arc":0.13, "p":0.93, "lift":0.34, "h":[0.20,0.94], "x":[0.22,0.72], "risk":1.0, "air":false},
+	"COVER DRIVE": {"clip":"cover_drive", "ang":0.74, "arc":0.18, "p":0.95, "lift":0.34, "h":[0.17,0.98], "x":[0.44,1.33], "risk":1.08, "air":false},
+	"ON DRIVE": {"clip":"on_drive", "ang":-0.46, "arc":0.18, "p":0.93, "lift":0.35, "h":[0.19,0.93], "x":[-0.64,0.14], "risk":1.05, "air":false},
+	"SQUARE DRIVE": {"clip":"square_drive", "ang":1.39, "arc":0.16, "p":0.89, "lift":0.28, "h":[0.19,0.96], "x":[0.83,1.75], "risk":1.32, "air":false},
+	"BACK-FOOT PUNCH": {"clip":"back_punch", "ang":1.02, "arc":0.20, "p":0.71, "lift":0.24, "h":[0.79,1.64], "x":[0.36,1.08], "risk":0.92, "air":false},
+	"SQUARE CUT": {"clip":"cut", "ang":1.82, "arc":0.20, "p":0.90, "lift":0.32, "h":[0.85,1.79], "x":[0.67,1.78], "risk":1.35, "air":false},
+	"LATE CUT": {"clip":"late_cut", "ang":2.52, "arc":0.29, "p":0.66, "lift":0.20, "h":[0.67,1.52], "x":[0.72,1.79], "risk":1.67, "air":false},
 	"PULL SHOT": {"clip":"pull", "ang":-1.37, "arc":0.44, "p":0.94, "lift":0.59, "h":[1.04,1.83], "x":[-1.1,0.44], "risk":1.28, "air":false},
 	"HOOK SHOT": {"clip":"hook", "ang":-2.24, "arc":0.38, "p":0.90, "lift":1.46, "h":[1.56,2.43], "x":[-1.1,0.35], "risk":2.24, "air":false},
 	"LEG GLANCE": {"clip":"glance", "ang":-2.32, "arc":0.41, "p":0.47, "lift":0.20, "h":[0.16,1.18], "x":[-1.25,-0.13], "risk":0.60, "air":false},
@@ -284,9 +284,9 @@ func choose_shot(aim: float, loft: bool, tapped: bool, d: Dictionary, h: float, 
 			return "SWEEP"
 	if rise:
 		if a > 0.36 and outside:
-			if a > 2.03 and x > 0.72:
+			if a > 2.12 and x > 0.76 and ln != "bouncer" and h <= 1.72:
 				return "LATE CUT"
-			if a > 1.18 or (x > 1.02 and a > 0.81):
+			if a >= 1.25 or (x > 1.01 and a > 0.94):
 				return "SQUARE CUT"
 			return "BACK-FOOT PUNCH"
 		if a < -0.55 and x < 0.56:
@@ -296,13 +296,13 @@ func choose_shot(aim: float, loft: bool, tapped: bool, d: Dictionary, h: float, 
 		return "LEG GLANCE"
 	if a < -0.65 and x < 0.24:
 		return "WRISTY FLICK"
-	if a < -0.24 and x < 0.35:
+	if a <= -0.24 and x <= 0.31:
 		return "ON DRIVE"
-	if a > 1.09 and x > 0.78 and (full or h < 0.74):
+	if a >= 1.08 and x >= 0.90 and (full or h < 0.72):
 		return "SQUARE DRIVE"
-	if a > 0.55 and outside:
+	if a > 0.52 and x >= 0.58:
 		return "COVER DRIVE"
-	if a > 0.24 and x > 0.17:
+	if a >= 0.24 and x >= 0.21:
 		return "OFF DRIVE"
 	if full or absf(a) < 0.60:
 		return "STRAIGHT DRIVE"

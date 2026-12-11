@@ -258,7 +258,7 @@ const SHOT_CLIPS = {
 
 static func _shot_clip(p: Dictionary) -> Animation:
 	var keys = []
-	var tt = [0.0, 0.12, 0.30, 0.50, 0.75]
+	var tt = p.get("times", [0.0, 0.12, 0.30, 0.50, 0.75])
 	for i in range(5):
 		var spy: float
 		var shx: float
@@ -278,8 +278,43 @@ static func _shot_clip(p: Dictionary) -> Animation:
 				spy = lerpf(p.hy, p.fy, 0.7); shx = lerpf(p.hh, p.fh, 0.6); shy = lerpf(p.sy, p.sf, 0.7); lean = p.sl * 0.7; el = -0.7; kf = p.kf * 0.8; dyy = p.dy * 0.8
 			_:
 				spy = p.fy; shx = p.fh; shy = p.sf; lean = p.sl * 0.5; el = -1.0; kf = p.kf * 0.6; dyy = p.dy * 0.6
-		keys.append([tt[i], {"spine": V(lean, spy), "head": V(-0.1, -spy * 0.5), "shL": V(shx, shy + 0.15, 0.15), "shR": V(shx - 0.05, shy, -0.1), "elL": V(el), "elR": V(el - 0.05), "hipL": V(p.st * (0.4 if i < 2 else 1.0), spy * 0.2, -0.1), "hipR": V(0.15, spy * 0.2, 0.1), "knL": V(kf), "knR": V(p.kb), "y": dyy}])
-	return _clip(keys, 0.75, false)
+		var pose := {"spine": V(lean, spy), "head": V(-0.1, -spy * 0.65), "shL": V(shx, shy + 0.15, 0.15), "shR": V(shx - 0.05, shy, -0.1), "elL": V(el), "elR": V(el - 0.05), "hipL": V(p.st * (0.4 if i < 2 else 1.0), spy * 0.2, -0.1), "hipR": V(0.15, spy * 0.2, 0.1), "knL": V(kf), "knR": V(p.kb), "y": dyy}
+		var keys_by_beat: Dictionary = p.get("keys", {})
+		if keys_by_beat.has(i):
+			pose.merge(keys_by_beat[i], true)
+		if p.get("two_hand", false) and i >= 2:
+			match_grip_hand(pose)
+		keys.append([tt[i], pose])
+	return _clip(keys, float(tt[4]), false)
+
+# Fit the leading arm to the trail hand's bat grip in this keyed pose. Bone
+# lengths stay fixed, so the solver never stretches an arm to reach the handle.
+static func match_grip_hand(pose: Dictionary):
+	var hips := Transform3D(Basis.from_euler(pose.get("hips", Vector3.ZERO)), JOINT.hips)
+	var spine := hips * Transform3D(Basis.from_euler(pose.spine), JOINT.spine - JOINT.hips)
+	var pivot := spine * Transform3D(Basis.from_euler(pose.shL), JOINT.shL - JOINT.spine)
+	var trail := spine * Transform3D(Basis.from_euler(pose.shR), JOINT.shR - JOINT.spine)
+	var fore := trail * Transform3D(Basis.from_euler(pose.elR), JOINT.elR - JOINT.shR)
+	var bat_basis := fore.basis * Basis.from_euler(pose.get("bat", BAT_REST))
+	var wrist := fore * Vector3(0.0, -0.30, 0.0) + bat_basis.z * 0.075
+	var upper: float = JOINT.shL.distance_to(JOINT.elL)
+	var lower := 0.30
+	var toward: Vector3 = wrist - pivot.origin
+	var reach := clampf(toward.length(), 0.08, upper + lower - 0.008)
+	var axis := toward.normalized()
+	var p0 := (upper * upper + reach * reach - lower * lower) / (2.0 * reach)
+	var hint: Vector3 = pivot.basis * (JOINT.elL - JOINT.shL)
+	var side := (hint - axis * hint.dot(axis)).normalized()
+	if side.length_squared() < 0.5:
+		side = axis.cross(Vector3.FORWARD).normalized()
+	var shoulder_dir := (axis * p0 + side * sqrt(maxf(0.0, upper * upper - p0 * p0))).normalized()
+	var shoulder_basis := Basis(Quaternion(hint.normalized(), shoulder_dir)) * pivot.basis
+	var elbow_pos := pivot.origin + shoulder_dir * upper
+	var elbow_dir := (pivot.origin + axis * reach - elbow_pos).normalized()
+	var elbow_ref := -shoulder_basis.y
+	var elbow_basis := Basis(Quaternion(elbow_ref, elbow_dir)) * shoulder_basis
+	pose.shL = (spine.basis.inverse() * shoulder_basis).get_euler()
+	pose.elL = (shoulder_basis.inverse() * elbow_basis).get_euler()
 
 # bowler style by delivery type: which run-up loop, which delivery clip, run-up length (s) and start z
 static func bowl_style(t: String) -> Dictionary:
@@ -444,9 +479,27 @@ static func build_anims() -> AnimationLibrary:
 		[0.75, {"spine": V(0.05, -1.15), "head": V(0, 0.7), "shL": V(-2.2, -1.0, 0.1), "shR": V(-2.0, -1.1, -0.1), "elL": V(-1.1), "elR": V(-1.2), "hipL": V(-0.45, 0.5, -0.1), "hipR": V(0.2, 0.6, 0.1), "knL": V(0.35), "knR": V(0.25), "y": -0.08}],
 	]
 	lib.add_animation("swing", _clip(sk, 0.75, false))
+	var execution_keys := {
+		# Cover hits around the ball, reaching into a deep, braced front knee.
+		"cover_drive": {1:{"x": -0.04, "z": 0.08}, 2:{"bat": V(0.712, 2.253, 1.378), "x": -0.18, "z": 0.21, "y": -0.27, "knL": V(1.12), "hipL": V(-1.0, 0.08, -0.12), "hipR": V(0.26, -0.15, 0.1), "shL": V(-1.34, -0.56, 0.19), "shR": V(-1.38, -0.61, -0.07)}, 3:{"bat": V(0.646, 1.296, 0.486), "x": -0.20, "z": 0.19, "y": -0.23, "knL": V(0.97)}, 4:{"bat": V(0.646, 1.296, 0.486), "x": -0.17, "z": 0.18, "y": -0.14}},
+		# Off drive is narrower and more upright, with a compact finish.
+		"off_drive": {2:{"bat": V(1.226, 2.399, 1.831), "x": -0.08, "z": 0.17, "y": -0.13, "elR": V(-0.09), "elL": V(-0.24), "shR": V(-1.22, -0.23, -0.09), "shL": V(-1.24, -0.18, 0.13)}, 3:{"bat": V(0.688, 0.863, -1.466), "z": 0.15, "elR": V(-0.33), "shR": V(-1.61, -0.43, -0.08)}, 4:{"bat": V(0.688, 0.863, -1.466), "z": 0.14, "shR": V(-1.83, -0.52, -0.08)}},
+		# On drive keeps the front shoulder closed before following through to mid-on.
+		"on_drive": {1:{"spine": V(0.18, 0.19, -0.12)}, 2:{"bat": V(0.980, 3.072, -2.397), "x": 0.14, "z": 0.15, "head": V(-0.04, -0.49, 0.1), "shR": V(-1.25, 0.31, -0.15), "shL": V(-1.18, 0.44, 0.14)}, 3:{"bat": V(0.877, -2.211, -0.997), "x": 0.16, "z": 0.12, "spine": V(0.16, 0.74, 0.15)}, 4:{"bat": V(0.877, -2.211, -0.997), "x": 0.15, "z": 0.10}},
+		# Square drive carries the hips to the wide ball and releases both elbows.
+		"square_drive": {1:{"x": -0.15, "z": 0.04}, 2:{"bat": V(1.260, 0.581, -0.782), "x": -0.32, "z": 0.17, "y": -0.15, "hipL": V(-0.68, -0.26, -0.30), "hipR": V(0.18, 0.0, 0.18), "shR": V(-1.34, -0.74, -0.17), "shL": V(-1.35, -0.66, 0.15), "elR": V(-0.04)}, 3:{"bat": V(0.823, 1.690, 0.920), "x": -0.34, "z": 0.15}, 4:{"bat": V(0.823, 1.690, 0.920), "x": -0.29, "z": 0.12}},
+		# Back-foot punch stops at shoulder height rather than spilling into a drive.
+		"back_punch": {1:{"x": -0.04, "z": -0.11}, 2:{"bat": V(1.267, 0.462, -1.993), "x": -0.12, "z": -0.21, "y": -0.14, "spine": V(-0.17, -0.28, 0.05), "shR": V(-1.45, -0.38, 0.01), "shL": V(-1.49, -0.24, 0.18), "elR": V(-0.48), "hipR": V(0.47, 0.06, 0.13)}, 3:{"bat": V(1.204, 1.728, -0.374), "x": -0.12, "z": -0.19, "shR": V(-1.56, -0.45, 0.04), "elR": V(-0.60)}, 4:{"bat": V(1.204, 1.728, -0.374), "x": -0.08, "z": -0.14, "shR": V(-1.44, -0.42, 0.04), "elR": V(-0.65)}},
+		# Square cut rolls the face down across a planted, loaded back foot.
+		"cut": {1:{"x": -0.10, "z": -0.11}, 2:{"bat": V(1.082, -2.348, 1.706), "x": -0.27, "z": -0.16, "spine": V(-0.22, -0.46, -0.10), "shR": V(-1.48, -0.73, -0.20), "shL": V(-1.49, -0.55, 0.14), "elR": V(-0.13), "knR": V(0.84)}, 3:{"bat": V(0.744, 3.027, 0.842), "x": -0.29, "z": -0.17, "spine": V(-0.08, -0.97, -0.06)}, 4:{"bat": V(0.744, 3.027, 0.842), "x": -0.23, "z": -0.12}},
+		# Let the ball travel deeper and use an open face; wrists give rather than whip.
+		"late_cut": {1:{"x": -0.08, "z": -0.19}, 2:{"bat": V(0.429, -2.773, 2.377), "x": -0.16, "z": -0.34, "y": -0.22, "spine": V(0.37, -0.56, -0.15), "shR": V(-0.96, -0.50, -0.19), "shL": V(-1.05, -0.43, 0.15), "elR": V(-0.64)}, 3:{"bat": V(0.739, -2.508, 2.024), "x": -0.15, "z": -0.33, "shR": V(-0.88, -0.66, -0.11), "elR": V(-0.76)}, 4:{"bat": V(0.739, -2.508, 2.024), "x": -0.13, "z": -0.30}},
+		# Pull starts at the hips, then the shoulders and bat wrap through square leg.
+		"pull": {1:{"z": -0.13, "spine": V(-0.11, -0.52, 0.06)}, 2:{"bat": V(1.207, 2.324, -1.978), "x": 0.11, "z": -0.17, "hips": V(0.04, 0.43, 0.06), "spine": V(-0.12, 0.49, 0.11), "shR": V(-1.51, 0.43, -0.17), "shL": V(-1.53, 0.57, 0.16), "elR": V(-0.10), "hipR": V(0.29, 0.05, 0.16)}, 3:{"bat": V(0.085, -2.202, -0.604), "x": 0.16, "z": -0.15, "hips": V(0.05, 0.66, 0.06), "spine": V(-0.08, 0.94, 0.14)}, 4:{"bat": V(0.085, -2.202, -0.604), "x": 0.15, "z": -0.10, "hips": V(0.04, 0.72, 0.03)}},
+	}
 	for sk_kind in SHOT_CLIPS:
 		if sk_kind not in ["defend", "straight_drive"]:
-			lib.add_animation("bat_" + sk_kind, _shot_clip(SHOT_CLIPS[sk_kind]))
+			lib.add_animation("bat_" + sk_kind, _shot_clip(SHOT_CLIPS[sk_kind].merged({"keys": execution_keys.get(sk_kind, {}), "two_hand": execution_keys.has(sk_kind), "times": [0.0, 0.16, 0.30, 0.41, 0.57] if sk_kind == "back_punch" else [0.0, 0.12, 0.30, 0.50, 0.75]}, true)))
 	# Soft forward block: move to the ball with the blade upright, then yield the hands.
 	var block := grounded.merged({"spine": V(0.45, 0.12, -0.48), "shR": V(-0.48, -0.12, 0.22), "elR": V(-0.15), "hipL": V(-0.44, 0, -0.15), "knL": V(0.64), "z": 0.13, "y": -0.082, "bat": V(1.384, 2.525, -2.354)}, true)
 	var soft := block.merged({"elR": V(-0.24), "z": 0.11, "bat": V(1.211, 2.386, -2.472)}, true)

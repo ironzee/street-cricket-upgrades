@@ -1,5 +1,25 @@
 # Changelog (upgrade #231)
 
+## batch-102 (drives, cuts, and pull)
+
+- #299 Cover drive: deeper front knee, longer stride, two-hand grip and an inside-out finish.
+- #300 Full deliveries outside off select the cover drive through the cover/extra-cover sector.
+- #301 Off drive: a straighter hitting arm and shorter, more upright follow-through than cover.
+- #302 A full off-stump line has its own mid-off route between straight and cover.
+- #303 On drive: closes the front shoulder, then carries both hands through the leg-side line.
+- #304 Full middle/leg balls driven on the leg side stay in the mid-on channel.
+- #305 Square drive: reaches across with the hips and throws both hands at the width.
+- #306 A full wide ball takes the square-drive lane toward point instead of folding into cover.
+- #307 Back-foot punch: loads the rear foot, hits with a short snap, and checks its follow-through early.
+- #308 A rising delivery outside off with aim in front of square selects the punch toward cover-point.
+- #309 Square cut: back-and-across position, nearly horizontal bat, and wrists rolling the face down.
+- #310 Short wide balls aimed square go behind point in a tighter square-cut sector.
+- #311 Late cut: deeper contact posture, shorter open-face steering action, and softer hands.
+- #312 The late cut requires width and a fine off-side aim, and rejects head-high bouncers.
+- #313 Pull: rotates from the hips and sweeps the bat horizontally toward square leg, then rolls over it.
+
+Supporting fixes: externally clocked swings no longer get stuck in a paused crossfade; older timing-label fades cannot hide newer feedback.
+
 ## batch-101 (shot controls and three batting foundations)
 
 - #284 Verified the grounded stance, taps, load step, and diagonal backlift mirror on the striker, including after a strike swap. The crease mark follows the mirrored blade.
