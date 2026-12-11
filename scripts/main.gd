@@ -5925,7 +5925,7 @@ func build_night_props():
 			for lz in [-0.16, 0.16]:
 				add_cyl(ch, 0.025, 0.42, Vector3(lx, 0.21, lz), chair_cols[ci])
 	# #260: an elder watches from the plastic chair by the pitch, fanning himself
-	# (the dugout #226 and roof crowd #93 stand; nobody sits pitchside)
+	# (the roof crowd #93 stands and the #226 bench sits at the far parapet; nobody sits pitchside)
 	var el = Node3D.new()
 	el.position = Vector3(-11.0, 0, 2.2)
 	el.rotation.y = PI * 1.25
@@ -6024,6 +6024,24 @@ func build_night_props():
 	var arm263 = add_box(thela, Vector3(0.08, 0.40, 0.08), Vector3(0.32, 1.24, 0.60), Color(0.88, 0.84, 0.72))
 	arm263.rotation.x = -1.1
 	add_cyl(thela, 0.035, 0.10, Vector3(0.32, 1.38, 0.42), Color(0.92, 0.90, 0.84))
+	# #264: the teams' kit bags dumped by the pitchside chairs, bats sticking out
+	var kitbags = Node3D.new()
+	kitbags.position = Vector3(-11.6, 0, -0.4)
+	kitbags.rotation.y = 0.4
+	add_child(kitbags)
+	var bag_cols = [Color(0.10, 0.45, 0.48), Color(0.55, 0.18, 0.20)]
+	for bi264 in range(2):
+		var bag = Node3D.new()
+		bag.position = Vector3(0, 0, bi264 * 0.55)
+		bag.rotation.y = -0.25 + bi264 * 0.5
+		kitbags.add_child(bag)
+		add_box(bag, Vector3(1.05, 0.32, 0.40), Vector3(0, 0.16, 0), bag_cols[bi264])
+		add_box(bag, Vector3(1.05, 0.10, 0.42), Vector3(0, 0.30, 0), bag_cols[bi264] * Color(0.7, 0.7, 0.7))
+		add_box(bag, Vector3(0.08, 0.06, 0.44), Vector3(-0.28, 0.34, 0), Color(0.15, 0.13, 0.11))
+		add_box(bag, Vector3(0.08, 0.06, 0.44), Vector3(0.28, 0.34, 0), Color(0.15, 0.13, 0.11))
+		var bat264 = add_box(bag, Vector3(0.09, 0.85, 0.05), Vector3(0.38, 0.55, 0.10), Color(0.82, 0.72, 0.52))
+		bat264.rotation.z = -0.5 - bi264 * 0.15
+		add_box(bag, Vector3(0.05, 0.30, 0.05), Vector3(0.58, 0.96, 0.10), Color(0.20, 0.16, 0.12))
 	var cot = Node3D.new()
 	cot.position = Vector3(13.5, 0, -ROOF_HALF + 2.8)
 	cot.rotation.y = 0.35
