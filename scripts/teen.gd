@@ -2,6 +2,8 @@ extends RefCounted
 # Rooftop XI teen character: one skinned mesh per kid (1 draw call), 11 bones, palette shader.
 # Built fully in code. Front of the model is +Z. Palette slots: 0 skin 1 hair 2 shirt 3 stripe 4 pants 5 shoes 6 dark 7 badge 8 band
 const SCALE = 1.32
+const BAT_REST = Vector3(PI, 0, 0)
+const BAT_TAP_MARKS = [0.24, 0.45, 0.66]
 const BONES = ["hips", "spine", "head", "shL", "elL", "shR", "elR", "hipL", "knL", "hipR", "knR"]
 const PARENT = {"hips": "", "spine": "hips", "head": "spine", "shL": "spine", "elL": "shL", "shR": "spine", "elR": "shR", "hipL": "hips", "knL": "hipL", "hipR": "hips", "knR": "hipR"}
 const JOINT = {
@@ -301,6 +303,8 @@ static func _clip(keys: Array, length: float, loop: bool) -> Animation:
 		var t = a.add_track(Animation.TYPE_ROTATION_3D)
 		a.track_set_path(t, NodePath("Skeleton3D:" + b))
 		tr[b] = t
+	var tb = a.add_track(Animation.TYPE_ROTATION_3D)
+	a.track_set_path(tb, NodePath("Skeleton3D/BatGrip/Bat"))
 	var tp = a.add_track(Animation.TYPE_POSITION_3D)
 	a.track_set_path(tp, NodePath("Skeleton3D:hips"))
 	for k in keys:
@@ -311,7 +315,9 @@ static func _clip(keys: Array, length: float, loop: bool) -> Animation:
 			a.rotation_track_insert_key(tr[b], t, Quaternion.from_euler(e))
 		var dy: float = d.get("y", 0.0)
 		var dz: float = d.get("z", 0.0)
-		a.position_track_insert_key(tp, t, JOINT["hips"] + Vector3(0, dy, dz))
+		var dx: float = d.get("x", 0.0)
+		a.position_track_insert_key(tp, t, JOINT["hips"] + Vector3(dx, dy, dz))
+		a.rotation_track_insert_key(tb, t, Quaternion.from_euler(d.get("bat", BAT_REST)))
 	return a
 
 static func V(x: float, y := 0.0, z := 0.0) -> Vector3:
@@ -325,37 +331,50 @@ static func build_anims() -> AnimationLibrary:
 		var s = sin(i / 4.0 * TAU)
 		ik.append([i * 0.5, {"spine": V(0.03 * s, 0.04 * s), "head": V(-0.02 * s, -0.05 * s), "shL": V(0.06, 0, 0.10), "shR": V(0.06, 0, -0.10), "elL": V(-0.18), "elR": V(-0.18), "hipL": V(-0.04), "hipR": V(-0.04), "knL": V(0.08), "knR": V(0.08), "y": -0.02 + 0.004 * s}])
 	lib.add_animation("idle", _clip(ik, 2.0, true))
-	# bat_idle: stance with bat up, gentle weight shift
-	var bk = []
-	for i in range(5):
-		var s = sin(i / 4.0 * TAU)
-		bk.append([i * 0.4, {"spine": V(0.22 + 0.02 * s, 0.55), "head": V(-0.12, -0.45), "shL": V(-1.0, 0.2, 0.15), "shR": V(-1.0, -0.1, -0.1), "elL": V(-1.2), "elR": V(-1.25), "hipL": V(-0.45, 0, -0.1), "hipR": V(-0.2, 0, 0.1), "knL": V(0.65), "knR": V(0.4), "y": -0.16 + 0.006 * s}])
-	lib.add_animation("bat_idle", _clip(bk, 1.6, true))
-	# #112: alternative stances so batters do not mirror each other
-	var _STANCE_OPEN = {"spine": V(0.18, 0.75), "head": V(-0.1, -0.65), "shL": V(-0.9, 0.25, 0.1), "shR": V(-0.9, -0.15, -0.1),
-		"elL": V(-1.1), "elR": V(-1.2), "hipL": V(-0.55, 0.0, -0.15), "hipR": V(-0.1, 0.0, 0.15),
-		"knL": V(0.7), "knR": V(0.35), "y": -0.15}
-	var _STANCE_CROUCH = {"spine": V(0.32, 0.55), "head": V(-0.14, -0.45), "shL": V(-1.0, 0.2, 0.15), "shR": V(-1.0, -0.1, -0.1),
-		"elL": V(-1.2), "elR": V(-1.25), "hipL": V(-0.5, 0.0, -0.1), "hipR": V(-0.25, 0.0, 0.1),
-		"knL": V(0.85), "knR": V(0.6), "y": -0.24}
-	lib.add_animation("bat_idle_open", _clip([
-		[0.0, _STANCE_OPEN], [1.8, {"spine": V(0.2, 0.77)}]], 1.8, true))
-	lib.add_animation("bat_idle_crouch", _clip([
-		[0.0, _STANCE_CROUCH], [1.8, {"spine": V(0.34, 0.55)}]], 1.8, true))
-	# #113: bat twirl flourish between deliveries
+	# Toe on the crease, side-on hips and shoulders, head turned back toward the bowler.
+	var grounded = {"hips": V(0, 1.16), "spine": V(0.55, 0.10, -0.58), "head": V(0.441, -1.289, 0.685),
+		"shR": V(-0.398, -0.10, 0.242), "elR": V(-0.07), "shL": V(-0.163, -0.22, 0.985), "elL": V(-0.008),
+		"hipL": V(-0.30, 0, -0.13), "hipR": V(-0.08, 0, 0.13), "knL": V(0.49), "knR": V(0.22),
+		"bat": V(1.312, 0.955, 0.828), "y": -0.038}
+	var light_heel = grounded.merged({"hipR": V(-0.12, 0, 0.20), "knR": V(0.53)}, true)
+	lib.add_animation("bat_idle", _clip([[0.0, grounded], [0.67, light_heel], [1.34, grounded]], 1.34, true))
+	# Preserve the individual stance aliases with different weight shifts, all bat-down.
+	var open_heel = grounded.merged({"hipL": V(-0.27, 0, -0.16), "knL": V(0.51)}, true)
+	lib.add_animation("bat_idle_open", _clip([[0.0, grounded], [0.78, open_heel], [1.56, grounded]], 1.56, true))
+	lib.add_animation("bat_idle_crouch", _clip([[0.0, light_heel], [0.59, grounded], [1.18, light_heel]], 1.18, true))
+	var lift = grounded.merged({"spine": V(0.52, 0.10, -0.47), "shR": V(-0.006, -0.009, 0.131), "elR": V(-0.721),
+		"shL": V(-0.130, -0.183, 0.964), "elL": V(-0.012), "bat": V(1.408, 2.226, 2.10)}, true)
+	var taps := [[0.0, grounded]]
+	for t in BAT_TAP_MARKS:
+		taps.append([t - 0.10, lift])
+		taps.append([t, grounded])
+	taps.append([1.0, grounded])
+	lib.add_animation("bat_tap", _clip(taps, 1.0, false))
+	var gather = grounded.merged({"spine": V(0.44, 0.11, -0.32), "shR": V(0.12, 0.018, 0.137), "elR": V(-0.822),
+		"shL": V(-0.102, -0.132, 0.837), "elL": V(-0.012), "bat": V(0.696, 1.318, 1.428)}, true)
+	var set = grounded.merged({"spine": V(0.34, 0.18, -0.22), "head": V(0.177, -1.368, 0.377),
+		"shR": V(0.376, 0.016, 0.019), "elR": V(-1.302), "shL": V(-0.154, -0.156, 0.743), "elL": V(-0.010),
+		"hipL": V(-0.20, 0, -0.18), "hipR": V(-0.05, 0, 0.19), "knL": V(0.41), "knR": V(0.19),
+		"x": -0.075, "z": -0.085, "bat": V(-0.438, 0.797, 2.563)}, true)
+	var step_pose = gather.merged({"hipR": V(-0.17, 0, 0.26), "knR": V(0.45), "x": -0.025, "z": -0.045}, true)
+	# Keep the sightline fixed while the blade completes the gather.
+	var steady := set.merged({"head": V(0.177, -1.368, 0.377)}, true)
+	var plant := step_pose.merged({"head": V(0.366, -1.301, 0.529)}, true)
+	lib.add_animation("bat_trigger", _clip([[0.0, grounded], [0.13, plant], [0.26, steady], [0.50, steady]], 0.50, false))
+	var scratch := grounded.merged({"x": 0.035, "z": -0.08}, true)
+	lib.add_animation("bat_guard", _clip([[0.0, lift], [0.23, grounded], [0.44, scratch], [0.63, grounded]], 0.63, false))
+	var glove := grounded.merged({"shR": V(-0.10, 0.10, 0.23), "elR": V(-0.90), "shL": V(-0.38, -0.22, 1.0), "elL": V(-0.38), "head": V(0.57, -1.23, 0.57)}, true)
+	var helmet := grounded.merged({"shL": V(-1.50, -0.50, 0.62), "elL": V(-1.38), "head": V(0.44, -1.15, 0.60)}, true)
+	lib.add_animation("bat_check_glove", _clip([[0.0, grounded], [0.27, glove], [0.52, glove], [0.82, grounded]], 0.82, false))
+	lib.add_animation("bat_check_helmet", _clip([[0.0, grounded], [0.26, helmet], [0.55, helmet], [0.88, grounded]], 0.88, false))
+	lib.add_animation("bat_backup_ready", _clip([[0.0, grounded], [0.68, grounded]], 0.68, true))
+	# Boundary flourish remains separate from the pre-delivery routine.
 	lib.add_animation("bat_twirl", _clip([
-		[0.0, bk[0][1]],
+		[0.0, grounded],
 		[0.22, {"shR": V(-1.5, 0.35, -0.2), "elR": V(-0.8)}],
 		[0.5, {"shR": V(-1.15, 0.7, 0.35), "elR": V(-1.6), "head": V(-0.12, -0.2)}],
 		[0.72, {"shR": V(-1.0, -0.1, -0.1), "elR": V(-1.25)}],
-		[0.9, bk[0][1]]], 0.9, false))
-	# #114: tap the bat on the crease twice while settling
-	lib.add_animation("bat_tap", _clip([
-		[0.0, bk[0][1]],
-		[0.18, {"spine": V(0.45, 0.55), "shL": V(-0.6, 0.2, 0.15), "shR": V(-0.6, -0.1, -0.1), "elL": V(-0.5), "elR": V(-0.55)}],
-		[0.34, {"spine": V(0.3, 0.55), "shL": V(-0.85, 0.2, 0.15), "shR": V(-0.85, -0.1, -0.1), "elL": V(-1.0), "elR": V(-1.05)}],
-		[0.5, {"spine": V(0.45, 0.55), "shL": V(-0.6, 0.2, 0.15), "shR": V(-0.6, -0.1, -0.1), "elL": V(-0.5), "elR": V(-0.55)}],
-		[0.8, bk[0][1]]], 0.8, false))
+		[0.9, grounded]], 0.9, false))
 	# #115: keeper appeal, both arms shoot up
 	lib.add_animation("throw", _clip([
 		[0.0, {"spine": V(0.1, 0.0)}],
@@ -584,9 +603,11 @@ static func make(i: int, cap: bool, hair_kind: String, skin: Color, hair: Color)
 	model.set_meta("pal", pal)
 	# bat, held in the right hand (bone elR local: hand is 0.30 below the elbow, bat along +Z)
 	var ba = BoneAttachment3D.new()
+	ba.name = "BatGrip"
 	ba.bone_name = "elR"
 	sk.add_child(ba)
 	var bat = Node3D.new()
+	bat.name = "Bat"
 	var bm = MeshInstance3D.new()
 	var bx = BoxMesh.new()
 	bx.size = Vector3(0.05, 0.012, 0.50)
@@ -614,7 +635,7 @@ static func make(i: int, cap: bool, hair_kind: String, skin: Color, hair: Color)
 	bm2.material_override = bmat
 	bat.add_child(bm2)
 	bat.position = Vector3(0.0, -0.30, 0.0)
-	bat.rotation = Vector3(PI, 0, 0)   # blade hangs down from the hands, like a real cricket grip
+	bat.rotation = BAT_REST
 	ba.add_child(bat)
 	bat.visible = false
 	# keeper gloves

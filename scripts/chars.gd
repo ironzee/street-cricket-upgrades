@@ -97,6 +97,7 @@ static func play(k: Node3D, clip: String, speed := 1.0, start := 0.0):
 	if clip == "idle" and k.has_meta("idle_alias"):
 		clip = k.get_meta("idle_alias")
 	if ap.has_animation(clip):
+		_clear_oneshot(k, ap)
 		ap.play(clip, 0.12, speed)
 		if start > 0.0:
 			ap.seek(start, true)
@@ -107,8 +108,15 @@ static func play_at(k: Node3D, clip: String, speed: float, start: float):
 		return
 	var ap: AnimationPlayer = k.get_meta("anim")
 	if ap.has_animation(clip):
+		_clear_oneshot(k, ap)
 		ap.play(clip, 0.07, speed)
 		ap.seek(start, true)
+
+static func _clear_oneshot(k: Node3D, ap: AnimationPlayer):
+	var prev: Callable = k.get_meta("oneshot_callback", Callable())
+	if prev.is_valid() and ap.animation_finished.is_connected(prev):
+		ap.animation_finished.disconnect(prev)
+	k.remove_meta("oneshot_callback")
 
 static func play_oneshot_then_idle(k: Node3D, clip: String, then := "idle", speed := 1.0):
 	if not k or not k.has_meta("anim"):
@@ -117,13 +125,15 @@ static func play_oneshot_then_idle(k: Node3D, clip: String, then := "idle", spee
 	if not ap.has_animation(clip):
 		return
 	play(k, clip, speed)
-	if ap.animation_finished.is_connected(_oneshot_done):
-		ap.animation_finished.disconnect(_oneshot_done)
-	ap.animation_finished.connect(_oneshot_done.bind(ap, k, then), CONNECT_ONE_SHOT)
+	var done := _oneshot_done.bind(ap, k, clip, then)
+	k.set_meta("oneshot_callback", done)
+	ap.animation_finished.connect(done, CONNECT_ONE_SHOT)
 
-static func _oneshot_done(_n: StringName, ap: AnimationPlayer, k: Node3D, then: String):
+static func _oneshot_done(_n: StringName, ap: AnimationPlayer, k: Node3D, clip: String, then: String):
 	if is_instance_valid(k) and is_instance_valid(ap):
-		play(k, then, 1.0, randf() * 0.4)
+		k.remove_meta("oneshot_callback")
+		if String(_n) == clip:
+			play(k, then, 1.0, randf() * 0.4)
 
 static func set_role(k: Node3D, role: String):
 	if not k.has_meta("chars"):

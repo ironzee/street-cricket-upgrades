@@ -256,7 +256,24 @@ Engine work first, then two tasks per shot (execution quality + selection/zone m
 - #468 Practice-mode shot trainer: pick a shot, get its line/length fed, graded execution.
 
 ## Batch plan
-batch-100: A stance core (#269-#275). batch-101: A routines (#276-#283) + #284-#286 as they fit.
-batch-102/103: selection engine (#287-#292) + first shots. Then two shots per batch through B.
-C slots into the contact-focused batches alongside. D, E, F, G, H follow in order with
-gates per batch and milestone reports. Publishing holds until Z asks for a fresh link.
+
+13 batches of 15 tasks and one final batch of 5, with the same gates for every batch. Five verified web builds total, at gameplay milestones rather than after every merge.
+
+| Batch | Tasks |
+| --- | --- |
+| 100 | #269 to #283 |
+| 101 | #284 to #298 |
+| 102 | #299 to #313 |
+| 103 | #314 to #328 |
+| 104 | #329 to #343 |
+| 105 | #344 to #358 |
+| 106 | #359 to #373 |
+| 107 | #374 to #388 |
+| 108 | #389 to #403 |
+| 109 | #404 to #418 |
+| 110 | #419 to #433 |
+| 111 | #434 to #448 |
+| 112 | #449 to #463 |
+| 113 | #464 to #468 |
+
+Publish checkpoints: stance and shot controls; all 20 shots plus contact and flight; fielding and returns; bowling and rules; final performance and polish. Z's follow-up on ball physics also calls for standalone checks of ball-type flight and pitch response, rolling deceleration shared with fielding, and continuity at bat contact. Track those checks separately from the 200-item tally; they must not inflate it.

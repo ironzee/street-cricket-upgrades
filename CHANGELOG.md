@@ -1,5 +1,24 @@
 # Changelog (upgrade #231)
 
+## batch-100 (gameplay pass: striker setup)
+
+- #269 Actual rig bat comes down to the crease beside the rear foot. It no longer waits in the raised pose.
+- #270 Hips and shoulders set side-on while the head turns down the pitch.
+- #271 Three synchronized bat lifts and ground taps on each batting delivery, indexed to run-up progress. Replaces the random two-beat clip and hidden old pivot tap (#114). This is a substantive rework, not another ambient fidget.
+- #272 The striker makes a compact back-and-across trigger step as the bowler gathers.
+- #273 The bat lifts diagonally toward slip for release, following the bat-down setup.
+- #274 A physical crease mark appears where the striker takes guard on the first delivery of an innings and after a wicket. Distinct from #235's bat raise and umpire gesture.
+- #275 Rear heel rocks up and settles while the bat stays grounded. Verified against the rig and paired close-up frames.
+- #276 Pace pushes the striker deeper and spin draws them forward (0.30 units apart), with the keeper set at a different distance for each.
+- #277 A striker who has stepped out walks back to their mark between balls.
+- #278 After a wicket, the next run-up waits for the incoming batter to walk in, scratch their guard, and acknowledge the umpire.
+- #279 The batter holds their sightline down the pitch through the last part of the gather and release.
+- #280 After selected missed balls, the striker rehearses a shot matching the line and length rather than playing a random drive.
+- #281 Separate glove and cap checks play on different dead balls.
+- #282 The non-striker holds their actual bat inside the crease, grounded during the run-up.
+- #283 The non-striker leaves the crease at the bowler's gather rather than at the beginning of the run-up.
+- Supporting fixes (not counted): prevent setup tweens carrying a new striker away after a strike swap, prevent an interrupted one-shot from overriding a newer clip, and widen the camera's pre-delivery sightline.
+
 ## batch-79 (players/crowd cluster, ui-pass-45)
 
 - #127 neighbouring-roof crowd stands on a six or wicket - the roof kids now watch quietly and jump up cheering when the moment lands (they used to dance nonstop)

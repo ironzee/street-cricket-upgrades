@@ -267,7 +267,17 @@ var pigeons: Array = []
 var ghosts: Array = []
 var ghost_cap := 24
 var quality := 2
-var bat_tap_t := 0.0
+var bat_tap_index := 0
+var bat_setup_player: AnimationPlayer
+var non_striker_setup: Array[Tween] = []
+var batter_guard: MeshInstance3D
+var stance_return: Tween
+var waiting_for_guard := false
+const RIGHT_GUARD_X := 0.28
+const STRIKER_SPIN_DEPTH := -0.18
+const STRIKER_PACE_DEPTH := 0.12
+const GUARD_DEPTH := 0.18
+const SPIN_TYPES = ["offspin", "legspin", "googly", "doosra", "carrom"]
 var deject_tw: Tween = null
 var aim_ring: MeshInstance3D = null
 var low_fps_t := 0.0
@@ -741,6 +751,10 @@ func build_world():
 	cam.look_at(BAT_LOOK, Vector3.UP)
 	build_stumps(Vector3(0, 0, Z_STUMPS))
 	build_stumps(Vector3(0, 0, -8.6))
+	# Chalk short of the stumps. Reveal it only when the striker takes guard.
+	batter_guard = add_box(self, Vector3(0.065, 0.004, 0.27), Vector3(0.28, 0.015, 7.19), Color(0.88, 0.78, 0.56))
+	batter_guard.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	batter_guard.hide()
 	batter = build_kid(COL.teal, true)
 	batter_home = Vector3(0.55, 0.0, 7.0)
 	batter.position = Vector3(0.55, 0, 7.0)
@@ -2537,6 +2551,9 @@ func start_match():
 func begin_innings():
 	if bowl != null:
 		bowl.abort_if_stuck()
+	waiting_for_guard = false
+	if stance_return and stance_return.is_valid():
+		stance_return.kill()
 	if practice_targets:
 		practice_targets.visible = flow.mode == "practice"
 	# weather (#15): one condition per match, picked as the first innings starts
@@ -2572,6 +2589,8 @@ func begin_innings():
 	runs = 0
 	partnership_runs = 0
 	wickets = 0
+	if batter_guard:
+		batter_guard.hide()
 	balls = 0
 	target = 0
 	result_printed = false
@@ -2731,7 +2750,6 @@ func show_callout(text: String, c: Color):
 	elif text.begins_with("BOWLED") or text.begins_with("CAUGHT") or text.begins_with("RUN OUT") or text.begins_with("WICKET"):
 		_celebrate([bowler, keeper] + fielders)
 		_crowd_moment()
-		_deject(batter)
 		spawn_reaction(["OHH!", "GONE!", "OUT!"][randi() % 3])
 		# #255: the bowler and the close ring mob mid-pitch on a wicket, then jog back
 		# (#120's pile is the match win only; #115 is appeal arms in place)
@@ -2837,7 +2855,72 @@ func flash_screen(c: Color, strength: float):
 	var tw = create_tween()
 	tw.tween_property(flash_rect, "modulate:a", 0.0, 0.28)
 
+func kill_non_striker_setup():
+	for tw in non_striker_setup:
+		if tw.is_valid():
+			tw.kill()
+	non_striker_setup.clear()
+
+func guard_x() -> float:
+	return 2.0 * batter_home.x - RIGHT_GUARD_X if lefty else RIGHT_GUARD_X
+
+func reveal_guard():
+	batter_guard.position.x = guard_x()
+	batter_guard.position.z = batter.position.z + GUARD_DEPTH
+	batter_guard.show()
+
+func settle_striker():
+	if fast or waiting_for_guard or flow.innings_done() or not batter or not batter.has_meta("teen"):
+		return
+	if stance_return and stance_return.is_valid():
+		stance_return.kill()
+	var k: Node3D = batter
+	var home := batter_home
+	var delay := 0.36 if contacted else 0.12
+	stance_return = create_tween()
+	stance_return.tween_interval(delay)
+	stance_return.tween_callback(func():
+		if k != batter or state != BETWEEN:
+			return
+		if absf(k.position.z - home.z) > 0.08:
+			Chars.play(k, "run", 0.55)
+		else:
+			Chars.play(k, "idle"))
+	stance_return.tween_property(k, "position", home, 0.36).set_trans(Tween.TRANS_SINE)
+	stance_return.tween_callback(func():
+		if k == batter and state == BETWEEN:
+			Chars.play(k, "idle"))
+
+func setup_non_striker():
+	Chars.set_role(nonstriker, "bat")
+	nonstriker.set_meta("idle_alias", "bat_backup_ready")
+	Chars.play(nonstriker, "bat_backup_ready")
+
+func backup_at_gather():
+	if not nonstriker or not is_instance_valid(nonstriker):
+		return
+	var k: Node3D = nonstriker
+	kill_non_striker_setup()
+	k.position.x = -1.2
+	var tw := create_tween()
+	non_striker_setup.append(tw)
+	Chars.play(k, "run", 0.78)
+	tw.tween_property(k, "position:z", -7.1, 0.29).set_trans(Tween.TRANS_SINE)
+	tw.tween_callback(func():
+		if k == nonstriker and state in [BOWL_ARM, FLIGHT]:
+			Chars.play(k, "idle"))
+
+func set_preball_depth(kind: String):
+	var spin := kind in SPIN_TYPES
+	batter.position.z = batter_home.z + (STRIKER_SPIN_DEPTH if spin else STRIKER_PACE_DEPTH)
+	if keeper:
+		keeper.position.z = Z_STUMPS + 1.05 if spin else Z_KEEPER + 0.45
+		keeper_home = keeper.position
+
 func next_ball():
+	if stance_return and stance_return.is_valid():
+		stance_return.kill()
+	kill_non_striker_setup()
 	leave_mode = false
 	wall_hit = false
 	pp_balls = max(6, TOTAL_BALLS / 3)
@@ -2884,6 +2967,7 @@ func next_ball():
 	decided_runs = -1
 	runs_started = false
 	run_elapsed = 0.0
+	run_t = 0.0
 	kill_run_tweens()
 	if deject_tw and deject_tw.is_valid():
 		deject_tw.kill()
@@ -2907,8 +2991,8 @@ func next_ball():
 	if nonstriker:
 		nonstriker.position = Vector3(-1.2, 0.0, -8.0)
 		nonstriker.rotation = Vector3.ZERO
-	if rng.randf() < 0.5:
-		bat_tap_t = 0.8
+		setup_non_striker()
+	rng.randf()  # preserve seeded delivery order after removing the old random tap
 	Chars.play(batter, "idle")
 	reset_fielders()
 	# #247: the directed fielder holds his new spot for one ball, then the preset takes him back
@@ -2930,6 +3014,7 @@ func next_ball():
 	bowler.position = Vector3(0, 0, -13.5)
 	arm_pivot.rotation = Vector3.ZERO
 	if flow.innings_done():
+		waiting_for_guard = false
 		innings_end()
 		return
 	flow.on_ball_start(balls)
@@ -2938,18 +3023,12 @@ func next_ball():
 		ex.react("extra")
 	state = BOWL_RUNUP
 	runup_t = 0.0
-	# #113/#114: the striker fidgets between deliveries instead of freezing in stance
-	if batter != null and batter.has_meta("chars") and flow.mode == "match":
-		var rr := randf()
-		if rr < 0.35:
-			Chars.play_oneshot_then_idle(batter, "bat_twirl")
-		elif rr < 0.6:
-			Chars.play_oneshot_then_idle(batter, "bat_tap")
 	# the delivery is chosen now so the bowler's run-up and action match it
 	if flow.mode == "practice":
 		pending_dd = ph.make_delivery("fast", "good", "off")
 	else:
 		pending_dd = ph.roll_delivery(balls / 6, max(1, TOTAL_BALLS / 6), ex.diff_i)
+	set_preball_depth(String(pending_dd.get("type", "fast")))
 	bstyle = Chars.Teen.bowl_style(String(pending_dd.get("type", "fast")))
 	if String(pending_dd.get("length", "")) == "bouncer" and bstyle.bowl == "bowl_fast":
 		bstyle.bowl = "bowl_bounce"
@@ -2959,17 +3038,7 @@ func next_ball():
 	# #246: the square-leg umpire leans in, hands on knees, as the ball comes live
 	if sq_umpire != null and is_instance_valid(sq_umpire) and sq_umpire.has_meta("chars") and flow.mode == "match":
 		Chars.play(sq_umpire, "keeper_ready")
-	# #240: the non-striker practices the drive between deliveries - a shimmy across and a full swing
-	if nonstriker != null and is_instance_valid(nonstriker) and nonstriker.has_meta("anim") and flow.mode == "match" and randf() < 0.45:
-		Chars.play_oneshot_then_idle(nonstriker, "swing", "idle")
-		var nsx: float = nonstriker.position.x
-		var ns_tw = create_tween()
-		ns_tw.tween_property(nonstriker, "position:x", nsx + 0.45, 0.5).set_trans(Tween.TRANS_SINE)
-		ns_tw.tween_property(nonstriker, "position:x", nsx, 0.5).set_trans(Tween.TRANS_SINE)
 	mynas_scatter()  # #222: the run-up flushes the mynas
-	if nonstriker != null and is_instance_valid(nonstriker):  # #228: the non-striker backs up as the bowler runs in
-		var nstw = create_tween()
-		nstw.tween_property(nonstriker, "position:z", -6.4, 1.0).set_trans(Tween.TRANS_SINE)
 	# #241: the close ring edges in with the bowler's run-up, legs moving
 	var walkin := 0
 	for f in fielders:
@@ -2990,6 +3059,10 @@ func next_ball():
 					Chars.play(f, "idle", 0.9, 0.0)
 			)
 			walkin += 1
+	bat_tap_index = 0
+	bat_setup_player = batter.get_meta("anim", null) if batter.has_meta("teen") else null
+	if bat_setup_player:
+		bat_setup_player.play("bat_tap", 0.0, 0.0)
 	Chars.play(bowler, bstyle.run, bstyle.rs)
 
 func innings_end():
@@ -3067,10 +3140,6 @@ func deliver():
 	else:
 		dd = pending_dd if not pending_dd.is_empty() else ph.roll_delivery(balls / 6, max(1, TOTAL_BALLS / 6), ex.diff_i)
 		pending_dd = {}
-		# keeper stands up to spin, back to pace (#29)
-		var spin_type = ["offspin", "legspin", "googly"].has(dd.type)
-		keeper.position = Vector3(0.15, 0, Z_STUMPS + 0.7 if spin_type else Z_KEEPER - 1.4)
-		keeper_home = keeper.position
 	dd.kmh *= [0.9, 1.0, 1.08][ex.diff_i]
 	dd.kmh *= [1.0, 0.92, 1.03][ball_kind]  # #171: tennis floats, tape zips
 	if cur_wide:
@@ -3127,9 +3196,6 @@ func deliver():
 	max_flight_h = 0.0
 	ball.visible = true
 	ball_live = true
-	if nonstriker != null and is_instance_valid(nonstriker):  # #228: then settles a step out at release
-		var nstw2 = create_tween()
-		nstw2.tween_property(nonstriker, "position:z", -7.5, 0.4).set_trans(Tween.TRANS_SINE)
 	traj.clear()  # #9: record this delivery for the review replay
 	state = FLIGHT
 	release_flash(ball_pos)
@@ -3410,6 +3476,10 @@ func end_ball(r: int, wicket: bool, note: String):
 	if contacted:
 		ex.record_shot(r, wicket, ball_pos)
 	if wicket:
+		if wickets + 1 < TOTAL_WICKETS and balls < TOTAL_BALLS:
+			_deject(batter)
+		if batter_guard:
+			batter_guard.hide()
 		wickets += 1
 		partnership_runs = 0  # #164
 	print("  -> %s (+%d, wk=%s) score %d/%d %s" % [note, r, str(wicket), runs, wickets, over_text(balls)])
@@ -3418,6 +3488,10 @@ func end_ball(r: int, wicket: bool, note: String):
 	meta.on_ball(r, wicket)
 	state = BETWEEN
 	between_t = 0.0
+	if waiting_for_guard and flow.innings_done():
+		waiting_for_guard = false
+		if deject_tw and deject_tw.is_valid():
+			deject_tw.kill()
 	mynas_return()  # #222: mynas settle back once the ball is dead
 	# #209: on hot afternoons the bowler wipes his brow after his delivery
 	var wiped209 = false
@@ -3469,15 +3543,30 @@ func end_ball(r: int, wicket: bool, note: String):
 			Chars.play_oneshot_then_idle(umpire, "signal_four", "idle")
 	elif r >= 1 and contacted:
 		cam_rig.pickup()
-	# #248: beaten - once the ball is dead the striker shadows the shot he should have played
-	if r == 0 and not wicket and not contacted and batter != null and batter.has_meta("chars") and flow.mode == "match" and randf() < 0.5:
-		var shot248: String = ["cover_drive", "straight_drive", "on_drive"][randi() % 3]
-		var tw248 := create_tween()
-		tw248.tween_interval(0.8)
-		tw248.tween_callback(func():
-			if state == BETWEEN and is_instance_valid(batter):
-				Chars.play_oneshot_then_idle(batter, "bat_" + shot248)
-		)
+	if not fast and not wicket and r == 0 and flow.mode == "match" and batter.has_meta("teen"):
+		var check := int(balls) % 6 if legal else -1
+		if check == 2 or check == 5:
+			Chars.play_oneshot_then_idle(batter, "bat_check_glove" if check == 2 else "bat_check_helmet")
+		elif not contacted and check == 4:
+			# A compact rehearsal follows the missed delivery's shape, not a random drive.
+			var rehearsal := "defend"
+			if dd.get("length", "") in ["short", "bouncer"]:
+				rehearsal = "pull" if float(dd.get("x_t", 0.0)) < 0.2 else "cut"
+			elif dd.get("length", "") in ["full", "yorker"]:
+				rehearsal = "straight_drive" if absf(float(dd.get("x_t", 0.0))) < 0.35 else "cover_drive"
+			Chars.play_oneshot_then_idle(batter, "bat_" + rehearsal, "idle", 1.15)
+		else:
+			settle_striker()
+	elif not wicket and r == 0 and not run_out:
+		settle_striker()
+	# #240: the non-striker practices the drive between deliveries - a shimmy across and a full swing
+	if nonstriker != null and is_instance_valid(nonstriker) and nonstriker.has_meta("anim") and flow.mode == "match" and not wicket and r == 0 and randf() < 0.45:
+		Chars.play_oneshot_then_idle(nonstriker, "swing", "idle")
+		var nsx: float = nonstriker.position.x
+		var ns_tw = create_tween()
+		non_striker_setup.append(ns_tw)
+		ns_tw.tween_property(nonstriker, "position:x", nsx + 0.45, 0.5).set_trans(Tween.TRANS_SINE)
+		ns_tw.tween_property(nonstriker, "position:x", nsx, 0.5).set_trans(Tween.TRANS_SINE)
 	# #249: after a dot ball the keeper sometimes rises and claps his gloves in encouragement
 	var clapped249 := false
 	if r == 0 and not wicket and keeper != null and is_instance_valid(keeper) and keeper.has_meta("chars") and flow.mode == "match" and randf() < 0.35:
@@ -3564,6 +3653,7 @@ func predict_shot_runs() -> int:
 	return -1
 
 func start_early_runs(r: int):
+	kill_non_striker_setup()
 	runs_started = true
 	run_elapsed = 0.0
 	var z_near = 7.0
@@ -3617,6 +3707,7 @@ func hold_ball_nearest():
 	hold_ball_with(best)
 
 func run_between_wickets(r: int):
+	kill_non_striker_setup()
 	# both batters run r lengths of the pitch; odd runs swap strike
 	var x_s = batter.position.x
 	var x_n = nonstriker.position.x
@@ -3653,14 +3744,18 @@ func kill_run_tweens():
 
 func swap_strike():
 	kill_run_tweens()
+	kill_non_striker_setup()
 	var old = batter
 	batter = nonstriker
 	nonstriker = old
 	bat_pivot.reparent(batter, false)
+	nonstriker.scale.x = absf(nonstriker.scale.x)
+	set_lefty(lefty)
 	Chars.set_role(batter, "bat")  # fix: the new striker's real bat and pads were never switched on after a swap (bat vanished after odd runs)
 	batter.position = Vector3(0.55, 0.0, 7.0)
 	nonstriker.position = Vector3(-1.2, 0.0, -8.0)
 	nonstriker.rotation_degrees.y = 0.0
+	setup_non_striker()
 
 func start_chase():
 	ph.wear = 0.6  # pitch wear (#16): the second innings turns and kicks more
@@ -4000,6 +4095,8 @@ func set_lefty(v: bool):
 	lefty = v
 	if batter:
 		batter.scale.x = -abs(batter.scale.x) if v else abs(batter.scale.x)
+	if batter_guard:
+		batter_guard.position.x = guard_x()
 
 func surface_at(p: Vector3) -> String:
 	# #3: the rubber pitch mat, a grass patch by the east planters, concrete elsewhere
@@ -4455,7 +4552,7 @@ func _process(delta):
 		if pt["life"] <= 0.0 or n3.position.y < 0.15:
 			n3.queue_free()
 			petals.remove_at(i)
-	if batter:
+	if batter and not (waiting_for_guard and state == BETWEEN):
 		batter.position.y = 0.03 + 0.03 * sin(anim_t * 2.2)
 	update_batter_pose(d)
 	if run_t > 0.0:
@@ -4478,11 +4575,21 @@ func _process(delta):
 		BOWL_RUNUP:
 			runup_t += d
 			var st = clamp(runup_t / bstyle.dur, 0.0, 1.0)
+			if bat_setup_player:
+				bat_setup_player.seek(minf(st, 0.999), true)
+			while bat_tap_index < Chars.Teen.BAT_TAP_MARKS.size() and st >= Chars.Teen.BAT_TAP_MARKS[bat_tap_index]:
+				if bat_tap_index == 0 and batter_guard and not batter_guard.visible:
+					reveal_guard()
+				sfx("tap", -15.0, 1.08 - 0.05 * bat_tap_index)
+				bat_tap_index += 1
 			# ease in then hold pace into the crease
 			bowler.position.z = lerp(float(bstyle.z0), -8.8, st * (2.0 - st) * 0.5 + st * 0.5)
 			if runup_t >= bstyle.dur:
 				state = BOWL_ARM
 				arm_t = 0.0
+				bat_setup_player = null
+				Chars.play(batter, "bat_trigger")
+				backup_at_gather()
 				Chars.play(bowler, bstyle.bowl, 1.0)
 		BOWL_ARM:
 			arm_t += d
@@ -4503,7 +4610,7 @@ func _process(delta):
 			move_fielders(d)
 		BETWEEN:
 			between_t += d
-			if between_t >= (0.5 if fast else 1.1) and catch_hold <= 0.0:
+			if between_t >= (0.5 if fast else 1.1) and catch_hold <= 0.0 and not waiting_for_guard:
 				next_ball()
 		CHASE:
 			chase_t += d
@@ -4683,17 +4790,22 @@ func _high_five():
 		tw.tween_property(k, "position", pair[2], 0.7).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
 
 func update_batter_pose(d: float):
+	if waiting_for_guard and state == BETWEEN:
+		return
 	if hifive_t > 0.0:
 		hifive_t -= d
 		return
 	if swing_age >= 1.0:
-		var tapx = 0.0
-		if bat_tap_t > 0.0:
-			bat_tap_t -= d
-			tapx = 24.0 * maxf(0.0, sin((0.8 - bat_tap_t) * TAU * 2.5))
+		var tapx := 0.0
+		if state == BOWL_RUNUP and batter and not batter.has_meta("teen"):
+			var progress: float = runup_t / float(bstyle.dur)
+			for t in Chars.Teen.BAT_TAP_MARKS:
+				tapx = maxf(tapx, 24.0 * maxf(0.0, 1.0 - absf(progress - t + 0.10) / 0.10))
 		bat_pivot.rotation_degrees = Vector3(tapx, -55 + 6.0 * sin(anim_t * 1.7), 30)
 		if batter:
 			batter.rotation_degrees = Vector3(0, 180, 0)
+			if state in [BOWL_RUNUP, BOWL_ARM, FLIGHT] or (state == BETWEEN and stance_return and stance_return.is_running()):
+				batter.position.y = 0.0
 		return
 	swing_age += d
 	var p = SHOT_POSES.get(shot_kind, SHOT_POSES["drive"])
@@ -5596,6 +5708,7 @@ func _deject(k: Node3D):
 	# dismissed batter: head down, walks off, then the next batter walks in
 	# #132: three exits - the standard drag off to the left, a slower head-down trudge, or off to the right past the incoming batter
 	var dstyle = randi() % 3
+	waiting_for_guard = true
 	walk_pending = true
 	Chars.play(k, "dejected", [0.85, 0.65, 0.85][dstyle])
 	if deject_tw and deject_tw.is_valid():
@@ -5621,13 +5734,23 @@ func _deject(k: Node3D):
 			Chars.play_oneshot_then_idle(k, "highfive", "bat_idle")  # bat salute to the pavilion
 		else:
 			Chars.play(k, "bat_idle"))
-	# #235: on arrival the new batter raises the bat for middle and the umpire points it back
-	deject_tw.tween_interval(0.6)
+	# The next striker takes guard on arrival. The next delivery waits for it.
 	deject_tw.tween_callback(func():
-		if is_instance_valid(k):
-			Chars.play_oneshot_then_idle(k, "appeal", "bat_idle")
-		if umpire != null and is_instance_valid(umpire):
-			Chars.play_oneshot_then_idle(umpire, "appeal", "idle"))
+		if k == batter:
+			Chars.play(k, "bat_guard")
+			if umpire and is_instance_valid(umpire):
+				Chars.play_oneshot_then_idle(umpire, "point", "idle"))
+	deject_tw.tween_interval(0.45)
+	deject_tw.tween_callback(func():
+		if k == batter:
+			reveal_guard()
+			sfx("tap", -16.0))
+	deject_tw.tween_interval(0.22)
+	deject_tw.tween_callback(func():
+		waiting_for_guard = false
+		if k == batter:
+			Chars.play(k, "idle"))
+
 
 
 var cat_node: Node3D
