@@ -1,5 +1,23 @@
 # Changelog (upgrade #231)
 
+## batch-103 (hook, deflections, sweeps, and straight loft)
+
+- #314 Pull selection reads short waist/chest bounce and keeps the ball between midwicket and square leg.
+- #315 Hook tucks the head away from the line and pivots into a high, two-handed swing.
+- #316 Hook selection reads shoulder height and fine-leg aim; fast bowling raises the edge chance.
+- #317 Leg glance turns the blade by the pads and yields the wrists with little follow-through.
+- #318 Leg glance needs a low ball on the pads and deflects it softly toward fine leg.
+- #319 Wristy flick keeps the head steady, then rolls the blade abruptly through midwicket.
+- #320 Flick requires a full or good-length ball on middle/leg with a midwicket aim.
+- #321 Sweep drops the rear knee and moves the blade in a low, flat arc.
+- #322 Square-leg sweep requires a full spinner near the stumps and a square aim.
+- #323 Reverse sweep changes the order of the hands on the grip and swings the other way from the knee-down pose.
+- #324 Reverse sweep attacks behind point; a nearby point fielder lowers the aim threshold for that gap.
+- #325 Paddle leans lower, shortens the swing, and opens the blade beyond the bent knee.
+- #326 Paddle uses a full spinner on the pads and steers it very fine, with pace and non-boundary running capped.
+- #327 Lofted straight drive follows the ball with a high leading elbow and an overhead extension.
+- #328 The straight loft needs loft input and a full ball near the stumps; a clean strike can clear the roof for six.
+
 ## batch-102 (drives, cuts, and pull)
 
 - #299 Cover drive: deeper front knee, longer stride, two-hand grip and an inside-out finish.

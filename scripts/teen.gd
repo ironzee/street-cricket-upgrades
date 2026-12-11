@@ -283,20 +283,20 @@ static func _shot_clip(p: Dictionary) -> Animation:
 		if keys_by_beat.has(i):
 			pose.merge(keys_by_beat[i], true)
 		if p.get("two_hand", false) and i >= 2:
-			match_grip_hand(pose)
+			match_grip_hand(pose, p.get("reverse_grip", false))
 		keys.append([tt[i], pose])
 	return _clip(keys, float(tt[4]), false)
 
 # Fit the leading arm to the trail hand's bat grip in this keyed pose. Bone
 # lengths stay fixed, so the solver never stretches an arm to reach the handle.
-static func match_grip_hand(pose: Dictionary):
+static func match_grip_hand(pose: Dictionary, reverse_grip: bool):
 	var hips := Transform3D(Basis.from_euler(pose.get("hips", Vector3.ZERO)), JOINT.hips)
 	var spine := hips * Transform3D(Basis.from_euler(pose.spine), JOINT.spine - JOINT.hips)
 	var pivot := spine * Transform3D(Basis.from_euler(pose.shL), JOINT.shL - JOINT.spine)
 	var trail := spine * Transform3D(Basis.from_euler(pose.shR), JOINT.shR - JOINT.spine)
 	var fore := trail * Transform3D(Basis.from_euler(pose.elR), JOINT.elR - JOINT.shR)
 	var bat_basis := fore.basis * Basis.from_euler(pose.get("bat", BAT_REST))
-	var wrist := fore * Vector3(0.0, -0.30, 0.0) + bat_basis.z * 0.075
+	var wrist := fore * Vector3(0.0, -0.30, 0.0) + bat_basis.z * (-0.075 if reverse_grip else 0.075)
 	var upper: float = JOINT.shL.distance_to(JOINT.elL)
 	var lower := 0.30
 	var toward: Vector3 = wrist - pivot.origin
@@ -496,10 +496,24 @@ static func build_anims() -> AnimationLibrary:
 		"late_cut": {1:{"x": -0.08, "z": -0.19}, 2:{"bat": V(0.429, -2.773, 2.377), "x": -0.16, "z": -0.34, "y": -0.22, "spine": V(0.37, -0.56, -0.15), "shR": V(-0.96, -0.50, -0.19), "shL": V(-1.05, -0.43, 0.15), "elR": V(-0.64)}, 3:{"bat": V(0.739, -2.508, 2.024), "x": -0.15, "z": -0.33, "shR": V(-0.88, -0.66, -0.11), "elR": V(-0.76)}, 4:{"bat": V(0.739, -2.508, 2.024), "x": -0.13, "z": -0.30}},
 		# Pull starts at the hips, then the shoulders and bat wrap through square leg.
 		"pull": {1:{"z": -0.13, "spine": V(-0.11, -0.52, 0.06)}, 2:{"bat": V(1.207, 2.324, -1.978), "x": 0.11, "z": -0.17, "hips": V(0.04, 0.43, 0.06), "spine": V(-0.12, 0.49, 0.11), "shR": V(-1.51, 0.43, -0.17), "shL": V(-1.53, 0.57, 0.16), "elR": V(-0.10), "hipR": V(0.29, 0.05, 0.16)}, 3:{"bat": V(0.085, -2.202, -0.604), "x": 0.16, "z": -0.15, "hips": V(0.05, 0.66, 0.06), "spine": V(-0.08, 0.94, 0.14)}, 4:{"bat": V(0.085, -2.202, -0.604), "x": 0.15, "z": -0.10, "hips": V(0.04, 0.72, 0.03)}},
+		# The hook gets the head inside the line before pivoting above the shoulder.
+		"hook": {1:{"x": -0.10, "z": -0.10, "hips": V(0.03,-0.27,-0.08), "spine": V(-0.15,-0.37,-0.22), "head": V(-0.32,0.24,-0.07)}, 2:{"bat": V(1.026, 2.572, -1.487), "x": -0.10, "z": -0.19, "y": -0.033, "hips": V(0.02,0.55,-0.16), "spine": V(-0.18,0.62,-0.11), "head": V(-0.29,-0.57,0.08), "shR": V(-1.98,0.47,-0.02), "elR": V(-0.45), "hipR": V(0.17,0.2,0.25), "knR": V(0.53)}, 3:{"bat": V(0.610, -2.680, -1.336), "x": 0.04, "z": -0.23, "hips": V(0.02,0.88,-0.09), "spine": V(-0.03,0.85,0.10), "shR": V(-1.92,0.99,-0.08), "elR": V(-0.92)}, 4:{"bat": V(0.610, -2.680, -1.336), "x": 0.08, "z": -0.16, "hips": V(0.01,0.96,-0.07), "spine": V(0.11,0.9,0.06)}},
+		# The glance yields both elbows and turns the blade a few degrees by the pad.
+		"glance": {1:{"x": 0.02, "z": 0.04, "shR": V(-0.60,0.05,-0.06), "elR": V(-0.83)}, 2:{"bat": V(0.475, 2.625, -3.126), "x": 0.13, "z": 0.03, "y": -0.15, "spine": V(0.32,0.32,0.09), "head": V(0.17,-0.29,0.0), "shR": V(-0.71,0.19,-0.26), "elR": V(-0.42), "hipL": V(-0.43,0.15,-0.20), "knL": V(0.68)}, 3:{"bat": V(0.313, 2.461, -2.699), "x": 0.14, "z": 0.01, "spine": V(0.29,0.48,0.10), "shR": V(-0.65,0.46,-0.20), "elR": V(-0.73)}, 4:{"bat": V(0.313, 2.461, -2.699), "x": 0.11, "spine": V(0.2,0.4,0.07), "shR": V(-0.55,0.38,-0.14), "elR": V(-0.63)}},
+		# Flick keeps the head near the line and closes the blade sharply through the wrists.
+		"flick": {1:{"x": 0.07, "z": 0.10, "hips": V(0.03,-0.14,0.02), "shR": V(-1.01,-0.21,-0.18), "elR": V(-0.94)}, 2:{"bat": V(0.933, 3.104, -3.057), "x": 0.13, "z": 0.15, "y": -0.08, "hips": V(0.03,0.22,0.04), "spine": V(0.13,0.41,0.05), "head": V(0.01,-0.62,-0.06), "shR": V(-1.31,0.40,-0.18), "elR": V(-0.29), "hipL": V(-0.56,0.22,-0.19), "knL": V(0.64)}, 3:{"bat": V(1.031, -1.576, 0.672), "x": 0.13, "z": 0.14, "hips": V(0.04,0.34,0.06), "spine": V(0.13,0.76,0.06), "head": V(0.01,-1.0,-0.06), "shR": V(-1.49,0.70,-0.10), "elR": V(-0.58)}, 4:{"bat": V(1.031, -1.576, 0.672), "x": 0.11, "z": 0.12, "head": V(0.01,-0.94,-0.07)}},
+		# Keep the front shin near vertical and drop the right knee under the hip.
+		"sweep": {1:{"z": 0.16, "y": -0.35, "hipL": V(-0.98,0.04,-0.22), "hipR": V(0.15,0.04,0.09), "knL": V(0.96), "knR": V(1.28)}, 2:{"bat": V(0.658, 0.714, 1.912), "x": 0.05, "z": 0.24, "y": -0.47, "spine": V(0.55,0.38,0.08), "head": V(0.11,-0.34,0), "shR": V(-0.75,0.48,-0.18), "elR": V(-0.30), "hipL": V(-1.25,0.12,-0.23), "hipR": V(0.16,0.10,0.06), "knL": V(1.26), "knR": V(1.62)}, 3:{"bat": V(1.097, -0.571, 0.801), "x": 0.10, "z": 0.24, "y": -0.47, "spine": V(0.47,0.92,0.10), "shR": V(-0.91,1.1,-0.10), "elR": V(-0.44), "hipL": V(-1.25,0.12,-0.23), "hipR": V(0.16,0.10,0.06), "knL": V(1.26), "knR": V(1.62)}, 4:{"bat": V(1.097, -0.571, 0.801), "z": 0.21, "y": -0.40}},
+		# Reverse the hand order as the bat sweeps to the off side.
+		"reverse_sweep": {1:{"x": -0.06, "z": 0.11, "y": -0.37, "shR": V(-0.71,0.35,0.04), "elR": V(-0.60), "hipL": V(-0.98,-0.16,-0.2), "knL": V(1.02), "knR": V(1.3)}, 2:{"bat": V(1.096, -0.259, -1.207), "x": -0.17, "z": 0.20, "y": -0.46, "spine": V(0.58,-0.52,-0.18), "head": V(0.04,0.55,0.09), "shR": V(-0.96,-0.78,-0.05), "elR": V(-0.27), "hipL": V(-1.22,-0.30,-0.18), "hipR": V(0.15,-0.19,0.10), "knL": V(1.30), "knR": V(1.63)}, 3:{"bat": V(1.289, -0.868, -2.061), "x": -0.22, "z": 0.18, "y": -0.46, "spine": V(0.45,-0.87,-0.14), "shR": V(-0.98,-0.91,0.12), "elR": V(-0.58), "hipL": V(-1.22,-0.30,-0.18), "hipR": V(0.15,-0.19,0.10), "knL": V(1.3), "knR": V(1.63)}, 4:{"bat": V(1.289, -0.868, -2.061), "x": -0.20, "y": -0.40}},
+		# Paddle bends lower and stays compact, letting the ball travel beside the knee.
+		"paddle_sweep": {1:{"x": 0.11, "z": 0.04, "y": -0.39, "shR": V(-0.6,0.19,-0.13)}, 2:{"bat": V(0.430, 2.293, 2.547), "x": 0.21, "z": 0.08, "y": -0.49, "spine": V(0.83,0.37,0.23), "head": V(0.15,-0.46,-0.07), "shR": V(-0.61,0.30,-0.09), "elR": V(-0.57), "hipL": V(-1.08,0.10,-0.26), "hipR": V(0.12,0.06,0.10), "knL": V(1.15), "knR": V(1.66)}, 3:{"bat": V(0.284, 2.171, 2.768), "x": 0.21, "z": 0.06, "y": -0.49, "spine": V(0.72,0.51,0.21), "shR": V(-0.58,0.50,-0.08), "elR": V(-0.77), "hipL": V(-1.08,0.10,-0.26), "hipR": V(0.12,0.06,0.10), "knL": V(1.15), "knR": V(1.66)}, 4:{"bat": V(0.284, 2.171, 2.768), "x": 0.17, "z": 0.03, "y": -0.42}},
+		# A long high-elbow finish sends the loft back past the bowler.
+		"loft": {1:{"z": 0.10, "y": -0.11, "shR": V(-2.04,-0.10,-0.04), "elR": V(-1.43)}, 2:{"bat": V(0.762, 2.789, 2.619), "x": 0.015, "z": 0.20, "y": -0.15, "spine": V(0.07,-0.11,-0.08), "head": V(-0.12,0.02,-0.05), "shR": V(-1.12,-0.16,-0.10), "elR": V(-0.13), "hipL": V(-0.63,0,-0.12), "knL": V(0.64)}, 3:{"bat": V(1.394, 2.792, 0.047), "z": 0.25, "y": -0.12, "spine": V(-0.18,-0.08,-0.08), "head": V(-0.36,0.09,0.1), "shR": V(-2.32,-0.21,-0.15), "elR": V(-0.4)}, 4:{"bat": V(1.394, 2.792, 0.047), "z": 0.24, "y": -0.09, "shR": V(-2.68,-0.35,-0.18), "elR": V(-0.55)}},
 	}
 	for sk_kind in SHOT_CLIPS:
 		if sk_kind not in ["defend", "straight_drive"]:
-			lib.add_animation("bat_" + sk_kind, _shot_clip(SHOT_CLIPS[sk_kind].merged({"keys": execution_keys.get(sk_kind, {}), "two_hand": execution_keys.has(sk_kind), "times": [0.0, 0.16, 0.30, 0.41, 0.57] if sk_kind == "back_punch" else [0.0, 0.12, 0.30, 0.50, 0.75]}, true)))
+			lib.add_animation("bat_" + sk_kind, _shot_clip(SHOT_CLIPS[sk_kind].merged({"keys": execution_keys.get(sk_kind, {}), "two_hand": execution_keys.has(sk_kind), "reverse_grip": sk_kind == "reverse_sweep", "times": [0.0, 0.16, 0.30, 0.41, 0.57] if sk_kind in ["back_punch", "glance", "paddle_sweep"] else [0.0, 0.12, 0.30, 0.50, 0.75]}, true)))
 	# Soft forward block: move to the ball with the blade upright, then yield the hands.
 	var block := grounded.merged({"spine": V(0.45, 0.12, -0.48), "shR": V(-0.48, -0.12, 0.22), "elR": V(-0.15), "hipL": V(-0.44, 0, -0.15), "knL": V(0.64), "z": 0.13, "y": -0.082, "bat": V(1.384, 2.525, -2.354)}, true)
 	var soft := block.merged({"elR": V(-0.24), "z": 0.11, "bat": V(1.211, 2.386, -2.472)}, true)

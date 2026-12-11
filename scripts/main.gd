@@ -3234,6 +3234,15 @@ func try_leave():
 		leave_mode = true
 		show_timing("LEAVE")
 
+# Recognize a man saving the single around point for the striker's handedness.
+func point_field_is_up(hand: float) -> bool:
+	var crease := Vector2(0.0, Z_CONTACT)
+	for f: Node3D in fielders:
+		var relative := Vector2(f.position.x * hand, f.position.z) - crease
+		if relative.length_squared() <= 81.0 and relative.x >= 2.5 and relative.y >= -2.7 and relative.y <= 4.5:
+			return true
+	return false
+
 func _on_swing():
 	if leave_mode or state != FLIGHT or swing_age <= 0.45:
 		return
@@ -3253,7 +3262,7 @@ func _on_swing():
 	if not bounced and to_plane > 0.04:
 		line = float(dd.get("x_t", line))
 		h = float(dd.get("h_c", h))
-	var chosen: String = ph.choose_shot(aim, want_loft, tapped, dd, h, line * hand, block_mode)
+	var chosen: String = ph.choose_shot(aim, want_loft, tapped, dd, h, line * hand, block_mode, point_field_is_up(hand))
 	var clip: String = ph.SHOTS[chosen].clip
 	locked_shot = {"name": chosen, "aim": aim, "hand": hand, "loft": want_loft, "tapped": tapped, "clip": "bat_" + clip, "impact": 0.30}
 	shot_kind = clip
@@ -3653,6 +3662,11 @@ func end_ball(r: int, wicket: bool, note: String):
 		if run_shot_dir != "" and r >= 2:
 			run_shots()
 
+# Deflections are a running shot in the open field, not a power shot.
+func ground_runs(distance: float, stride: float) -> int:
+	var cap := 2 if shot_name in ["LEG GLANCE", "PADDLE SWEEP"] and not edge_flag else 3
+	return clampi(int(distance / stride), 0, cap)
+
 # forward-simulate the shot from contact; returns the run count (0-3) when the ball
 # clearly stays in play and uncatchable, else -1 (boundary, catch risk, or lost)
 func predict_shot_runs() -> int:
@@ -3686,7 +3700,7 @@ func predict_shot_runs() -> int:
 			return -1  # heading for the boundary
 		if b and v.length() < 1.6:
 			var dist = Vector2(p.x, p.z - Z_CONTACT).length()
-			return clamp(int(dist / 6.5), 0, 3)
+			return ground_runs(dist, 6.5)
 	return -1
 
 func start_early_runs(r: int):
@@ -4939,7 +4953,7 @@ func step_ball(d: float):
 						return
 				if bounced and d2 < 1.0 and ball_vel.length() < 16.0:
 					var dist = Vector2(ball_pos.x, ball_pos.z - Z_CONTACT).length()
-					var rr = clamp(int(dist / 6.0), 0, 3)  # score the ball's real travel (Z), not the contact-time prediction
+					var rr = ground_runs(dist, 6.0)  # score the ball's real travel (Z), not the contact-time prediction
 					hold_ball_with(f)
 					end_ball(rr, false, "fielded")
 					return
@@ -4990,7 +5004,7 @@ func step_ball(d: float):
 			# ball dies on the roof
 			if bounced and ball_vel.length() < 1.6:
 				var dist2 = Vector2(ball_pos.x, ball_pos.z - Z_CONTACT).length()
-				var rr2 = clamp(int(dist2 / 6.5), 0, 3)  # score the ball's real travel (Z), not the contact-time prediction
+				var rr2 = ground_runs(dist2, 6.5)  # score the ball's real travel (Z), not the contact-time prediction
 				hold_ball_nearest()
 				end_ball(rr2, false, "runs")
 				return
