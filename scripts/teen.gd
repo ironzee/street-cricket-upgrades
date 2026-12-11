@@ -389,6 +389,13 @@ static func build_anims() -> AnimationLibrary:
 		[0.44, {"spine": V(0.15, 0.0), "shL": V(-1.1, 0.0, 0.55), "shR": V(-1.1, 0.0, -0.55), "elL": V(-0.7), "elR": V(-0.7), "y": -0.05}],
 		[0.58, {"spine": V(0.15, 0.0), "shL": V(-1.35, 0.0, 0.24), "shR": V(-1.35, 0.0, -0.24), "elL": V(-0.5), "elR": V(-0.5), "y": -0.05}],
 		[0.8, {"spine": V(0.45, 0.0), "y": -0.3}]], 0.8, false))
+	# #251: standing umpire waves a four - right arm sweeps horizontally across the body, twice, then back down
+	lib.add_animation("signal_four", _clip([
+		[0.0, {"spine": V(0.1, 0.0)}],
+		[0.2, {"shR": V(-1.55, -0.95, -0.1), "elR": V(-0.08)}],
+		[0.45, {"shR": V(-1.55, 0.95, -0.1), "elR": V(-0.08)}],
+		[0.7, {"shR": V(-1.55, -0.95, -0.1), "elR": V(-0.08)}],
+		[1.0, {"spine": V(0.1, 0.0), "shR": V(-0.2, 0.0, -0.05), "elR": V(-0.3)}]], 1.0, false))
 	lib.add_animation("appeal", _clip([
 		[0.0, {"spine": V(0.15, 0.1), "y": -0.1}],
 		[0.22, {"spine": V(-0.12, 0.05), "shL": V(-2.7, 0.0, 0.35), "shR": V(-2.7, 0.0, -0.35), "elL": V(-0.1), "elR": V(-0.1), "y": 0.05}],
