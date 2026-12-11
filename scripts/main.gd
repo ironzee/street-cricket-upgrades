@@ -4280,6 +4280,9 @@ func _process(delta):
 			clouds[i].position.x = -70
 	for i in range(cloths.size()):
 		cloths[i].rotation_degrees.x = sin(anim_t * 1.8 + i * 1.3) * 9.0 * gust_mult()
+	# #260: the pitchside elder wafts his fan
+	if elder_fan_pivot != null:
+		elder_fan_pivot.rotation.x = -0.55 + sin(anim_t * 2.0) * (0.0 if (cam_rig != null and cam_rig.reduce_motion) else 0.4)
 	# #234: pennant bunting flutters in the rooftop breeze
 	for i in range(pennants.size()):
 		var pn = pennants[i]
@@ -5738,6 +5741,7 @@ var practice_targets: Node3D = null
 var crowd: Array = []
 var traffic: Array = []
 var sight_screen: Node3D = null
+var elder_fan_pivot: Node3D = null
 var crowd_3d: AudioStreamPlayer3D = null
 var target_cool := {}
 
@@ -5916,6 +5920,26 @@ func build_night_props():
 		for lx in [-0.18, 0.18]:
 			for lz in [-0.16, 0.16]:
 				add_cyl(ch, 0.025, 0.42, Vector3(lx, 0.21, lz), chair_cols[ci])
+	# #260: an elder watches from the plastic chair by the pitch, fanning himself
+	# (the dugout #226 and roof crowd #93 stand; nobody sits pitchside)
+	var el = Node3D.new()
+	el.position = Vector3(-11.0, 0, 2.2)
+	el.rotation.y = PI * 1.25
+	add_child(el)
+	var skin260 = Color(0.72, 0.52, 0.38)
+	add_box(el, Vector3(0.34, 0.46, 0.22), Vector3(0, 0.70, 0), Color(0.90, 0.88, 0.80))
+	add_sphere(el, 0.15, Vector3(0, 1.06, 0), skin260)
+	add_box(el, Vector3(0.17, 0.10, 0.12), Vector3(0, 0.96, 0.10), Color(0.85, 0.85, 0.85))
+	add_box(el, Vector3(0.20, 0.07, 0.20), Vector3(0, 1.17, 0), Color(0.75, 0.75, 0.78))
+	for sx260 in [-0.09, 0.09]:
+		add_box(el, Vector3(0.10, 0.10, 0.32), Vector3(sx260, 0.45, 0.20), Color(0.55, 0.45, 0.35))
+		add_box(el, Vector3(0.09, 0.40, 0.09), Vector3(sx260, 0.22, 0.36), skin260)
+	add_box(el, Vector3(0.09, 0.36, 0.09), Vector3(-0.23, 0.66, 0.05), Color(0.90, 0.88, 0.80))
+	elder_fan_pivot = Node3D.new()
+	elder_fan_pivot.position = Vector3(0.23, 0.84, 0.02)
+	el.add_child(elder_fan_pivot)
+	add_box(elder_fan_pivot, Vector3(0.08, 0.30, 0.08), Vector3(0, -0.13, 0.06), Color(0.90, 0.88, 0.80))
+	add_box(elder_fan_pivot, Vector3(0.20, 0.02, 0.16), Vector3(0, -0.30, 0.12), Color(0.85, 0.70, 0.40))
 	var cot = Node3D.new()
 	cot.position = Vector3(13.5, 0, -ROOF_HALF + 2.8)
 	cot.rotation.y = 0.35
