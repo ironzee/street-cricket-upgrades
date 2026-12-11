@@ -472,6 +472,32 @@ static func build_anims() -> AnimationLibrary:
 		var s = sin(p)
 		rk.append([i * 0.075, {"hipL": V(-0.9 * s), "hipR": V(0.9 * s), "knL": V(0.25 + 1.0 * maxf(0.0, c)), "knR": V(0.25 + 1.0 * maxf(0.0, -c)), "shL": V(0.8 * s, 0, 0.12), "shR": V(-0.8 * s, 0, -0.12), "elL": V(-1.25), "elR": V(-1.25), "spine": V(0.2, 0.18 * s), "head": V(-0.1, -0.12 * s), "y": -0.07 + 0.04 * absf(c)}])
 	lib.add_animation("run", _clip(rk, 0.6, true))
+	# Short relaxed steps close to the ball, then a distinct long-stride chase.
+	for sprint: bool in [false, true]:
+		var gait := []
+		var period := 0.49 if sprint else 0.96
+		for i in range(9):
+			var phase := i / 8.0 * TAU
+			var step := sin(phase)
+			var gait_lift := cos(phase)
+			var leg := (1.02 if sprint else 0.40) * step
+			var arm := (0.91 if sprint else 0.33) * step
+			gait.append([i * period / 8.0, {"spine": V(0.37 if sprint else 0.07, 0.14 * step), "head": V(-0.16 if sprint else -0.045),
+				"hipL": V(-leg), "hipR": V(leg), "knL": V(0.16 + (1.22 if sprint else 0.46) * maxf(0.0, gait_lift)), "knR": V(0.16 + (1.22 if sprint else 0.46) * maxf(0.0, -gait_lift)),
+				"shL": V(arm, 0, 0.12), "shR": V(-arm, 0, -0.12), "elL": V(-1.12 if sprint else -0.34), "elR": V(-1.12 if sprint else -0.34), "y": (-0.15 if sprint else -0.043) + (0.11 if sprint else 0.025) * absf(gait_lift)}])
+		lib.add_animation("field_sprint" if sprint else "field_walk", _clip(gait, period, true))
+	var pickup_still := {"y": -0.49, "spine": V(0.94, 0.1), "head": V(0.13, -0.1), "hipL": V(-0.72, 0, -0.15), "hipR": V(-0.55, 0, 0.13), "knL": V(1.17), "knR": V(1.21), "shL": V(0.35, 0.12, 0.15), "shR": V(0.05, -0.10, -0.12), "elR": V(-0.17), "elL": V(-0.33), "z": 0.13}
+	var pickup_attack := {"y": -0.50, "hips": V(0.13, 0.32, 0.18), "spine": V(0.92, -0.08, 0.21), "head": V(0.28, -0.11), "hipL": V(-0.97, -0.08, -0.17), "hipR": V(0.23, 0.19, 0.11), "knL": V(1.31), "knR": V(1.05), "shL": V(-0.64, 0.10, 0.64), "shR": V(0.13, -0.17, -0.11), "elR": V(-0.15), "elL": V(-0.64), "x": 0.13, "z": 0.28}
+	var barrier := {"y": -0.46, "hips": V(0.0, 0.24), "spine": V(0.67, -0.21, -0.12), "head": V(0.21, 0.19), "hipL": V(-1.30, 0, -0.49), "hipR": V(0.17, 0.01, 0.38), "knL": V(1.36), "knR": V(1.69), "shL": V(0.17, 0.12, 0.25), "shR": V(0.21, -0.09, -0.13), "elR": V(-0.12), "elL": V(-0.28), "z": 0.19}
+	for pair in [["field_collect", pickup_still], ["field_attack", pickup_attack], ["field_barrier", barrier]]:
+		var field_gather: Dictionary = pair[1]
+		lib.add_animation(pair[0], _clip([[0.0, {"spine": V(0.25), "knL": V(0.35), "knR": V(0.23), "y": -0.07}],
+			[0.15, field_gather.merged({"y": -0.29, "elR": V(-0.46)}, true)], [0.28, field_gather],
+			[0.49, {"spine": V(0.20, -0.14), "shR": V(-0.7, 0.2, -0.12), "elR": V(-1.25), "shL": V(-0.35, 0.02, 0.14), "elL": V(-0.74), "knL": V(0.26), "knR": V(0.20), "y": -0.055}]], 0.49, false))
+	lib.add_animation("keeper_take", _clip([
+		[0.0, {"spine": V(0.45), "shL": V(-0.53, 0.09, 0.11), "shR": V(-0.53, -0.09, -0.11), "elL": V(-0.48), "elR": V(-0.48), "knL": V(0.70), "knR": V(0.70), "y": -0.21}],
+		[0.24, {"spine": V(0.62), "shL": V(-0.58, 0.02, -0.11), "shR": V(-0.58, -0.02, 0.09), "elL": V(-0.54), "elR": V(-0.54), "hipL": V(-0.56), "hipR": V(-0.52), "knL": V(1.08), "knR": V(1.06), "y": -0.29, "z": 0.13}],
+		[0.43, {"spine": V(0.18), "shL": V(-0.60, 0.11, 0.19), "shR": V(-0.62, -0.08, -0.12), "elL": V(-1.29), "elR": V(-1.35), "hipL": V(-0.05), "hipR": V(-0.03), "knL": V(0.27), "knR": V(0.26), "y": -0.06}]], 0.44, false))
 	# bat swing (one shot): coil, swing through, follow through
 	var sk = [
 		[0.0, {"spine": V(0.22, 0.55), "head": V(-0.12, -0.45), "shL": V(-1.0, 0.2, 0.15), "shR": V(-1.0, -0.1, -0.1), "elL": V(-1.2), "elR": V(-1.25), "hipL": V(-0.45, 0, -0.1), "hipR": V(-0.2, 0, 0.1), "knL": V(0.65), "knR": V(0.4), "y": -0.16}],

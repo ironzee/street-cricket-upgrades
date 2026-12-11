@@ -130,6 +130,19 @@ static func blade_contact(k: Node3D, center: Vector3, radius: float) -> Dictiona
 	var world := blade * (Teen.BLADE_CENTER + spot)
 	return {"point": world, "distance": center.distance_to(world), "touch": center.distance_squared_to(world) <= radius * radius, "across": local.x / half.x, "along": local.z / half.z}
 
+static func field_hand_to(k: Node3D, goal: Vector3, weight: float):
+	var model: Node3D = k.get_meta("model")
+	var sk: Skeleton3D = model.get_node("Skeleton3D")
+	var hb: Node3D = model.get_meta("hand_ball")
+	var elbow_id := sk.find_bone("elR")
+	var shoulder_id := sk.find_bone("shR")
+	var elbow := sk.get_bone_global_pose(elbow_id)
+	var wrist := elbow * Vector3(0, -0.30, 0)
+	var world_goal := model.global_transform.affine_inverse() * goal
+	world_goal -= elbow.basis * (hb.position - Vector3(0, -0.30, 0))
+	_fit_wrist(sk, shoulder_id, elbow_id, wrist.lerp(world_goal, weight), Basis.IDENTITY, null)
+	sk.force_update_all_bone_transforms()
+
 static func pad_touch(k: Node3D, center: Vector3, radius: float) -> bool:
 	var model: Node3D = k.get_meta("model")
 	var sk: Skeleton3D = model.get_node("Skeleton3D")

@@ -63,6 +63,8 @@ var ball_seq := 0
 var arm_t = 0.0
 var run_shot = false
 var dd: Dictionary = {}
+var launch_data := {}
+var hit_roll := false
 var sel_type = "fast"
 var type_btns: Dictionary = {}
 var bounced = false
@@ -239,8 +241,8 @@ func deliver():
 	dd.kmh = lerp(lo, hi, clamp(p, 0.0, 1.0))
 	dd.x_t = locked_dir * 1.6 + m.rng.randf_range(-0.07, 0.07)
 	pos = m.bowler.global_position + Vector3(0.34, 1.55, 0.4)
-	var l = m.ph.launch(dd, pos)
-	vel = l.vel
+	launch_data = m.ph.launch(dd, pos, m.ball_kind)
+	vel = launch_data.vel
 	bounced = false
 	stump_checked = false
 	is_miss = false
@@ -305,20 +307,18 @@ func step_fly(d: float):
 	var steps = max(1, int(ceil(d / 0.008)))
 	var sd = d / steps
 	for i in range(steps):
-		vel.y -= m.ph.gravity_for(dd, bounced, true) * sd
-		if not bounced:
-			vel.x += m.ph.air_accel_x(dd, bounced, true) * sd
+		vel = m.ph.integrate_air(pos, vel, dd, launch_data, m.ball_kind, sd, true, not bounced)
 		pos += vel * sd
 		if pos.y <= 0.16 and vel.y < 0:
 			pos.y = 0.16
 			if not bounced:
-				vel = m.ph.on_bounce(dd, vel)
+				vel = m.ph.bounce(dd, launch_data, vel, m.surface_at(pos), m.ball_kind, true)
 				bounced = true
 				m.pitch_spots.append(Vector2(pos.x, pos.z))
 				m.dust_puff(pos)
 				m.sfx("bounce", -12.0, m.rng.randf_range(0.9, 1.1))
 			else:
-				vel.y = -vel.y * 0.5
+				vel = m.ph.bounce(dd, launch_data, vel, m.surface_at(pos), m.ball_kind, false)
 		if not passed and pos.z >= m.Z_CONTACT - 0.3:
 			passed = true
 			arrive()
@@ -361,7 +361,7 @@ func arrive():
 	if res.type == "miss":
 		is_miss = true
 		note = "PLAY AND MISS"
-		anim_bat_swing(clamp(aim, -1.0, 1.0) * 0.6, false)
+		anim_bat_swing(res.name)
 		m.sfx("bat", -16.0, 0.6)
 		return
 	m.sfx("bat", -4.0, 0.9 + 0.3 * res.quality)
@@ -384,10 +384,11 @@ func arrive():
 		note = "CAUGHT!"
 	elif res.label != "":
 		note = res.label
-	anim_bat_swing(aim, res.name.begins_with("LOFTED") or res.name == "UPPER CUT")
+	anim_bat_swing(res.name)
 	anim_fielders(pr.dest)
 	phase = "hit"
 	hit_t = 0.0
+	hit_roll = false
 
 # where does a hit go? returns {outcome, runs, dest}
 func predict_hit(p0: Vector3, v0: Vector3) -> Dictionary:
@@ -446,16 +447,13 @@ func step_hit(d: float):
 	if shots_dir != "" and hit_t > 0.5 and hit_t - d <= 0.5 and hit_shot_n < 4:
 		hit_shot_n += 1
 		m.save_shot("%s/hit%d.png" % [shots_dir, hit_shot_n])
-	var steps = max(1, int(ceil(d / 0.008)))
-	var sd = d / steps
+	var steps := maxi(1, ceili(d / m.ph.MAX_STEP))
+	var sd := d / steps
 	for i in range(steps):
-		vel.y -= m.GRAV * sd
-		pos += vel * sd
-		if pos.y <= 0.16 and vel.y < 0:
-			pos.y = 0.16
-			vel.y = -vel.y * 0.5
-			vel.x *= 0.86
-			vel.z *= 0.86
+		var sub: Dictionary = m.ph.field_step(pos, vel, hit_roll, m.ball_kind, sd, m.surface_at(pos + vel * sd))
+		pos = sub.p
+		vel = sub.v
+		hit_roll = sub.rolling
 	m.ball.position = pos
 	if hit_t >= 1.0:
 		finish_ball()
@@ -687,16 +685,11 @@ func anim_bowler_follow():
 	tw.parallel().tween_property(m.bowler, "position:z", -7.4, 0.6).set_trans(Tween.TRANS_SINE)
 	move_tweens.append(tw)
 
-func anim_bat_swing(ang: float, lofted: bool):
-	if ang < -0.7: m.aim_idx = 0
-	elif ang < -0.2: m.aim_idx = 1
-	elif ang <= 0.2: m.aim_idx = 2
-	elif ang <= 0.7: m.aim_idx = 3
-	else: m.aim_idx = 4
-	m.loft = lofted
-	m.shot_kind = m.pick_shot_kind()
+func anim_bat_swing(shot: String):
+	var spec: Dictionary = m.ph.SHOTS.get(shot, m.ph.SHOTS["COVER DRIVE"])
+	m.shot_kind = spec.clip
 	m.swing_age = 0.0
-	m.Chars.play(m.batter, "swing", 2.2)
+	m.Chars.play(m.batter, "bat_" + spec.clip, 2.2)
 
 # nearest two fielders run to where the ball will land; crowd reacts to big results
 func anim_fielders(dest: Vector3):

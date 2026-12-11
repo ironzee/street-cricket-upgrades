@@ -159,67 +159,112 @@ func user_delivery(dir_v: float, power: float) -> Dictionary:
 
 # ---------- launch + flight ----------
 # fills pos/vel for a delivery from the release point; returns {pos, vel, ax, tp}
-func launch(d: Dictionary, release: Vector3) -> Dictionary:
-	d.grip *= wx_grip
-	d.swing *= wx_swing
-	d.turn *= wx_turn * (1.0 + wear * 0.8)
-	var v = game_speed(d.kmh)
-	var tp = (d.z_t - release.z) / v
-	var swing_d = d.swing
-	var ax = 2.0 * swing_d / (tp * tp)
-	var vx = (d.x_t - swing_d - release.x) / tp
-	var vy = (0.16 - release.y + 0.5 * d.g_pre * tp * tp) / tp
-	d.tp = tp
-	d.ax = ax
-	# bounce velocity chosen so the ball is at height h_c when it reaches the bat plane
-	var vz_after = v * d.grip
-	if d.z_t < Z_CONTACT:
-		var tc = (Z_CONTACT - d.z_t) / vz_after
-		d.bounce_vy = (d.h_c - 0.16 + 0.5 * GRAV * tc * tc) / tc
-	else:
-		d.bounce_vy = 3.0
-	return {"pos": release, "vel": Vector3(vx, vy, v), "ax": ax}
+const BALL_RADIUS := 0.16
+const MAX_STEP := 0.008
+const SURFACES := {
+	"mat": {"rebound": 0.60, "carry": 0.83, "roll": 3.4, "delivery": 1.0, "grip": 1.0},
+	"concrete": {"rebound": 0.44, "carry": 0.94, "roll": 2.15, "delivery": 0.92, "grip": 0.97},
+	"grass": {"rebound": 0.34, "carry": 0.73, "roll": 5.6, "delivery": 0.72, "grip": 0.82},
+}
+const BALL_MODELS := [
+	{"delivery": 1.0, "rebound": 1.0, "grip": 1.0, "drag": 0.0014, "turn": 1.0, "swing": 1.0, "roll": 1.0},
+	{"delivery": 1.14, "rebound": 1.19, "grip": 0.97, "drag": 0.0025, "turn": 1.12, "swing": 0.76, "roll": 1.12},
+	{"delivery": 0.88, "rebound": 0.80, "grip": 1.05, "drag": 0.0011, "turn": 0.78, "swing": 1.19, "roll": 0.86},
+]
+
+func launch(d: Dictionary, release: Vector3, kind := 0) -> Dictionary:
+	var model: Dictionary = BALL_MODELS[kind]
+	var v := game_speed(d.kmh)
+	var tp: float = (d.z_t - release.z) / v
+	var lateral: float = d.swing * wx_swing * float(model.swing)
+	# With acceleration proportional to elapsed flight, double integration
+	# gives a cubic bend. Aim the release to account for the total drift.
+	var ax := 6.0 * lateral / (tp * tp)
+	var vx: float = (d.x_t - lateral - release.x) / tp
+	var vy: float = (BALL_RADIUS - release.y + 0.5 * d.g_pre * tp * tp) / tp
+	var vz_after: float = v * d.grip * wx_grip
+	var tc := maxf(0.04, (Z_CONTACT - float(d.z_t)) / vz_after)
+	var ct: float = d.h_c
+	var wear_kick := (2.0 * fposmod(sin(float(d.z_t) * 337.16 + float(d.x_t) * 129.80) * 4112.903, 1.0) - 1.0) * 0.9 * wear
+	return {"pos": release, "vel": Vector3(vx, vy, v), "ax": ax, "tp": tp, "z_release": release.z,
+		"grip": d.grip * wx_grip, "turn": d.turn * wx_turn * (1.0 + wear * 0.8) * float(model.turn) + wear_kick,
+		"bounce_vy": (ct - BALL_RADIUS + 0.5 * GRAV * tc * tc) / tc if d.z_t < Z_CONTACT else 3.0}
 
 func gravity_for(d: Dictionary, bounced: bool, flying: bool) -> float:
-	if flying and not bounced and d.has("g_pre"):
-		return d.g_pre
-	return GRAV
+	return float(d.get("g_pre", GRAV)) if flying and not bounced else GRAV
 
-# applied each step before the bounce (swing: lateral accel that grows late)
-func air_accel_x(d: Dictionary, bounced: bool, flying: bool) -> float:
-	if flying and not bounced and d.has("ax"):
-		return d.ax
-	return 0.0
+func air_accel_x(launch_data: Dictionary, z: float, pitch_z: float) -> float:
+	var start := float(launch_data.z_release)
+	var fraction := clampf((z - start) / maxf(0.1, pitch_z - start), 0.0, 1.02)
+	return float(launch_data.ax) * fraction
 
-# at the pitch: sets the new velocity (bounce height, grip, seam kick and turn)
-func on_bounce(d: Dictionary, vel: Vector3) -> Vector3:
-	var out = vel
-	out.y = d.bounce_vy if d.has("bounce_vy") else -vel.y * 0.7
-	out.z = vel.z * d.grip
-	out.x = vel.x + d.seam + d.turn + (m.rng.randf_range(-0.9, 0.9) * wear if wear > 0.0 else 0.0)
+func integrate_air(pos: Vector3, vel: Vector3, d: Dictionary, launch_data: Dictionary, kind: int, dt: float, inbound: bool, first_bounce: bool) -> Vector3:
+	vel.y -= gravity_for(d, not first_bounce, inbound) * dt
+	if inbound and first_bounce and not launch_data.is_empty():
+		vel.x += air_accel_x(launch_data, pos.z, float(d.z_t)) * dt
+	# Drag after the pitch and off the bat, not on the tuned release arc.
+	if not inbound or not first_bounce:
+		var drag := float(BALL_MODELS[kind].drag)
+		vel *= exp(-drag * vel.length() * dt)
+	return vel
+
+func bounce(d: Dictionary, launch_data: Dictionary, vel: Vector3, surface: String, kind: int, delivery: bool) -> Vector3:
+	var s: Dictionary = SURFACES[surface]
+	var model: Dictionary = BALL_MODELS[kind]
+	var out := vel
+	if delivery and not launch_data.is_empty():
+		out.y = float(launch_data.bounce_vy) * float(s.delivery) * float(model.delivery)
+		out.x = (vel.x + float(d.seam) + float(launch_data.turn)) * float(s.grip)
+		out.z *= float(launch_data.grip) * float(s.grip) * float(model.grip)
+	else:
+		out.y = -vel.y * float(s.rebound) * float(model.rebound)
+		out.x *= float(s.carry) * float(model.grip)
+		out.z *= float(s.carry) * float(model.grip)
 	return out
 
-# dry run: where does the ball cross the stumps if untouched? returns Vector3(x, y, t)
-func predict_at_stumps(d: Dictionary, release: Vector3) -> Vector3:
-	var l = launch(d, release)
-	var p = release
+func roll(vel: Vector3, surface: String, kind: int, dt: float) -> Vector3:
+	var speed := Vector2(vel.x, vel.z).length()
+	var left := maxf(0.0, speed - float(SURFACES[surface].roll) * float(BALL_MODELS[kind].roll) * dt)
+	return Vector3(vel.x, 0.0, vel.z) * (left / speed) if speed > 0.0001 else Vector3.ZERO
+
+func predict_at_stumps(d: Dictionary, release: Vector3, kind := 0, lookup := Callable()) -> Vector3:
+	var l := launch(d, release, kind)
+	var p := release
 	var vel: Vector3 = l.vel
-	var dt = 0.004
-	var tt = 0.0
-	var bounced = false
-	for i in range(1200):
-		vel.y -= gravity_for(d, bounced, true) * dt
-		if not bounced:
-			vel.x += d.ax * dt
-		p += vel * dt
-		tt += dt
-		if p.y <= 0.16 and vel.y < 0 and not bounced:
-			p.y = 0.16
-			vel = on_bounce(d, vel)
+	var tt := 0.0
+	var bounced := false
+	for i in range(1000):
+		var prior := p
+		vel = integrate_air(p, vel, d, l, kind, MAX_STEP, true, not bounced)
+		p += vel * MAX_STEP
+		if p.y <= BALL_RADIUS and vel.y < 0.0:
+			var surface := str(lookup.call(p)) if lookup.is_valid() else "mat"
+			p.y = BALL_RADIUS
+			vel = bounce(d, l, vel, surface, kind, not bounced)
 			bounced = true
 		if p.z >= Z_STUMPS:
-			return Vector3(p.x, p.y, tt)
+			var alpha := clampf((Z_STUMPS - prior.z) / maxf(0.001, p.z - prior.z), 0.0, 1.0)
+			var at := prior.lerp(p, alpha)
+			return Vector3(at.x, at.y, tt + MAX_STEP * alpha)
+		tt += MAX_STEP
 	return Vector3(p.x, p.y, tt)
+
+func field_step(p: Vector3, v: Vector3, rolling: bool, kind: int, dt: float, surface: String) -> Dictionary:
+	if rolling:
+		var slowed := roll(v, surface, kind, dt)
+		p += (v + slowed) * (dt * 0.5)
+		p.y = BALL_RADIUS
+		return {"p": p, "v": slowed, "bounce": false, "rolling": true}
+	v = integrate_air(p, v, {}, {}, kind, dt, false, false)
+	p += v * dt
+	if p.y <= BALL_RADIUS and v.y < 0.0:
+		p.y = BALL_RADIUS
+		v = bounce({}, {}, v, surface, kind, false)
+		if v.y < 0.66:
+			v.y = 0.0
+			rolling = true
+		return {"p": p, "v": v, "bounce": true, "rolling": rolling}
+	return {"p": p, "v": v, "bounce": false, "rolling": false}
 
 # Angles are in batter-relative radians: zero straight, positive off, negative leg.
 # Each shot defines its clip, center, allowed angular deviation, pace and clean lift.
@@ -418,8 +463,8 @@ func resolve_shot(ctx: Dictionary) -> Dictionary:
 			vel *= Vector3(1.08, 1.0, 1.08)
 			vel.z += 0.18 * float(ctx.ball_vel.z)
 		if lift_q < 0.5:
-			vel.y = 5.0 + rng.randf_range(0.0, 3.5)
-			vel = vel * Vector3(0.62, 1.0, 0.62)
+			vel.y = rng.randf_range(7.8, 10.2)
+			vel = vel * Vector3(0.43, 1.0, 0.43)
 			res.label = "MISTIMED LOFT"
 	else:
 		# along the ground when well timed, pops up when not

@@ -1,5 +1,23 @@
 # Changelog (upgrade #231)
 
+## batch-105 (ball flight, ground fielding, keeper return)
+
+- #344 The bat keeps moving through contact and follows through from the same playhead.
+- #345 A miss carries through to a keeper take and visible return, with a ground gather for a ball that dies short.
+- #346 Swing builds toward the end of the delivery so the lateral bend is visible.
+- #347 The seam rotates on separate axes and at different speeds for pace and spin.
+- #348 Mat, concrete, and grass change bounce and pace, with separate tuned settings for each ball type.
+- #349 A mistimed loft climbs steeper and travels less horizontally, giving fielders an aerial chance.
+- #350 A clean middled hit adds a brief camera nudge, disabled by reduce motion.
+- #351 A chaser selects a reachable future point on the flight, not the ball's present position.
+- #352 A rolling-ball forecast uses the same surface deceleration as gameplay.
+- #353 Chasers walk, jog, or sprint by distance with matched clip speeds.
+- #354 The ball stays in play until a visible reach and gather puts it in the fielder's hand.
+- #355 A moving fielder can use a low, side-on attacking pickup.
+- #356 A hard ground ball near the rope can trigger a knee-down long barrier.
+- #357 A hard pickup can bobble, delaying the release and allowing an extra run.
+- #358 A flat return crosses the striker's wicket and reaches the keeper's hand before scoring.
+
 ## batch-104 (last two shots, blade contact, edges)
 
 - #329 Slog sweep uses a loaded rear knee and a high, full-body follow-through.
