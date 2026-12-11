@@ -3228,6 +3228,21 @@ func end_ball(r: int, wicket: bool, note: String):
 			Chars.play_oneshot_then_idle(best, "throw")
 			var btw = create_tween()
 			btw.tween_property(self, "ball_pos", Vector3(keeper.position.x, 1.0, keeper.position.z), 0.45).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+		# #250: no fielder near the dead ball - the keeper lobs it back to the bowler underarm, bowler takes it
+		elif bowler != null and bowler.has_meta("chars") and randf() < 0.4:
+			var tw250 := create_tween()
+			tw250.tween_interval(0.95)
+			tw250.tween_callback(func():
+				if state != BETWEEN or not is_instance_valid(keeper) or not is_instance_valid(bowler):
+					return
+				Chars.play_oneshot_then_idle(keeper, "throw", "keeper_ready")
+				var arc := create_tween()
+				arc.tween_property(self, "ball_pos", Vector3(bowler.position.x, 1.2, bowler.position.z), 0.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+				arc.tween_callback(func():
+					if is_instance_valid(bowler):
+						Chars.play_oneshot_then_idle(bowler, "catch", "idle")
+				)
+			)
 	# auto broadcast replay after a six, four or wicket (match mode, not the fast sim)
 	if flow.mode == "match" and not fast and rp != null and (r == 4 or r == 6 or wicket) and (contacted or wicket) and (not auto_play or replay_test):
 		rp.request("wicket" if wicket else "boundary", note)
@@ -3337,11 +3352,25 @@ func end_ball(r: int, wicket: bool, note: String):
 			Chars.play_oneshot_then_idle(batter, "bat_twirl")
 	elif r >= 1 and contacted:
 		cam_rig.pickup()
+	# #248: beaten - once the ball is dead the striker shadows the shot he should have played
+	if r == 0 and not wicket and not contacted and batter != null and batter.has_meta("chars") and flow.mode == "match" and randf() < 0.5:
+		var shot248: String = ["cover_drive", "straight_drive", "on_drive"][randi() % 3]
+		var tw248 := create_tween()
+		tw248.tween_interval(0.8)
+		tw248.tween_callback(func():
+			if state == BETWEEN and is_instance_valid(batter):
+				Chars.play_oneshot_then_idle(batter, "bat_" + shot248)
+		)
+	# #249: after a dot ball the keeper sometimes rises and claps his gloves in encouragement
+	var clapped249 := false
+	if r == 0 and not wicket and keeper != null and is_instance_valid(keeper) and keeper.has_meta("chars") and flow.mode == "match" and randf() < 0.35:
+		Chars.play_oneshot_then_idle(keeper, "clap", "keeper_ready")
+		clapped249 = true
 	# #246: ball dead - the square-leg umpire straightens up
 	if sq_umpire != null and is_instance_valid(sq_umpire) and sq_umpire.has_meta("chars") and flow.mode == "match":
 		Chars.play(sq_umpire, "idle")
 	# #247: between balls the keeper points a fielder into a new spot, and the fielder shuffles over and holds it for the next ball
-	if keeper != null and is_instance_valid(keeper) and keeper.has_meta("chars") and flow.mode == "match" and randf() < 0.5 and fielders.size() > 0:
+	if not clapped249 and keeper != null and is_instance_valid(keeper) and keeper.has_meta("chars") and flow.mode == "match" and randf() < 0.5 and fielders.size() > 0:
 		Chars.play_oneshot_then_idle(keeper, "point", "keeper_ready")
 		var idx247 := randi() % fielders.size()
 		var f247: Node3D = fielders[idx247]
