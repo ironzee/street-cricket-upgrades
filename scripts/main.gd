@@ -5961,6 +5961,34 @@ func build_night_props():
 	var dtail = add_cyl(dog, 0.035, 0.34, Vector3(-0.38, 0.12, 0.18), dog_fur * Color(0.85, 0.85, 0.85))
 	dtail.rotation.z = PI * 0.5
 	dtail.rotation.y = -0.5
+	# #262: a broadcast cameraman films the match from the right boundary edge
+	# (complements #253's broadcast push-in; no other screen/broadcast crew exists)
+	var tv = Node3D.new()
+	tv.position = Vector3(13.5, 0, -3)
+	tv.rotation.y = PI * 0.55
+	add_child(tv)
+	var rig_col = Color(0.16, 0.16, 0.18)
+	for ta262 in [0.0, 2.094, 4.188]:
+		var leg262 = add_cyl(tv, 0.028, 1.35, Vector3(sin(ta262) * 0.26, 0.66, cos(ta262) * 0.26), rig_col)
+		leg262.rotation.x = cos(ta262) * 0.22
+		leg262.rotation.z = -sin(ta262) * 0.22
+	add_box(tv, Vector3(0.42, 0.26, 0.62), Vector3(0, 1.44, -0.05), rig_col)
+	var lens262 = add_cyl(tv, 0.07, 0.24, Vector3(0, 1.44, -0.44), Color(0.08, 0.08, 0.09))
+	lens262.rotation.x = PI * 0.5
+	add_box(tv, Vector3(0.12, 0.10, 0.16), Vector3(0, 1.62, 0.02), rig_col)
+	var tally = add_sphere(tv, 0.03, Vector3(0.14, 1.58, -0.20), Color(0.9, 0.15, 0.12))
+	tally.material_override = mat(Color(0.9, 0.15, 0.12), true)
+	add_box(tv, Vector3(0.52, 0.30, 0.34), Vector3(-0.75, 0.15, 0.35), Color(0.12, 0.12, 0.14))
+	var op_skin = Color(0.62, 0.44, 0.30)
+	for sx262 in [-0.10, 0.10]:
+		add_box(tv, Vector3(0.12, 0.86, 0.12), Vector3(sx262 + 0.18, 0.43, 0.62), Color(0.35, 0.30, 0.22))
+	add_box(tv, Vector3(0.38, 0.58, 0.24), Vector3(0.18, 1.15, 0.62), Color(0.15, 0.25, 0.45))
+	add_sphere(tv, 0.15, Vector3(0.18, 1.58, 0.62), op_skin)
+	add_box(tv, Vector3(0.24, 0.06, 0.24), Vector3(0.18, 1.71, 0.62), Color(0.10, 0.10, 0.10))
+	add_box(tv, Vector3(0.06, 0.10, 0.06), Vector3(0.33, 1.63, 0.62), Color(0.10, 0.10, 0.10))
+	for sx262b in [-0.03, 0.39]:
+		var arm262 = add_box(tv, Vector3(0.08, 0.46, 0.08), Vector3(sx262b, 1.26, 0.38), Color(0.15, 0.25, 0.45))
+		arm262.rotation.x = -0.9
 	var cot = Node3D.new()
 	cot.position = Vector3(13.5, 0, -ROOF_HALF + 2.8)
 	cot.rotation.y = 0.35
