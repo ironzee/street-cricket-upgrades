@@ -767,6 +767,13 @@ func build_world():
 	um_kit["badge"] = Color(0.25, 0.25, 0.28)
 	_apply_kit(umpire, um_kit)
 	Chars.play(umpire, "idle")
+	# #246: the square-leg umpire watches from square of the striker's crease - hands on knees while the ball is live, upright between balls
+	sq_umpire = build_kid(Color(0.94, 0.92, 0.86), true)
+	sq_umpire.position = Vector3(-10.5, 0, 7.5)
+	sq_umpire.scale = Vector3.ONE * 1.06
+	add_child(sq_umpire)
+	_apply_kit(sq_umpire, um_kit)
+	Chars.play(sq_umpire, "idle")
 	bowler = build_kid(COL.rust, false)
 	bowler.position = Vector3(0, 0, -13.5)
 	add_child(bowler)
@@ -1123,6 +1130,7 @@ var dugout_subs: Array = []  # #226: seated substitutes on the far-parapet bench
 var dog_head: Node3D = null  # #223: the charpai dog's head pivot
 var dog_tail: MeshInstance3D = null  # #223: its tail
 var umpire: Node3D = null  # #227: standing umpire in white at the bowler's end
+var sq_umpire: Node3D = null  # #246: square-leg umpire in white near the striker's crease
 var train_node: Node3D = null  # #229: elevated metro crossing the far skyline at dusk/night
 var swing_node: Node3D = null  # #231: tyre swing on the krishnachura
 var sil_node: Node3D = null  # #210: lit-window silhouette
@@ -2839,6 +2847,9 @@ func next_ball():
 	bowler.position = Vector3(0, 0, bstyle.z0)
 	if bowler_walk_tw != null and bowler_walk_tw.is_valid():
 		bowler_walk_tw.kill()  # #221: run-up wins over the walk-back
+	# #246: the square-leg umpire leans in, hands on knees, as the ball comes live
+	if sq_umpire != null and is_instance_valid(sq_umpire) and sq_umpire.has_meta("chars") and flow.mode == "match":
+		Chars.play(sq_umpire, "keeper_ready")
 	# #240: the non-striker practices the drive between deliveries - a shimmy across and a full swing
 	if nonstriker != null and is_instance_valid(nonstriker) and nonstriker.has_meta("anim") and flow.mode == "match" and randf() < 0.45:
 		Chars.play_oneshot_then_idle(nonstriker, "swing", "idle")
@@ -3317,6 +3328,9 @@ func end_ball(r: int, wicket: bool, note: String):
 			Chars.play_oneshot_then_idle(batter, "bat_twirl")
 	elif r >= 1 and contacted:
 		cam_rig.pickup()
+	# #246: ball dead - the square-leg umpire straightens up
+	if sq_umpire != null and is_instance_valid(sq_umpire) and sq_umpire.has_meta("chars") and flow.mode == "match":
+		Chars.play(sq_umpire, "idle")
 	if r >= 1 and r <= 3 and not run_out:
 		if r > 0 or cur_noball:
 			if r >= 4:
