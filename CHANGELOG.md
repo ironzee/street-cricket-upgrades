@@ -540,6 +540,7 @@ integration-30 at the fork point).
 
 ## batch-99 (bigger changes pass)
 
+- #266 Pitch roller - a heavy red pitch roller with its pull frame parked at the left edge of the roof, ready to roll the deck (no groundskeeping gear exists as props; static presence, off the field)
 - #265 Team flag over the crowd roof - a big gold team flag with a teal band flies from a pole on the crowd roof's pitch-side corner, waving in strips (#234 is small pennant triangles on the far skyline wires, #211 a hanging lantern; static presence plus a wave visible in stills; reduced-motion holds a slight ripple)
 - #264 Kit bags by the chairs - the teams' coffin kit bags (one teal, one maroon) dumped by the pitchside chairs with bats sticking out, the player's gear pile every street match has (the #262 camera case is broadcast gear; no player's kit exists as props; static presence, off the field)
 - #263 Chai thela - a wooden tea cart with a striped canopy, kettle, lined-up glasses and a vendor in a cream kurta (towel over shoulder, glass in hand) stands at the right boundary edge beside the #262 cameraman (shop awnings and lit sign strips #89 live on skyline facades; no food stall on the roof itself; static presence, off the field)
