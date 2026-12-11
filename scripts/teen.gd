@@ -464,6 +464,17 @@ static func build_anims() -> AnimationLibrary:
 		[0.22, {"spine": V(-0.12, 0.05), "shL": V(-2.7, 0.0, 0.35), "shR": V(-2.7, 0.0, -0.35), "elL": V(-0.1), "elR": V(-0.1), "y": 0.05}],
 		[0.55, {"spine": V(-0.1, 0.05), "shL": V(-2.6, 0.0, 0.35), "shR": V(-2.6, 0.0, -0.35), "y": 0.05}],
 		[0.8, {"spine": V(0.1, 0.1), "shL": V(-1.6, 0.0, 0.3), "shR": V(-1.6, 0.0, -0.3), "y": -0.05}]], 0.8, false))
+	lib.add_animation("signal_out", _clip([
+		[0.0, {}], [0.20, {"shR": V(-2.9,0.07,-0.22), "elR": V(-0.10)}],
+		[0.78, {"shR": V(-2.9,0.07,-0.22), "elR": V(-0.10)}], [0.94, {}]], 0.94, false))
+	lib.add_animation("signal_not_out", _clip([
+		[0.0, {"head": V(0)}], [0.14, {"head": V(0,-0.36)}],
+		[0.25, {"head": V(0,0.41)}], [0.36, {"head": V(0,-0.25)}],
+		[0.52, {"head": V(0)}]], 0.52, false))
+	lib.add_animation("break_wicket", _clip([
+		[0.0, {"spine": V(0.27), "shR": V(-0.78,0,-0.15), "elR": V(-0.47), "y": -0.16}],
+		[0.22, {"spine": V(0.45), "shR": V(-1.45,0,-0.10), "elR": V(-0.10), "knL": V(0.4), "knR": V(0.46), "y": -0.18}],
+		[0.45, {"spine": V(0.24), "shR": V(-0.8,0,-0.12), "elR": V(-0.35), "y": -0.10}]], 0.45, false))
 	# run
 	var rk = []
 	for i in range(9):

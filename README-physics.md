@@ -10,4 +10,12 @@ Sources: theconversation.com/how-cricket-balls-move-the-science-behind-swing-sea
 
 - Leather, tape, and tennis settings and mat, concrete, and grass responses are game tuning, not measured coefficients. Bounce varies with wetness; ground rolling slows by surface. The shared integrator advances the ball during batting and the bowling challenge.
 - Fielding forecasts copy that state, advance it without consuming match randomness, and select an arrival point the fielder can reach. Forecast and live substeps differ, so positions need not be bit-for-bit equal. The opposition's bowling-challenge shot preview remains an estimate.
-- Flight after blade contact and missed deliveries continues in-world; the collection and throw determine when a fielded shot settles. Geometric wicket-break and both-end run-out checks are separate follow-up work.
+- Flight after blade contact and missed deliveries continues in-world; the collection and throw determine when a fielded shot settles.
+
+## Both-end returns (batch-106)
+
+- The running clock is shared with throw arrival. Wicket contact checks the moving ball against the stump plane, or the held ball against the wicket; the batter's position at that end is checked at contact. A lead-foot or grounded-bat offset is a game approximation, not full bat-tip or sole contact. The completed runs stand; the interrupted run does not.
+- At the roof's playable boundary, a catch checks takeoff and landing footing from the rig's foot positions. A short or late slide can put the ball back into play, if the fielder stays inside. The painted inner ring is not the boundary.
+- Rules references: [MCC Law 38, Run out](https://www.lords.org/mcc/the-laws/run-out/), [Law 19, Boundaries](https://www.lords.org/mcc/the-laws/boundaries/), and [Law 33, Caught](https://www.lords.org/mcc/the-laws/caught/). The opposition batting in interactive bowling still uses a separate scoring preview; the live pickup and return state machine applies when you bat (including pass and play).
+
+Run the return/catch scenario probe with `godot --headless --path . --script tools/qa/field_returns.gd -- --auto --seed=1 --tod=day`.

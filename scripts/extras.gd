@@ -86,7 +86,6 @@ const PACE_MULT = [1.12, 1.0, 0.9]        # delivery flight time scale (smaller 
 var diff_i = 1
 var diff_btn: Button
 var assist := false
-var overthrow_bonus := 0
 
 func window_mult() -> float:
 	return WINDOW_MULT[diff_i] * dyn_mult()
@@ -522,29 +521,3 @@ func _draw_wheel():
 const AI_MULT = [0.8, 1.0, 1.22]       # batting skill of the computer innings by level
 func ai_mult() -> float:
 	return AI_MULT[diff_i]
-
-# ---------- run-out chance on risky runs ----------
-func run_out_roll(r: int, note: String, dist := 10.0, crease_prog := 0.5) -> bool:
-	if r < 2 or not (note == "fielded" or note == "fielded return" or note == "runs"):
-		return false
-	var p = (0.08 if r == 2 else 0.22) * [0.6, 1.0, 1.4][diff_i]
-	# crease position (#14): short of your ground is trouble, home safe is safe
-	p *= clamp(1.5 - crease_prog, 0.55, 1.35)
-	# throw accuracy by distance (#27): long throws from the deep are less deadly
-	p *= clamp(1.7 - dist * 0.09, 0.4, 1.3)
-	# relay throws from the deep (#28): a teammate halfway keeps the chance alive
-	if dist > 12.0 and m.rng.randf() < 0.55:
-		p *= 1.5
-		m.show_callout("RELAY THROW!", m.COL.teal)
-	var hit = m.rng.randf() < p or m.force_extra == "runout"
-	overthrow_bonus = 0
-	if not hit and m.rng.randf() < 0.18:
-		# the throw misses: backing up at the stumps saves most overthrows (#33)
-		if m.rng.randf() < 0.7:
-			m.show_callout("BACKED UP!", m.COL.rust)
-		else:
-			overthrow_bonus = 1
-			m.show_callout("OVERTHROW! +1", m.COL.gold)
-	if hit:
-		print("[extras] run out on %d" % r)
-	return hit
