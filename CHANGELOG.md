@@ -540,7 +540,7 @@ integration-30 at the fork point).
 - #234 Pennant flutter - NOT COUNTED: sub-visible
 - #244 Keeper up for spin, back for pace - NOT COUNTED, reverted: upgrade #29 already positions the keeper by delivery type (scripts/main.gd keeper stands up to spin, back to pace); the b96 pair showed the pre-existing #29 behavior
 - #246 Square-leg umpire - a second umpire in white stands square of the striker's crease, leans in hands-on-knees while the ball is live, straightens up between balls
-- #247 Keeper directs the field - between balls the keeper points into the field (new point clip) and a fielder shuffles to a new spot, holding it for the next ball
+- #247 Keeper directs the field - between balls the keeper points into the field (new point clip) and a fielder shuffles to a new spot, holding it for the next ball - NOT COUNTED: the point gesture does not read distinctly enough from the batter and bat at normal view in ordinary play (paired stills and a dense-frame clip reviewed); code stays as uncounted ambient
 - #245 Boundary bat-twirl flourish - the striker twirls the bat after a four or six (distinct from #113 between-delivery twirl and #131 walk-in twirl: trigger is the striker's own boundary)
 
 ## batch-95 (players and skyline cluster, ui-pass-60)
