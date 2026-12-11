@@ -4739,6 +4739,13 @@ func step_ball(d: float):
 				if aim_ring:
 					aim_ring.visible = false
 				dust_puff(ball_pos)
+				# #259: DRY weather - the pitch bursts tan dust at the bounce
+				# (the dry counterpart of #73's monsoon splash; ordinary bounce puff is one small ghost)
+				if weather_name == "DRY":
+					for dp259 in range(6):
+						var g259 = add_sphere(self, 0.55, ball_pos + Vector3(rng.randf_range(-0.6, 0.6), 0.10 + rng.randf() * 0.3, rng.randf_range(-0.6, 0.6)), Color(0.78, 0.60, 0.38))
+						g259.material_override = mat(Color(0.78, 0.60, 0.38), false, true, 0.85)
+						ghosts.append(g259)
 				# #111: bounce sound per surface
 				sfx("bounce", -12.0, {"mat": 1.0, "concrete": 1.18, "grass": 0.78}[surf] * rng.randf_range(0.94, 1.06))
 				if rain_on:
