@@ -1,5 +1,13 @@
 # Changelog (upgrade #231)
 
+## batch-113 (final play and training)
+
+- #464 Win camera frames the squad coming together; a loss gets a quiet walk-off instead. Reduce Motion keeps the camera steady and skips movement.
+- #465 Scene-aware sound levels keep contact above the crowd and whoosh, lower the ambience during practice and rain, and apply the sound setting to the positional crowd.
+- #466 Easy gives newer players more margin on basic strokes; Hard tightens timing on riskier shots and moving balls; Normal keeps the core timing with slight help on defence.
+- #467 New players see the name of the stroke their current aim would select during their first batting over.
+- #468 Shot Trainer opens from the title, offers all 20 reference strokes, feeds a matching type, line and length, and grades the actual result of each attempt.
+
 ## batch-112 (pacing and feel)
 
 - #449 Practice tutorial and result labels update only on changes; delivery trace formatting is opt-in on release builds.

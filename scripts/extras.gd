@@ -90,6 +90,18 @@ var assist := false
 func window_mult() -> float:
 	return WINDOW_MULT[diff_i] * dyn_mult()
 
+func shot_window(name: String, delivery: Dictionary) -> float:
+	var base := window_mult()
+	var spec: Dictionary = m.ph.SHOTS.get(name,{})
+	var risk: float = float(spec.get("risk",1.0))
+	var movement: float = clampf(float(delivery.get("moves",0.0)),0.0,2.0)
+	if diff_i == 0: return base * (1.12 if risk < 1.3 else 1.05)
+	if diff_i == 2: return base * clampf(1.05 - (risk-.8)*.10 - movement*.06,.78,1.07)
+	return base * (1.05 if risk < .75 else 1.0)
+
+func advanced_edges() -> float:
+	return [.78,1.0,1.14][diff_i]
+
 # ---------- dynamic difficulty (#38): reacts within the current level ----------
 var dyn_hist: Array = []
 

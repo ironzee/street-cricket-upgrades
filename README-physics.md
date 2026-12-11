@@ -51,3 +51,7 @@ The leg-bye knee gesture and arm signals follow the [MCC umpire signals](https:/
 ## Rules presets
 
 Cycle the rules on the title screen. Street leaves LBW off. Tape-ball League starts with a trial, enables first-tip one-hand catches, retires batters at 25, and allows the last player to bat solo in a full six-player game. Retired batters can come back in retirement order after the bench runs out. A solo batter must return to their starting end to bank a pair. Laws-ish removes the wall bonus and calls LBW on clearly straight low pad hits; it does not claim to model every MCC condition. The individual trial, catch and retirement settings are still available.
+
+## Shot Trainer
+
+From the title, open **Shot Trainer**, choose a stroke and start a five-ball drill. The feed repeats the selected stroke's line, length and pace/spin family. Use the displayed direction and swipe length, or tap Swing for defence. Timing and blade contact still determine the grade; the trainer does not auto-hit the ball. Pick a different stroke from the trainer menu between drills.

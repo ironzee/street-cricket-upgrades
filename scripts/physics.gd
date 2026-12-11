@@ -444,7 +444,7 @@ func resolve_shot(ctx: Dictionary) -> Dictionary:
 		air_risk += 0.90 * clampf((float(d.kmh) - 105.0) / 42.0, 0.0, 1.0)
 	elif name == "RAMP SHOT":
 		air_risk += 0.35 * clampf((float(d.kmh) - 115.0) / 35.0, 0.0, 1.0)
-	var p_edge = clamp((0.65 - Q) * 0.75 * spec.risk * air_risk, 0.0, 0.65)
+	var p_edge = clamp((0.65 - Q) * 0.75 * spec.risk * air_risk * float(ctx.get("edge_mult",1.0)), 0.0, 0.65)
 	if d.moves > 0.5:
 		p_edge *= 1.25
 	var blade: Dictionary = ctx.get("blade", {})

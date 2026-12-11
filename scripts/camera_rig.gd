@@ -70,6 +70,12 @@ func batter_entry():
 	entry_track = true
 	skippable = true
 
+func result_beat(won: bool):
+	if reduce_motion: return
+	cine_t = 1.7 if won else 1.28
+	cine_pos = Vector3(5.2,4.9,8.5) if won else Vector3(-4.0,3.35,13.8)
+	cine_look = Vector3(0,1.1,1.0) if won else Vector3(3.0,.9,7.0)
+
 func over_handoff():
 	if reduce_motion: return
 	cine_t = .48

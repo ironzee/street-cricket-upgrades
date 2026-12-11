@@ -1,6 +1,6 @@
 extends Control
 
-const BUILD_TAG := "batch-112"
+const BUILD_TAG := "batch-113"
 const Chars = preload("res://scripts/chars.gd")
 const TITLE_TIPS := [
 	"swipe early to drive straight",
@@ -622,7 +622,12 @@ class Bubble extends Deco:
 		draw_style_box(U.sbox(CREAM, Color(0.82, 0.62, 0.30), 14, 3), Rect2(0, 0, w, h - 10))
 		draw_colored_polygon(PackedVector2Array([Vector2(w * 0.5 - 12, h - 12), Vector2(w * 0.5 + 12, h - 12), Vector2(w * 0.5, h)]), Color(0.82, 0.62, 0.30))
 		draw_colored_polygon(PackedVector2Array([Vector2(w * 0.5 - 9, h - 13), Vector2(w * 0.5 + 9, h - 13), Vector2(w * 0.5, h - 3)]), CREAM)
-		U.ctext(self, U.F_BODY, text, Rect2(10, 0, w - 20, h - 10), 18, Color(0.15, 0.2, 0.22))
+		var lines := text.split("\n",false)
+		if lines.size() > 1:
+			for i in range(mini(2,lines.size())):
+				U.ctext(self,U.F_BODY,lines[i],Rect2(10,4.0+20.0*i,w-20,20),16 if i == 0 else 13,Color(.15,.2,.22))
+		else:
+			U.ctext(self, U.F_BODY, text, Rect2(10, 0, w - 20, h - 10), 18, Color(0.15, 0.2, 0.22))
 
 # cream panel with teal border
 class Panel2 extends Deco:
@@ -920,6 +925,12 @@ var tut_step: Pill
 var tut_stats: Label
 var practice_hud_key := Vector3i(-1,-1,-1)
 var practice_guard := false
+var trainer_index := 4
+var trainer_pick: Label
+var trainer_details: Label
+var tutorial_header: Brush
+var hint_card: Label
+var hint_key: Array = []
 var bowl_group: Control
 var bowl_dir: DirSlider
 var bowl_pow: PowerBar
@@ -1155,7 +1166,7 @@ func setup(main_node: Node, root: Control):
 	move_child(vig, 0)
 	set_vignette(m.tod_name)
 	# hide the old placeholder HUD but keep the nodes: main.gd still writes to them
-	var keep = [m.hud_callout, m.hud_timing, m.chase_ticker, m.swipe_line]
+	var keep = [m.hud_callout, m.hud_timing, m.chase_ticker, m.swipe_line, m.field_bark]
 	for ch in root.get_children():
 		if ch == self or ch in keep:
 			continue
@@ -1170,6 +1181,7 @@ func setup(main_node: Node, root: Control):
 			use_art = true
 	build_hud()
 	build_title()
+	build_trainer_picker()
 	build_lobby()
 	build_finding()
 	build_toss()
@@ -1453,8 +1465,8 @@ func build_tutorial():
 	tut_group = Control.new()
 	tut_group.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud_c.add_child(tut_group)
-	var br = mk_brush(tut_group, "PRACTICE TUTORIAL", Vector2(227, 12), Vector2(400, 58), 28, TEAL_D)
-	br.ray = ORANGE
+	tutorial_header = mk_brush(tut_group, "PRACTICE TUTORIAL", Vector2(227, 12), Vector2(400, 58), 28, TEAL_D)
+	tutorial_header.ray = ORANGE
 	tut_step = mk_pill(tut_group, "STEP 1 OF 3", Vector2(704, 14), Vector2(134, 32), TEAL, 15)
 	var box = Panel2.new()
 	box.bg = TEAL_D
@@ -1469,6 +1481,10 @@ func build_tutorial():
 	bub.text = "Tap when the marker reaches green"
 	mk(tut_group, bub, Vector2(300, 366), Vector2(320, 58))
 	tut_bubble = bub
+	hint_card = lab(hud_c,"",14,GOLD,true,2)
+	hint_card.position = Vector2(20,298)
+	hint_card.size = Vector2(370,36)
+	hint_card.hide()
 	var skip = mk_btn(tut_group, "SKIP", "teal_d", "", Vector2(14, 410), Vector2(86, 36), 15)
 	skip.pressed.connect(func(): exit_practice())
 	tut_group.visible = false
@@ -1622,6 +1638,13 @@ func set_bowl_power(v: float):
 	bowl_pow.queue_redraw()
 
 func exit_practice():
+	if not m.flow.trainer_shot.is_empty():
+		m.flow.trainer_shot = ""
+		m.flow.hide_hud()
+		m.result_panel.hide()
+		m.state = m.FLOWMENU
+		goto("trainer")
+		return
 	m.flow.hide_hud()
 	m.result_panel.visible = false
 	m.sfx("tap", -10.0)
@@ -1689,6 +1712,35 @@ func refresh_rules():
 	rules_button.queue_redraw()
 	rules_description.text = m.meta.RULE_DESCRIPTIONS[n]
 
+func trainer_cycle(step: int):
+	var names: Array = m.flow.TRAINER.keys()
+	trainer_index = posmod(trainer_index+step,names.size())
+	var wanted: String = names[trainer_index]
+	var feed: Array = m.flow.TRAINER[wanted]
+	trainer_pick.text = wanted
+	trainer_details.text = "%d / %d    •    %s %s" % [trainer_index+1,names.size(),String(feed[1]).to_upper(),"PACE" if feed[0]=="fast" else "SPIN"]
+
+func build_trainer_picker():
+	var screen = new_screen("trainer",Color(.06,.09,.16,.55))
+	mk_brush(screen,"SHOT TRAINER",Vector2(217,63),Vector2(420,70),38,TEAL_D)
+	var card = Panel2.new()
+	mk(screen,card,Vector2(152,161),Vector2(550,234))
+	trainer_pick = lab(screen,"",22,Color(.11,.32,.34),true)
+	trainer_pick.position = Vector2(235,209)
+	trainer_pick.size = Vector2(384,45)
+	trainer_pick.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	trainer_details = lab(screen,"",15,Color(.22,.26,.38),false)
+	trainer_details.position = Vector2(254,262)
+	trainer_details.size = Vector2(346,31)
+	trainer_details.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	mk_btn(screen,"<","teal","",Vector2(171,207),Vector2(62,47),24).pressed.connect(func():trainer_cycle(-1))
+	mk_btn(screen,">","teal","",Vector2(621,207),Vector2(62,47),24).pressed.connect(func():trainer_cycle(1))
+	mk_btn(screen,"START DRILL","orange","bat",Vector2(287,317),Vector2(280,53),21).pressed.connect(func():m.flow.open_trainer(m.flow.TRAINER.keys()[trainer_index]))
+	mk_btn(screen,"BACK","teal_d","",Vector2(15,16),Vector2(108,36),15).pressed.connect(func():
+		m.state = m.TITLE
+		goto("title"))
+	trainer_cycle(0)
+
 func build_title():
 	var st = new_screen("title", Color(0.05, 0.08, 0.16, 0.45))
 	var s = screens["title"]
@@ -1713,8 +1765,11 @@ func build_title():
 		goto("")
 		m.start_bowl_challenge())
 	prac.pressed.connect(func():
+		m.flow.trainer_shot = ""
 		goto("")
 		m.flow._on_practice())
+	var train = mk_btn(st,"SHOT TRAINER","teal_d","",Vector2(609,410),Vector2(227,36),15)
+	train.pressed.connect(func(): goto("trainer"))
 	art_btn = mk_btn(st, "BACKDROP: ART" if use_art else "BACKDROP: 3D", "teal_d", "", Vector2(690, 448), Vector2(150, 28), 12)
 	art_btn.pressed.connect(func(): set_art(not use_art))
 	rules_button = mk_btn(st,"RULES: STREET","teal_d","",Vector2(15,12),Vector2(221,38),13)
@@ -1730,8 +1785,6 @@ func build_title():
 	tg.icon = "gear"
 	tg.pressed.connect(func(): m.meta.toggle_panel())
 	mk(st, tg, Vector2(796, 12), Vector2(44, 44))
-	var v = lab(st, "Rooftop XI " + BUILD_TAG, 13, Color(1, 1, 1, 0.6))
-	v.position = Vector2(14, 462)
 	var tip = lab(st, "TIP: " + TITLE_TIPS[randi() % TITLE_TIPS.size()], 11, Color(1, 1, 1, 0.75))
 	tip.position = Vector2(290, 462)
 	tip.size = Vector2(330, 16)
@@ -2588,20 +2641,35 @@ func _process(delta):
 	if m.pause_score.text.contains("Monsoon Strikers"):
 		m.pause_score.text = m.pause_score.text.replace("Monsoon Strikers", "Midnight Kites")
 	# practice tutorial overlay driven by the real flow logic
+	var shot := ""
+	var hint_dd: Dictionary = m.hint_delivery()
+	var hk: Array = [show_hud,m.state,m.balls,m.aim_idx,m.swipe_ang,m.loft,m.lefty,m.block_mode,hint_dd.get("x_t",0.0),hint_dd.get("h_c",0.0),hint_dd.get("type",""),hint_dd.get("length",""),m.meta.stats.get("matches",0)]
+	if hk != hint_key:
+		hint_key = hk
+		shot = m.first_over_aim_hint() if show_hud else ""
+		hint_card.text = "AIM: " + shot
+		hint_card.visible = not shot.is_empty()
 	var prac = (fl.mode == "practice" and show_hud) or preview == "tutorial"
 	if prac:
 		var step := 1 if m.balls <= 1 else (2 if m.balls <= 3 else 3)
 		var taught := "Tap when the marker reaches green" if step == 1 else ("Swipe left or right to place the shot" if step == 2 else "Swipe long to loft it for a SIX")
 		var guard: bool = m.state == m.BETWEEN or m.state == m.BOWL_RUNUP
 		var key := Vector3i(step,fl.prac_shots,fl.prac_best)
+		var trainer: bool = not fl.trainer_shot.is_empty()
+		var style := "SHOT TRAINER" if trainer else "PRACTICE TUTORIAL"
+		var gtxt: String = "%s\n%s" % [fl.trainer_shot,fl.trainer_grade if not fl.trainer_grade.is_empty() else fl.trainer_tip()] if trainer else ("Bat down. Watch for three taps." if guard else taught)
+		if tutorial_header.text != style:
+			tutorial_header.text = style
+			tutorial_header.queue_redraw()
+		if tut_bubble.text != gtxt:
+			tut_bubble.text = gtxt
+			tut_bubble.queue_redraw()
 		if practice_hud_key != key or practice_guard != guard:
 			practice_hud_key = key
 			practice_guard = guard
-			tut_step.text = "STEP %d OF 3" % step
+			tut_step.text = "%d OF %d" % [mini(fl.prac_shots+1,fl.PRACTICE_BALLS),fl.PRACTICE_BALLS] if trainer else "STEP %d OF 3" % step
 			tut_step.queue_redraw()
-			tut_bubble.text = "Bat down. Watch for three taps." if guard else taught
-			tut_bubble.queue_redraw()
-			tut_stats.text = "SHOTS %d/%d\nBEST  %s" % [fl.prac_shots, fl.PRACTICE_BALLS, "-" if fl.prac_best == 0 else str(fl.prac_best)]
+			tut_stats.text = "SHOTS %d/%d\nBEST  %s" % [fl.prac_shots,fl.PRACTICE_BALLS,"-" if fl.prac_best == 0 else str(fl.prac_best)]
 	tut_group.visible = prac and show_hud
 	score_pill.visible = not prac
 	pause_btn.visible = not prac
