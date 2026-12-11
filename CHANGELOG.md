@@ -538,6 +538,10 @@ integration-30 at the fork point).
 - #254 Field jog-out - on the first ball of an innings the fielders jog out from behind the bowler to their marks as the run-up begins (staggered tween + run clip, timed to land in the batting view after the intro; the #241 close-ring edge-in yields to it on ball 1; reduced-motion keeps the field set)
 - #255 Wicket mob - on a wicket the bowler and the three nearest fielders run in and mob mid-pitch, then jog back to their marks (#120's pile is the match win only, #115 is appeal arms in place; reduced-motion keeps the in-place celebrate)
 
+## batch-99 (bigger changes pass)
+
+- #263 Chai thela - a wooden tea cart with a striped canopy, kettle, lined-up glasses and a vendor in a cream kurta (towel over shoulder, glass in hand) stands at the right boundary edge beside the #262 cameraman (shop awnings and lit sign strips #89 live on skyline facades; no food stall on the roof itself; static presence, off the field)
+
 ## batch-98 (bigger changes pass)
 
 - #256 Practice-wall mural - the near house wall facing the pitch gets a big hand-painted mural: cream canvas, teal field, orange sun with rays and an XI mark (distinct from #88's 0.7m graffiti stamps on far mid-rise walls; static set dressing, off the field)
