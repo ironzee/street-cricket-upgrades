@@ -750,6 +750,19 @@ func build_world():
 	nonstriker = build_kid(COL.teal, true)
 	nonstriker.position = Vector3(-1.2, 0, -8.0)
 	add_child(nonstriker)
+	# #227: the umpire stands behind the bowler's-end stumps in white
+	umpire = build_kid(Color(0.94, 0.92, 0.86), true)
+	umpire.position = Vector3(1.6, 0, -11.0)
+	umpire.scale = Vector3.ONE * 1.06
+	add_child(umpire)
+	var um_kit: Dictionary = KITS["sun"].duplicate()
+	um_kit["shirt"] = Color(0.94, 0.92, 0.86)
+	um_kit["cap"] = Color(0.94, 0.92, 0.86)
+	um_kit["pants"] = Color(0.96, 0.96, 0.96)
+	um_kit["stripe"] = Color(0.25, 0.25, 0.28)
+	um_kit["badge"] = Color(0.25, 0.25, 0.28)
+	_apply_kit(umpire, um_kit)
+	Chars.play(umpire, "idle")
 	bowler = build_kid(COL.rust, false)
 	bowler.position = Vector3(0, 0, -13.5)
 	add_child(bowler)
@@ -1105,6 +1118,9 @@ var balloon_node: Node3D = null  # #225: distant hot air balloon at golden/sunse
 var dugout_subs: Array = []  # #226: seated substitutes on the far-parapet bench {n, home, tw}
 var dog_head: Node3D = null  # #223: the charpai dog's head pivot
 var dog_tail: MeshInstance3D = null  # #223: its tail
+var umpire: Node3D = null  # #227: standing umpire in white at the bowler's end
+var train_node: Node3D = null  # #229: elevated metro crossing the far skyline at dusk/night
+var swing_node: Node3D = null  # #231: tyre swing on the krishnachura
 var sil_node: Node3D = null  # #210: lit-window silhouette
 var sil_base_x := 0.0
 var petals: Array = []  # #202: drifting blossom petals {n, life, ph}
@@ -2820,6 +2836,9 @@ func next_ball():
 	if bowler_walk_tw != null and bowler_walk_tw.is_valid():
 		bowler_walk_tw.kill()  # #221: run-up wins over the walk-back
 	mynas_scatter()  # #222: the run-up flushes the mynas
+	if nonstriker != null and is_instance_valid(nonstriker):  # #228: the non-striker backs up as the bowler runs in
+		var nstw = create_tween()
+		nstw.tween_property(nonstriker, "position:z", -6.4, 1.0).set_trans(Tween.TRANS_SINE)
 	Chars.play(bowler, bstyle.run, bstyle.rs)
 
 func innings_end():
@@ -2889,6 +2908,7 @@ func deliver():
 			cur_noball = true
 			show_callout("NO BALL!", COL.yellow)
 			show_timing("umpire signals: arm out - free hit next")
+			_umpire_signal()  # #227: the umpire mirrors the call
 			ex.react("extra")
 	# PHYSICS: real delivery types (pace, swing, seam, spin) with line and length
 	if flow.mode == "practice":
@@ -2956,6 +2976,9 @@ func deliver():
 	max_flight_h = 0.0
 	ball.visible = true
 	ball_live = true
+	if nonstriker != null and is_instance_valid(nonstriker):  # #228: then settles a step out at release
+		var nstw2 = create_tween()
+		nstw2.tween_property(nonstriker, "position:z", -7.5, 0.4).set_trans(Tween.TRANS_SINE)
 	traj.clear()  # #9: record this delivery for the review replay
 	state = FLIGHT
 	release_flash(ball_pos)
@@ -3126,6 +3149,8 @@ func end_ball(r: int, wicket: bool, note: String):
 		show_callout("BOWLED!", COL.red)
 	ball_live = false
 	trail_on = false
+	if wicket:
+		_umpire_signal()  # #227: the finger goes up
 	for f in fielders:
 		if f.get_meta("last_clip", "") == "run":
 			Chars.play(f, "idle", 0.9, randf())
@@ -3226,6 +3251,7 @@ func end_ball(r: int, wicket: bool, note: String):
 	if cur_wide and not contacted:
 		show_callout("WIDE!", COL.yellow)
 		show_timing("umpire signals: arms out - +1 run")
+		_umpire_signal()  # #227: the umpire's arms go out too
 		ex.react("extra")
 	elif wicket:
 		ex.react("wicket")
@@ -4020,6 +4046,16 @@ func _process(delta):
 		if bal_on:
 			balloon_node.position = Vector3(-80.0 + fposmod(anim_t * 1.1, 160.0), 58.0 + sin(anim_t * 0.12) * 2.0, -95.0)
 			balloon_node.rotation.y = anim_t * 0.05
+	# #229: the metro crosses the far skyline at dusk and night, windows warm
+	if train_node != null and is_instance_valid(train_node):
+		var tr_on = tod_name == "dusk" or tod_name == "night"
+		train_node.visible = tr_on
+		if tr_on:
+			train_node.position.x = -115.0 + fposmod(anim_t * 4.5, 250.0)
+	# #231: the tyre swing sways on the krishnachura branch
+	if swing_node != null and is_instance_valid(swing_node):
+		swing_node.rotation.z = sin(anim_t * 0.8) * 0.07
+		swing_node.rotation.x = cos(anim_t * 0.61) * 0.045
 	# gentle palm sway: weather-scaled, softened under LOW MOTION
 	var sway_amt = (1.7 if rain_on else 1.0) * (0.3 if (cam_rig != null and cam_rig.reduce_motion) else 1.0)
 	for f in palm_fronds:
@@ -5336,6 +5372,11 @@ func mynas_return():
 		tw3.tween_property(m["n"], "position", m["home"], 1.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 		tw3.tween_callback(func(): m["flying"] = false)
 
+func _umpire_signal() -> void:
+	if umpire == null or not is_instance_valid(umpire):
+		return
+	Chars.play_oneshot_then_idle(umpire, "appeal", "idle")
+
 func _dugout_cheer():
 	# #226: the substitutes hop off the bench for a six, then settle back
 	for sb in dugout_subs:
@@ -5900,6 +5941,37 @@ func build_rooftop_set():
 		add_box(sub, Vector3(0.11, 0.11, 0.30), Vector3(-0.09, 0.02, 0.16), Color(0.15, 0.20, 0.35))
 		add_box(sub, Vector3(0.11, 0.11, 0.30), Vector3(0.09, 0.02, 0.16), Color(0.15, 0.20, 0.35))
 		dugout_subs.append({"n": sub, "home": sub.position, "tw": null})
+	# #229: an elevated metro line crosses the far skyline; the train runs at dusk and night
+	var track_y = 18.0
+	add_box(self, Vector3(230.0, 0.5, 2.6), Vector3(0, track_y - 0.4, -85.0), Color(0.30, 0.31, 0.34))
+	for px2 in range(-5, 6):
+		add_box(self, Vector3(1.1, track_y - 0.6, 1.7), Vector3(px2 * 21.0, (track_y - 0.6) * 0.5, -85.0), Color(0.36, 0.36, 0.38))
+	train_node = Node3D.new()
+	add_child(train_node)
+	for ci4 in range(3):
+		var carx = ci4 * 6.7 - 6.7
+		add_box(train_node, Vector3(6.3, 2.4, 2.2), Vector3(carx, 1.5, 0), Color(0.52, 0.58, 0.64))
+		add_box(train_node, Vector3(5.7, 0.85, 2.3), Vector3(carx, 1.95, 0), Color(1.0, 0.85, 0.55), true)
+	train_node.position = Vector3(-115.0, track_y, -85.0)
+	# #230: a tidy kitchen garden behind the cheering kids on the neighbour roof
+	for gx in [-16.4, -14.6, -12.8]:
+		add_box(self, Vector3(1.5, 0.4, 0.5), Vector3(gx, 7.34, -12.4), Color(0.45, 0.30, 0.18))
+		for gi in range(3):
+			add_sphere(self, 0.22, Vector3(gx - 0.5 + gi * 0.5, 7.66, -12.4), Color(0.25, 0.55, 0.25))
+	add_cyl(self, 0.09, 0.35, Vector3(-11.2, 7.32, -12.2), Color(0.60, 0.60, 0.65))
+	# #231: a tyre swing hangs off the krishnachura branch and sways
+	swing_node = Node3D.new()
+	add_child(swing_node)
+	swing_node.position = Vector3(-21.7, 3.4, 7.2)
+	add_cyl(swing_node, 0.03, 2.3, Vector3(0, -1.15, 0), Color(0.55, 0.45, 0.30))
+	var tyre = MeshInstance3D.new()
+	var tmesh = TorusMesh.new()
+	tmesh.inner_radius = 0.18
+	tmesh.outer_radius = 0.34
+	tyre.mesh = tmesh
+	tyre.material_override = mat(Color(0.15, 0.15, 0.16))
+	tyre.position = Vector3(0, -2.45, 0)
+	swing_node.add_child(tyre)
 	# #214: monsoon gutter drips - thin streaks falling off the tank rim and far parapet
 	var drip_spots = [
 		[Vector3(-24.6, 3.6, -16.0), 3.6], [Vector3(-27.4, 3.6, -15.2), 3.6],

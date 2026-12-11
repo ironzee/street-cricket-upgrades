@@ -1,4 +1,4 @@
-# Changelog (upgrade #226)
+# Changelog (upgrade #231)
 
 ## batch-79 (players/crowd cluster, ui-pass-45)
 
@@ -526,6 +526,14 @@ integration-30 at the fork point).
 - #198 Frame-rate adaptive effect scaling - the one-shot quality drop is now bi-directional: sustained fps under 40 steps effects down a tier (toasts PERF: EFFECTS BALANCED), sustained recovery over 55 restores a tier (PERF: EFFECTS RESTORED), never above the player's configured cap and never while BATTERY saver is on
 - #199 Branded loading splash - the web build's loading splash is now Rooftop XI art (skyline, shield and logo fading to navy) instead of the default engine image; iOS PWA startup image added for portrait and landscape; both cached by the service worker
 - #200 tod palette audit - code-level audit across day/golden/sunset/dusk/night: sun elevation descends and halo strength follows the sun down consistently; the two apparent outliers check out as intentional (sunset cloud cover is the D145 thinning, dusk sun disc sizing stays per the D141 deferral). No change shipped; annotated in the ledger, not counted
+
+## batch-95 (players and skyline cluster, ui-pass-60)
+
+- #227 Standing umpire - an umpire in white stands behind the bowler's-end stumps and raises his arms in an appeal signal on wickets, wides and no-balls
+- #228 Non-striker backs up - the non-striker steps out of his crease as the bowler runs in and drifts back once the ball is live
+- #229 Metro train - an elevated track on pillars crosses the far skyline, and a three-car train with a lit window strip runs along it at dusk and night
+- #230 Rooftop garden - planter boxes, green tufts and a watering can on the neighbor roof behind the clothesline
+- #231 Tyre swing - a tyre swing hangs from a rope off the krishnachura tree and sways gently
 
 ## batch-94 (rooftop life cluster, ui-pass-59)
 

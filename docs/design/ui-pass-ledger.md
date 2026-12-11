@@ -319,11 +319,14 @@ list counted repeated tuning passes as separate upgrades.
   point is suspended - 169 becomes 168 - until the relocated vent (now on the far parapet
   cap at (-2.0,1.07,-19.9)) is visibly rotating from a normal gameplay camera in the live
   b94 build. With the live proof and the b94 five the tally becomes 174.)
-- TOTAL DISTINCT SHIPPED: 173 of 200 (168 live tally + 5 new in b94; becomes 174 when the
-  relocated #213 whirly vent is visually confirmed rotating in the live b94 build, which
-  restores its original single point, not a second upgrade).
+  (b95 counted 5: #227 standing umpire in white at the bowler's end with an appeal signal
+  on wickets/wides/no-balls, #228 non-striker backing up during the run-up, #229 metro
+  train on an elevated skyline track at dusk/night, #230 rooftop garden on the neighbor
+  roof, #231 tyre swing off the krishnachura. Whirly restoration confirmed in live b94
+  (parent accepted Dec 10), so the live tally entering b95 was 174.)
+- TOTAL DISTINCT SHIPPED: 179 of 200 (174 live tally + 5 new in b95).
 - Hidden at all normal angles (flagged, not counted as player-visible): #86 dome,
   #87 helipad. Sub-pixel but present: #76 flags, #94 pigeons, #82 tanks.
-- Remaining to 200: 27 (26 if the whirly restoration lands). Numbered backlog slots left:
-  0 - all 200 numbered items resolved; the rest need new items defined (parent/Z decision
-  before padding scope).
+- Remaining to 200: 21. Numbered backlog slots left: 0 - all 200 numbered items resolved;
+  the rest are new items defined within the scope Z set (players, buildings, trees,
+  lighting; meaningful and visible from normal play).
