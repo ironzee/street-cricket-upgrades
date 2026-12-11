@@ -4289,6 +4289,9 @@ func _process(delta):
 	# #265: the team flag waves over the crowd roof
 	for i265b in range(flag_strips.size()):
 		flag_strips[i265b].rotation.y = sin(anim_t * 2.4 + i265b * 0.9) * (0.05 if (cam_rig != null and cam_rig.reduce_motion) else 0.28)
+	# #267: the peepal canopy sways gently
+	if peepal != null:
+		peepal.rotation.z = sin(anim_t * 0.8) * (0.0 if (cam_rig != null and cam_rig.reduce_motion) else 0.015)
 	# #234: pennant bunting flutters in the rooftop breeze
 	for i in range(pennants.size()):
 		var pn = pennants[i]
@@ -5750,6 +5753,7 @@ var sight_screen: Node3D = null
 var elder_fan_pivot: Node3D = null
 var dog_body: Node3D = null
 var flag_strips: Array = []
+var peepal: Node3D = null
 var crowd_3d: AudioStreamPlayer3D = null
 var target_cool := {}
 
@@ -6066,6 +6070,21 @@ func build_night_props():
 		rail266.rotation.x = -0.5
 	add_box(roller, Vector3(1.2, 0.07, 0.07), Vector3(0, 1.12, 1.05), Color(0.30, 0.30, 0.33))
 	add_box(roller, Vector3(0.5, 0.05, 0.35), Vector3(0, 0.03, -0.75), Color(0.45, 0.30, 0.16))
+	# #267: a neighbor's peepal overhangs the right parapet, branches and leaves in frame
+	# (palms #201 stand in planters, the krishnachura #106 is at the pitch corner; no overhanging canopy)
+	peepal = Node3D.new()
+	peepal.position = Vector3(11.6, 5.2, 5.4)
+	peepal.rotation.y = PI * 0.5
+	add_child(peepal)
+	for br267 in [[0.0, 0.0, -2.6, 0.45], [0.4, 0.5, -1.9, 0.75], [-0.3, -0.4, -2.2, 0.2]]:
+		var branch = add_cyl(peepal, 0.09, 2.6, Vector3(br267[0], br267[1], br267[2] * 0.5), Color(0.35, 0.26, 0.18))
+		branch.rotation.x = PI * 0.5 - br267[3] * 0.3
+	var leaf_cols267 = [Color(0.16, 0.38, 0.16), Color(0.20, 0.46, 0.20), Color(0.12, 0.32, 0.14)]
+	var leaf_spots267 = [[0.0, 0.3, -2.4], [0.8, 0.8, -1.7], [-0.7, 0.6, -1.9], [0.2, 1.1, -2.2], [-0.4, -0.1, -2.6], [1.1, 0.3, -2.3], [-1.1, 0.9, -1.4]]
+	for li267 in range(leaf_spots267.size()):
+		var sp267 = leaf_spots267[li267]
+		var leaf = add_sphere(peepal, 0.55, Vector3(sp267[0], sp267[1], sp267[2]), leaf_cols267[li267 % 3])
+		leaf.scale = Vector3(1.35, 0.72, 1.15)
 	var cot = Node3D.new()
 	cot.position = Vector3(13.5, 0, -ROOF_HALF + 2.8)
 	cot.rotation.y = 0.35

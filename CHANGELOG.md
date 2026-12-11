@@ -540,6 +540,7 @@ integration-30 at the fork point).
 
 ## batch-99 (bigger changes pass)
 
+- #267 Peepal overhang - a neighbor's peepal canopy overhangs the right parapet, its branches and big leaf clusters intruding into the top-right of the frame (palms #201 stand in planters, the krishnachura #106 is at the pitch corner; no overhanging canopy; gentle sway, reduced-motion holds)
 - #266 Pitch roller - a heavy red pitch roller with its pull frame parked at the left edge of the roof, ready to roll the deck (no groundskeeping gear exists as props; static presence, off the field)
 - #265 Team flag over the crowd roof - a big gold team flag with a teal band flies from a pole on the crowd roof's pitch-side corner, waving in strips (#234 is small pennant triangles on the far skyline wires, #211 a hanging lantern; static presence plus a wave visible in stills; reduced-motion holds a slight ripple)
 - #264 Kit bags by the chairs - the teams' coffin kit bags (one teal, one maroon) dumped by the pitchside chairs with bats sticking out, the player's gear pile every street match has (the #262 camera case is broadcast gear; no player's kit exists as props; static presence, off the field)
