@@ -250,6 +250,10 @@ const SHOT_CLIPS = {
 	"dab": {"cy": 0.0, "hy": 0.0, "fy": 0.0, "sl": 0.45, "lh": -0.8, "hh": -0.9, "fh": -0.9, "sy": 0.0, "sf": 0.0, "el": -0.8, "kf": 0.4, "kb": 0.4, "st": -0.2, "dy": -0.1},
 	"lofted_on": {"cy": -0.1, "hy": 0.5, "fy": 1.0, "sl": 0.1, "lh": -2.3, "hh": -1.6, "fh": -2.9, "sy": 0.5, "sf": 1.0, "el": -0.2, "kf": 0.5, "kb": 0.3, "st": -0.5, "dy": -0.1},
 	"defend": {"cy": 0.2, "hy": -0.05, "fy": -0.1, "sl": 0.55, "lh": -0.9, "hh": -1.2, "fh": -1.2, "sy": 0.0, "sf": 0.0, "el": -0.9, "kf": 0.9, "kb": 0.3, "st": -0.7, "dy": -0.18},
+	"off_drive": {"cy": 0.45, "hy": -0.31, "fy": -0.71, "sl": 0.28, "lh": -1.13, "hh": -1.47, "fh": -2.43, "sy": -0.39, "sf": -0.72, "el": -0.23, "kf": 0.78, "kb": 0.32, "st": -0.76, "dy": -0.13},
+	"square_drive": {"cy": 0.61, "hy": -0.67, "fy": -1.45, "sl": 0.24, "lh": -1.4, "hh": -1.42, "fh": -1.88, "sy": -0.9, "sf": -1.55, "el": -0.11, "kf": 0.75, "kb": 0.45, "st": -0.56, "dy": -0.11},
+	"back_punch": {"cy": 0.48, "hy": -0.33, "fy": -0.61, "sl": -0.10, "lh": -1.33, "hh": -1.41, "fh": -1.58, "sy": -0.30, "sf": -0.55, "el": -0.51, "kf": 0.38, "kb": 0.74, "st": 0.26, "dy": -0.13},
+	"paddle_sweep": {"cy": 0.24, "hy": 0.93, "fy": 1.12, "sl": 0.88, "lh": -0.81, "hh": -0.75, "fh": -0.91, "sy": 0.59, "sf": 1.00, "el": -0.68, "kf": 1.45, "kb": 1.48, "st": -1.18, "dy": -0.47},
 }
 
 static func _shot_clip(p: Dictionary) -> Animation:
@@ -367,6 +371,9 @@ static func build_anims() -> AnimationLibrary:
 	var helmet := grounded.merged({"shL": V(-1.50, -0.50, 0.62), "elL": V(-1.38), "head": V(0.44, -1.15, 0.60)}, true)
 	lib.add_animation("bat_check_glove", _clip([[0.0, grounded], [0.27, glove], [0.52, glove], [0.82, grounded]], 0.82, false))
 	lib.add_animation("bat_check_helmet", _clip([[0.0, grounded], [0.26, helmet], [0.55, helmet], [0.88, grounded]], 0.88, false))
+	var wet_in := grounded.merged({"shR": V(-0.46, -0.84, 0.94), "elR": V(-1.39), "shL": V(-0.58, 0.23, 0.99), "elL": V(-0.45), "head": V(0.76, -1.03, 0.56), "bat": V(0.85, 0.55, -0.30)}, true)
+	var wet_out := wet_in.merged({"shR": V(-0.44, -0.55, 0.77), "elR": V(-0.98)}, true)
+	lib.add_animation("bat_wet_wipe", _clip([[0.0, grounded], [0.19, wet_in], [0.39, wet_out], [0.65, grounded]], 0.65, false))
 	lib.add_animation("bat_backup_ready", _clip([[0.0, grounded], [0.68, grounded]], 0.68, true))
 	# Boundary flourish remains separate from the pre-delivery routine.
 	lib.add_animation("bat_twirl", _clip([
@@ -438,7 +445,20 @@ static func build_anims() -> AnimationLibrary:
 	]
 	lib.add_animation("swing", _clip(sk, 0.75, false))
 	for sk_kind in SHOT_CLIPS:
-		lib.add_animation("bat_" + sk_kind, _shot_clip(SHOT_CLIPS[sk_kind]))
+		if sk_kind not in ["defend", "straight_drive"]:
+			lib.add_animation("bat_" + sk_kind, _shot_clip(SHOT_CLIPS[sk_kind]))
+	# Soft forward block: move to the ball with the blade upright, then yield the hands.
+	var block := grounded.merged({"spine": V(0.45, 0.12, -0.48), "shR": V(-0.48, -0.12, 0.22), "elR": V(-0.15), "hipL": V(-0.44, 0, -0.15), "knL": V(0.64), "z": 0.13, "y": -0.082, "bat": V(1.384, 2.525, -2.354)}, true)
+	var soft := block.merged({"elR": V(-0.24), "z": 0.11, "bat": V(1.211, 2.386, -2.472)}, true)
+	lib.add_animation("bat_defend", _clip([[0.0, steady], [0.14, grounded], [0.30, block], [0.51, soft], [0.74, grounded]], 0.74, false))
+	# Play the rising ball late: rear foot takes the load and high hands kill it down.
+	var back := steady.merged({"spine": V(0.07, 0.14, -0.35), "shR": V(-0.86, 0.05, 0.16), "elR": V(-0.63), "shL": V(-0.91, -0.1, 0.42), "elL": V(-0.69), "hipL": V(-0.18), "hipR": V(0.15, 0, 0.13), "knR": V(0.70), "knL": V(0.28), "z": -0.19, "x": -0.14, "y": -0.13, "bat": V(0.155, -3.139, -1.662)}, true)
+	var give := back.merged({"shR": V(-0.71, 0.05, 0.16), "elR": V(-0.74), "bat": V(0.171, 2.973, -1.711)}, true)
+	lib.add_animation("bat_back_defend", _clip([[0.0, steady], [0.12, plant], [0.30, back], [0.50, give], [0.74, grounded]], 0.74, false))
+	# Drive through a braced front leg, and finish with the blade above the shoulder.
+	var drive_hit := block.merged({"spine": V(0.48, 0.11, -0.47), "head": V(0.38, -1.27, 0.62), "shR": V(-0.82, -0.10, 0.25), "elR": V(-0.08), "shL": V(-0.57, -0.26, 0.86), "elL": V(-0.24), "hipL": V(-0.53, 0, -0.16), "knL": V(0.70), "z": 0.17, "x": 0.06, "y": -0.10, "bat": V(1.223, -2.909, -1.429)}, true)
+	var drive_finish := drive_hit.merged({"spine": V(0.18, -0.42, -0.26), "head": V(0.09, -0.69, 0.23), "shR": V(-1.95, -0.35, 0.76), "elR": V(-0.54), "shL": V(-1.83, -0.58, 0.65), "elL": V(-0.52), "bat": V(0.568, -0.073, 1.904)}, true)
+	lib.add_animation("bat_straight_drive", _clip([[0.0, steady], [0.12, steady], [0.30, drive_hit], [0.53, drive_finish], [0.74, drive_finish]], 0.74, false))
 	# bowl (one shot): run-up stride into a high windmill release
 	var wk = [
 		[0.0, {"spine": V(0.15), "shR": V(0.1), "shL": V(-0.4, 0, 0.2), "elR": V(-0.2), "hipL": V(-0.5), "hipR": V(0.3), "knL": V(0.4), "knR": V(0.3), "y": -0.05}],

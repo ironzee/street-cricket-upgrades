@@ -221,73 +221,101 @@ func predict_at_stumps(d: Dictionary, release: Vector3) -> Vector3:
 			return Vector3(p.x, p.y, tt)
 	return Vector3(p.x, p.y, tt)
 
-# ---------- shot choice ----------
-# kinds: DEFENCE, STRAIGHT DRIVE, COVER DRIVE, ON DRIVE, SQUARE CUT, PULL, HOOK, LEG GLANCE, SWEEP,
-# LOFTED DRIVE, LOFTED COVER, LOFTED ON, LOFTED PULL, UPPER CUT
-func choose_shot(aim: float, loft: bool, tapped: bool, d: Dictionary, h: float, power := 1.0) -> String:
-	var spin = abs(d.turn) > 0.5
-	var high = h > 1.3
-	var very_high = h > 1.8
-	if tapped and not loft and abs(aim) < 0.25:
-		# no direction chosen: play the ball on its merits
-		if h < 0.7 and d.length in ["full"]:
-			return "STRAIGHT DRIVE"
-		return "DEFENCE"
-	# behind the batter (beyond square): late cut / fine glance / ramp / dab
-	if abs(aim) > 1.45:
-		if abs(aim) > 2.45:
-			return "RAMP" if loft else "DAB"
-		if aim > 0.0:
-			return "UPPER CUT" if loft else "LATE CUT"
-		return "LOFTED FLICK" if loft else "FINE GLANCE"
-	if loft:
-		if power > 1.6 and h < 0.9 and d.length in ["yorker", "full"] and abs(aim) <= 0.35: return "HELICOPTER"
-		if h < 0.5 and aim < -0.2 and aim >= -0.9: return "SCOOP"
-		if aim < -0.7: return "LOFTED PULL"
-		if aim < -0.2: return "LOFTED ON"
-		if aim <= 0.2: return "LOFTED DRIVE"
-		if aim <= 0.7: return "LOFTED COVER"
-		return "UPPER CUT"
-	if aim > 0.7 and spin and h < 1.1 and not high: return "REVERSE SWEEP"
-	if aim < -0.7:
-		if very_high: return "HOOK"
-		if high: return "PULL"
-		if spin and h < 1.1: return "SWEEP"
-		return "LEG GLANCE" if h < 0.9 else "PULL"
-	if aim < -0.2:
-		return "ON DRIVE" if h < 1.0 else "PULL"
-	if aim <= 0.2:
-		return "STRAIGHT DRIVE" if h < 1.05 else "DEFENCE"
-	if aim <= 0.7:
-		return "COVER DRIVE" if h < 1.05 else "SQUARE CUT"
-	return "SQUARE CUT" if h > 0.6 else "COVER DRIVE"
-
-# spec per shot: power, ideal ball height range, ideal ball line (x), base angle, lift (vertical bias),
-# risk (edge likelihood scale), aerial (lofted)
+# Angles are in batter-relative radians: zero straight, positive off, negative leg.
+# Each shot defines its clip, center, allowed angular deviation, pace and clean lift.
 const SHOTS = {
-	"DEFENCE": {"p": 0.12, "h": [0.0, 1.5], "x": [-0.6, 1.0], "ang": 0.0, "lift": 0.2, "risk": 0.35, "air": false},
-	"STRAIGHT DRIVE": {"p": 0.95, "h": [0.1, 1.0], "x": [-0.45, 0.8], "ang": 0.0, "lift": 0.3, "risk": 1.0, "air": false},
-	"COVER DRIVE": {"p": 0.95, "h": [0.1, 1.0], "x": [0.15, 1.3], "ang": 0.5, "lift": 0.3, "risk": 1.15, "air": false},
-	"ON DRIVE": {"p": 0.92, "h": [0.1, 0.95], "x": [-1.0, 0.35], "ang": -0.5, "lift": 0.3, "risk": 1.1, "air": false},
-	"SQUARE CUT": {"p": 0.9, "h": [0.75, 1.7], "x": [0.45, 1.8], "ang": 1.15, "lift": 0.5, "risk": 1.4, "air": false},
-	"PULL": {"p": 0.95, "h": [1.0, 1.85], "x": [-0.9, 0.5], "ang": -1.1, "lift": 0.8, "risk": 1.3, "air": false},
-	"HOOK": {"p": 0.95, "h": [1.6, 2.4], "x": [-0.9, 0.5], "ang": -1.3, "lift": 1.2, "risk": 1.8, "air": false},
-	"LEG GLANCE": {"p": 0.6, "h": [0.1, 1.0], "x": [-1.0, 0.1], "ang": -0.85, "lift": 0.3, "risk": 0.9, "air": false},
-	"SWEEP": {"p": 0.8, "h": [0.1, 1.15], "x": [-0.8, 0.4], "ang": -1.05, "lift": 0.45, "risk": 1.25, "air": false},
-	"LOFTED DRIVE": {"p": 1.0, "h": [0.1, 1.0], "x": [-0.45, 0.8], "ang": 0.0, "lift": 1.0, "risk": 1.3, "air": true},
-	"LOFTED COVER": {"p": 1.0, "h": [0.1, 1.0], "x": [0.15, 1.3], "ang": 0.5, "lift": 1.0, "risk": 1.35, "air": true},
-	"LOFTED ON": {"p": 1.0, "h": [0.1, 0.95], "x": [-1.0, 0.35], "ang": -0.5, "lift": 1.0, "risk": 1.35, "air": true},
-	"LOFTED PULL": {"p": 1.0, "h": [0.95, 1.9], "x": [-0.9, 0.5], "ang": -1.0, "lift": 1.0, "risk": 1.45, "air": true},
-	"REVERSE SWEEP": {"p": 0.75, "h": [0.1, 1.0], "x": [-0.2, 0.9], "ang": 1.3, "lift": 0.45, "risk": 1.5, "air": false},
-	"SCOOP": {"p": 0.8, "h": [0.0, 0.6], "x": [-0.7, 0.4], "ang": -1.7, "lift": 1.0, "risk": 1.5, "air": true},
-	"HELICOPTER": {"p": 1.05, "h": [0.0, 0.9], "x": [-0.3, 0.5], "ang": -0.35, "lift": 1.1, "risk": 1.6, "air": true},
-	"LATE CUT": {"p": 0.7, "h": [0.1, 1.3], "x": [0.4, 1.9], "ang": 1.9, "lift": 0.4, "risk": 1.3, "air": false},
-	"FINE GLANCE": {"p": 0.65, "h": [0.1, 1.2], "x": [-1.0, 0.2], "ang": -1.9, "lift": 0.35, "risk": 1.0, "air": false},
-	"LOFTED FLICK": {"p": 0.9, "h": [0.1, 1.3], "x": [-1.0, 0.3], "ang": -1.9, "lift": 1.0, "risk": 1.45, "air": true},
-	"RAMP": {"p": 0.85, "h": [0.0, 0.9], "x": [-0.6, 0.6], "ang": 3.0, "lift": 1.1, "risk": 1.7, "air": true},
-	"DAB": {"p": 0.4, "h": [0.0, 1.0], "x": [-0.6, 1.0], "ang": 3.0, "lift": 0.3, "risk": 1.0, "air": false},
-	"UPPER CUT": {"p": 0.95, "h": [0.9, 2.1], "x": [0.5, 1.9], "ang": 1.15, "lift": 1.1, "risk": 1.6, "air": true},
+	"FORWARD DEFENCE": {"clip":"defend", "ang":0.0, "arc":0.20, "p":0.09, "lift":-0.6, "h":[0.0,1.14], "x":[-0.35,0.49], "risk":0.33, "air":false},
+	"BACK-FOOT DEFENCE": {"clip":"back_defend", "ang":1.77, "arc":0.23, "p":0.14, "lift":-0.8, "h":[0.74,1.51], "x":[-0.34,0.62], "risk":0.42, "air":false},
+	"STRAIGHT DRIVE": {"clip":"straight_drive", "ang":0.0, "arc":0.24, "p":1.0, "lift":0.38, "h":[0.16,0.91], "x":[-0.36,0.43], "risk":0.88, "air":false},
+	"OFF DRIVE": {"clip":"off_drive", "ang":0.38, "arc":0.14, "p":0.93, "lift":0.34, "h":[0.20,0.94], "x":[0.22,0.72], "risk":1.0, "air":false},
+	"COVER DRIVE": {"clip":"cover_drive", "ang":0.72, "arc":0.20, "p":0.95, "lift":0.34, "h":[0.17,0.98], "x":[0.44,1.33], "risk":1.08, "air":false},
+	"ON DRIVE": {"clip":"on_drive", "ang":-0.43, "arc":0.19, "p":0.93, "lift":0.35, "h":[0.19,0.93], "x":[-0.64,0.14], "risk":1.05, "air":false},
+	"SQUARE DRIVE": {"clip":"square_drive", "ang":1.38, "arc":0.23, "p":0.89, "lift":0.28, "h":[0.19,0.96], "x":[0.83,1.75], "risk":1.32, "air":false},
+	"BACK-FOOT PUNCH": {"clip":"back_punch", "ang":0.91, "arc":0.24, "p":0.71, "lift":0.24, "h":[0.79,1.64], "x":[0.36,1.08], "risk":0.92, "air":false},
+	"SQUARE CUT": {"clip":"cut", "ang":1.78, "arc":0.23, "p":0.90, "lift":0.32, "h":[0.85,1.79], "x":[0.67,1.78], "risk":1.35, "air":false},
+	"LATE CUT": {"clip":"late_cut", "ang":2.50, "arc":0.34, "p":0.66, "lift":0.20, "h":[0.67,1.52], "x":[0.72,1.79], "risk":1.67, "air":false},
+	"PULL SHOT": {"clip":"pull", "ang":-1.37, "arc":0.44, "p":0.94, "lift":0.59, "h":[1.04,1.83], "x":[-1.1,0.44], "risk":1.28, "air":false},
+	"HOOK SHOT": {"clip":"hook", "ang":-2.24, "arc":0.38, "p":0.90, "lift":1.46, "h":[1.56,2.43], "x":[-1.1,0.35], "risk":2.24, "air":false},
+	"LEG GLANCE": {"clip":"glance", "ang":-2.32, "arc":0.41, "p":0.47, "lift":0.20, "h":[0.16,1.18], "x":[-1.25,-0.13], "risk":0.60, "air":false},
+	"WRISTY FLICK": {"clip":"flick", "ang":-0.91, "arc":0.27, "p":0.79, "lift":0.39, "h":[0.25,1.16], "x":[-0.91,0.19], "risk":0.95, "air":false},
+	"SWEEP": {"clip":"sweep", "ang":-1.58, "arc":0.37, "p":0.73, "lift":0.34, "h":[0.12,1.12], "x":[-0.73,0.41], "risk":1.22, "air":false},
+	"REVERSE SWEEP": {"clip":"reverse_sweep", "ang":2.10, "arc":0.48, "p":0.67, "lift":0.36, "h":[0.12,1.03], "x":[-0.32,0.86], "risk":1.62, "air":false},
+	"PADDLE SWEEP": {"clip":"paddle_sweep", "ang":-2.70, "arc":0.33, "p":0.42, "lift":0.15, "h":[0.11,0.92], "x":[-1.21,-0.10], "risk":0.78, "air":false},
+	"LOFTED STRAIGHT DRIVE": {"clip":"loft", "ang":0.0, "arc":0.78, "p":1.12, "lift":1.4, "h":[0.18,1.14], "x":[-0.55,0.94], "risk":1.38, "air":true},
+	"SLOG SWEEP": {"clip":"slog", "ang":-1.00, "arc":0.61, "p":1.17, "lift":1.6, "h":[0.13,1.23], "x":[-0.83,0.46], "risk":1.85, "air":true},
+	"RAMP SHOT": {"clip":"ramp", "ang":PI, "arc":0.62, "p":0.80, "lift":1.5, "h":[0.10,1.02], "x":[-0.53,0.78], "risk":2.02, "air":true},
 }
+
+func choose_shot(aim: float, loft: bool, tapped: bool, d: Dictionary, h: float, line_x := INF, block := false) -> String:
+	var a := wrapf(aim, -PI, PI)
+	var ln := String(d.get("length", "good"))
+	var x := float(d.get("x_t", 0.0)) if is_inf(line_x) else line_x
+	var spin := absf(float(d.get("turn", 0.0))) > 0.5
+	var rise := ln in ["short", "bouncer"] or (ln == "good" and h > 1.14)
+	var full := ln in ["full", "yorker"]
+	var pads := x < -0.26
+	var outside := x > 0.54
+	if block:
+		return "BACK-FOOT DEFENCE" if rise else "FORWARD DEFENCE"
+	if loft:
+		if absf(a) > 2.37 and not spin and not rise:
+			return "RAMP SHOT"
+		if spin and a < -0.46 and not rise:
+			return "SLOG SWEEP"
+		if rise:
+			if a > 0.50 and outside:
+				return "LATE CUT" if a > 2.04 else "SQUARE CUT"
+			return "HOOK SHOT" if ln == "bouncer" or h >= 1.78 else "PULL SHOT"
+		return "LOFTED STRAIGHT DRIVE"
+	if tapped and absf(a) < 0.23:
+		if rise:
+			return "BACK-FOOT DEFENCE"
+		if full and ln != "yorker":
+			if outside:
+				return "COVER DRIVE"
+			return "ON DRIVE" if pads else "STRAIGHT DRIVE"
+		return "FORWARD DEFENCE"
+	if spin and not rise and h < 1.15:
+		if a > 1.32:
+			return "REVERSE SWEEP"
+		if a < -2.05 and pads:
+			return "PADDLE SWEEP"
+		if a < -1.14:
+			return "SWEEP"
+	if rise:
+		if a > 0.36 and outside:
+			if a > 2.03 and x > 0.72:
+				return "LATE CUT"
+			if a > 1.18 or (x > 1.02 and a > 0.81):
+				return "SQUARE CUT"
+			return "BACK-FOOT PUNCH"
+		if a < -0.55 and x < 0.56:
+			return "HOOK SHOT" if ln == "bouncer" or h >= 1.78 else "PULL SHOT"
+		return "BACK-FOOT DEFENCE"
+	if a < -1.48 and pads:
+		return "LEG GLANCE"
+	if a < -0.65 and x < 0.24:
+		return "WRISTY FLICK"
+	if a < -0.24 and x < 0.35:
+		return "ON DRIVE"
+	if a > 1.09 and x > 0.78 and (full or h < 0.74):
+		return "SQUARE DRIVE"
+	if a > 0.55 and outside:
+		return "COVER DRIVE"
+	if a > 0.24 and x > 0.17:
+		return "OFF DRIVE"
+	if full or absf(a) < 0.60:
+		return "STRAIGHT DRIVE"
+	return "FORWARD DEFENCE"
+
+func shot_heading(spec: Dictionary, aim: float, err: float, timing: float) -> float:
+	var ang := float(spec.ang)
+	var spread := float(spec.arc)
+	var aim_offset := clampf(wrapf(aim - ang, -PI, PI), -spread * 0.60, spread * 0.60)
+	# Early is in front of square on either side, late is finer on that same side.
+	var side := signf(ang) if absf(ang) > 0.01 else (1.0 if aim >= 0.0 else -1.0)
+	var error_offset := side * clampf(err * 2.1 * (1.0 - 0.25 * timing), -spread * 0.78, spread * 0.78)
+	return wrapf(ang + clampf(aim_offset + error_offset, -spread, spread), -PI, PI)
 
 func _fit(v: float, lo: float, hi: float, soft: float) -> float:
 	if v >= lo and v <= hi:
@@ -303,9 +331,13 @@ func resolve_shot(ctx: Dictionary) -> Dictionary:
 	var d: Dictionary = ctx.d
 	var err: float = ctx.err
 	var h: float = ctx.ball_pos.y
-	var bx: float = ctx.ball_pos.x
-	var name = choose_shot(ctx.aim, ctx.loft, ctx.tapped, d, h, ctx.get("power", 1.0))
-	var spec = SHOTS[name]
+	var handed := float(ctx.get("hand", 1.0))
+	var bx: float = ctx.ball_pos.x * handed
+	var name := String(ctx.get("shot", ""))
+	if not SHOTS.has(name):
+		name = choose_shot(ctx.aim, ctx.loft, ctx.tapped, d, h, bx)
+	var spec: Dictionary = SHOTS[name]
+	var defence := name in ["FORWARD DEFENCE", "BACK-FOOT DEFENCE"]
 	# timing: smooth bell, scaled by the level window; perfect inside ~0.08 s
 	var sigma = 0.11 * ctx.window
 	var qt = exp(-pow(err / sigma, 2.0) * 0.8)
@@ -313,11 +345,11 @@ func resolve_shot(ctx: Dictionary) -> Dictionary:
 	var f_h = _fit(h, spec.h[0], spec.h[1], 0.7)
 	var f_x = _fit(bx - 0.0, spec.x[0], spec.x[1], 0.9)
 	var fit = f_h * f_x
-	if spec.air and d.length == "yorker":
+	if spec.air and d.length == "yorker" and name != "RAMP SHOT":
 		fit *= 0.45
-	if name == "SWEEP" and abs(d.turn) < 0.5:
+	if name in ["SWEEP", "PADDLE SWEEP", "REVERSE SWEEP", "SLOG SWEEP"] and abs(d.turn) < 0.5:
 		fit *= 0.6   # sweeping a quick bowler is a gamble
-	if name == "HOOK" or name == "PULL":
+	if name == "HOOK SHOT" or name == "PULL SHOT":
 		fit *= clamp(1.15 - (d.kmh - 120.0) / 120.0, 0.55, 1.0) if d.length != "bouncer" else 1.0
 	# bat reach: wide balls and balls over the head are hard to reach
 	var reach_x = abs(bx - BAT_X)
@@ -334,14 +366,15 @@ func resolve_shot(ctx: Dictionary) -> Dictionary:
 	var p_miss = clamp((0.28 - Q) * 2.4, 0.0, 0.85)
 	if abs(err) > 0.3:
 		p_miss = max(p_miss, 0.8)
-	if name == "DEFENCE":
-		p_miss *= 0.4
+	if defence:
+		p_miss *= 0.40
 	if r1 < p_miss:
 		res.type = "miss"
 		res.label = "PLAY AND MISS"
 		return res
 	# edge: late = outside edge (slips/keeper), early = inside edge (leg side / onto the pads)
-	var p_edge = clamp((0.6 - Q) * 0.75 * spec.risk, 0.0, 0.55)
+	var air_risk := 1.0 + 0.35 * clampf((float(d.kmh) - 115.0) / 35.0, 0.0, 1.0) if name in ["HOOK SHOT", "RAMP SHOT"] else 1.0
+	var p_edge = clamp((0.65 - Q) * 0.75 * spec.risk * air_risk, 0.0, 0.65)
 	if d.moves > 0.5:
 		p_edge *= 1.25
 	var r2 = rng.randf()
@@ -352,24 +385,20 @@ func resolve_shot(ctx: Dictionary) -> Dictionary:
 		var sp = rng.randf_range(6.0, 14.0)
 		# outside edge runs away behind the wicket on the off side, inside edge fine/leg side
 		var a = side * rng.randf_range(0.3, 0.9)
-		res.vel = Vector3(sin(a) * sp, rng.randf_range(0.5, 5.0), cos(a) * sp * 0.9)
+		res.vel = Vector3(handed * sin(a) * sp, rng.randf_range(0.5, 5.0), cos(a) * sp * 0.9)
 		res.label = "OUTSIDE EDGE" if side > 0 else "INSIDE EDGE"
 		return res
 	# clean contact: direction by aim and timing, power by timing, fit and ball pace
-	var ang = ctx.aim
-	if ctx.tapped and ctx.aim == 0.0:
-		ang = spec.ang * 0.35
-	var off = clamp(1.9 * err, -0.65, 0.65) * (1.0 - 0.3 * qt)
-	ang = wrapf(ang + off, -PI, PI) if abs(ang) > 1.45 else clamp(ang + off, -1.45, 1.45)
+	var ang := shot_heading(spec, ctx.aim, err, qt)
 	var pace_bonus = 0.12 * clamp(ctx.ball_vel.z, 0.0, 14.0)
 	var speed = spec.p * (5.0 + 17.0 * Q * Q + pace_bonus) + 2.0
-	if name == "DEFENCE":
-		speed = rng.randf_range(1.5, 4.0)
-	var vel = Vector3(sin(ang) * speed, 0.0, -cos(ang) * speed)
+	if defence:
+		speed = (1.15 if name == "FORWARD DEFENCE" else 2.55) + 1.6 * (1.0 - Q)
+	var vel = Vector3(handed * sin(ang) * speed, 0.0, -cos(ang) * speed)
 	if spec.air:
 		# a lofted shot needs timing: under-hit = skier, clean = carry
 		var lift_q = Q * (0.5 + 0.5 * f_h)
-		vel.y = 3.0 + 9.5 * lift_q
+		vel.y = 2.4 + 7.9 * lift_q + float(spec.lift) - 2.4 * minf(absf(err) / 0.2, 1.0)
 		if lift_q < 0.5:
 			vel.y = 5.0 + rng.randf_range(0.0, 3.5)
 			vel = vel * Vector3(0.62, 1.0, 0.62)
@@ -377,8 +406,10 @@ func resolve_shot(ctx: Dictionary) -> Dictionary:
 	else:
 		# along the ground when well timed, pops up when not
 		vel.y = 0.5 + spec.lift * (1.0 + 3.8 * (1.0 - Q)) * rng.randf_range(0.6, 1.2)
-		if name == "DEFENCE":
-			vel.y = 0.3
+		if defence:
+			vel.y = float(spec.lift)
+		elif absf(err) > 0.025:
+			vel.y += minf(absf(err), 0.25) * 2.1
 	res.vel = vel
 	if not res.has("label"):
 		res.label = ""

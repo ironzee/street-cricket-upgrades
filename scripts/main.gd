@@ -421,6 +421,10 @@ var sw_z_end = -10.0
 var sw_x_end = 0.0
 var sw_yaw = 0.0
 var shot_name = ""
+var locked_shot := {}
+var wet_prep := 0.0
+var called_shot_player: AudioStreamPlayer
+var pending_run_count := 0
 var fielder_home := []
 var catch_rolls := {}
 const FIELDER_SPEED = 5.5
@@ -453,6 +457,7 @@ const SFX = {
 	"ambient": preload("res://sounds/ambient.ogg"),
 }
 var sfx_pool := []
+var shot_call_cache := {}
 var sfx_i = 0
 
 func sfx(name: String, vol_db := 0.0, pitch := 1.0):
@@ -464,6 +469,17 @@ func sfx(name: String, vol_db := 0.0, pitch := 1.0):
 	p.volume_db = vol_db + (meta.sfx_db() if meta else 0.0)
 	p.pitch_scale = pitch
 	p.play()
+
+func announce_shot(clip: String):
+	if fast or not called_shot_player or meta.sfx_vol <= 0.001:
+		return
+	if not shot_call_cache.has(clip):
+		shot_call_cache[clip] = load("res://sounds/shot_calls/" + clip.trim_prefix("bat_") + ".ogg")
+	var speech: AudioStream = shot_call_cache[clip]
+	if speech:
+		called_shot_player.stream = speech
+		called_shot_player.volume_db = -9.0 + meta.sfx_db()
+		called_shot_player.play()
 
 func _ready():
 	rng.seed = 20261204
@@ -558,6 +574,8 @@ func _ready():
 		var ap = AudioStreamPlayer.new()
 		add_child(ap)
 		sfx_pool.append(ap)
+	called_shot_player = AudioStreamPlayer.new()
+	add_child(called_shot_player)
 	if shot_dir != "":
 		shot_times = [1.2, 2.3, 5.2, 7.2, 9.2, 11.2]
 		if custom_shot_times.size() > 0:
@@ -2818,33 +2836,6 @@ func show_timing(text: String):
 	tw.tween_interval(1.0)
 	tw.tween_property(hud_timing, "modulate:a", 0.0, 0.3)
 
-# text commentary (#115): one line per ball, text first, voice later (#116)
-func commentary_line(r: int, wicket: bool, note: String) -> String:
-	if cur_wide:
-		return ["Slipped down the side - wide called.", "Too wide. The umpire's arms are out."][randi() % 2]
-	if cur_noball:
-		return ["Overstepped - no ball, free hit next.", "No ball! Free hit coming up."][randi() % 2]
-	if wicket:
-		if "lbw" in note:
-			return "Trapped in front - LBW! Should never have left it."
-		if "SIX AND OUT" in note:
-			return "Huge hit... and it's gone off the roof. Six and out - house rules."
-		if "run out" in note.to_lower():
-			return "Run out! The throw beats the dive."
-		if "bowled" in note:
-			return ["BOWLED! The stumps are broken.", "Straight through - bowled him!"][randi() % 2]
-		if "caught" in note.to_lower():
-			return ["Taken! What a catch on the roof.", "Skied it - and held. Gone."][randi() % 2]
-		return "OUT! The roof erupts."
-	match r:
-		0: return ["Beaten all ends up. Dot ball.", "No room there - dot.", "Good ball, nothing doing."][randi() % 3]
-		1: return ["Worked away for one.", "Quick single - sharp running."][randi() % 2]
-		2: return "Two more - good hustle between the wickets."
-		3: return "Three! They are running on everything tonight."
-		4: return ["Cracked away for FOUR!", "Finds the gap - four more."][randi() % 2]
-		6: return ["SIX! Off the roof and into the night!", "MASSIVE! That one is gone forever."][randi() % 2]
-	return ""
-
 # timing feedback flash (#42): a quick full-screen tint so early/perfect/late
 # reads without looking at the text
 func flash_screen(c: Color, strength: float):
@@ -3011,6 +3002,9 @@ func next_ball():
 	if aim_ring:
 		aim_ring.visible = false
 	swing_age = 99.0
+	shot_name = ""
+	locked_shot.clear()
+	pending_run_count = 0
 	bowler.position = Vector3(0, 0, -13.5)
 	arm_pivot.rotation = Vector3.ZERO
 	if flow.innings_done():
@@ -3061,8 +3055,16 @@ func next_ball():
 			walkin += 1
 	bat_tap_index = 0
 	bat_setup_player = batter.get_meta("anim", null) if batter.has_meta("teen") else null
+	wet_prep = 0.48 if rain_on and bat_setup_player else 0.0
+	if wet_prep > 0.0:
+		Chars.play(batter, "bat_wet_wipe", 1.4)
+		Chars.play(bowler, "idle")
+	else:
+		start_tap_runup()
+
+func start_tap_runup():
 	if bat_setup_player:
-		bat_setup_player.play("bat_tap", 0.0, 0.0)
+		Chars.play_at(batter, "bat_tap", 0.0, 0.0)
 	Chars.play(bowler, bstyle.run, bstyle.rs)
 
 func innings_end():
@@ -3230,20 +3232,60 @@ func try_leave():
 		show_timing("LEAVE")
 
 func _on_swing():
-	if leave_mode:
+	if leave_mode or state != FLIGHT or swing_age <= 0.45:
 		return
-	if state == FLIGHT and swing_age > 0.45:
-		swing_age = 0.0
-		charge = 0.0
-		if charge_start > 0 and Time.get_ticks_msec() - charge_start < 1500:
-			charge = clamp((Time.get_ticks_msec() - charge_start) / 800.0, 0.0, 1.0)
-		charge_start = -1
-		if charge > 0.35:
-			show_timing("POWER SHOT")
-		shot_kind = pick_shot_kind()
-		Chars.play(batter, "bat_" + shot_kind, 2.2)
-		bat_trail_t = 0.45  # neon bat trail (#45)
-		sfx("whoosh", -10.0, rng.randf_range(0.95, 1.05))
+	swing_age = 0.0
+	var a: float = swipe_ang if use_swipe_ang else AIM_ANGLES[aim_idx]
+	var tapped := not use_swipe_ang and aim_idx == 2
+	var want_loft: bool = loft
+	if aim_test != "":
+		a = aim_test.get_slice(",", 0).to_float()
+		want_loft = aim_test.contains(",loft")
+		tapped = false
+	var hand := -1.0 if lefty else 1.0
+	var aim := a * hand
+	var to_plane := clampf((Z_CONTACT - ball_pos.z) / maxf(0.01, ball_vel.z), 0.0, 0.5)
+	var line := clampf(ball_pos.x + ball_vel.x * to_plane, -2.0, 2.0)
+	var h := clampf(ball_pos.y + ball_vel.y * to_plane - 0.5 * ph.gravity_for(dd, bounced, true) * to_plane * to_plane, 0.16, 2.6)
+	if not bounced and to_plane > 0.04:
+		line = float(dd.get("x_t", line))
+		h = float(dd.get("h_c", h))
+	var chosen: String = ph.choose_shot(aim, want_loft, tapped, dd, h, line * hand, block_mode)
+	var clip: String = ph.SHOTS[chosen].clip
+	locked_shot = {"name": chosen, "aim": aim, "hand": hand, "loft": want_loft, "tapped": tapped, "clip": "bat_" + clip, "impact": 0.30}
+	shot_kind = clip
+	charge = 0.0
+	if charge_start > 0 and Time.get_ticks_msec() - charge_start < 1500:
+		charge = clamp((Time.get_ticks_msec() - charge_start) / 800.0, 0.0, 1.0)
+	charge_start = -1
+	if charge > 0.35:
+		show_timing("POWER SHOT")
+	Chars.play_at(batter, locked_shot.clip, 0.0, 0.0)
+	bat_trail_t = 0.45
+	sfx("whoosh", -10.0, rng.randf_range(0.95, 1.05))
+
+func advance_swing(d: float):
+	if locked_shot.is_empty() or not batter.has_meta("teen") or not state in [FLIGHT, HITBALL]:
+		return
+	var ap: AnimationPlayer = batter.get_meta("anim")
+	if ap.current_animation != locked_shot.clip:
+		return
+	var impact: float = locked_shot.impact
+	var end: float = ap.get_animation(locked_shot.clip).length
+	var t := minf(ap.current_animation_position + d * 2.2, end - 0.001)
+	if state == FLIGHT and not swing_missed and swing_age <= 0.45:
+		t = minf(t, impact - 0.015)
+	ap.seek(t, true)
+	if t >= end - 0.005 and not locked_shot.get("finished", false):
+		locked_shot.finished = true
+		if state == HITBALL and pending_run_count > 0:
+			var r := pending_run_count
+			pending_run_count = 0
+			start_early_runs(r)
+			Chars.play(batter, "run", 1.2)
+			Chars.play(nonstriker, "run", 1.2)
+		else:
+			Chars.play(batter, "idle")
 
 func quality_of(err: float) -> float:
 	var a = abs(err) / ex.window_mult()
@@ -3261,19 +3303,18 @@ func contact():
 	if charge > 0.35:
 		err *= 1.0 + 0.5 * charge  # power shot risk (#52)
 	var q = quality_of(err)
-	if aim_test != "":
-		swipe_ang = aim_test.get_slice(",", 0).to_float()
-		use_swipe_ang = true
-		loft = aim_test.contains(",loft")
-	var ang = swipe_ang if use_swipe_ang else AIM_ANGLES[aim_idx]
-	if lefty:
-		ang = -ang  # #51
-	var tapped = not use_swipe_ang
+	if locked_shot.is_empty():
+		resolved = false
+		return
+	var ang: float = locked_shot.aim
 	use_swipe_ang = false
-	# step-out (#54): charging a spinner widens the timing window
 	if stepped_out:
 		err *= 0.72
-	var res = ph.resolve_shot({"err": err, "aim": ang, "loft": loft, "tapped": tapped, "ball_pos": ball_pos, "ball_vel": ball_vel, "d": dd, "window": ex.window_mult()})
+	var res = ph.resolve_shot({"err": err, "aim": ang, "shot": locked_shot.name, "loft": locked_shot.loft, "tapped": locked_shot.tapped, "hand": locked_shot.hand, "ball_pos": ball_pos, "ball_vel": ball_vel, "d": dd, "window": ex.window_mult()})
+	shot_name = res.name
+	var ap: AnimationPlayer = batter.get_meta("anim", null)
+	if ap and ap.current_animation == locked_shot.clip:
+		ap.seek(locked_shot.impact, true)
 	if res.type != "miss" and flow.mode == "practice":
 		_practice_target_check(res.vel)
 	if res.type == "miss":
@@ -3282,7 +3323,7 @@ func contact():
 		resolved = false
 		show_callout("PLAY AND MISS", COL.rust)
 		flash_screen(COL.rust, 0.10)
-		show_timing(res.label + "  %dms" % int(err * 1000))
+		show_timing(shot_name + "  " + res.label + "  %dms" % int(err * 1000))
 		print("  MISS err=%dms shot=%s h=%.2f x=%.2f" % [int(err * 1000), res.name, ball_pos.y, ball_pos.x])
 		return
 	contacted = true
@@ -3325,21 +3366,13 @@ func contact():
 	bounced = false
 	trail_on = true
 	state = HITBALL
-	shot_kind = pick_shot_kind(true)
-	# the swing clip for THIS shot, jumped to its impact pose so the bat is on the ball
-	Chars.play_at(batter, "bat_" + shot_kind, 2.2, 0.27)
-	if shot_kind == "loft" or shot_kind == "slog":
+	if ph.SHOTS[shot_name].air:
 		cam_rig.loft_cut()
-	if block_mode:
-		shot_kind = "defend"
-		ball_vel *= 0.45
-		ball_vel.y = clamp(ball_vel.y, 0.5, 3.0)
 	if not edge_flag:
 		var pred = predict_shot_runs()
 		if pred >= 1:
 			decided_runs = pred
-			start_early_runs(pred)
-			print("  [early-run] %d run(s) decided at contact t=%.2f" % [pred, elapsed])
+			pending_run_count = pred
 	var label_txt: String
 	if q == 1.0:
 		label_txt = "PERFECT!  %dms" % int(err * 1000)
@@ -3371,6 +3404,7 @@ func contact():
 	print("  contact err=%dms q=%.2f aim=%.2f loft=%s shot=%s %s h=%.2f" % [int(err * 1000), q, ang, str(loft), res.name, res.type, ball_pos.y])
 
 func end_ball(r: int, wicket: bool, note: String):
+	pending_run_count = 0
 	wt_n += 1
 	if wicket_test and not wicket and wt_n == 2:
 		wicket = true
@@ -3471,8 +3505,8 @@ func end_ball(r: int, wicket: bool, note: String):
 	ex.record(r, legal, extra, wicket, cur_wide and not contacted, cur_noball)
 	ex.dyn_note(r, wicket)
 	ex.record_ball_token(r, legal, wicket, cur_wide and not contacted, cur_noball)
-	if ui != null:
-		ui.set_comm(commentary_line(r, wicket, note))
+	if not shot_name.is_empty() and not locked_shot.is_empty():
+		announce_shot(locked_shot.clip)
 	if contacted:
 		ex.record_shot(r, wicket, ball_pos)
 	if wicket:
@@ -4555,6 +4589,7 @@ func _process(delta):
 	if batter and not (waiting_for_guard and state == BETWEEN):
 		batter.position.y = 0.03 + 0.03 * sin(anim_t * 2.2)
 	update_batter_pose(d)
+	advance_swing(d)
 	if run_t > 0.0:
 		run_t -= d
 		batter.rotation_degrees.y = run_face_s
@@ -4573,9 +4608,14 @@ func _process(delta):
 			cam.look_at(BAT_LOOK + Vector3(sin(title_t * 0.09) * 0.9, sin(title_t * 0.06) * 0.22, 0.0), Vector3.UP)
 	match state:
 		BOWL_RUNUP:
-			runup_t += d
+			if wet_prep > 0.0:
+				wet_prep = maxf(0.0, wet_prep - d)
+				if wet_prep == 0.0:
+					start_tap_runup()
+			else:
+				runup_t += d
 			var st = clamp(runup_t / bstyle.dur, 0.0, 1.0)
-			if bat_setup_player:
+			if bat_setup_player and wet_prep <= 0.0:
 				bat_setup_player.seek(minf(st, 0.999), true)
 			while bat_tap_index < Chars.Teen.BAT_TAP_MARKS.size() and st >= Chars.Teen.BAT_TAP_MARKS[bat_tap_index]:
 				if bat_tap_index == 0 and batter_guard and not batter_guard.visible:
@@ -4617,19 +4657,11 @@ func _process(delta):
 			if chase_t >= (0.15 if fast else 0.6):
 				chase_t = 0.0
 				chase_step()
-	if auto_play and bot_mode != "none" and state == FLIGHT and ball_live and not resolved and swing_age > 0.45:
-		if bot_mode == "human":
-			if will_swing and ball_vel.z > 0 and ball_pos.z >= Z_CONTACT + planned_err * ball_vel.z - 0.02:
-				swing_age = 0.0
-				sfx("whoosh", -10.0)
-		elif ball_pos.z > Z_CONTACT - 1.6 and ball_vel.z > 0:
-			aim_idx = rng.randi_range(0, 4)
-			update_aim_hud()
-			loft = rng.randf() < 0.30
-			swing_age = 0.0
-			sfx("whoosh", -10.0)
-			shot_kind = pick_shot_kind()
-		shot_kind = pick_shot_kind()
+	if auto_play and bot_mode != "human" and bot_mode != "none" and state == FLIGHT and ball_live and not resolved and swing_age > 0.45 and ball_pos.z > Z_CONTACT - 1.6 and ball_vel.z > 0:
+		aim_idx = rng.randi_range(0, 4)
+		update_aim_hud()
+		loft = rng.randf() < 0.30
+		_on_swing()
 	if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP):
 		loft = true
 		if not btn_loft.button_pressed:
@@ -4668,9 +4700,7 @@ func _process(delta):
 			cf.queue_free()
 			confetti.remove_at(i)
 
-# ---- SHOT POSES (visuals section). Hook for gameplay: set shot_kind before/at contact.
-# Valid kinds: "drive", "pull", "cut", "loft", "defend". contact() picks a default from aim/loft
-# via pick_shot_kind(); the gameplay branch may override pick_shot_kind() or assign shot_kind directly.
+# Fallback root/body poses for legacy meshes. The teen rig plays the locked authored clip.
 var shot_kind = "drive"
 const SHOT_POSES = {
 	"drive": {"y": 105.0, "z": -10.0, "body_yaw": -15.0, "lean": 4.0, "hop": 0.0, "dur": 0.26},
@@ -4697,48 +4727,6 @@ const SHOT_POSES = {
 	"loft_cover": {"y": 112.0, "z": 122.0, "body_yaw": -34.0, "lean": -12.0, "hop": 0.12, "dur": 0.3},
 	"upper_cut": {"y": 12.0, "z": 150.0, "body_yaw": -36.0, "lean": -10.0, "hop": 0.1, "dur": 0.24},
 }
-
-func kind_from_name(n: String) -> String:
-	n = n.replace("SOFT ", "").replace("POWER ", "")
-	match n:
-		"STRAIGHT DRIVE": return "straight_drive"
-		"COVER DRIVE": return "cover_drive"
-		"ON DRIVE": return "on_drive"
-		"SQUARE CUT": return "cut"
-		"PULL": return "pull"
-		"HOOK": return "hook"
-		"LEG GLANCE": return "glance"
-		"SWEEP": return "sweep"
-		"REVERSE SWEEP": return "reverse_sweep"
-		"SCOOP": return "scoop"
-		"HELICOPTER": return "helicopter"
-		"DEFENCE": return "defend"
-		"LOFTED DRIVE": return "loft"
-		"LOFTED COVER": return "loft_cover"
-		"LOFTED ON": return "lofted_on"
-		"LOFTED PULL": return "slog"
-		"UPPER CUT": return "upper_cut"
-		"LATE CUT": return "late_cut"
-		"FINE GLANCE": return "fine_glance"
-		"LOFTED FLICK": return "flick"
-		"RAMP": return "ramp"
-		"DAB": return "dab"
-	return ""
-
-func pick_shot_kind(use_name := false) -> String:
-	if block_mode:
-		return "defend"
-	if use_name:
-		var kn = kind_from_name(shot_name)
-		if kn != "" and SHOT_POSES.has(kn):
-			return kn
-	if loft:
-		return "loft"
-	if aim_idx == 0:
-		return "pull"
-	if aim_idx == 4:
-		return "cut"
-	return "drive"
 
 var trail_mat: StandardMaterial3D = null
 func _trail_dot(ay: float, az: float, st: float, life := 0.22):
@@ -4808,6 +4796,10 @@ func update_batter_pose(d: float):
 				batter.position.y = 0.0
 		return
 	swing_age += d
+	if batter and batter.has_meta("teen"):
+		batter.rotation_degrees = Vector3(0, 180, 0)
+		batter.position.y = 0.0
+		return
 	var p = SHOT_POSES.get(shot_kind, SHOT_POSES["drive"])
 	var st = clamp(swing_age / p["dur"], 0.0, 1.0)
 	st = st * st * (3.0 - 2.0 * st)
@@ -4879,10 +4871,9 @@ func step_ball(d: float):
 				if aim_ring:
 					aim_ring.visible = false
 		if auto_play and bot_mode == "human" and state == FLIGHT and not resolved and swing_age > 0.45 and will_swing and ball_vel.z > 0 and ball_pos.z >= Z_CONTACT + planned_err * ball_vel.z - 0.02:
-			swing_age = 0.0
-			sfx("whoosh", -10.0)
+			_on_swing()
 		if state == FLIGHT and not resolved and not swing_missed and swing_age <= 0.45 and ball_vel.z > 0:
-			if ball_pos.z >= Z_CONTACT - 0.9 and ball_pos.z <= Z_CONTACT + 1.6:
+			if not locked_shot.is_empty() and ball_pos.z >= Z_CONTACT - 0.9 and ball_pos.z <= Z_CONTACT + 1.6:
 				contact()
 				break
 		if state == FLIGHT and not resolved and swing_age > 0.45 and stump_bound and ball_pos.z >= 7.0 and ball_pos.z < Z_STUMPS and abs(ball_pos.x - 0.2) < 0.45 and ball_pos.y < 0.62:

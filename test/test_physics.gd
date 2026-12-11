@@ -43,3 +43,85 @@ func test_every_delivery_type_stays_inside_its_speed_band() -> void:
 		var d = p.make_delivery(key)
 		var band = Physics.TYPES[key].kmh
 		assert_float(d.kmh).is_between(band[0], band[1])
+
+func test_shot_choice_reads_line_and_length_for_same_aim() -> void:
+	var p = _make()
+	var full := p.make_delivery("fast", "full", "off")
+	var short := p.make_delivery("fast", "short", "off")
+	assert_str(p.choose_shot(0.80, false, false, full, 0.55, 0.78)).is_equal("COVER DRIVE")
+	assert_str(p.choose_shot(0.80, false, false, short, 1.34, 0.78)).is_equal("BACK-FOOT PUNCH")
+	assert_str(p.choose_shot(0.80, false, false, full, 0.55, 0.35)).is_equal("OFF DRIVE")
+
+func test_forward_defence_on_stumps_and_back_defence_on_rise() -> void:
+	var p = _make()
+	var good := p.make_delivery("fast", "good", "stumps")
+	assert_str(p.choose_shot(0, false, true, good, 0.93, 0.10)).is_equal("FORWARD DEFENCE")
+	assert_str(p.choose_shot(0, false, true, good, 1.29, 0.10)).is_equal("BACK-FOOT DEFENCE")
+	var full := p.make_delivery("fast", "full", "stumps")
+	assert_str(p.choose_shot(0, false, true, full, 0.58, 0.10)).is_equal("STRAIGHT DRIVE")
+
+func test_timing_moves_finer_on_both_sides_without_leaving_sector() -> void:
+	var p = _make()
+	for name in ["COVER DRIVE", "ON DRIVE"]:
+		var spec: Dictionary = Physics.SHOTS[name]
+		var early := absf(p.shot_heading(spec, spec.ang, -0.09, 0.8))
+		var late := absf(p.shot_heading(spec, spec.ang, 0.09, 0.8))
+		assert_float(early).is_less(absf(spec.ang))
+		assert_float(late).is_greater(absf(spec.ang))
+		assert_float(absf(p.shot_heading(spec, -2.7, 1.0, 0.0) - spec.ang)).is_less_equal(float(spec.arc) + 0.00001)
+
+func test_contact_uses_locked_shot_and_mirrors_velocity() -> void:
+	var p = _make()
+	var d := p.make_delivery("fast", "full", "off")
+	var args := {"shot":"COVER DRIVE", "err": 0.0, "aim": 0.77, "loft": false, "tapped": false, "ball_pos":Vector3(0.68, 0.55, 6.2), "ball_vel":Vector3(0.0, 0.0, 13.0), "d":d, "window":1.0}
+	var seed_state: int = p.rng.state
+	var right := p.resolve_shot(args)
+	p.rng.state = seed_state
+	args.hand = -1.0
+	args.ball_pos.x *= -1.0
+	var left := p.resolve_shot(args)
+	assert_str(right.name).is_equal("COVER DRIVE")
+	assert_str(left.name).is_equal("COVER DRIVE")
+	assert_float(left.vel.x + right.vel.x).is_equal_approx(0.0, 0.001)
+	assert_float(left.vel.z - right.vel.z).is_equal_approx(0.0, 0.001)
+
+func test_defences_deadening_and_straight_drive_release_differ() -> void:
+	var p = _make()
+	var d := p.make_delivery("fast", "full", "stumps")
+	var args := {"shot":"FORWARD DEFENCE", "err": 0.0, "aim": 0.0, "loft": false, "tapped": true, "ball_pos":Vector3(0.10, 0.55, 6.2), "ball_vel":Vector3(0.0, 0.0, 13.0), "d":d, "window":1.0}
+	var forward := p.resolve_shot(args)
+	args.shot = "STRAIGHT DRIVE"
+	var straight := p.resolve_shot(args)
+	args.shot = "BACK-FOOT DEFENCE"
+	args.ball_pos.y = 1.20
+	var back := p.resolve_shot(args)
+	assert_float(forward.vel.length()).is_less(2.0)
+	assert_float(back.vel.y).is_less(0.0)
+	assert_float(back.vel.x).is_greater(1.0)
+	assert_float(straight.vel.z).is_less(-16.0)
+
+func test_family_risk_changes_edges_with_identical_neutral_delivery() -> void:
+	var p = _make()
+	var d := p.make_delivery("fast", "short", "stumps")
+	var ctx := {"shot":"HOOK SHOT", "err":0.105, "aim":-2.2, "loft":false, "tapped":false, "ball_pos":Vector3(0.15, 1.60, 6.2), "ball_vel":Vector3(0.0,0.0,13.0), "d":d, "window":1.0}
+	var start: int = p.rng.state
+	var hook_edges := 0
+	for i in range(600):
+		hook_edges += int(p.resolve_shot(ctx).type == "edge")
+	p.rng.state = start
+	ctx.shot = "PULL SHOT"
+	var pull_edges := 0
+	for i in range(600):
+		pull_edges += int(p.resolve_shot(ctx).type == "edge")
+	assert_int(hook_edges).is_greater(pull_edges + 20)
+
+func test_every_shot_name_has_a_unique_authored_clip_and_spoken_call() -> void:
+	var teen = preload("res://scripts/teen.gd")
+	var anims: AnimationLibrary = teen.build_anims()
+	var seen := {}
+	assert_int(Physics.SHOTS.size()).is_equal(20)
+	for spec in Physics.SHOTS.values():
+		assert_bool(seen.has(spec.clip)).is_false()
+		seen[spec.clip] = true
+		assert_bool(anims.has_animation("bat_" + spec.clip)).is_true()
+		assert_bool(ResourceLoader.exists("res://sounds/shot_calls/" + spec.clip + ".ogg")).is_true()

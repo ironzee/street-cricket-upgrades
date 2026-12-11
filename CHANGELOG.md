@@ -1,5 +1,25 @@
 # Changelog (upgrade #231)
 
+## batch-101 (shot controls and three batting foundations)
+
+- #284 Verified the grounded stance, taps, load step, and diagonal backlift mirror on the striker, including after a strike swap. The crease mark follows the mirrored blade.
+- #285 Wet matches play a dedicated glove-on-shirt wipe before the bowler begins the run-up. All three taps still play on time.
+- #286 Practice shows a stance cue in its existing tutorial bubble until delivery, then switches back to timing and aim guidance.
+- #287 Live aim reads the delivery's line, length, height and spin, replacing the generic pre-contact selector.
+- #288 A full-circle shot map gives the reference shots their own landing sectors with off and leg mirrored for left-handers.
+- #289 Early contact opens the shot toward the front of square and late contact takes it finer, inside its own sector. Timing also affects lift.
+- #290 The HUD timing strip and spoken shot call use the same executed name. No commentary captions or added pitch text.
+- #291 Mistimed hooks and ramps carry more edge risk, especially against pace. Defensive shots and glances are safer; sweeps are penalized for poor fit against pace.
+- #292 One chosen clip drives the swing, impact and follow-through. Changing aim after swing start no longer substitutes a different animation at contact.
+- #293 Forward defence uses a braced, upright bat and soft hands. Clean contact drops the ball down at low speed.
+- #294 A neutral unlofted tap on good length keeps the forward block straight and close.
+- #295 Back-foot defence shifts back and across with higher hands, guiding the rising ball down instead of driving it.
+- #296 A rising good-length or short ball can select the back-foot block, directed behind square off side.
+- #297 Straight drive gets a forward plant, compact impact and a full above-shoulder follow-through.
+- #298 A full ball on the stumps can be driven along the bowler's line, with small on/off deviations.
+
+The complete reference shot map is selectable; individual execution refinements and exact bat-face contact continue in later batches.
+
 ## batch-100 (gameplay pass: striker setup)
 
 - #269 Actual rig bat comes down to the crease beside the rear foot. It no longer waits in the raised pose.
