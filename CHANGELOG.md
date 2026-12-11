@@ -1,5 +1,10 @@
 # Changelog (upgrade #231)
 
+## batch-114 (field placement preview)
+
+- The opening batting field has one slip, with point, midwicket and long-off spread out. The regular field returns after the powerplay, and the opening jog no longer starts players in a line down the strip.
+- The square-leg umpire faces the striker before and between deliveries, turns toward the shot while the ball is live, then turns back.
+
 ## batch-113 (final play and training)
 
 - #464 Win camera frames the squad coming together; a loss gets a quiet walk-off instead. Reduce Motion keeps the camera steady and skips movement.
