@@ -5954,11 +5954,11 @@ func build_rooftop_set():
 		add_box(train_node, Vector3(5.7, 0.85, 2.3), Vector3(carx, 1.95, 0), Color(1.0, 0.85, 0.55), true)
 	train_node.position = Vector3(-115.0, track_y, -85.0)
 	# #230: a tidy kitchen garden behind the cheering kids on the neighbour roof
-	for gx in [-16.4, -14.6, -12.8]:
+	for gx in [-21.3, -19.5, -17.7]:
 		add_box(self, Vector3(1.5, 0.4, 0.5), Vector3(gx, 7.34, -12.4), Color(0.45, 0.30, 0.18))
 		for gi in range(3):
 			add_sphere(self, 0.22, Vector3(gx - 0.5 + gi * 0.5, 7.66, -12.4), Color(0.25, 0.55, 0.25))
-	add_cyl(self, 0.09, 0.35, Vector3(-11.2, 7.32, -12.2), Color(0.60, 0.60, 0.65))
+	add_cyl(self, 0.09, 0.35, Vector3(-16.6, 7.32, -12.2), Color(0.60, 0.60, 0.65))
 	# #231: a tyre swing hangs off the krishnachura branch and sways
 	swing_node = Node3D.new()
 	add_child(swing_node)
