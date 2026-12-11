@@ -527,6 +527,12 @@ integration-30 at the fork point).
 - #199 Branded loading splash - the web build's loading splash is now Rooftop XI art (skyline, shield and logo fading to navy) instead of the default engine image; iOS PWA startup image added for portrait and landscape; both cached by the service worker
 - #200 tod palette audit - code-level audit across day/golden/sunset/dusk/night: sun elevation descends and halo strength follows the sun down consistently; the two apparent outliers check out as intentional (sunset cloud cover is the D145 thinning, dusk sun disc sizing stays per the D141 deferral). No change shipped; annotated in the ledger, not counted
 
+## batch-97 (players cluster, ui-pass-78)
+
+- #248 Shadow practice - beaten by a ball, the striker replays the shot he should have played (full drive clip) once the ball is dead, then settles back into his stance (distinct from #240: that is the non-striker's practice swing; from #113/#114: trigger is a beaten ball, not a random between-delivery fidget)
+- #249 Keeper glove-clap - after a dot ball the keeper rises and claps his gloves twice in encouragement (new clap clip; kept exclusive with the #247 point so only one keeper gesture plays per ball)
+- #250 Keeper lob to the bowler - when no fielder is near the dead ball, the keeper underarms it back to the bowler, who takes it at his mark (return direction is the reverse of #116's fielder throw-in to the keeper)
+
 ## batch-96 (players cluster, ui-pass-61..70)
 
 - #235 Guard ritual - the incoming batter takes guard with a bat raise while settling at the crease (COUNTED: batter motion)

@@ -381,6 +381,14 @@ static func build_anims() -> AnimationLibrary:
 		[0.22, {"spine": V(0.08, -0.15), "head": V(-0.1, -0.25), "shR": V(-1.55, 0.25, -0.1), "elR": V(-0.06), "shL": V(-0.4, 0, 0.15), "elL": V(-0.5), "hipL": V(-0.15), "hipR": V(-0.15), "knL": V(0.25), "knR": V(0.25), "y": -0.03}],
 		[0.66, {"spine": V(0.08, -0.15), "head": V(-0.1, -0.25), "shR": V(-1.5, 0.28, -0.1), "elR": V(-0.05), "shL": V(-0.4, 0, 0.15), "elL": V(-0.5), "hipL": V(-0.15), "hipR": V(-0.15), "knL": V(0.25), "knR": V(0.25), "y": -0.03}],
 		[0.95, {"spine": V(0.45, 0.0), "y": -0.3}]], 0.95, false))
+	# #249: keeper claps his gloves in encouragement after a dot ball - rises, hands meet in front twice, back to the crouch
+	lib.add_animation("clap", _clip([
+		[0.0, {"spine": V(0.45, 0.0), "y": -0.3}],
+		[0.18, {"spine": V(0.15, 0.0), "shL": V(-1.1, 0.0, 0.55), "shR": V(-1.1, 0.0, -0.55), "elL": V(-0.7), "elR": V(-0.7), "y": -0.05}],
+		[0.32, {"spine": V(0.15, 0.0), "shL": V(-1.35, 0.0, 0.24), "shR": V(-1.35, 0.0, -0.24), "elL": V(-0.5), "elR": V(-0.5), "y": -0.05}],
+		[0.44, {"spine": V(0.15, 0.0), "shL": V(-1.1, 0.0, 0.55), "shR": V(-1.1, 0.0, -0.55), "elL": V(-0.7), "elR": V(-0.7), "y": -0.05}],
+		[0.58, {"spine": V(0.15, 0.0), "shL": V(-1.35, 0.0, 0.24), "shR": V(-1.35, 0.0, -0.24), "elL": V(-0.5), "elR": V(-0.5), "y": -0.05}],
+		[0.8, {"spine": V(0.45, 0.0), "y": -0.3}]], 0.8, false))
 	lib.add_animation("appeal", _clip([
 		[0.0, {"spine": V(0.15, 0.1), "y": -0.1}],
 		[0.22, {"spine": V(-0.12, 0.05), "shL": V(-2.7, 0.0, 0.35), "shR": V(-2.7, 0.0, -0.35), "elL": V(-0.1), "elR": V(-0.1), "y": 0.05}],
