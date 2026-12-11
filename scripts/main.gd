@@ -2146,6 +2146,16 @@ func build_props():
 	for pp in [Vector3(16, 0, -8), Vector3(-16, 0, 6), Vector3(17, 0, 6), Vector3(-10, 0, 17)]:
 		add_cyl(self, 0.45, 0.55, pp + Vector3(0, 0.28, 0), COL.rust)
 		add_sphere(self, 0.62, pp + Vector3(0, 1.0, 0), COL.green)
+	# #257: a bedsheet sight screen on a frame at the far end, so the bowler
+	# reads against a plain backdrop; dragged sideways at each over break
+	var ss = Node3D.new()
+	ss.position = Vector3(1.8, 0, -17.6)
+	add_child(ss)
+	add_cyl(ss, 0.06, 2.6, Vector3(-1.8, 1.3, 0), COL.plum)
+	add_cyl(ss, 0.06, 2.6, Vector3(1.8, 1.3, 0), COL.plum)
+	add_box(ss, Vector3(3.8, 2.4, 0.06), Vector3(0, 1.45, 0), Color(0.94, 0.92, 0.86))
+	add_box(ss, Vector3(3.9, 0.08, 0.08), Vector3(0, 2.68, 0), COL.wood)
+	sight_screen = ss
 	var ch = Node3D.new()
 	ch.position = Vector3(-6, 0, 15.5)
 	ch.rotation_degrees.y = 35
@@ -2833,6 +2843,10 @@ func next_ball():
 			if ui != null and ui.pp_chip: ui.pp_chip.visible = false
 	if flow.mode != "practice" and balls > 0 and balls % 6 == 0 and not fast:
 		cam_rig.skyline_cut()  # #189: between-overs skyline beauty shot
+		# #257: the sight screen is dragged to the other side for the new over
+		if sight_screen != null and (cam_rig == null or not cam_rig.reduce_motion):
+			var ss_tw := create_tween()
+			ss_tw.tween_property(sight_screen, "position:x", -sign(sight_screen.position.x) * 1.8, 1.6).set_trans(Tween.TRANS_SINE)
 	# #254: on the first ball of an innings the field jogs out to its marks
 	# as the bowler runs in (begin_innings itself fires under the intro cam;
 	# placed after the powerplay preset so the jog targets the ATTACK spots)
@@ -5707,6 +5721,7 @@ func _dugout_cheer():
 var practice_targets: Node3D = null
 var crowd: Array = []
 var traffic: Array = []
+var sight_screen: Node3D = null
 var crowd_3d: AudioStreamPlayer3D = null
 var target_cool := {}
 
