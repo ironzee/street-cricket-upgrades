@@ -4283,6 +4283,9 @@ func _process(delta):
 	# #260: the pitchside elder wafts his fan
 	if elder_fan_pivot != null:
 		elder_fan_pivot.rotation.x = -0.55 + sin(anim_t * 2.0) * (0.0 if (cam_rig != null and cam_rig.reduce_motion) else 0.4)
+	# #261: the sleeping dog's flank rises and falls
+	if dog_body != null:
+		dog_body.scale.y = 0.6 + sin(anim_t * 1.1) * (0.0 if (cam_rig != null and cam_rig.reduce_motion) else 0.035)
 	# #234: pennant bunting flutters in the rooftop breeze
 	for i in range(pennants.size()):
 		var pn = pennants[i]
@@ -5742,6 +5745,7 @@ var crowd: Array = []
 var traffic: Array = []
 var sight_screen: Node3D = null
 var elder_fan_pivot: Node3D = null
+var dog_body: Node3D = null
 var crowd_3d: AudioStreamPlayer3D = null
 var target_cool := {}
 
@@ -5940,6 +5944,23 @@ func build_night_props():
 	el.add_child(elder_fan_pivot)
 	add_box(elder_fan_pivot, Vector3(0.08, 0.30, 0.08), Vector3(0, -0.13, 0.06), Color(0.90, 0.88, 0.80))
 	add_box(elder_fan_pivot, Vector3(0.20, 0.02, 0.16), Vector3(0, -0.30, 0.12), Color(0.85, 0.70, 0.40))
+	# #261: the elder's street dog dozes curled up beside the chairs, breathing softly
+	# (mynas #222 and perched birds #208 are the only animals so far)
+	var dog = Node3D.new()
+	dog.position = Vector3(-9.9, 0, 2.8)
+	dog.rotation.y = PI * 1.1
+	add_child(dog)
+	var dog_fur = Color(0.68, 0.52, 0.32)
+	dog_body = add_sphere(dog, 0.30, Vector3(0, 0.17, 0), dog_fur)
+	dog_body.scale = Vector3(1.5, 0.6, 0.85)
+	var dhead261 = add_sphere(dog, 0.17, Vector3(0.47, 0.20, 0.05), dog_fur)
+	dhead261.scale = Vector3(1.15, 0.8, 0.8)
+	add_sphere(dog, 0.04, Vector3(0.64, 0.17, 0.05), Color(0.15, 0.12, 0.10))
+	add_box(dog, Vector3(0.08, 0.13, 0.05), Vector3(0.40, 0.33, -0.06), dog_fur * Color(0.7, 0.7, 0.7))
+	add_box(dog, Vector3(0.08, 0.13, 0.05), Vector3(0.40, 0.33, 0.16), dog_fur * Color(0.7, 0.7, 0.7))
+	var dtail = add_cyl(dog, 0.035, 0.34, Vector3(-0.38, 0.12, 0.18), dog_fur * Color(0.85, 0.85, 0.85))
+	dtail.rotation.z = PI * 0.5
+	dtail.rotation.y = -0.5
 	var cot = Node3D.new()
 	cot.position = Vector3(13.5, 0, -ROOF_HALF + 2.8)
 	cot.rotation.y = 0.35

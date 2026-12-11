@@ -544,6 +544,7 @@ integration-30 at the fork point).
 - #257 Sight screen - a bedsheet sight screen on a wood frame stands at the far end behind the bowler's arm, dragged to the other side at each over break (plain backdrop behind the far stumps; reduced-motion keeps it parked)
 - #258 Visible wind gusts - in WIND weather a slow gust envelope swells every sway together (palms, laundry, pennants, bushes), so the WIND callout is seen and not just felt in swing physics (reduced-motion holds the calm base) - NOT COUNTED: the gust/lull pair is nearly identical in stills, only slight laundry and pennant angle changes, and it is gated to WIND matches (parent ruling); code stays as uncounted ambient polish
 - #259 Dry pitch dust - in DRY weather the pitch bursts a tan dust cloud at the bounce, the dry counterpart of #73's monsoon splash (the ordinary bounce puff is a single small ghost)
+- #261 Street dog asleep by the chairs - a tan street dog dozes curled up beside the elder's chair, flank rising and falling as it breathes (mynas #222 and perched birds #208 are the only other animals; static presence, off the field; reduced-motion holds the breath)
 - #260 Elder in the plastic chair - a white-bearded elder in a cap and kurta sits in the pitchside plastic chair watching the match, slowly wafting a palm-leaf fan (the dugout #226 and roof crowd #93 all stand; nobody sits pitchside; static presence, off the field; reduced-motion holds the fan)
 
 ## batch-96 (players cluster, ui-pass-61..70)
