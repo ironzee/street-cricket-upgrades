@@ -1,5 +1,23 @@
 # Changelog (upgrade #231)
 
+## batch-109 (bowler reactions and optional street rules)
+
+- #404 Bowling selections now suppress repeat-heavy overs and make rarer spin and change-of-pace deliveries available.
+- #405 The bowler crosses the pitch with a continuous, two-step follow-through driven by the release action.
+- #406 The follow-through slows into a recovery walk before the walk-back to the mark.
+- #407 The held ball can be wiped against the bowler's shirt while he walks back.
+- #408 At the mark, the bowler sometimes inspects and rolls the ball in his hand.
+- #409 After a boundary, a pre-run-up glance and gesture acknowledge the keeper before the next ball.
+- #410 The bowler covers the keeper-end throw from behind the stumps, even if a teammate owns the first backup lane.
+- #411 A bowled or LBW ruling triggers the bowler's own appeal before the reaction gives way to the walk-back.
+- #412 Conceding a six can give the bowler a turf scuff and hands-on-head reaction.
+- #413 Settings can declare the first ball of either played innings a trial ball with no score, wicket or legal ball recorded.
+- #414 gdUnit verifies all 13 delivery types have distinct, present approach and release clips.
+- #415 The one-tip-one-hand setting permits a close one-handed catch after the first bounce.
+- #416 The separate one-bounce setting permits either hand, with a wider gather and distinct two-handed scoop.
+- #417 A wide or no-ball awards one and is re-bowled; a no-ball takes precedence over a wide. Batting and player bowling use the same rule.
+- #418 Loose misses and pad deflections can produce live byes and leg-byes when batting. Keepers can run out either runner on the return, completed extras stay on the scorecard, and street play has no LBW.
+
 ## batch-108 (fielding gate and bowling actions)
 
 - #389 Wet fielding raises the fumble chance and slows gathers and recovery.

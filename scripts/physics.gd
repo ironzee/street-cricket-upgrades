@@ -143,13 +143,23 @@ func roll_delivery(over_i: int, total_overs: int, diff_i: int) -> Dictionary:
 	var key = pick_weighted(phase_weights(over_i, total_overs, diff_i))
 	return make_delivery(key)
 
-func roll_over_delivery(over: int, overs: int, difficulty: int, spin: bool) -> Dictionary:
+func roll_over_delivery(over: int, overs: int, difficulty: int, spin: bool, prior: Array = []) -> Dictionary:
 	var weights := phase_weights(over, overs, difficulty)
 	for k in weights.keys():
 		if (k in ["offspin", "legspin", "googly", "doosra", "carrom"]) != spin:
 			weights.erase(k)
-	if weights.is_empty():
-		weights = {"offspin": 0.56, "legspin": 0.44} if spin else {"fast": 0.62, "seam": 0.38}
+	if spin:
+		weights["doosra"] = 0.16
+		weights["carrom"] = 0.13
+	else:
+		weights["knuckle"] = 0.11
+		weights["seam"] = maxf(0.09, weights.get("seam", 0.0))
+		weights["swing_out"] = maxf(0.08, weights.get("swing_out", 0.0))
+	var mult := 0.49 if not spin else 0.75
+	for k in weights.keys():
+		weights[k] *= pow(mult, prior.count(k))
+	if prior.size() >= 2 and prior[-1] == prior[-2]:
+		weights.erase(prior[-1])
 	return make_delivery(pick_weighted(weights))
 
 # user bowling: line from the direction slider, pace from the power bar
@@ -558,3 +568,8 @@ func ai_batter(d: Dictionary, skill: float, over_i: int) -> Dictionary:
 static func field_reach_seconds(distance: float, effort: float) -> float:
 	var reach := maxf(0.0, distance - 0.62)
 	return 0.12 + (minf(reach, 1.4) / 1.75 + minf(maxf(reach - 1.4, 0.0), 4.6) / 3.85 + maxf(reach - 6.0, 0.0) / 5.5) / maxf(0.1, effort)
+
+# Applies independently of the selected house catch rule. A no-ball beats a wide.
+static func delivery_penalty(wide: bool, no_ball: bool, struck: bool) -> Dictionary:
+	var called_wide := wide and not struck and not no_ball
+	return {"wide": called_wide, "no_ball": no_ball, "legal": not (called_wide or no_ball), "runs": int(called_wide or no_ball)}

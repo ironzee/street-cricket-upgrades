@@ -35,3 +35,9 @@ The wet gather and bobble run on longer clocks than the dry pickup. The bowler's
 Both playing modes sample the same procedure at release: choose the delivery first, play its actual run-up and wrist pose, then start flight at the ball attached to the bowling hand. Physics still sets pitch length, velocity and movement. Release timings and hand heights are game scale, not measurements of real bowlers. The animation shows the wrist direction, but the hands do not have articulated fingers.
 
 Run `godot --headless --path . --script tools/qa/bowling_actions.gd -- --auto --seed=1 --tod=day` to check hand positions, timing, wrist variants, wet pickups, gaze and walk-back ownership.
+
+## Optional street rules (batch-109)
+
+By default catches must be taken on the full and every delivery begins the innings normally. Settings can turn the first delivery into a no-score trial, or allow a first-bounce dismissal. One-tip-one-hand has the smaller reach window. Neither catch variant permits a dismissal on a free hit or a no-ball. Player bowling can overstep at the top of the pace meter; the same one-run penalty and rebowl apply as when batting. The settings do not change the standalone bowling challenge's delivery count.
+
+When batting, a ball that gets away from the keeper may send the batters off for a bye. A ball off the pads can do the same for a leg-bye; it can still hit the stumps, but street play does not call LBW. The same crease checks apply to these runs as to an ordinary fielding return. The scorecard puts them under extras, leaving the batter's runs unchanged. This is a house rule; the keeper chase while batting has more detail than the opposition scoring preview when you bowl.
