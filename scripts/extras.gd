@@ -215,6 +215,8 @@ var c_runs_bat = 0
 var c_extras = 0
 var c_wides = 0
 var c_nb = 0
+var c_byes = 0
+var c_leg_byes = 0
 var c_boundary_runs = 0
 
 func reset_card():
@@ -224,18 +226,22 @@ func reset_card():
 	c_extras = 0
 	c_wides = 0
 	c_nb = 0
+	c_byes = 0
+	c_leg_byes = 0
 	c_boundary_runs = 0
 	pending_turn = 0.0
 
-func record(r: int, legal: bool, extra: int, wicket: bool, wide: bool, noball: bool):
+func record(r: int, legal: bool, extra: int, wicket: bool, wide: bool, noball: bool, run_extras := 0, kind := ""):
 	c_runs_bat += r
-	c_extras += extra
+	c_extras += extra + run_extras
+	if kind == "B": c_byes += run_extras
+	if kind == "LB": c_leg_byes += run_extras
 	if wide: c_wides += 1
 	if noball: c_nb += 1
 	if legal or noball:
 		# batter faces legal balls and no-balls, not wides
 		c_balls += 1
-		if r == 0 and not wicket:
+		if r + run_extras == 0 and not wicket:
 			c_dots += 1
 	if r == 4 or r == 6:
 		c_boundary_runs += r
@@ -252,13 +258,18 @@ func over_runs() -> Array:
 	var out = []
 	for ov in _all_overs():
 		var tot = 0
-		for tok in ov:
-			if tok == "W" or tok == ".":
+		for raw in ov:
+			var tok: String = raw.trim_suffix("+W")
+			if tok.begins_with("Wd+"):
+				tot += 1 + tok.substr(3).to_int()
+			elif tok == "W" or tok == ".":
 				pass
 			elif tok == "Wd":
 				tot += 1
 			elif tok.begins_with("Nb"):
 				tot += 1 + (tok.substr(2).to_int() if tok.length() > 2 else 0)
+			elif tok.begins_with("LB") or tok.begins_with("B"):
+				tot += tok.trim_prefix("LB").trim_prefix("B").to_int()
 			else:
 				tot += tok.to_int()
 		out.append(tot)
@@ -268,7 +279,7 @@ func scorecard_text() -> String:
 	var sr = 0.0
 	if c_balls > 0:
 		sr = 100.0 * c_runs_bat / c_balls
-	return "BALLS %d   DOTS %d   STRIKE RATE %d\nBOUNDARY RUNS %d   EXTRAS %d (W%d NB%d)\nLEVEL: %s" % [c_balls, c_dots, int(sr), c_boundary_runs, c_extras, c_wides, c_nb, DIFFS[diff_i]]
+	return "BALLS %d   DOTS %d   STRIKE RATE %d\nBOUNDARY RUNS %d   EXTRAS %d (W%d NB%d B%d LB%d)\nLEVEL: %s" % [c_balls, c_dots, int(sr), c_boundary_runs, c_extras, c_wides, c_nb, c_byes, c_leg_byes, DIFFS[diff_i]]
 
 # ---------- fielding positions + smarter field (adapts to where the user hits) ----------
 const EXTRA_SPOTS = [Vector3(-16, 0, -6), Vector3(16, 0, -7), Vector3(-9.5, 0, 3.5), Vector3(10, 0, 3.0)]
@@ -381,12 +392,12 @@ func reset_summary():
 	hit_hist.clear()
 	hide_summary()
 
-func record_ball_token(r: int, legal: bool, wicket: bool, wide: bool, noball: bool):
+func record_ball_token(r: int, legal: bool, wicket: bool, wide: bool, noball: bool, run_extra := ""):
 	var tok = "."
-	if wicket: tok = "W"
-	elif wide: tok = "Wd"
-	elif noball: tok = "Nb" + (str(r) if r > 0 else "")
-	elif r > 0: tok = str(r)
+	if wide: tok = "Wd" + ("+" + str(r) if r > 0 else "")
+	elif noball: tok = "Nb" + (str(r) + run_extra if r > 0 else "")
+	elif r > 0: tok = run_extra + str(r)
+	if wicket: tok = "W" if tok == "." else tok + "+W"
 	cur_over.append(tok)
 	if legal:
 		legal_in_over += 1

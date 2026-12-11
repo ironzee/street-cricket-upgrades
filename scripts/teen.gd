@@ -735,6 +735,41 @@ static func build_anims() -> AnimationLibrary:
 			[0.85,{"spine":V(0.22,-0.18),"head":V(-0.11,0.14),"hipR":V(-0.37),"hipL":V(0.20),"knL":V(0.32),"knR":V(0.48),"shR":V(-0.54),"elR":V(-0.38),"y":-0.065}]]
 		lib.add_animation(a.bowl,_clip(keys,0.85,false))
 
+	lib.add_animation("bowl_slow_to_walk", _clip([
+		[0.0,{"spine":V(0.48),"hipL":V(-0.53),"hipR":V(0.29),"knL":V(0.58),"knR":V(0.79),"y":-0.13}],
+		[0.20,{"spine":V(0.24),"hipL":V(0.35),"hipR":V(-0.47),"knL":V(0.58),"shR":V(-0.33),"y":-0.06}],
+		[0.39,{"spine":V(0.13),"hipL":V(-0.28),"hipR":V(0.43),"knR":V(0.69),"shL":V(-0.35),"y":-0.06}],
+		[0.58,{"spine":V(0.36),"knL":V(0.40),"knR":V(0.48),"y":-0.10}]],0.58,false))
+	var cloth := {"spine":V(0.22,0.27),"shL":V(-0.41,0.21,0.33),"elL":V(-1.2),"shR":V(-0.55,-0.4,-0.38),"elR":V(-1.62),"head":V(0.17,-0.32)}
+	var W2 := V(0.24,1.45,0.34)
+	var W1 := V(0.10,1.41,0.37)
+	lib.add_animation("bowl_wipe_walk", _clip([
+		[0.0,cloth.merged({"hipL":V(-0.32),"hipR":V(0.31)},true)],
+		[0.15,fit_bowling_hand(cloth.merged({"hipL":V(-0.22),"hipR":V(0.41),"knR":V(0.47)},true),W1,V(0.22,0.2,0.1))],
+		[0.31,fit_bowling_hand(cloth.merged({"hipL":V(0.23),"hipR":V(-0.29),"knL":V(0.51)},true),W2,V(-0.42,0.25,-0.1))],
+		[0.47,fit_bowling_hand(cloth.merged({"hipL":V(0.30),"hipR":V(-0.35),"knR":V(0.24)},true),W1,V(0.29,0.4,0.09))],
+		[0.66,{"spine":V(0.12),"hipL":V(-0.40),"hipR":V(0.30),"elR":V(-0.7)}]],0.66,false))
+	var inspect := {"spine":V(0.12),"head":V(0.42,0.31),"shL":V(-0.64,0.14,0.13),"elL":V(-0.76),"knL":V(0.28),"knR":V(0.33),"y":-0.035}
+	lib.add_animation("bowl_inspect", _clip([
+		[0.0,inspect.merged({"head":V(0.11,0.09)},true)],
+		[0.14,fit_bowling_hand(inspect,V(.33,1.71,.56),V(-0.22,-0.71,0.35))],
+		[0.32,fit_bowling_hand(inspect,V(.32,1.70,.52),V(0.66,1.21,-0.61))],
+		[0.53,{"elR":V(-0.62),"head":V(0.07),"spine":V(0.10)}]],0.53,false))
+	lib.add_animation("bowl_consult", _clip([
+		[0.0,{}],[0.14,{"spine":V(0.06,-0.19),"head":V(-0.02,-0.59),"shL":V(-0.85,0.46,0.54),"elL":V(-1.22),"elR":V(-0.43)}],
+		[0.32,{"spine":V(0.11,-0.15),"head":V(0.22,-0.38),"shL":V(-1.05,0.43,0.62),"elL":V(-1.17),"elR":V(-0.39)}],[0.49,{}]],0.49,false))
+	lib.add_animation("bowl_howzat", _clip([
+		[0.0,{"spine":V(0.45),"hipL":V(-0.53),"knL":V(0.47),"elR":V(-0.78)}],
+		[0.13,{"shR":V(-2.97,0,-0.17),"elR":V(-0.11),"shL":V(-0.99,-0.03,0.71),"elL":V(-0.67),"head":V(-0.29,0.19),"spine":V(-0.11),"hipL":V(-0.72),"knR":V(0.31)}],
+		[0.47,{"shR":V(-2.86,0,-0.2),"elR":V(-0.21),"shL":V(-1.22,-0.29,0.56),"head":V(-0.16,-0.44),"spine":V(-0.07)}],[0.68,{}]],0.68,false))
+	var frown := {"spine":V(0.21),"head":V(0.44),"shL":V(-2.14,0.52,0.74),"shR":V(-2.14,-0.52,-0.74),"elL":V(-1.83),"elR":V(-1.83),"y":-0.08}
+	lib.add_animation("bowl_frustration", _clip([
+		[0.0,{"spine":V(0.42),"head":V(0.52),"hipR":V(-0.31),"knR":V(0.63)}],
+		[0.13,{"hipR":V(-1.05),"knR":V(0.16),"hipL":V(0.20),"spine":V(-0.17),"shL":V(-0.73,0,0.66),"shR":V(-0.84,0,-0.69),"head":V(0.24)}],
+		[0.33,frown],[0.54,frown],[0.72,{"head":V(0.36),"spine":V(0.33)}]],0.72,false))
+	var one := {"spine":V(0.78,0.31),"head":V(0.09,-0.52),"hipL":V(-0.92),"hipR":V(-0.49),"knL":V(1.39),"knR":V(1.08),"shL":V(0.32,0.1,0.92),"elL":V(-0.31),"shR":V(-0.69,0.06,-0.29),"elR":V(-0.16),"y":-0.40}
+	lib.add_animation("field_tip_one", _clip([[0.0,rdk[0][1]],[0.15,one],[0.32,one.merged({"elR":V(-0.97),"wrR":V(0.43,-0.51,0.26)},true)]],0.32,false))
+
 	# Dejected walk: slow trudge, head down, shoulders slumped, arms hanging.
 	var jk = []
 	for i in range(9):

@@ -180,7 +180,8 @@ func run():
 	var keeper_start: Vector3 = m.keeper.position
 	for i in range(160):
 		if m.track_keeper_delivery(.01): break
-	check(m.keeper.position.distance_to(keeper_start) > 1.5 and m.keeper_exchange.get("phase") == "take", "Keeper runs after a missed ball, then picks it up")
+	var collected: bool = m.keeper_exchange.get("phase") == "take" or m.pickup.get("f") == m.keeper
+	check(m.keeper.position.distance_to(keeper_start) > 1.5 and collected, "Keeper runs after a missed ball, then picks it up")
 	park()
 	f.visible = true
 	f.position = Vector3(2,0,5.3)

@@ -60,6 +60,11 @@ const FIELD_PRESETS = {
 }
 var move_tweens: Array = []
 var ball_seq := 0
+var trial_now := false
+var bowl_bounces := 0
+var hit_bounce_at := 0.0
+var no_ball := false
+var bowl_free_hit := false
 var arm_t = 0.0
 var run_shot = false
 var dd: Dictionary = {}
@@ -96,6 +101,8 @@ func start(tgt: int, k: String):
 	r_wkts = 0
 	r_balls = 0
 	active = true
+	ball_seq = 0
+	bowl_free_hit = false
 	saved_cam_base = m.cam_base
 	m.cam_base = Vector3(0.2, 4.4, -13.5)
 	m.cam.position = m.cam_base
@@ -130,7 +137,13 @@ func begin_ball():
 	phase = "dir"
 	t = 0.0
 	ball_seq += 1
+	trial_now = ball_seq == 1 and not challenge and m.meta.trial_ball
+	no_ball = false
+	bowl_bounces = 0
+	hit_bounce_at = 0.0
 	anim_reset()
+	if trial_now:
+		m.show_callout("TRIAL BALL • NO SCORE",m.COL.cream)
 	dir_v = 0.0
 	pow_v = 0.0
 	passed = false
@@ -227,7 +240,7 @@ func _process(delta):
 		"hit":
 			step_hit(d)
 		"gap":
-			if t >= 0.9:
+			if t >= 0.9 and (not m.bowler_walk_tw or not m.bowler_walk_tw.is_running()):
 				next_ball_or_end()
 
 func prepare_delivery():
@@ -244,6 +257,8 @@ func prepare_delivery():
 	var hi = tk.kmh[1] + 4.0
 	dd.kmh = lerp(lo, hi, clamp(p, 0.0, 1.0))
 	dd.x_t = locked_dir * 1.6 + m.rng.randf_range(-0.07, 0.07)
+	# Overstepping is possible when the player pushes the pace meter to the top.
+	no_ball = not challenge and not trial_now and p > 0.96 and sel_type in ["fast","bouncer","yorker"]
 	bstyle = m.style_for_delivery(dd, ball_seq)
 	m.claim_bowler_for_return()
 	m.bowler.position = Vector3(0,0,bstyle.z0)
@@ -263,9 +278,12 @@ func deliver():
 	m.continue_bowler_action(bstyle,true)
 	outcome = "dot"
 	out_runs = 0
-	if abs(dd.x_t) > 1.35:
+	if no_ball:
+		m.show_callout("NO BALL +1", m.COL.rust)
+	if abs(dd.x_t) > 1.35 and not no_ball:
+		var call: Dictionary = m.ph.delivery_penalty(true,false,false)
 		outcome = "wide"
-		out_runs = 1
+		out_runs = call.runs
 	m.ball.visible = true
 	m.ball.position = pos
 	m.sfx("whoosh", -12.0, 0.8)
@@ -344,6 +362,7 @@ func step_fly(d: float):
 				outcome = "bowled"
 				note = ""
 				m.sfx("stumps", -5.0)
+				m.break_stumps(m.Z_STUMPS,Vector3(0,0,1))
 	m.ball.position = pos
 	if phase == "fly" and passed and (pos.z >= 9.6 or t > 2.5):
 		finish_ball()
@@ -468,9 +487,39 @@ func step_hit(d: float):
 		pos = sub.p
 		vel = sub.v
 		hit_roll = sub.rolling
+		if sub.bounce and not hit_roll:
+			bowl_bounces += 1
+			hit_bounce_at = hit_t
+		if bowl_bounces == 1 and not hit_roll and hit_t - hit_bounce_at < 0.46 and pos.y > 0.36 and pos.y < 1.58 and m.meta.bounce_rule > 0 and try_house_catch():
+			return
 	m.ball.position = pos
 	if hit_t >= 1.0:
 		finish_ball()
+
+func try_house_catch() -> bool:
+	if outcome in ["six","four","wide","no_ball"] or trial_now or no_ball or bowl_free_hit:
+		return false
+	var one_hand: bool = m.meta.bounce_rule == 1
+	var best := 0.87 if one_hand else 1.13
+	var chosen: Node3D = null
+	for f: Node3D in m.fielders:
+		var gap := Vector2(f.position.x-pos.x,f.position.z-pos.z).length()
+		if f.visible and gap < best:
+			best = gap
+			chosen = f
+	if not chosen:
+		return false
+	var facing: Vector3 = pos - chosen.position
+	chosen.rotation.y = atan2(facing.x,facing.z)
+	m.Chars.play_controlled(chosen,"field_tip_one" if one_hand else "field_scoop")
+	(chosen.get_meta("anim") as AnimationPlayer).seek(0.19,true)
+	m.Chars.field_hand_to(chosen,pos,0.75)
+	m.hold_ball_with(chosen)
+	outcome = "caught"
+	note = "ONE TIP, ONE HAND!" if one_hand else "ONE-BOUNCE CATCH!"
+	out_runs = 0
+	finish_ball()
+	return true
 
 func finish_ball():
 	ball_result()
@@ -481,10 +530,25 @@ func ball_result():
 			tw.kill()
 	move_tweens.clear()
 	m.schedule_bowler_walkback(true, float(bstyle.get("z0", -13.5)))
-	var counted = outcome != "wide"
-	if counted:
+	if trial_now:
+		trial_now = false
+		m.show_callout("TRIAL BALL • NOT COUNTED",m.COL.cream)
+		print("  -> trial ball (not counted)")
+		phase = "gap"
+		t = 0.0
+		return
+	var rule: Dictionary = m.ph.delivery_penalty(outcome == "wide",no_ball,false)
+	var protected_delivery := no_ball or bowl_free_hit
+	if protected_delivery and outcome in ["bowled","caught"]:
+		outcome = "dot"
+		note = "FREE HIT: NOT OUT" if bowl_free_hit and not no_ball else "NO BALL: NOT OUT"
+	if rule.legal:
 		r_balls += 1
-	r_runs += out_runs
+		bowl_free_hit = false
+	if no_ball:
+		bowl_free_hit = true
+	var credited: int = rule.runs + (out_runs if not rule.wide else 0)
+	r_runs += credited
 	var txt = ""
 	var col = m.COL.teal
 	match outcome:
@@ -492,7 +556,7 @@ func ball_result():
 			txt = "WIDE +1"
 			col = m.COL.rust
 		"dot":
-			txt = "PLAY AND MISS" if note == "PLAY AND MISS" else "DOT BALL"
+			txt = note if note in ["PLAY AND MISS", "FREE HIT: NOT OUT"] else "DOT BALL"
 		"run":
 			txt = "%d RUN%s" % [out_runs, "" if out_runs == 1 else "S"]
 		"four":
@@ -512,11 +576,14 @@ func ball_result():
 			m.sfx("stumps", -5.0)
 			m.sfx("cheer", -6.0)
 		"caught":
-			txt = note if note.begins_with("CAUGHT") else "CAUGHT!"
+			txt = note if not note.is_empty() else "CAUGHT!"
 			col = m.COL.red
 			r_wkts += 1
 			m.sfx("cheer", -6.0)
-	print("  -> %s (%d) %s" % [outcome, out_runs, note])
+	if no_ball:
+		txt = "NO BALL +1" if out_runs == 0 else "NO BALL +1 · " + txt
+		col = m.COL.rust
+	print("  -> %s (%d) %s" % ["no ball" if no_ball else outcome, credited, note])
 	m.show_callout(txt, col)
 	update_ticker()
 	if shots_dir != "":
@@ -668,6 +735,7 @@ func anim_reset():
 	m.Chars.play(m.bowler, "idle")
 	m.Chars.play(m.batter, "idle")
 	m.bowler.position = Vector3(0, 0, -13.5)
+	m.restore_stumps()
 	m.arm_pivot.rotation = Vector3.ZERO
 	for i in range(min(m.fielders.size(), field_home.size())):
 		m.fielders[i].position = field_home[i]

@@ -93,6 +93,8 @@ func load_all():
 		tod_mode = cfg.get_value("settings", "tod", "auto")
 		team_kind = cfg.get_value("settings", "team", "sun")
 		weather_mode = cfg.get_value("settings", "weather", "auto")
+		trial_ball = bool(cfg.get_value("settings", "trial_ball", false))
+		bounce_rule = clampi(int(cfg.get_value("settings", "bounce_rule", 0)),0,2)
 		high_contrast = cfg.get_value("settings", "contrast", false)
 		big_text = cfg.get_value("settings", "big_text", false)
 		low_motion = cfg.get_value("settings", "low_motion", false)
@@ -107,6 +109,8 @@ func save_all():
 	cfg.set_value("settings", "tod", tod_mode)
 	cfg.set_value("settings", "team", team_kind)
 	cfg.set_value("settings", "weather", weather_mode)
+	cfg.set_value("settings", "trial_ball", trial_ball)
+	cfg.set_value("settings", "bounce_rule", bounce_rule)
 	cfg.set_value("settings", "hints", hints_seen)
 	cfg.set_value("settings", "contrast", high_contrast)
 	cfg.set_value("settings", "big_text", big_text)
@@ -154,6 +158,8 @@ func play_contact(kind: String, quality: float):
 
 var tod_mode := "auto"      # auto, day, sunset, night
 var team_kind := "sun"
+var trial_ball := false
+var bounce_rule := 0 # Standard catch, one tip with one hand, one bounce with either hand
 var weather_mode := "auto"  # auto (team-based), clear, rain
 var session_tod := "sunset"
 var tod_btn: Button = null
@@ -293,8 +299,8 @@ func _build_panel():
 	sb.border_color = Color(0.10, 0.42, 0.42)
 	sb.set_border_width_all(5)
 	box.add_theme_stylebox_override("panel", sb)
-	box.position = Vector2(207, 40)
-	box.size = Vector2(440, 400)
+	box.position = Vector2(207, 21)
+	box.size = Vector2(440, 438)
 	panel.add_child(box)
 	var t = _lab("SETTINGS", 30, Color(0.06, 0.27, 0.29), box, true)
 	t.position = Vector2(0, 8)
@@ -345,7 +351,16 @@ func _build_panel():
 	lbl_stats.position = Vector2(14, 3)
 	lbl_stats.size = Vector2(388, 50)
 	lbl_stats.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_btn(box, "CLOSE", 12, Vector2(150, 382), Vector2(140, 16), toggle_panel, Color(0.95, 0.48, 0.09))
+	trial_btn = _btn(box,"",13,Vector2(24,378),Vector2(160,26),func():
+		trial_ball = not trial_ball
+		_sync_opt_btns()
+		save_all(),Color(0.23,0.25,0.43))
+	bounce_btn = _btn(box,"",13,Vector2(197,378),Vector2(219,26),func():
+		bounce_rule = (bounce_rule + 1) % 3
+		_sync_opt_btns()
+		save_all(),Color(0.16,0.34,0.34))
+	_btn(box, "CLOSE", 12, Vector2(150, 408), Vector2(140, 22), toggle_panel, Color(0.95, 0.48, 0.09))
+	_sync_opt_btns()
 
 var high_contrast := false
 var big_text := false
@@ -356,6 +371,8 @@ var contrast_btn: Button
 var bigtext_btn: Button
 var motion_btn: Button
 var battery_btn: Button
+var trial_btn: Button
+var bounce_btn: Button
 
 func _toggle_opt(which: String):
 	set(which, not get(which))
@@ -372,6 +389,10 @@ func _sync_opt_btns():
 	bigtext_btn.text = "BIG TEXT: " + ("ON" if big_text else "OFF")
 	motion_btn.text = "LOW MOTION: " + ("ON" if low_motion else "OFF")
 	battery_btn.text = "BATTERY: " + ("ON" if battery_saver else "OFF")
+	if trial_btn:
+		trial_btn.text = "TRIAL BALL: " + ("ON" if trial_ball else "OFF")
+	if bounce_btn:
+		bounce_btn.text = ["CATCH: ON THE FULL", "CATCH: 1 TIP, 1 HAND", "CATCH: 1 BOUNCE"][bounce_rule]
 
 func _apply_display_opts():
 	_sync_opt_btns()
