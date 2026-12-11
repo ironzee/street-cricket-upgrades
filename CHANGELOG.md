@@ -1,5 +1,25 @@
 # Changelog (upgrade #231)
 
+## batch-112 (pacing and feel)
+
+- #449 Practice tutorial and result labels update only on changes; delivery trace formatting is opt-in on release builds.
+- #450 Both batting and player-bowling use a bounded 120 Hz live physics clock independent of render cadence.
+- #451 Debug mesh and label are created only on demand in debug builds; F3 cannot add them to the release scene.
+- #452 Two fresh seeded match runs now give an identical bowling, batting and result trace. Automated bowling input no longer uses real-time tap debounce.
+- #453 Web pack excludes site builds and duplicate icon/splash imports in generated directories.
+- #454 Added a headless pacing gate with a p95 budget, stall ceiling and completed-delivery check.
+- #455 Big hits get a bounded camera rise that follows the ball and stops with Reduce Motion.
+- #456 Shortened the stump slow-motion beat and adjusted its speed so it doesn't hold the next setup as long.
+- #457 Contacts distinguish a ground skid, loft sparks and a small nick, scaled by contact quality.
+- #458 Play-and-miss and edges now have separate crowd reactions in both batting and bowling.
+- #459 Individual 25, 50 and 100 scores get a named milestone and teammate reaction.
+- #460 Shot timing feedback uses a family tint for drives, defence, risky strokes and edges.
+- #461 Keeper and fielder calls use a HUD-edge chip, never floating over the players.
+- #462 The camera briefly follows the incoming batter after a wicket; a tap or Reduce Motion skips it.
+- #463 The over change stays on the field and overlaps the reset with a shorter handoff.
+
+Separate scoring fix: when the user is bowling, a missed or pad-deflected ball can go straight to the keeper or be chased, picked up and returned. Opposition batters can run, with a direct-hit attempt at the striker's end using the runner's crease position. The card splits byes, leg-byes, wides and no-balls, and doesn't charge the bowler for leg-byes or award them run-outs.
+
 ## batch-111 (rules gate and first frame-cost pass)
 
 - #434 Every match result now reports runs or wickets won by, with balls remaining on a chase win.
