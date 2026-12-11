@@ -501,7 +501,82 @@ func innings_done() -> bool:
 	return m.balls >= m.TOTAL_BALLS or m.wickets >= m.TOTAL_WICKETS
 
 # ---------- practice tutorial ----------
+# Shot feeds: type, length, line, height, aim, loft.
+const TRAINER := {
+	"FORWARD DEFENCE": ["fast","good",.10,.85,0.0,false],
+	"BACK-FOOT DEFENCE": ["fast","short",.10,1.28,0.0,false],
+	"STRAIGHT DRIVE": ["fast","full",.17,.60,.10,false],
+	"OFF DRIVE": ["fast","full",.41,.59,.37,false],
+	"COVER DRIVE": ["fast","full",.82,.64,.75,false],
+	"ON DRIVE": ["fast","full",-.27,.59,-.45,false],
+	"SQUARE DRIVE": ["fast","full",1.08,.48,1.38,false],
+	"BACK-FOOT PUNCH": ["fast","short",.77,1.31,.97,false],
+	"SQUARE CUT": ["fast","short",1.04,1.43,1.75,false],
+	"LATE CUT": ["fast","short",1.05,1.24,2.54,false],
+	"PULL SHOT": ["fast","short",-.20,1.52,-1.35,false],
+	"HOOK SHOT": ["fast","bouncer",-.52,1.93,-2.33,false],
+	"LEG GLANCE": ["fast","good",-.42,.67,-2.36,false],
+	"WRISTY FLICK": ["fast","full",-.42,.68,-.98,false],
+	"SWEEP": ["offspin","full",-.13,.45,-1.58,false],
+	"REVERSE SWEEP": ["legspin","full",.52,.53,2.32,false],
+	"PADDLE SWEEP": ["legspin","full",-.47,.46,-2.77,false],
+	"LOFTED STRAIGHT DRIVE": ["fast","full",.18,.63,.10,true],
+	"SLOG SWEEP": ["legspin","full",-.25,.58,-1.14,true],
+	"RAMP SHOT": ["fast","full",.41,.57,-3.02,true],
+}
+var trainer_shot := ""
+var trainer_grade := ""
+var trainer_best := 0
+var trainer_hit := false
+var trainer_heading := 0.0
+
+func open_trainer(wanted: String):
+	if not TRAINER.has(wanted): return
+	trainer_shot = wanted
+	m.ui.goto("")
+	_on_practice()
+
+func trainer_feed(hand: float) -> Dictionary:
+	var v: Array = TRAINER[trainer_shot]
+	var delivery: Dictionary = m.ph.make_delivery(v[0],v[1],"stumps")
+	delivery.x_t = float(v[2])*hand
+	delivery.h_c = float(v[3])
+	delivery.z_t = m.ph.LENGTHS[v[1]][0]
+	delivery.kmh = 86.0 if v[0] != "fast" else 125.0
+	return delivery
+
+func trainer_matches(aim: float, loft: bool, tapped: bool) -> bool:
+	if not TRAINER.has(trainer_shot): return false
+	var v: Array = TRAINER[trainer_shot]
+	if trainer_shot.contains("DEFENCE"): return tapped or (not loft and absf(aim) < .34)
+	return loft == bool(v[5]) and absf(wrapf(aim-float(v[4]),-PI,PI)) <= .33
+
+func trainer_tip() -> String:
+	if not TRAINER.has(trainer_shot): return ""
+	var v: Array = TRAINER[trainer_shot]
+	var ang: float = v[4]
+	if m.lefty: ang *= -1.0
+	var direction := "UP" if absf(ang) < .25 else ("RIGHT" if ang > 0.0 else "LEFT")
+	if absf(ang) > 2.90: direction = "DOWN"
+	elif absf(ang) >= 2.05: direction += " + DOWN"
+	elif absf(ang) < 1.18 and absf(ang) >= .25: direction += " + UP"
+	return "TAP SWING" if trainer_shot.contains("DEFENCE") else ("LONG " if v[5] else "SHORT ") + direction
+
+func grade_trainer(shot: String, type: String, quality: float):
+	if trainer_shot.is_empty(): return
+	var grade := 0
+	if type == "hit" and shot == trainer_shot:
+		grade = 3 if quality >= .72 else (2 if quality >= .40 else 1)
+	elif type == "edge" and shot == trainer_shot:
+		grade = 1
+	trainer_hit = true
+	trainer_best = maxi(trainer_best,grade)
+	trainer_grade = ["TRY AGAIN", "C · CONTACT", "B · GOOD", "A · CLEAN"][grade]
+
 func begin_practice():
+	trainer_grade = ""
+	trainer_best = 0
+	trainer_hit = false
 	super_over = false
 	chasing = false
 	prac_best = 0
@@ -519,6 +594,7 @@ func tip_for_ball(b: int) -> String:
 
 func on_ball_start(b: int):
 	if mode == "practice":
+		trainer_hit = false
 		tip_lbl.text = tip_for_ball(b)
 		tip_lbl.visible = true
 		_update_prac()
@@ -528,6 +604,7 @@ func on_ball_start(b: int):
 func on_ball_end(r: int, wicket: bool):
 	if mode != "practice":
 		return
+	if not trainer_shot.is_empty() and not trainer_hit: grade_trainer("","miss",0.0)
 	prac_shots += 1
 	prac_best = max(prac_best, r)
 	_update_prac()

@@ -547,8 +547,16 @@ func play_effect_voice(stream: AudioStream, priority: int, vol_db: float, pitch:
 	chosen.play()
 
 
+func mix_gain(key: String) -> float:
+	if key == "whoosh": return -3.0 if not rain_on else -1.0
+	if key in ["bat","bat_crack","bat_thwack","bat_thud","edge_tick","pad_thump"]: return 1.4 if rain_on else .5
+	if key in ["roar","cheer","ooh","groan","clap"]:
+		if flow and flow.mode == "practice": return -6.0
+		return -3.0 if state == RESULT else -2.0
+	return 0.0
+
 func sfx(key: String, vol_db := 0.0, pitch := 1.0):
-	play_effect_voice(SFX.get(key),VOICE_PRIORITIES.get(key,2),vol_db,pitch)
+	play_effect_voice(SFX.get(key),VOICE_PRIORITIES.get(key,2),vol_db+mix_gain(key),pitch)
 
 func announce_shot(clip: String):
 	if fast or not called_shot_player or meta.sfx_vol <= 0.001:
@@ -623,6 +631,7 @@ func _ready():
 	_build_crowd()
 	_spawn_vent_smoke()
 	rng.seed = seed_arg if seed_arg >= 0 else randi()
+	if seed_arg >= 0: seed(seed_arg)
 	build_hud()
 	flow = load("res://scripts/flow.gd").new()
 	add_child(flow)
@@ -2676,6 +2685,7 @@ func begin_innings():
 		show_callout("WEATHER: " + note, COL.teal)
 	if daily_on:
 		apply_daily()
+	meta.apply_volumes()
 	if season_label != "":
 		show_callout("SEASON: " + season_label, COL.teal)
 	venue_i = (venue_i + 1) % VENUES.size()  # #161
@@ -2725,11 +2735,15 @@ func begin_innings():
 	update_score_hud()
 	flow.update_target_hud()
 	state = BETWEEN
-	between_t = -2.0  # #188: hold the first ball while the rooftop pan plays
-	cam_rig.establish()  # #188: pre-match rooftop pan
+	between_t = .76 if flow.mode == "practice" else -2.0
+	if flow.mode != "practice": cam_rig.establish()  # #188
 	print("[match] start")
 
 func _on_rematch():
+	if flow.mode == "practice" and not flow.trainer_shot.is_empty():
+		ex.hide_summary()
+		ui.exit_practice()
+		return
 	ex.hide_summary()
 	result_panel.visible = false
 	flow.hide_hud()
@@ -3234,7 +3248,7 @@ func next_ball():
 	consult_next = false
 	# the delivery is chosen now so the bowler's run-up and action match it
 	if flow.mode == "practice":
-		pending_dd = ph.make_delivery("fast", "good", "off")
+		pending_dd = flow.trainer_feed(-1.0 if lefty else 1.0) if not flow.trainer_shot.is_empty() else ph.make_delivery("fast", "good", "off")
 	else:
 		pending_dd = planned_over_delivery(int(balls / 6.0))
 	set_preball_depth(String(pending_dd.get("type", "fast")))
@@ -3378,6 +3392,8 @@ func finish_practice():
 	result_title.text = "PRACTICE DONE"
 	result_title.add_theme_color_override("font_color", COL.gold)
 	result_lines.text = "%d runs off %d shots\nBest shot: %s" % [runs, flow.PRACTICE_BALLS, "-" if flow.prac_best == 0 else str(flow.prac_best)]
+	if not flow.trainer_shot.is_empty():
+		result_lines.text = "%s\nBest grade: %s" % [flow.trainer_shot,["TRY AGAIN","C · CONTACT","B · GOOD","A · CLEAN"][flow.trainer_best]]
 	result_stats.text = "SIXES %d   FOURS %d   PERFECT %d\n" % [st_sixes, st_fours, st_perfect] + ex.scorecard_text()
 	result_panel.visible = true
 	_pop_result(false)
@@ -3544,6 +3560,16 @@ func point_field_is_up(hand: float) -> bool:
 			return true
 	return false
 
+func first_over_aim_hint() -> String:
+	if auto_play or meta == null or int(meta.stats.get("matches",0)) > 0 or balls >= 6 or flow.mode != "match" or state not in [BOWL_RUNUP,BOWL_ARM,FLIGHT] or hint_delivery().is_empty(): return ""
+	var d := hint_delivery()
+	var a: float = swipe_ang if use_swipe_ang else AIM_ANGLES[aim_idx]
+	var hand := -1.0 if lefty else 1.0
+	return ph.choose_shot(a*hand,loft,not use_swipe_ang and aim_idx == 2,d,float(d.h_c),float(d.x_t)*hand,block_mode,point_field_is_up(hand))
+
+func hint_delivery() -> Dictionary:
+	return dd if state == FLIGHT else pending_dd
+
 func _on_swing():
 	if leave_mode or state != FLIGHT or swing_age <= 0.45 or resolved:
 		return
@@ -3564,6 +3590,8 @@ func _on_swing():
 		line = float(dd.get("x_t", line))
 		h = float(dd.get("h_c", h))
 	var chosen: String = ph.choose_shot(aim, want_loft, tapped, dd, h, line * hand, block_mode, point_field_is_up(hand))
+	if flow.mode == "practice" and flow.trainer_matches(aim,want_loft,tapped):
+		chosen = flow.trainer_shot
 	var clip: String = ph.SHOTS[chosen].clip
 	locked_shot = {"name": chosen, "aim": aim, "hand": hand, "loft": want_loft, "tapped": tapped, "clip": "bat_" + clip, "impact": 0.30, "pressed_z": ball_pos.z, "guide": Vector3.ZERO, "made_contact": false}
 	shot_kind = clip
@@ -3614,8 +3642,8 @@ func advance_swing(d: float):
 		else:
 			Chars.play(batter, "idle")
 
-func quality_of(err: float) -> float:
-	var a = abs(err) / ex.window_mult()
+func quality_of(err: float, window := -1.0) -> float:
+	var a = abs(err) / (ex.window_mult() if window <= 0.0 else window)
 	if a <= 0.08:
 		return 1.0
 	if a <= 0.18:
@@ -3664,7 +3692,6 @@ func contact(hit: Dictionary) -> bool:
 		err *= 0.55  # aim assist (#60): a friendlier read of the moment
 	if charge > 0.35:
 		err *= 1.0 + 0.5 * charge  # power shot risk (#52)
-	var q = quality_of(err)
 	if locked_shot.is_empty():
 		resolved = false
 		return false
@@ -3672,8 +3699,10 @@ func contact(hit: Dictionary) -> bool:
 	use_swipe_ang = false
 	if stepped_out:
 		err *= 0.72
-	var res = ph.resolve_shot({"err": err, "aim": ang, "shot": locked_shot.name, "loft": locked_shot.loft, "tapped": locked_shot.tapped, "hand": locked_shot.hand, "ball_pos": ball_pos, "ball_vel": ball_vel, "d": dd, "window": ex.window_mult(), "blade": hit})
+	var q = quality_of(err, ex.shot_window(locked_shot.name,dd))
+	var res = ph.resolve_shot({"err": err, "aim": ang, "shot": locked_shot.name, "loft": locked_shot.loft, "tapped": locked_shot.tapped, "hand": locked_shot.hand, "ball_pos": ball_pos, "ball_vel": ball_vel, "d": dd, "window": ex.shot_window(locked_shot.name,dd), "edge_mult":ex.advanced_edges(), "blade": hit})
 	shot_name = res.name
+	if flow.mode == "practice": flow.grade_trainer(res.name,res.type,float(res.quality))
 	if res.type != "miss" and flow.mode == "practice":
 		_practice_target_check(res.vel)
 	if res.type == "miss":
@@ -3747,7 +3776,8 @@ func contact(hit: Dictionary) -> bool:
 	else:
 		flash_screen(COL.rust, 0.16)
 	release_flash(ball_pos)
-	show_timing(shot_name + "  " + label_txt, shot_timing_tint(shot_name,edge_flag))
+	if flow.mode != "practice" or flow.trainer_shot.is_empty():
+		show_timing(shot_name + "  " + label_txt, shot_timing_tint(shot_name,edge_flag))
 	if shot_contact_dir != "":
 		contact_shots()
 	move_marker(err)
@@ -4397,6 +4427,13 @@ func _pop_result(celebrate: bool):
 	var tw = create_tween()
 	tw.tween_property(result_panel, "scale", Vector2(1.05, 1.05), 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tw.tween_property(result_panel, "scale", Vector2.ONE, 0.12)
+	if state == RESULT and flow.mode == "match" and not fast:
+		if celebrate:
+			_victory_pile()
+			cam_rig.result_beat(true)
+		elif not result_title.text.begins_with("TIE"):
+			_quiet_walk_off()
+			cam_rig.result_beat(false)
 	if celebrate:
 		# win shower in the team kit colour (#70)
 		spawn_confetti(Vector3(0, 5, -2), 40, COL.teal)
@@ -4415,7 +4452,10 @@ func _victory_pile():
 	var ctr = Vector3(0, 0, 1.0)
 	var n = 0
 	for k in [batter, nonstriker, bowler, keeper] + fielders:
-		if k and is_instance_valid(k) and k.has_meta("chars"):
+		if k and is_instance_valid(k) and k.visible and k.has_meta("chars"):
+			if cam_rig.reduce_motion:
+				Chars.play(k,"celebrate",1.0)
+				continue
 			var ang = n * 0.9
 			var tgt = ctr + Vector3(cos(ang), 0, sin(ang)) * (0.6 + 0.4 * (n % 2))
 			n += 1
@@ -4424,6 +4464,20 @@ func _victory_pile():
 			tw.tween_callback(func():
 				if is_instance_valid(k):
 					Chars.play(k, "celebrate", 1.0, randf() * 0.3))
+
+func _quiet_walk_off():
+	for k: Node3D in [batter,nonstriker]:
+		if not k or not k.visible: continue
+		Chars.play(k,"dejected",.82)
+		if cam_rig.reduce_motion: continue
+		var tw := create_tween()
+		tw.tween_interval(.28)
+		tw.tween_callback(func():
+			if state == RESULT:
+				k.rotation.y = PI*.5
+				Chars.play(k,"field_walk",.77))
+		tw.tween_property(k,"position:x",11.3 if k == batter else 9.0,1.45).set_ease(Tween.EASE_IN_OUT)
+
 
 func result_margin(chase_runs: int, to_win: int, chase_wickets: int, chase_balls: int) -> String:
 	if chase_runs >= to_win:
@@ -4523,7 +4577,6 @@ func finish_user_chase():
 	print("[result] %s (chasing %d) you=%d/%d" % ["WIN" if win else "LOSS", flow.chase_target, runs, wickets])
 	if win:
 		spawn_confetti(Vector3(0, 6, 0), 40)
-		_victory_pile()
 	if quit_at_result and not result_printed:
 		result_printed = true
 		await get_tree().create_timer(0.5).timeout
@@ -4997,7 +5050,7 @@ func _process(delta):
 		if catch_hold <= 0.0 and catch_hb != null:
 			held_hb = catch_hb  # stays in the hand until the next delivery
 			catch_hb = null
-	var d = min(delta, 0.05) * (6.0 if fast else 1.0)
+	var d = min(delta, 0.10) * (6.0 if fast else 1.0)
 	var play_dt := minf(delta,.12) * (6.0 if fast else 1.0)
 	if state == PAUSED:
 		return
@@ -6880,6 +6933,7 @@ func _unhandled_input(event):
 		debug_label.visible = debug_on
 		debug_lines.visible = debug_on
 	if state == TITLE:
+		if ui != null and ui.cur_screen == "trainer": return
 		if (event is InputEventMouseButton and event.pressed) or (event is InputEventScreenTouch and event.pressed) or (event is InputEventKey and event.pressed):
 			flow.open_setup()
 		return
@@ -7516,7 +7570,8 @@ func _crowd_moment():
 
 func crowd_cheer():
 	# #118: positional cheer from the neighbor roof on big moments
-	if crowd_3d and not crowd_3d.playing:
+	if crowd_3d and not crowd_3d.playing and meta and meta.sfx_vol > .001:
+		crowd_3d.volume_db = -5.0 + meta.sfx_db() + mix_gain("cheer")
 		crowd_3d.play()
 
 func _build_practice_targets():
@@ -7929,6 +7984,7 @@ func set_time_of_day(tod: String):
 
 func set_team_kits(bat: String, field: String):
 	rain_on = bat == "monsoon" or field == "monsoon"
+	if meta != null: meta.apply_volumes()
 	if wet_shine:
 		wet_shine.visible = rain_on
 	apply_quality(quality)

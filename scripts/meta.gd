@@ -136,7 +136,7 @@ func sfx_db() -> float:
 func apply_volumes():
 	if ambient == null:
 		return
-	ambient.volume_db = -12.0 + linear_to_db(max(music_vol, 0.0001))
+	ambient.volume_db = (-21.0 if m.rain_on else (-18.0 if m.flow.mode == "practice" else -14.0)) + linear_to_db(max(music_vol, 0.0001))
 	if music_vol <= 0.001:
 		ambient.stop()
 
