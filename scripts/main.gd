@@ -975,20 +975,6 @@ func build_floodlights():
 		streak.visible = false
 		holder.add_child(streak)
 		flood_nodes.append(streak)
-		# #237: soft light shafts hang under each rig at night
-		for syaw in [0.0, PI / 2.0]:
-			var shaft = MeshInstance3D.new()
-			var shq = QuadMesh.new()
-			shq.size = Vector2(2.4, 6.4)
-			shaft.mesh = shq
-			var shm = mat(Color(1.0, 0.95, 0.80), true, true, 0.07)
-			shm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-			shaft.material_override = shm
-			shaft.position = fp + Vector3(0, 3.6, 0)
-			shaft.rotation.y = syaw
-			shaft.visible = false
-			holder.add_child(shaft)
-			flood_nodes.append(shaft)
 	for fp2 in [Vector3(-17, 0, -17), Vector3(17, 0, 17)]:
 		var sl = SpotLight3D.new()
 		sl.position = fp2 + Vector3(0, 6.9, 0)
@@ -4086,6 +4072,9 @@ func _process(delta):
 		dog_head.position.y = 0.24 + d_lift * 0.10
 		if dog_tail != null and is_instance_valid(dog_tail):
 			dog_tail.rotation.y = sin(anim_t * 6.0) * 0.45 * (1.0 if d_lift > 0.25 else 0.0)
+	# #238: the roof turbine vent spins steadily in the breeze
+	if vent_head != null and is_instance_valid(vent_head):
+		vent_head.rotation.y = anim_t * 1.4
 	# #225: the hot air balloon only flies at golden hour and sunset
 	if balloon_node != null and is_instance_valid(balloon_node):
 		var bal_on = (tod_name == "golden" or tod_name == "sunset")
@@ -5116,6 +5105,7 @@ func build_scene_looks():
 	merge_flush()
 	build_neighbors()
 	build_cat()
+	build_vent_spinner()
 	build_night_props()
 	set_team_kits(bat_team, field_team)
 	set_time_of_day(tod_name)
@@ -5370,6 +5360,25 @@ func _deject(k: Node3D):
 
 
 var cat_node: Node3D
+
+var vent_head: Node3D = null
+
+func build_vent_spinner():
+	# #238: a turbine vent spins on the neighbor house roof near the crowd kids
+	var vent = Node3D.new()
+	vent.position = Vector3(-12.0, 7.14, -10.2)
+	add_child(vent)
+	add_cyl(vent, 0.09, 0.5, Vector3(0, 0.25, 0), Color(0.55, 0.56, 0.60))
+	var head = Node3D.new()
+	head.position = Vector3(0, 0.58, 0)
+	vent.add_child(head)
+	add_sphere(head, 0.10, Vector3.ZERO, Color(0.70, 0.71, 0.75), true)
+	for vi in range(6):
+		var bang = vi * PI / 3.0
+		var blade = add_box(head, Vector3(0.30, 0.16, 0.02), Vector3(0.17, 0, 0).rotated(Vector3.UP, bang), Color(0.84, 0.85, 0.88), true)
+		blade.rotation.y = bang
+		blade.rotation.z = 0.5
+	vent_head = head
 
 func build_cat():
 	cat_node = Node3D.new()
