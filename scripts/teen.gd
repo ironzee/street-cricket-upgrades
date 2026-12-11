@@ -375,12 +375,12 @@ static func build_anims() -> AnimationLibrary:
 		[0.5, {"spine": V(0.14, 0.05), "head": V(0.12, 0.0), "shR": V(-1.82, 0.28, -0.5), "elR": V(-2.3)}],
 		[0.66, {"spine": V(0.14, 0.05), "head": V(0.12, 0.0), "shR": V(-1.9, 0.35, -0.5), "elR": V(-2.4)}],
 		[1.0, {"spine": V(0.1, 0.0), "shR": V(-0.2, 0.0, -0.05), "elR": V(-0.3)}]], 1.0, false))
-	# #247: keeper points into the field to move a fielder - one arm out horizontal, hold, back down
+	# #247: keeper points into the field to move a fielder - rises out of his crouch, one arm out horizontal, hold, back down
 	lib.add_animation("point", _clip([
-		[0.0, {"spine": V(0.1, 0.0)}],
-		[0.2, {"spine": V(0.08, -0.12), "head": V(-0.05, -0.2), "shR": V(-1.55, 0.2, -0.1), "elR": V(-0.08)}],
-		[0.55, {"spine": V(0.08, -0.12), "head": V(-0.05, -0.2), "shR": V(-1.5, 0.22, -0.1), "elR": V(-0.06)}],
-		[0.8, {"spine": V(0.1, 0.0), "shR": V(-0.25, 0.0, -0.05), "elR": V(-0.35)}]], 0.8, false))
+		[0.0, {"spine": V(0.45, 0.0), "y": -0.3}],
+		[0.22, {"spine": V(0.08, -0.15), "head": V(-0.1, -0.25), "shR": V(-1.55, 0.25, -0.1), "elR": V(-0.06), "shL": V(-0.4, 0, 0.15), "elL": V(-0.5), "hipL": V(-0.15), "hipR": V(-0.15), "knL": V(0.25), "knR": V(0.25), "y": -0.03}],
+		[0.66, {"spine": V(0.08, -0.15), "head": V(-0.1, -0.25), "shR": V(-1.5, 0.28, -0.1), "elR": V(-0.05), "shL": V(-0.4, 0, 0.15), "elL": V(-0.5), "hipL": V(-0.15), "hipR": V(-0.15), "knL": V(0.25), "knR": V(0.25), "y": -0.03}],
+		[0.95, {"spine": V(0.45, 0.0), "y": -0.3}]], 0.95, false))
 	lib.add_animation("appeal", _clip([
 		[0.0, {"spine": V(0.15, 0.1), "y": -0.1}],
 		[0.22, {"spine": V(-0.12, 0.05), "shL": V(-2.7, 0.0, 0.35), "shR": V(-2.7, 0.0, -0.35), "elL": V(-0.1), "elR": V(-0.1), "y": 0.05}],
