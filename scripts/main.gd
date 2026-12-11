@@ -2839,10 +2839,25 @@ func next_ball():
 	bowler.position = Vector3(0, 0, bstyle.z0)
 	if bowler_walk_tw != null and bowler_walk_tw.is_valid():
 		bowler_walk_tw.kill()  # #221: run-up wins over the walk-back
+	# #240: the non-striker practices the drive between deliveries
+	if nonstriker != null and is_instance_valid(nonstriker) and nonstriker.has_meta("anim") and flow.mode == "match" and randf() < 0.45:
+		Chars.play_oneshot_then_idle(nonstriker, "swing", "idle")
 	mynas_scatter()  # #222: the run-up flushes the mynas
 	if nonstriker != null and is_instance_valid(nonstriker):  # #228: the non-striker backs up as the bowler runs in
 		var nstw = create_tween()
 		nstw.tween_property(nonstriker, "position:z", -6.4, 1.0).set_trans(Tween.TRANS_SINE)
+	# #241: the close ring edges in with the bowler's run-up
+	var walkin := 0
+	for f in fielders:
+		if walkin >= 3:
+			break
+		if not is_instance_valid(f) or f == keeper:
+			continue
+		if f.global_position.distance_to(Vector3(0, 0, Z_STUMPS)) < 9.0:
+			var fdir = (Vector3(0, 0, 4.0) - f.global_position).normalized() * 1.1
+			var ftw = create_tween()
+			ftw.tween_property(f, "global_position", f.global_position + fdir, 1.4).set_trans(Tween.TRANS_SINE)
+			walkin += 1
 	Chars.play(bowler, bstyle.run, bstyle.rs)
 
 func innings_end():
