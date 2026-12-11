@@ -88,6 +88,12 @@ func stump_cut(base: Vector3, away: Vector3):
 	if tok == slow_token:
 		Engine.time_scale = 1.0
 
+var contact_kick := Vector3.ZERO
+
+func contact_nudge(hand: float):
+	if not reduce_motion:
+		contact_kick = Vector3(-0.09 * hand, 0.045, 0.14)
+
 func _damp(rate: float, dt: float) -> float:
 	return 1.0 - exp(-rate * dt)
 
@@ -96,6 +102,10 @@ func update(dt: float, shake: Vector3) -> bool:
 	if reduce_motion:
 		cine_t = 0.0
 		shake = Vector3.ZERO
+		contact_kick = Vector3.ZERO
+	else:
+		shake += contact_kick
+		contact_kick = contact_kick.move_toward(Vector3.ZERO, 1.6 * dt)
 	if cine_t <= 0.0:
 		skippable = false
 		track_batters = false

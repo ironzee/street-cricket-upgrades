@@ -237,3 +237,61 @@ func test_edge_types_launch_behind_away_or_down() -> void:
 		pad = pad or (inside.vel.x > 0.0 and inside.vel.y < -1.0)
 		square_leg = square_leg or (inside.vel.x < -6.0 and inside.vel.y >= 0.0)
 	assert_bool(stump and pad and square_leg).is_true()
+
+func test_forecast_does_not_mutate_delivery_or_consume_randomness() -> void:
+	var p = _make()
+	var d := p.make_delivery("swing_out", "good", "stumps")
+	p.wx_swing = 1.8
+	p.wx_turn = 1.3
+	p.wear = 0.5
+	var release := Vector3(0.34, 1.55, -8.4)
+	var before := d.duplicate(true)
+	var state: int = p.rng.state
+	var launch := p.launch(d, release, 2)
+	var forecast := p.predict_at_stumps(d, release, 2)
+	assert_bool(d == before).is_true()
+	assert_int(p.rng.state).is_equal(state)
+	assert_bool(forecast.is_equal_approx(p.predict_at_stumps(d, release, 2))).is_true()
+	assert_float(absf(p.air_accel_x(launch, lerpf(release.z, d.z_t, 0.82), d.z_t))).is_greater(3.5 * absf(p.air_accel_x(launch, lerpf(release.z, d.z_t, 0.2), d.z_t)))
+
+func test_surface_rebound_and_roll_order() -> void:
+	var p = _make()
+	var incoming := Vector3(12.0, -5.0, 1.0)
+	var mat := p.bounce({}, {}, incoming, "mat", 0, false)
+	var concrete := p.bounce({}, {}, incoming, "concrete", 0, false)
+	var grass := p.bounce({}, {}, incoming, "grass", 0, false)
+	assert_float(mat.y).is_greater(concrete.y)
+	assert_float(concrete.y).is_greater(grass.y)
+	assert_float(concrete.x).is_greater(mat.x)
+	assert_float(mat.x).is_greater(grass.x)
+	assert_float(p.roll(incoming, "concrete", 0, 0.55).length()).is_greater(p.roll(incoming, "grass", 0, 0.55).length())
+
+func test_tape_tennis_and_leather_do_not_share_one_flight_profile() -> void:
+	var p = _make()
+	var pos := Vector3(0.0, 2.4, 0.0)
+	var v := Vector3(12.0, -5.0, 1.0)
+	var speeds: Array[float] = []
+	var rebounds: Array[float] = []
+	for kind in range(3):
+		speeds.append(p.integrate_air(pos, v, {}, {}, kind, 0.5, false, false).length())
+		rebounds.append(p.bounce({}, {}, v, "concrete", kind, false).y)
+	assert_float(speeds[2]).is_greater(speeds[0])
+	assert_float(speeds[0]).is_greater(speeds[1])
+	assert_float(rebounds[1]).is_greater(rebounds[0])
+	assert_float(rebounds[0]).is_greater(rebounds[2])
+
+func test_mistimed_straight_loft_travels_more_up_than_forward() -> void:
+	var p = _make()
+	var d := p.make_delivery("fast", "full", "stumps")
+	var sig := {"shot":"LOFTED STRAIGHT DRIVE", "err":0.0, "aim":0.1, "loft":true, "tapped":false, "ball_pos":Vector3(0.16,0.63,6.2), "ball_vel":Vector3(0,0,13), "d":d, "window":1.0}
+	var strong := p.resolve_shot(sig)
+	sig.err = 0.12
+	var seen := false
+	for i in range(75):
+		var mistimed := p.resolve_shot(sig)
+		if mistimed.label == "MISTIMED LOFT":
+			assert_float(absf(mistimed.vel.z)).is_less(absf(strong.vel.z) * 0.5)
+			assert_float(mistimed.vel.y).is_greater(absf(mistimed.vel.z))
+			seen = true
+			break
+	assert_bool(seen).is_true()

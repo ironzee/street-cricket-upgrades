@@ -525,7 +525,7 @@ func ai_mult() -> float:
 
 # ---------- run-out chance on risky runs ----------
 func run_out_roll(r: int, note: String, dist := 10.0, crease_prog := 0.5) -> bool:
-	if r < 2 or not (note == "fielded" or note == "runs"):
+	if r < 2 or not (note == "fielded" or note == "fielded return" or note == "runs"):
 		return false
 	var p = (0.08 if r == 2 else 0.22) * [0.6, 1.0, 1.4][diff_i]
 	# crease position (#14): short of your ground is trouble, home safe is safe
