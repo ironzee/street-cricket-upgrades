@@ -332,7 +332,7 @@ func _on_info_go():
 func _apply_limits():
 	m.TOTAL_BALLS = OVERS_CHOICES[overs_i] * 6
 	scheduled_balls = m.TOTAL_BALLS
-	m.TOTAL_WICKETS = wkts
+	m.TOTAL_WICKETS = wkts + int(m.meta.last_man_allowed())
 
 func launch_match():
 	super_over = false
@@ -456,7 +456,7 @@ func sim_ai_innings() -> Array:
 		var score: int = [0,1,2,4,6,0][pick]
 		card.record_bat(card.striker,score,true,score if score >= 4 else 0)
 		card.record_bowl(card.ordered_bowler(b-1),score,true,pick == 5)
-		if pick == 5: card.replace_out(card.striker)
+		if pick == 5: card.replace_out(card.striker,m.meta.last_man_allowed())
 		elif score % 2 == 1: card.swap()
 		if b % 6 == 0: card.swap()
 	return [r, w, b, card]

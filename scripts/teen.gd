@@ -35,7 +35,7 @@ void fragment() {
 static var shader: Shader
 static var mesh_cache := {}
 static var skin_cache: Skin
-static var anim_lib := {}
+static var shared_anims: AnimationLibrary
 
 # ---------- geometry ----------
 class Geo:
@@ -411,6 +411,11 @@ static func _clip(keys: Array, length: float, loop: bool) -> Animation:
 
 static func V(x: float, y := 0.0, z := 0.0) -> Vector3:
 	return Vector3(x, y, z)
+
+static func common_anims() -> AnimationLibrary:
+	# Clips only target the shared skeleton/bat topology. Playback and poses stay per rig.
+	if shared_anims == null: shared_anims = build_anims()
+	return shared_anims
 
 static func build_anims() -> AnimationLibrary:
 	var lib = AnimationLibrary.new()
@@ -935,9 +940,7 @@ static func make(i: int, cap: bool, hair_kind: String, skin: Color, hair: Color)
 	var ap = AnimationPlayer.new()
 	model.add_child(ap)
 	ap.root_node = ap.get_path_to(model)
-	if anim_lib.is_empty():
-		anim_lib["l"] = build_anims()
-	ap.add_animation_library("", anim_lib["l"])
+	ap.add_animation_library("", common_anims())
 	model.set_meta("anim", ap)
 	return model
 

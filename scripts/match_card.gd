@@ -10,6 +10,7 @@ var next_index := 2
 var retired: Array[int] = []
 var delivery_striker := 0
 var next_over := 6
+var solo := false
 var shots: Array = []
 
 func _init(bat_names: Array, field_names: Array):
@@ -21,6 +22,7 @@ func _init(bat_names: Array, field_names: Array):
 		figures.append({"b":0,"r":0,"w":0})
 
 func swap():
+	if solo: return
 	var prev := striker
 	striker = partner
 	partner = prev
@@ -43,7 +45,7 @@ func record_bowl(id: int, charged: int, legal: bool, wicket: bool):
 	line.r += charged
 	line.w += int(wicket)
 
-func replace_out(end_id: int):
+func replace_out(end_id: int, permit_solo := false):
 	bat[end_id].out = true
 	var incoming := -1
 	if next_index < bat.size():
@@ -52,13 +54,18 @@ func replace_out(end_id: int):
 	elif not retired.is_empty():
 		incoming = retired.pop_front()
 		bat[incoming].retired = false
-	if incoming < 0: return
+	if incoming < 0:
+		if permit_solo and not solo:
+			striker = partner if end_id == striker else striker
+			partner = -1
+			solo = true
+		return
 	bat[incoming].appeared = true
 	if end_id == striker: striker = incoming
 	elif end_id == partner: partner = incoming
 
 func try_retire(id: int, limit: int) -> bool:
-	if limit <= 0 or next_index >= bat.size() or id not in [striker,partner]: return false
+	if solo or limit <= 0 or next_index >= bat.size() or id not in [striker,partner]: return false
 	var row := bat[id]
 	if int(row.r) < limit or row.retired_once or row.out: return false
 	row.retired = true

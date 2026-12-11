@@ -1,5 +1,23 @@
 # Changelog (upgrade #231)
 
+## batch-111 (rules gate and first frame-cost pass)
+
+- #434 Every match result now reports runs or wickets won by, with balls remaining on a chase win.
+- #435 In a full six-player tape-ball innings, retirees return in order before going to the last batter, who must make it out and back to score two.
+- #436 Title presets select Street, Tape-ball League or Laws-ish. The latter removes wall bonuses and enables a simplified straight-pad LBW call.
+- #437 Confetti reuses up to 60 pieces with one shared mesh.
+- #438 Bat, ball and review trail dots reuse bounded mesh instances and age without tweens.
+- #439 Bounce dust uses a small reusable bank; golden motes and dusk fireflies each use a fixed MultiMesh.
+- #440 Spin step-out uses timed movement instead of a tween in the frame loop; trail fades run on the same effect clock.
+- #441 Catch and intercept selection share a ball forecast, with squared reach gates before the final exact distance.
+- #442 A fixed-size trajectory ring keeps the last 1,200 samples in order and resets without reallocating.
+- #443 Identical teen rigs use a typed shared animation library; fallback GLB rigs share normalized libraries without changing the imported versions.
+- #444 Unchanged loop selections no longer reissue AnimationPlayer.play or disturb independent playheads.
+- #445 Mobile/Web runs shorter, two-split shadows and skips spectator/small prop casters; low quality still disables them.
+- #446 Distant spectators and the satellite dish switch to simple geometry, and off-screen rigs stop updating when their proxy is active.
+- #447 Effects have tiered four/six/eight voice limits; stump and umpire cues can replace lower-priority sounds.
+- #448 Score/ticker updates run only when match data changes. A stationary timing marker no longer redraws each frame.
+
 ## batch-110 (street scoring and innings presentation)
 
 - #419 An unbacked overthrow adds a new running leg on top of completed runs, including after three; the score counts only grounded legs.

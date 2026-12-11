@@ -1,6 +1,6 @@
 extends Control
 
-const BUILD_TAG := "batch-110"
+const BUILD_TAG := "batch-111"
 const Chars = preload("res://scripts/chars.gd")
 const TITLE_TIPS := [
 	"swipe early to drive straight",
@@ -705,7 +705,6 @@ var wk_pill: Pill
 var pill_back: Pill
 var tut_bubble: Bubble
 var need_lbl: Label
-var team_saved := ""
 var fh_pill: Pill
 var bnd_pill: Pill = null  # #161
 var bnd_t := 0.0  # #161
@@ -713,7 +712,6 @@ var oc_pill: Pill = null  # #165
 var oc_t := 0.0  # #165
 var part_lbl: Label = null  # #164
 var u_t := 0.0  # #172
-var _prev_score_txt := ""  # #159/#160
 var score_pop := 0.0  # #159
 var wkt_flash := 0.0  # #160
 var vig: TextureRect = null  # #157
@@ -1682,6 +1680,13 @@ func goto(nm: String):
 	if nm != "":
 		m.state = m.FLOWMENU if m.state == 0 else m.state
 
+func refresh_rules():
+	if not m.meta or not rules_button: return
+	var n: int = m.meta.rules_preset
+	rules_button.text = "RULES: " + m.meta.RULE_NAMES[n]
+	rules_button.queue_redraw()
+	rules_description.text = m.meta.RULE_DESCRIPTIONS[n]
+
 func build_title():
 	var st = new_screen("title", Color(0.05, 0.08, 0.16, 0.45))
 	var s = screens["title"]
@@ -1710,6 +1715,15 @@ func build_title():
 		m.flow._on_practice())
 	art_btn = mk_btn(st, "BACKDROP: ART" if use_art else "BACKDROP: 3D", "teal_d", "", Vector2(690, 448), Vector2(150, 28), 12)
 	art_btn.pressed.connect(func(): set_art(not use_art))
+	rules_button = mk_btn(st,"RULES: STREET","teal_d","",Vector2(15,12),Vector2(221,38),13)
+	rules_description = lab(st,"",13,CREAM,false,2)
+	rules_description.position = Vector2(17,57)
+	rules_description.size = Vector2(228,58)
+	rules_description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	rules_button.pressed.connect(func():
+		if m.meta: m.meta.pick_rules((m.meta.rules_preset+1)%3)
+		refresh_rules()
+		m.sfx("tap",-10.0))
 	var tg = RoundBtn.new()
 	tg.icon = "gear"
 	tg.pressed.connect(func(): m.meta.toggle_panel())
@@ -2436,6 +2450,45 @@ func set_vignette(tod: String):
 		"night": vig.modulate = Color(0.04, 0.06, 0.18, 0.40)
 		_: vig.modulate = Color(0.10, 0.12, 0.22, 0.24)
 
+var score_key: Array = []
+var rules_button: Btn
+var rules_description: Label
+var score_updates := 0
+
+func set_hud_pill(p: Pill, value: String):
+	if p.text == value: return
+	p.text = value
+	p.queue_redraw()
+
+func sync_scoreboard(show_hud: bool):
+	var fl = m.flow
+	var active_bowl: bool = m.bowl.active and not m.bowl.challenge
+	var simulated_chase: bool = m.state == m.CHASE or (m.state == m.PAUSED and m.prev_state == m.CHASE)
+	var opp := active_bowl or simulated_chase
+	var r: int = (m.bowl.r_runs if active_bowl else m.ai_runs) if opp else m.runs
+	var w: int = (m.bowl.r_wkts if active_bowl else m.ai_wickets) if opp else m.wickets
+	var b: int = (m.bowl.r_balls if active_bowl else m.ai_balls) if opp else m.balls
+	var target: int = (m.bowl.target if active_bowl else m.target) if opp else (fl.chase_target if fl.chasing else 0)
+	var left: int = maxi(0,m.TOTAL_BALLS-b)
+	var key := [r,w,b,target,left,show_hud,opp,team_kind(),m.partnership_runs]
+	if key == score_key: return
+	if not score_key.is_empty():
+		if r>score_key[0]: score_pop = 1.0
+		if w>score_key[1]: wkt_flash = 1.0
+	score_key = key
+	score_updates += 1
+	var prefer_proxy := preview != "" and not opp
+	s_score.text = m.hud_score.text if prefer_proxy else "%d/%d" % [r,w]
+	set_hud_pill(s_ov,m.hud_target.text.to_upper() if prefer_proxy else "%d.%d OV" % [floori(b/6.0),b%6])
+	s_team.text = "MON" if opp else TEAMS.get(team_kind(),TEAMS.sun)[0]
+	s_target.visible = target > 0
+	if target > 0: set_hud_pill(s_target,"TARGET %d" % target)
+	need_lbl.visible = target > 0 and show_hud
+	if target > 0: need_lbl.text = fl.required_text(maxi(0,target-r),left)
+	s_live.visible = target == 0 and not opp
+	m.chase_ticker.modulate.a = 0.0 if opp and show_hud else 1.0
+	if part_lbl: part_lbl.text = "PTR %d" % m.partnership_runs if show_hud else ""
+
 func _process(delta):
 	if m == null:
 		return
@@ -2472,69 +2525,16 @@ func _process(delta):
 		build_hints()
 	for n in [hud_c, hud_l, hud_r, get_node("top_l"), get_node("top_r")]:
 		n.visible = show_hud
-	# score pill data
-	s_score.text = m.hud_score.text
-	s_ov.text = m.hud_target.text.to_upper()
-	s_ov.queue_redraw()
-	var chasing = fl.chasing
-	s_target.visible = chasing
-	s_target.text = "TARGET %d" % fl.chase_target
-	s_target.queue_redraw()
-	s_live.visible = not chasing
-	need_lbl.visible = chasing and show_hud
-	if chasing:
-		var balls_left = max(0, m.TOTAL_BALLS - m.balls)
-		var runs_need = max(0, fl.chase_target - m.runs)
-		# #122: required rate, not just the raw need
-		need_lbl.text = fl.required_text(runs_need,balls_left)
-		# #172: the target chip pulses once the chase gets close
-		if runs_need > 0 and runs_need <= 12:
-			var pk = 1.0 + 0.07 * sin(u_t * 7.0)
-			s_target.pivot_offset = Vector2(66, 18)
-			s_target.scale = Vector2(pk, pk)
-		elif s_target.scale != Vector2.ONE:
-			s_target.scale = Vector2.ONE
+	sync_scoreboard(show_hud)
 	m.squad_refresh()
-	# opponent's innings (user bowling): the floating ticker text moves into the top scoreboard
-	var tick_txt: String = m.chase_ticker.text
-	var fold = m.chase_ticker.visible and show_hud and tick_txt.begins_with("MONSOON")
-	if fold:
-		m.chase_ticker.modulate.a = 0.0
-		var rx = RegEx.new()
-		rx.compile("^(.*?) (\\d+)/(\\d+)\\s+(\\S+)(?:.*need (\\d+) off (\\d+))?")
-		var mt = rx.search(tick_txt)
-		if mt:
-			if team_saved == "":
-				team_saved = s_team.text
-			s_team.text = "MON"
-			s_score.text = "%s/%s" % [mt.get_string(2), mt.get_string(3)]
-			s_ov.text = mt.get_string(4) + " OV"
-			s_ov.queue_redraw()
-			var need_s = mt.get_string(5)
-			if need_s != "":
-				var need_i = need_s.to_int()
-				s_target.visible = true
-				s_target.text = "TARGET %d" % (mt.get_string(2).to_int() + need_i)
-				s_target.queue_redraw()
-				need_lbl.visible = true
-				need_lbl.text = fl.required_text(need_i,mt.get_string(6).to_int())
-			s_live.visible = false
-	else:
-		m.chase_ticker.modulate.a = 1.0
-		if team_saved != "":
-			s_team.text = team_saved
-			team_saved = ""
+	var to_get: int = int(score_key[3])-int(score_key[0]) if score_key.size()>3 else 0
+	var near_target := s_target.visible and to_get > 0 and to_get <= 12
+	if near_target:
+		var pk := 1.0+.07*sin(u_t*7.0)
+		s_target.pivot_offset = Vector2(66,18)
+		s_target.scale = Vector2(pk,pk)
+	elif s_target.scale != Vector2.ONE: s_target.scale = Vector2.ONE
 	fh_pill.visible = show_hud and ((fl.fh_lbl != null and fl.fh_lbl.visible) or (m.bowl.active and m.bowl.bowl_free_hit))
-	# #159/#160: score bug pop on runs, red flash on wickets
-	var sc = s_score.text.split("/")
-	if sc.size() == 2 and _prev_score_txt != "" and s_score.text != _prev_score_txt:
-		var pr = _prev_score_txt.split("/")
-		if pr.size() == 2:
-			if sc[0].to_int() > pr[0].to_int():
-				score_pop = 1.0
-			if sc[1].to_int() > pr[1].to_int():
-				wkt_flash = 1.0
-	_prev_score_txt = s_score.text
 	if score_pop > 0.0:
 		score_pop = max(0.0, score_pop - delta * 3.0)
 		var k = 1.0 + 0.35 * sin(score_pop * PI)
@@ -2553,17 +2553,18 @@ func _process(delta):
 		oc_pill.modulate.a = clamp(oc_t, 0.0, 1.0)
 		if oc_t <= 0.0:
 			oc_pill.visible = false
-	if part_lbl != null:
-		part_lbl.text = ("PTR %d" % m.partnership_runs) if show_hud else ""
 	if bnd_t > 0.0:
 		bnd_t -= delta
 		bnd_pill.modulate.a = clamp(bnd_t, 0.0, 1.0)
 		if bnd_t <= 0.0:
 			bnd_pill.visible = false
 	# timing marker mirrors the old proxy
-	timing.marker = clamp((m.tb_marker.offset_left + 2.0) / 128.0, -1.0, 1.0)
-	timing.marker_a = clamp(m.tb_marker.modulate.a, 0.35, 1.0)
-	timing.queue_redraw()
+	var next_marker := clampf((m.tb_marker.offset_left+2.0)/128.0,-1.0,1.0)
+	var next_alpha := clampf(m.tb_marker.modulate.a,.35,1.0)
+	if not is_equal_approx(timing.marker,next_marker) or not is_equal_approx(timing.marker_a,next_alpha):
+		timing.marker = next_marker
+		timing.marker_a = next_alpha
+		timing.queue_redraw()
 	# wagon wheel refresh (#131): redraw once when the result screen opens
 	if m.result_panel != null:
 		var vis = m.result_panel.visible
@@ -2690,13 +2691,21 @@ var squad_av: Array = []
 var squad_ring: ColorRect
 var squad_name: Label
 
+var last_squad_key := []
+
 func squad_update(names: Array, outs: int, you: bool, card: RefCounted = null):
 	# batting side lineup: batter index = wickets fallen (last man stays in)
 	if squad_av.is_empty() or squad_ring == null:
 		return
 	var cur = card.striker if card else clampi(outs, 0, squad_av.size() - 1)
+	var bits := 0
 	for i in range(squad_av.size()):
-		var unavailable: bool = (card.bat[i].out or card.bat[i].retired) if card else i < outs
+		if (card.bat[i].out or card.bat[i].retired) if card else i < outs: bits |= 1<<i
+	var key := [cur,outs,you,bits]
+	if key == last_squad_key: return
+	last_squad_key = key
+	for i in range(squad_av.size()):
+		var unavailable: bool = (bits & (1<<i)) != 0
 		squad_av[i].modulate = Color(0.45, 0.45, 0.5, 0.55) if unavailable else Color.WHITE
 	squad_ring.position = Vector2(12 + cur * 29, 44)
 	# UI pass E178: keep the (YOU) marker on the lineup label (mockup: crown for you)

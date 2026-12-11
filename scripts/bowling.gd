@@ -562,7 +562,7 @@ func ball_result():
 		if outcome in ["four","six","run"] and out_runs > 0:
 			var delta: Vector2 = Vector2(pos.x,pos.z-m.Z_CONTACT)
 			card.shots.append({"a":atan2(delta.x,-delta.y),"d":clampf(delta.length()/24.0,.1,1.0),"r":out_runs,"w":false})
-		if outcome in ["bowled","caught"]: card.replace_out(card.striker)
+		if outcome in ["bowled","caught"]: card.replace_out(card.striker,m.meta.last_man_allowed())
 		elif not rule.wide and out_runs % 2 == 1: card.swap()
 		if rule.legal and r_balls % 6 == 0: card.swap()
 	r_runs += credited

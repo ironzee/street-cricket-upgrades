@@ -93,6 +93,7 @@ func load_all():
 		tod_mode = cfg.get_value("settings", "tod", "auto")
 		team_kind = cfg.get_value("settings", "team", "sun")
 		weather_mode = cfg.get_value("settings", "weather", "auto")
+		rules_preset = clampi(int(cfg.get_value("settings","rules_preset",0)),0,2)
 		trial_ball = bool(cfg.get_value("settings", "trial_ball", false))
 		retire_limit = int(cfg.get_value("settings", "retire_limit", 0))
 		bounce_rule = clampi(int(cfg.get_value("settings", "bounce_rule", 0)),0,2)
@@ -111,6 +112,7 @@ func save_all():
 	cfg.set_value("settings", "team", team_kind)
 	cfg.set_value("settings", "weather", weather_mode)
 	cfg.set_value("settings", "trial_ball", trial_ball)
+	cfg.set_value("settings", "rules_preset", rules_preset)
 	cfg.set_value("settings", "retire_limit", retire_limit)
 	cfg.set_value("settings", "bounce_rule", bounce_rule)
 	cfg.set_value("settings", "hints", hints_seen)
@@ -163,6 +165,21 @@ var team_kind := "sun"
 var trial_ball := false
 var retire_limit := 0
 var retire_btn: Button
+var rules_preset := 0
+const RULE_NAMES := ["STREET", "TAPE-BALL LEAGUE", "LAWS-ISH"]
+const RULE_DESCRIPTIONS := ["Wall rebounds and no LBW. Standard catches by default.", "Trial ball, first-tip catch, retire at 25 and a last batter.", "Catches on the full, no wall bonus, and LBW on clear straight pad hits."]
+
+func pick_rules(index: int, persist := true):
+	rules_preset = clampi(index,0,RULE_NAMES.size()-1)
+	trial_ball = rules_preset == 1
+	bounce_rule = 1 if rules_preset == 1 else 0
+	retire_limit = 25 if rules_preset == 1 else 0
+	_sync_opt_btns()
+	if persist: save_all()
+
+func last_man_allowed() -> bool:
+	return rules_preset == 1 and not m.flow.super_over and m.flow.mode != "practice" and m.flow.wkts == 5
+
 var bounce_rule := 0 # Standard catch, one tip with one hand, one bounce with either hand
 var weather_mode := "auto"  # auto (team-based), clear, rain
 var session_tod := "sunset"

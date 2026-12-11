@@ -223,7 +223,7 @@ var ui_test = ""
 var state = TITLE
 var review_used := false  # #9: one review per innings
 var review_bars: Array = []  # #180: letterbox frame during the review
-var traj := PackedVector3Array()
+var traj := preload("res://scripts/vector_ring.gd").new(1200)
 var replay_on := false
 var replay_i := 0.0
 var ghost_ball: MeshInstance3D = null
@@ -269,7 +269,18 @@ var anim_meshes_extra: Array = []  # #234: animated meshes kept out of merge_flu
 var night_warmup := 0.0  # #233: seconds since the floodlights switched on
 var kid_kite: Node3D = null  # #232: kid-flown kite over the crowd roof
 var pigeons: Array = []
-var ghosts: Array = []
+const FxPool = preload("res://scripts/fx_pool.gd")
+var trail_pool: RefCounted
+var confetti_pool: RefCounted
+var dust_pool: RefCounted
+var prop_lod: Array[Dictionary] = []
+var crowd_lod: Array[Dictionary] = []
+var lod_t := 0.0
+var force_mobile_fx := false
+var fx_clock := 0.0
+var step_out_t := -1.0
+var step_out_start := 0.0
+var shot_path_hint: Array = []
 var ghost_cap := 24
 var quality := 2
 var bat_tap_index := 0
@@ -289,7 +300,6 @@ var low_fps_t := 0.0
 var quality_cap := 2  # #198: player's configured quality ceiling for adaptive scaling
 var good_fps_t := 0.0  # #198: sustained-good-fps timer
 var auto_q_cd := 0.0  # #198: cooldown between auto quality steps
-var confetti: Array = []
 
 var hud_score: Label
 var hud_target: Label
@@ -507,17 +517,32 @@ const SFX = {
 var sfx_pool := []
 var shot_call_cache := {}
 const MINE_CALL := preload("res://sounds/shot_calls/keeper_mine.ogg")
-var sfx_i = 0
+const VOICE_PRIORITIES := {"whoosh":1,"tap":1,"bounce":1,"clap":1,"ambient":1,"ooh":2,"groan":2,"pad_thump":2,"edge_tick":2,"cheer":2,"roar":2,"bat":3,"bat_thwack":3,"bat_thud":3,"bat_crack":3,"stumps":5,"whistle":5}
 
-func sfx(name: String, vol_db := 0.0, pitch := 1.0):
-	if sfx_pool.is_empty():
-		return
-	var p: AudioStreamPlayer = sfx_pool[sfx_i]
-	sfx_i = (sfx_i + 1) % sfx_pool.size()
-	p.stream = SFX[name]
-	p.volume_db = vol_db + (meta.sfx_db() if meta else 0.0)
-	p.pitch_scale = pitch
-	p.play()
+func play_effect_voice(stream: AudioStream, priority: int, vol_db: float, pitch: float):
+	if stream == null or sfx_pool.is_empty() or (meta and meta.sfx_vol <= 0.001): return
+	var chosen: AudioStreamPlayer
+	var lowest := 99
+	var cap := mini(sfx_pool.size(),[4,6,8][quality])
+	for i in range(cap):
+		var voice: AudioStreamPlayer = sfx_pool[i]
+		if not voice.playing:
+			chosen = voice
+			break
+		var current: int = voice.get_meta("priority",0)
+		if current < lowest and current < priority:
+			lowest = current
+			chosen = voice
+	if chosen == null: return
+	chosen.set_meta("priority",priority)
+	chosen.stream = stream
+	chosen.volume_db = vol_db + (meta.sfx_db() if meta else 0.0)
+	chosen.pitch_scale = pitch
+	chosen.play()
+
+
+func sfx(key: String, vol_db := 0.0, pitch := 1.0):
+	play_effect_voice(SFX.get(key),VOICE_PRIORITIES.get(key,2),vol_db,pitch)
 
 func announce_shot(clip: String):
 	if fast or not called_shot_player or meta.sfx_vol <= 0.001:
@@ -611,6 +636,7 @@ func _ready():
 	meta = load("res://scripts/meta.gd").new()
 	add_child(meta)
 	meta.setup(self)
+	ui.refresh_rules()
 	cam_rig = load("res://scripts/camera_rig.gd").new()
 	add_child(cam_rig)
 	cam_rig.setup(self)
@@ -942,14 +968,11 @@ func build_weatherfx():
 	# batch-81: fireflies, cloud shadows, lightning, puddles, rainbow, heat haze
 	var holder = Node3D.new()
 	add_child(holder)
-	# #143: fireflies drift over the back planter row at dusk
+	# The same 12 instances remain in a single surface throughout the match.
 	for i in range(12):
-		var ff = add_sphere(holder, 0.09, Vector3(-17.0 + i * 3.0 + randf() * 1.5, 1.3 + randf() * 0.9, -18.6 + randf() * 0.8), Color(0.8, 1.0, 0.5), true)
-		ff.material_override = mat(Color(0.8, 1.0, 0.5), true, true, 0.85)
-		ff.material_override.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-		ff.visible = false
-		firefly_nodes.append(ff)
-		firefly_base.append(ff.position)
+		firefly_base.append(Vector3(-17.0+i*3.0+randf()*1.5,1.3+randf()*.9,-18.6+randf()*.8))
+	firefly_batch = ambient_batch(firefly_base,Color(.8,1,.5,.85))
+	firefly_batch.hide()
 	# #144: soft cloud-shadow patches drifting across the skyline
 	for i in range(4):
 		var cs = MeshInstance3D.new()
@@ -1421,8 +1444,8 @@ func set_facade_glow(tod: String):
 		sh2.visible = shafts_on
 		# #149: golden-hour god rays read stronger (kept under the shimmer-safe cap)
 		(sh2.material_override as StandardMaterial3D).albedo_color.a = 0.16 if tod == "golden" else 0.09
-	for mo in mote_nodes:
-		mo.visible = tod == "golden"
+	if mote_batch: mote_batch.visible = tod == "golden"
+	if firefly_batch: firefly_batch.visible = tod == "dusk"
 	if env_ref != null:
 		var gl = tod == "dusk" or tod == "night"
 		env_ref.glow_enabled = gl
@@ -2654,6 +2677,7 @@ func begin_innings():
 	ex.reset_card()
 	ex.reset_summary()
 	match_card = MatchCard.new(SQUAD_YOU,SQUAD_OPP)
+	nonstriker.show()
 	ex.apply_field()
 	batting_field_base = fielder_home.duplicate()
 	keeper_over = -1
@@ -3082,6 +3106,8 @@ func next_ball():
 		batter.position = striker_home()
 		batter.rotation = Vector3(0, PI, 0)
 	stepped_out = false
+	step_out_t = -1.0
+	shot_path_hint.clear()
 	if nonstriker:
 		nonstriker.position = Vector3(-1.2, 0.0, -8.0)
 		nonstriker.rotation = Vector3.ZERO
@@ -3704,7 +3730,7 @@ func end_ball(r: int, wicket: bool, note: String):
 	var rule: Dictionary = ph.delivery_penalty(cur_wide, cur_noball, contacted)
 	var run_out := wicket and note.begins_with("run out")
 	var off_throw: int = int(last_return.get("overthrow_runs",0))
-	var actual_boundary := note.to_upper() in ["FOUR","SIX"]
+	var actual_boundary := note.begins_with("FOUR") or note.begins_with("SIX")
 	var run_extra := running_extra if not contacted else ""
 	if rule.wide and r > 0:
 		run_extra = "W"
@@ -3772,8 +3798,12 @@ func end_ball(r: int, wicket: bool, note: String):
 	if contacted:
 		ex.record_shot(r, wicket, shot_zone_sample)
 	if wicket:
-		if match_card: match_card.replace_out(match_card.striker)
-		if wickets + 1 < TOTAL_WICKETS and balls < TOTAL_BALLS:
+		var was_solo: bool = match_card and match_card.solo
+		if match_card: match_card.replace_out(match_card.striker, meta.last_man_allowed())
+		var enters_solo: bool = match_card and match_card.solo and not was_solo
+		if enters_solo:
+			switch_to_solo()
+		elif wickets + 1 < TOTAL_WICKETS and balls < TOTAL_BALLS:
 			_deject(batter)
 		if batter_guard:
 			batter_guard.hide()
@@ -3944,6 +3974,7 @@ func ball_path(seconds := 3.6, sample := 0.08) -> Array:
 
 func predict_shot_runs() -> int:
 	var route := ball_path()
+	shot_path_hint = route
 	for point: Dictionary in route:
 		var p: Vector3 = point.p
 		var t: float = point.t
@@ -3956,6 +3987,7 @@ func predict_shot_runs() -> int:
 	return -1
 
 func start_early_runs(r: int):
+	if match_card and match_card.solo: r -= r % 2
 	if r <= 0:
 		return
 	if runs_started:
@@ -4002,14 +4034,16 @@ func live_completed_runs() -> int:
 	var complete := mini(int(run_elapsed / RUN_LEG_TIME), live_run_count)
 	if complete < live_run_count and crease_margin(Z_STUMPS) >= 0.0 and crease_margin(Z_BOWL_STUMPS) >= 0.0:
 		complete += 1
-	return complete
+	return complete - complete % 2 if match_card and match_card.solo else complete
 
 func crease_margin(z: float) -> float:
 	if not runs_started or live_run_count == 0 or run_elapsed >= float(live_run_count) * RUN_LEG_TIME:
 		return 1.0
 	var leg := mini(int(run_elapsed / RUN_LEG_TIME), live_run_count - 1)
 	var even := leg % 2 == 0
-	var runner: Node3D = (nonstriker if even else batter) if z > 0.0 else (batter if even else nonstriker)
+	var solo: bool = match_card and match_card.solo
+	if solo and ((z > 0.0) == even): return 1.0
+	var runner: Node3D = batter if solo else ((nonstriker if even else batter) if z > 0.0 else (batter if even else nonstriker))
 	# Ground proxy: a planted lead foot (or grounded bat in the reach pose), not the torso centre.
 	return runner.position.z + 0.28 - CREASE_NEAR if z > 0.0 else CREASE_FAR - runner.position.z + 0.28
 
@@ -4157,6 +4191,7 @@ func kill_run_tweens():
 	run_twins.clear()
 
 func swap_strike():
+	if match_card and match_card.solo: return
 	kill_run_tweens()
 	kill_non_striker_setup()
 	batter_swap_ids()
@@ -4171,6 +4206,23 @@ func swap_strike():
 	nonstriker.position = Vector3(-1.2, 0.0, -8.0)
 	nonstriker.rotation_degrees.y = 0.0
 	setup_non_striker()
+
+func switch_to_solo():
+	kill_run_tweens()
+	kill_non_striker_setup()
+	var old := batter
+	batter = nonstriker
+	nonstriker = old
+	bat_pivot.reparent(batter,false)
+	set_lefty(lefty)
+	Chars.set_role(batter,"bat")
+	batter.position = striker_home()
+	batter.rotation.y = PI
+	Chars.play(batter,"bat_idle")
+	nonstriker.hide()
+	nonstriker.position = Vector3(-5,0,-7.8)
+	show_timing("LAST BATTER • RUN IN PAIRS")
+
 
 func start_chase(show_break := true):
 	if show_break and not auto_play:
@@ -4262,7 +4314,7 @@ func chase_step():
 		var scored: int = [0,1,2,4,6,0][pick]
 		first_card.record_bat(first_card.striker,scored,true,scored if scored >= 4 else 0)
 		first_card.record_bowl(first_card.ordered_bowler(ai_balls-1),scored,true,pick == 5)
-		if pick == 5: first_card.replace_out(first_card.striker)
+		if pick == 5: first_card.replace_out(first_card.striker,meta.last_man_allowed())
 		elif scored % 2 == 1: first_card.swap()
 		if ai_balls % 6 == 0: first_card.swap()
 	chase_ticker.text = "MONSOON STRIKERS %d/%d  %s  (need %d off %d)" % [ai_runs, ai_wickets, over_text(ai_balls), max(0, target - ai_runs), TOTAL_BALLS - ai_balls]
@@ -4305,6 +4357,15 @@ func _victory_pile():
 				if is_instance_valid(k):
 					Chars.play(k, "celebrate", 1.0, randf() * 0.3))
 
+func result_margin(chase_runs: int, to_win: int, chase_wickets: int, chase_balls: int) -> String:
+	if chase_runs >= to_win:
+		var left_w := maxi(0,TOTAL_WICKETS-chase_wickets)
+		var left_b := maxi(0,TOTAL_BALLS-chase_balls)
+		return "Won by %d wicket%s (%d ball%s left)" % [left_w,"" if left_w == 1 else "s",left_b,"" if left_b == 1 else "s"]
+	if chase_runs == to_win - 1: return "Scores tied"
+	var short := to_win-1-chase_runs
+	return "Won by %d run%s" % [short,"" if short == 1 else "s"]
+
 func finish_match():
 	state = RESULT
 	chase_ticker.visible = false
@@ -4322,6 +4383,7 @@ func finish_match():
 	result_title.text = "VICTORY!" if win else "SO CLOSE!"
 	result_title.add_theme_color_override("font_color", COL.gold if win else COL.rust)
 	result_lines.text = "Sun Chasers %d/%d (%s)\nMonsoon Strikers %d/%d (%s)" % [runs, wickets, over_text(balls), ai_runs, ai_wickets, over_text(ai_balls)]
+	result_lines.text += "\n" + result_margin(ai_runs,target,ai_wickets,ai_balls)
 	result_stats.text = "SIXES %d   FOURS %d   PERFECT %d   BEST HIT %dm\n" % [st_sixes, st_fours, st_perfect, int(st_best_dist)] + ex.scorecard_text()
 	# player of the match (#130): your bat and your wickets, weighed
 	var potm_impact = runs + 20 * ai_wickets
@@ -4362,6 +4424,7 @@ func finish_super_over_result():
 	result_title.text = "VICTORY!" if win else ("TIE!" if tie else "SO CLOSE!")
 	result_title.add_theme_color_override("font_color", COL.gold if win else COL.rust)
 	result_lines.text = "SUPER OVER %d\nSun Chasers %d/%d\nMonsoon Strikers %d/%d" % [flow.super_round,runs,wickets,ai_runs,ai_wickets]
+	result_lines.text += "\n" + result_margin(ai_runs,runs+1,ai_wickets,ai_balls)
 	result_stats.text = ex.scorecard_text()
 	result_panel.visible = true
 	_pop_result(win)
@@ -4381,14 +4444,8 @@ func finish_user_chase():
 		flow.start_super_over()
 		return
 	meta.on_match_end(win, false)
-	if win:
-		result_title.text = "VICTORY!"
-		var left_b = TOTAL_BALLS - balls
-		var left_w = TOTAL_WICKETS - wickets
-		result_lines.text = "Sun Chasers %d/%d (%s)\nMonsoon Strikers %d/%d (%s)\nWon with %d ball%s and %d wicket%s to spare" % [runs, wickets, over_text(balls), flow.ai_first_runs, flow.ai_first_wkts, over_text(flow.ai_first_balls), left_b, "" if left_b == 1 else "s", left_w, "" if left_w == 1 else "s"]
-	else:
-		result_title.text = "SO CLOSE!"
-		result_lines.text = "Sun Chasers %d/%d (%s)\nMonsoon Strikers %d/%d (%s)\nLost by %d run%s" % [runs, wickets, over_text(balls), flow.ai_first_runs, flow.ai_first_wkts, over_text(flow.ai_first_balls), flow.chase_target - 1 - runs, "" if flow.chase_target - 1 - runs == 1 else "s"]
+	result_title.text = "VICTORY!" if win else "SO CLOSE!"
+	result_lines.text = "Sun Chasers %d/%d (%s)\nMonsoon Strikers %d/%d (%s)\n%s" % [runs,wickets,over_text(balls),flow.ai_first_runs,flow.ai_first_wkts,over_text(flow.ai_first_balls),result_margin(runs,flow.chase_target,wickets,balls)]
 	result_title.add_theme_color_override("font_color", COL.gold if win else COL.rust)
 	result_stats.text = "SIXES %d   FOURS %d   PERFECT %d   BEST HIT %dm\n" % [st_sixes, st_fours, st_perfect, int(st_best_dist)] + ex.scorecard_text()
 	result_panel.visible = true
@@ -4413,6 +4470,7 @@ func finish_two_p():
 	result_title.text = "P2 WINS!" if win2 else ("TIED!" if tie else "P1 WINS!")
 	result_title.add_theme_color_override("font_color", COL.gold if not tie else COL.yellow)
 	result_lines.text = "PLAYER 1: %d/%d (%s)\nPLAYER 2: %d/%d (%s)" % [flow.p1_runs, flow.p1_wkts, over_text(flow.p1_balls), runs, wickets, over_text(balls)]
+	result_lines.text += "\n" + result_margin(runs,flow.chase_target,wickets,balls)
 	result_stats.text = "SIXES %d   FOURS %d   PERFECT %d   BEST HIT %dm\n" % [st_sixes, st_fours, st_perfect, int(st_best_dist)] + ex.scorecard_text()
 	result_stats.text += "\npass-and-play on one device"
 	result_panel.visible = true
@@ -4440,11 +4498,71 @@ func apply_display_opts():
 		apply_quality(meta.battery_prev_q)
 		quality_cap = meta.battery_prev_q  # #198
 
+func ambient_batch(points: Array, shade: Color) -> MultiMeshInstance3D:
+	var batch := MultiMeshInstance3D.new()
+	batch.multimesh = MultiMesh.new()
+	batch.multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	var mesh := fx_sphere()
+	mesh.material = mat(shade,true,true,shade.a)
+	batch.multimesh.mesh = mesh
+	batch.multimesh.instance_count = points.size()
+	batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(batch)
+	return batch
+
+func update_ambient_particles():
+	var portion: float = [.30,.65,1.0][quality]
+	for pair in [[mote_batch,mote_base,false],[firefly_batch,firefly_base,true]]:
+		var batch: MultiMeshInstance3D = pair[0]
+		if not batch: continue
+		var fly: bool = pair[2]
+		batch.visible = tod_name == ("dusk" if fly else "golden")
+		if not batch.visible: continue
+		var points: Array = pair[1]
+		var count := ceili(points.size()*portion)
+		batch.multimesh.visible_instance_count = count
+		for i in count:
+			var t := fx_clock*(.5+i*.07 if fly else .4+i*.05)
+			var pulse := .65*(.7+.5*sin(t*2.6+i*2.3)) if fly else .62
+			batch.multimesh.set_instance_transform(i,Transform3D(Basis.from_scale(Vector3.ONE*pulse),(points[i] as Vector3)+Vector3(sin(t+i)*.5,sin(t*.7+i*2.0)*.4,cos(t*.5+i)*.3)))
+
+func make_spectator_lod(k: Node3D, shirt: Color):
+	var cheap := Node3D.new()
+	var tint := Color(shirt,.99)
+	cheap.position = k.position
+	cheap.rotation = k.rotation
+	cheap.scale = k.scale
+	add_child(cheap)
+	var body := add_box(cheap,Vector3(.55,.94,.36),Vector3(0,.75,0),tint)
+	var head := add_sphere(cheap,.22,Vector3(0,1.57,0),Color(.67,.43,.28))
+	head.mesh.radial_segments = 8
+	head.mesh.rings = 4
+	body.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	head.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	cheap.hide()
+	crowd_lod.append({"rig":k,"proxy":cheap,"geo":k.find_children("*","MeshInstance3D",true,false)})
+
+func update_scene_lod():
+	if cam == null: return
+	var away := cam.global_position
+	var far: float = [19.0,28.0,60.0][quality]
+	for row: Dictionary in crowd_lod:
+		var rig: Node3D = row.rig
+		var simpler := away.distance_squared_to(rig.global_position)>far*far
+		if rig.visible == simpler:
+			rig.visible = not simpler
+			row.proxy.visible = simpler
+			if rig.has_meta("anim"): (rig.get_meta("anim") as AnimationPlayer).active = not simpler
+	for row: Dictionary in prop_lod:
+		var simpler := away.distance_squared_to(row.at)>far*far
+		row.proxy.visible = simpler
+		for geo: Node3D in row.detail: geo.visible = not simpler
+
 func apply_quality(q: int):
 	quality = clamp(q, 0, 2)
 	# screen-space reflections on glass towers, HIGH only (#75): cheap and optional
 	if env_ref != null:
-		env_ref.ssr_enabled = quality == 2
+		env_ref.ssr_enabled = quality == 2 and RenderingServer.get_current_rendering_method() == "forward_plus"
 		if quality == 2:
 			env_ref.ssr_max_steps = 16
 			env_ref.ssr_fade_in = 0.2
@@ -4452,7 +4570,18 @@ func apply_quality(q: int):
 	# shadows tuned for phones (#154): off on LOW, shorter range on MEDIUM
 	if sun_light != null:
 		sun_light.shadow_enabled = quality >= 1
-		sun_light.directional_shadow_max_distance = 50.0 if quality == 2 else 40.0  # shorter range: no shadow maps stretched across the facades
+		var mobile_tier := OS.has_feature("web") or OS.has_feature("mobile") or force_mobile_fx
+		sun_light.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if mobile_tier or quality < 2 else DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+		sun_light.directional_shadow_max_distance = (32.0 if quality == 2 else 22.0) if mobile_tier else (50.0 if quality == 2 else 36.0)
+		for row in crowd_lod:
+			for geo: GeometryInstance3D in row.geo:
+				geo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if quality == 2 and not mobile_tier else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		for row in prop_lod:
+			for geo: GeometryInstance3D in row.detail:
+				geo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if quality == 2 and not mobile_tier else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for i in range([4,6,8][quality],sfx_pool.size()): sfx_pool[i].stop()
+	lod_t = 0.0
+	update_scene_lod()
 	ghost_cap = 24 if quality == 2 else (12 if quality == 1 else 8)
 	if skyfx and is_instance_valid(skyfx):
 		for b in skyfx.birds:
@@ -4576,21 +4705,12 @@ func _spawn_vent_smoke():
 
 func _process(delta):
 	_debug_update()
-	if mote_nodes.size() > 0 and mote_nodes[0].visible:
-		for mi in range(mote_nodes.size()):
-			var mo2 = mote_nodes[mi]
-			var bs = mote_base[mi]
-			var tm = Time.get_ticks_msec() / 1000.0 * (0.4 + mi * 0.05)
-			mo2.position = bs + Vector3(sin(tm + mi) * 0.5, sin(tm * 0.7 + mi * 2.0) * 0.4, cos(tm * 0.5 + mi) * 0.3)
-	var dusk_now = tod_name == "dusk"
-	for fi in range(firefly_nodes.size()):
-		var ff2 = firefly_nodes[fi]
-		ff2.visible = dusk_now
-		if dusk_now:
-			var ft = Time.get_ticks_msec() / 1000.0 * (0.5 + fi * 0.07)
-			ff2.position = firefly_base[fi] + Vector3(sin(ft + fi * 1.7) * 0.6, sin(ft * 1.3 + fi) * 0.35, cos(ft * 0.8 + fi) * 0.4)
-			var pulse = 0.7 + 0.5 * sin(ft * 2.6 + fi * 2.3)
-			ff2.scale = Vector3.ONE * pulse
+	fx_clock += delta
+	lod_t -= delta
+	if lod_t <= 0.0:
+		lod_t = .20
+		update_scene_lod()
+	update_ambient_particles()
 	for cs2 in cshadow_nodes:
 		cs2.visible = ["day", "golden", "sunset"].has(tod_name)
 		if cs2.visible:
@@ -4675,9 +4795,13 @@ func _process(delta):
 	# step-out (#54): press LOFT against a spinner and the batter advances
 	if state == FLIGHT and loft and not stepped_out and dd.get("name", "") == "SPIN" and batter:
 		stepped_out = true
-		var tw = create_tween()
-		tw.tween_property(batter, "position:z", batter_home.z - 0.85, 0.22)
+		step_out_t = 0.0
+		step_out_start = batter.position.z
 		show_callout("STEP OUT!", COL.teal)
+	if step_out_t >= 0.0 and state == FLIGHT:
+		step_out_t += delta
+		batter.position.z = lerpf(step_out_start,batter_home.z-.85,clampf(step_out_t/.22,0,1))
+		if step_out_t >= .22: step_out_t = -1.0
 	# #198: frame-rate adaptive effect scaling - steps effects down under
 	# sustained load and restores them when the frame rate recovers; never
 	# above the player's configured cap, never while BATTERY saver is on
@@ -5081,9 +5205,7 @@ func _process(delta):
 		loft = true
 		if not btn_loft.button_pressed:
 			btn_loft.set_pressed_no_signal(true)
-	for g in ghosts:
-		if is_instance_valid(g):
-			g.scale *= (1.0 - d * 2.2)
+	update_fx(d)
 	if ball_shadow and is_instance_valid(ball_shadow) and ball:
 		ball_shadow.visible = ball.visible
 		ball_shadow.position = Vector3(ball_pos.x, 0.02, ball_pos.z)
@@ -5103,18 +5225,6 @@ func _process(delta):
 				st.position.y = 12.0
 				st.position.x = rng.randf_range(-24, 24)
 				st.position.z = rng.randf_range(-26, 12)
-	for i in range(confetti.size() - 1, -1, -1):
-		var cf = confetti[i]
-		if not is_instance_valid(cf):
-			confetti.remove_at(i)
-			continue
-		cf.position.y -= d * 3.2
-		cf.rotation_degrees.x += d * 220
-		cf.rotation_degrees.z += d * 170
-		if cf.position.y < 0:
-			cf.queue_free()
-			confetti.remove_at(i)
-
 # Fallback root/body poses for legacy meshes. The teen rig plays the locked authored clip.
 var shot_kind = "drive"
 const SHOT_POSES = {
@@ -5143,35 +5253,16 @@ const SHOT_POSES = {
 	"upper_cut": {"y": 12.0, "z": 150.0, "body_yaw": -36.0, "lean": -10.0, "hop": 0.1, "dur": 0.24},
 }
 
-var trail_mat: StandardMaterial3D = null
-func _trail_dot(ay: float, az: float, st: float, life := 0.22):
-	if batter == null:
-		return
-	if trail_mat == null:
-		trail_mat = StandardMaterial3D.new()
-		trail_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		trail_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		trail_mat.albedo_color = Color(1.0, 0.95, 0.65, 0.75)
-	var a = deg_to_rad(ay)
-	var loc = Vector3(0.30 + 1.35 * sin(a), 1.25 + 0.35 * sin(deg_to_rad(az)), -0.15 - 1.35 * cos(a))
-	var mi = MeshInstance3D.new()
-	var sph = SphereMesh.new()
-	sph.radius = 0.13
-	sph.height = 0.26
-	mi.mesh = sph
-	mi.material_override = trail_mat.duplicate()
-	add_child(mi)
-	mi.global_position = batter.to_global(loc)
-	var tw = create_tween()
-	tw.set_parallel(true)
-	tw.tween_property(mi, "scale", Vector3(0.2, 0.2, 0.2), life)
-	tw.tween_property(mi.material_override, "albedo_color:a", 0.0, life)
-	tw.chain().tween_callback(mi.queue_free)
+func _trail_dot(ay: float, az: float, _st: float, life := 0.22):
+	if batter == null: return
+	var a := deg_to_rad(ay)
+	var loc := Vector3(0.30+1.35*sin(a),1.25+0.35*sin(deg_to_rad(az)),-0.15-1.35*cos(a))
+	spawn_ghost(batter.to_global(loc),.13,life)
 
 var hifive_t := 0.0
 # #121: the batters meet mid-pitch for a high-five on a team milestone
 func _high_five():
-	if flow.mode != "match" or batter == null or nonstriker == null:
+	if flow.mode != "match" or batter == null or nonstriker == null or (match_card and match_card.solo):
 		return
 	if not batter.has_meta("chars") or not nonstriker.has_meta("chars"):
 		return
@@ -5274,9 +5365,7 @@ func step_ball(d: float):
 				# (the dry counterpart of #73's monsoon splash; ordinary bounce puff is one small ghost)
 				if weather_name == "DRY":
 					for dp259 in range(6):
-						var g259 = add_sphere(self, 0.55, ball_pos + Vector3(rng.randf_range(-0.6, 0.6), 0.10 + rng.randf() * 0.3, rng.randf_range(-0.6, 0.6)), Color(0.78, 0.60, 0.38))
-						g259.material_override = mat(Color(0.78, 0.60, 0.38), false, true, 0.85)
-						ghosts.append(g259)
+						dust_mote(ball_pos+Vector3(rng.randf_range(-.6,.6),.10+rng.randf()*.3,rng.randf_range(-.4,.4)),.55,Color(.78,.60,.28,.85),.48)
 				# #111: bounce sound per surface
 				sfx("bounce", -12.0, {"mat": 1.0, "concrete": 1.18, "grass": 0.78}[surf] * rng.randf_range(0.94, 1.06))
 				if rain_on:
@@ -5305,6 +5394,11 @@ func step_ball(d: float):
 					ball_rolling = false
 				else:
 					cur_wide = false # body contact prevents a wide
+					if laws_pad_out(previous,ball_pos):
+						resolved = true
+						show_callout("LBW!",COL.red)
+						end_ball(0,true,"lbw")
+						return
 					var side := 1.0 if ball_pos.x >= batter.position.x else -1.0
 					ball_vel.x += side * (1.3 + absf(ball_vel.z) * 0.47)
 					ball_vel.y = maxf(ball_vel.y, 0.90)
@@ -5351,8 +5445,7 @@ func step_ball(d: float):
 				catch_plan.clear()
 			if not bounced and (pad_checked or ball_vel.length() < 10.5):
 				try_short_chance()
-			if catch_plan.is_empty() and not bounced and ball_vel.y < 0.20 and chase_clock <= 0.0:
-				catch_plan = plan_high_catch(ball_path(0.40, 0.045))
+			# The next chase tick forecasts once for both intercept and catch selection.
 			if ball_vel.y < (0.62 if catch_plan.get("short", false) else 0.20) and not bounced and not cur_noball and not free_hit and try_live_catch():
 				return
 			if house_catch_ready() and try_house_catch():
@@ -5364,7 +5457,7 @@ func step_ball(d: float):
 				return
 			if abs(ball_pos.x) > ROOF_HALF or abs(ball_pos.z) > ROOF_HALF:
 				# street walls (#5, #59): a low aerial ball rebounds off the parapet for +2
-				if walls_on and not bounced and not wall_hit and ball_pos.y <= PARAPET_H + 0.4 and max_flight_h <= 3.2:
+				if walls_on and meta.rules_preset != 2 and not bounced and not wall_hit and ball_pos.y <= PARAPET_H + 0.4 and max_flight_h <= 3.2:
 					wall_hit = true
 					wall_bonus = 2
 					bounced = true
@@ -5393,7 +5486,7 @@ func step_ball(d: float):
 					fireworks(Vector3(ball_pos.x, 2.0, ball_pos.z))
 					parapet_glow()
 					cancel_early_runs()
-					if flow.mode != "practice":
+					if flow.mode != "practice" and meta.rules_preset != 2:
 						replace_lost_ball = true
 						show_timing("BALL LOST • SIX")
 					end_ball(6, false, "SIX")
@@ -5417,7 +5510,7 @@ func step_ball(d: float):
 			cancel_early_runs()
 			end_ball(0, false, "lost ball")
 			return
-	if (state == FLIGHT or state == HITBALL) and ball_live and traj.size() < 1200:
+	if (state == FLIGHT or state == HITBALL) and ball_live:
 		traj.append(ball_pos)
 	ball.position = ball_pos
 	if ball_seam != null and ball_live:
@@ -5494,7 +5587,7 @@ func _replay_update(d: float):
 		review_bars.clear()
 		show_callout("DECISION STANDS", COL.cream)
 		return
-	ghost_ball.position = traj[i0].lerp(traj[i0 + 1], replay_i - i0)
+	ghost_ball.position = traj.sample(i0).lerp(traj.sample(i0 + 1), replay_i - i0)
 	if i0 % 3 == 0:
 		spawn_ghost(ghost_ball.position)
 
@@ -5679,7 +5772,7 @@ func go_to_ball(f: Node3D, to: Vector2, dt: float, backup := false):
 	var walking := distance < 1.6
 	var pace := 1.75 if walking else (FIELDER_SPEED if running else 3.85)
 	var clip := "field_walk" if walking else ("field_sprint" if running else "run")
-	var step := to.limit_length(pace * effort * dt)
+	var step := to * minf(1.0,pace*effort*dt/distance)
 	f.position += Vector3(step.x, -f.position.y, step.y)
 	f.rotation.y = lerp_angle(f.rotation.y, atan2(to.x, to.y), 0.4)
 	if f.get_meta("last_clip", "") != clip:
@@ -5690,52 +5783,54 @@ func interception_orders(path: Array) -> Array:
 	var sorted := []
 	var effort := field_effort()
 	var crossing := 0.0
-	if path.is_empty() and boundary_extent(ball_pos) > ROOF_HALF - 2.0 and Vector2(ball_vel.x, ball_vel.z).length() > 2.5:
+	if path.is_empty() and boundary_extent(ball_pos) > ROOF_HALF - 2.0 and Vector2(ball_vel.x,ball_vel.z).length_squared() > 6.25:
 		return sorted
 	if not path.is_empty():
 		var finish: Dictionary = path.back()
-		var edge_speed: Vector3 = finish.get("v", Vector3.ZERO)
-		var distance_to_edge := ROOF_HALF - boundary_extent(finish.p)
-		if distance_to_edge < 2.0 and edge_speed.length() > 2.5 and not finish.rest:
-			crossing = float(finish.t) + maxf(0.0, distance_to_edge) / edge_speed.length()
+		var v: Vector3 = finish.get("v",Vector3.ZERO)
+		var s2 := v.x*v.x+v.z*v.z
+		var edge := ROOF_HALF-boundary_extent(finish.p)
+		if edge < 2 and s2 > 6.25 and not finish.rest:
+			crossing = float(finish.t)+maxf(0,edge)/sqrt(s2)
+	var candidates := []
+	for row: Dictionary in path:
+		var p: Vector3 = row.p
+		if p.y > (.52 if row.ground else 2.3): continue
+		var t: float = row.t
+		var v: Vector3 = row.get("v",Vector3.ZERO)
+		var lane := Vector2(v.x,v.z)
+		var facing := lane.normalized()*minf(.49,v.length()*.043)
+		var reach: float = ph.field_distance_for_time(t,effort)
+		candidates.append({"at":Vector2(p.x,p.z),"t":t,"lane":facing,"rest":row.rest,"reach2":reach*reach,"throw_lane":.045*absf(p.x)})
+	var fallback := Vector2(ball_pos.x,ball_pos.z)
 	for f: Node3D in fielders:
-		if not f.visible:
-			continue
-		var from := Vector2(f.position.x, f.position.z)
-		var point := Vector2(ball_pos.x, ball_pos.z)
-		var best := 1000.0
-		for row: Dictionary in path:
-			var p: Vector3 = row.p
-			if p.y > (0.52 if row.ground else 2.3):
-				continue
-			var at := Vector2(p.x, p.z)
-			var reach_time: float = ph.field_reach_seconds(from.distance_to(at), effort)
-			if crossing > 0.0 and reach_time > crossing + 0.18:
-				continue
-			var vel3: Vector3 = row.get("v", Vector3.ZERO)
-			var lane := Vector2(vel3.x, vel3.z).normalized()
-			var approach := (at - from).normalized()
-			var trailing := maxf(0.0, lane.dot(approach)) * minf(0.49, vel3.length() * 0.043)
-			var throw_lane := 0.045 * absf(at.x)
-			var cost := maxf(float(row.t), reach_time) + 1.8 * maxf(0.0, reach_time - float(row.t)) + trailing + throw_lane
-			if row.rest:
-				cost = maxf(float(row.t), reach_time)
-			if cost < best:
-				best = cost
-				point = at
-			if row.t >= reach_time:
-				break
-		if best >= 1000.0 and (not bounced or crossing > 0.0):
-			continue
-		if best >= 1000.0:
-			best = from.distance_to(point) / FIELDER_SPEED + 3.0
-		sorted.append({"f": f, "at": point, "time": best})
-	sorted.sort_custom(func(a, b): return a.time < b.time)
+		if not f.visible: continue
+		var from := Vector2(f.position.x,f.position.z)
+		var best := INF
+		var spot := fallback
+		for row: Dictionary in candidates:
+			var gap: Vector2 = row.at-from
+			var d2 := gap.length_squared()
+			if d2 > row.reach2: continue
+			if crossing > 0.0 and row.t > crossing+.18: continue
+			# Candidate ordering is squared-distance only. One exact sqrt for the selected target.
+			var trailing: float = maxf(0.0,(row.lane as Vector2).dot(gap))/maxf(.2,ph.quick_length(gap))
+			var value: float = float(row.t)+(0.0 if row.rest else trailing+float(row.throw_lane))
+			if value < best:
+				best = value
+				spot = row.at
+			if best < INF and float(row.t) > best+.10: break
+		if best == INF and (not bounced or crossing > 0.0): continue
+		var meters := from.distance_to(spot)
+		var eta: float = ph.field_reach_seconds(meters,effort)
+		sorted.append({"f":f,"at":spot,"time":maxf(best,eta) if best < INF else 3.0+eta})
+	sorted.sort_custom(func(a,b): return a.time < b.time)
 	return sorted
 
 func plan_high_catch(path: Array) -> Dictionary:
 	var best := {}
 	var score := INF
+	var effort := field_effort()
 	for i in range(1, path.size()):
 		var sample: Dictionary = path[i]
 		var p: Vector3 = sample.p
@@ -5745,8 +5840,8 @@ func plan_high_catch(path: Array) -> Dictionary:
 			if not f.visible or catch_rolls.has(f.get_instance_id()):
 				continue
 			var spot := Vector2(clampf(p.x, -ROOF_HALF + 0.24, ROOF_HALF - 0.24), clampf(p.z, -ROOF_HALF + 0.24, ROOF_HALF - 0.24))
-			var meters := spot.distance_to(Vector2(f.position.x, f.position.z))
-			var late := meters / (6.4 * field_effort()) - float(sample.t)
+			var meters: float = ph.quick_length(spot-Vector2(f.position.x,f.position.z))
+			var late := meters / (6.4 * effort) - float(sample.t)
 			if late > 0.26:
 				continue
 			var value := float(sample.t) + maxf(late, 0.0) * 4.0 + meters * 0.06
@@ -5770,13 +5865,8 @@ func commit_catcher(f: Node3D, spot: Vector2):
 		f.rotation.y = atan2(direction.x, direction.y)
 	Chars.play(f, "field_mine", 1.0)
 	f.set_meta("last_clip", "field_mine")
-	if not fast and not sfx_pool.is_empty():
-		var p: AudioStreamPlayer = sfx_pool[sfx_i]
-		sfx_i = (sfx_i + 1) % sfx_pool.size()
-		p.stream = MINE_CALL
-		p.volume_db = -11.0 + meta.sfx_db()
-		p.pitch_scale = 1.10
-		p.play()
+	if not fast:
+		play_effect_voice(MINE_CALL,4,-11.0,1.10)
 
 func pull_up(f: Node3D):
 	if f.get_meta("last_clip", "") in ["run", "field_walk", "field_sprint", "field_mine"]:
@@ -5798,7 +5888,8 @@ func move_fielders(d: float):
 	chase_clock -= d
 	if chase_clock <= 0.0:
 		chase_clock = 0.11
-		chase_trace = ball_path(3.7, 0.085)
+		chase_trace = shot_path_hint if not shot_path_hint.is_empty() else ball_path(3.7,0.085)
+		shot_path_hint = []
 		chase_orders = interception_orders(chase_trace)
 		var high := plan_high_catch(chase_trace) if not bounced else {}
 		if not high.is_empty() or catch_plan.get("short", false) == false:
@@ -5807,13 +5898,13 @@ func move_fielders(d: float):
 		var catcher0: Node3D = catch_plan.f
 		var spot: Vector2 = catch_plan.at
 		var to := spot - Vector2(catcher0.position.x, catcher0.position.z)
-		if float(catch_plan.time) >= 0.23 and float(catch_plan.time) <= 1.1 and to.length() < 3.1:
+		if float(catch_plan.time) >= 0.23 and float(catch_plan.time) <= 1.1 and to.length_squared() < 9.61:
 			commit_catcher(catcher0, spot)
 		catch_call_t = maxf(0.0, catch_call_t - d)
 		if catch_call_t > 0.0 and catcher0 == catch_caller:
 			var short_step := to.limit_length(d * 2.4)
 			catcher0.position += Vector3(short_step.x, 0.0, short_step.y)
-		elif to.length() > 0.24:
+		elif to.length_squared() > .0576:
 			go_to_ball(catcher0, to, d)
 		else:
 			go_to_ball(catcher0, Vector2.ZERO, d)
@@ -5824,8 +5915,10 @@ func move_fielders(d: float):
 			if cover == catcher0:
 				continue
 			var offset := Vector2(cover.position.x, cover.position.z) - spot
-			if offset.length() < 2.5 and offset.length_squared() > 0.0001:
-				go_to_ball(cover, offset.normalized() * (2.65 - offset.length()), d, true)
+			var d2 := offset.length_squared()
+			if d2 < 6.25 and d2 > .0001:
+				var length := sqrt(d2)
+				go_to_ball(cover,offset*(2.65/length-1.0),d,true)
 			else:
 				pull_up(cover)
 		return
@@ -6371,6 +6464,11 @@ func finish_field_return(out: bool, note: String):
 	else:
 		end_ball(r, out, note)
 
+func laws_pad_out(previous: Vector3, impact: Vector3) -> bool:
+	# Straight projected delivery + low impact in line. This is a simplified preset,
+	# not a full implementation of MCC's pitching, shot and impact tests.
+	return meta.rules_preset == 2 and flow.mode != "practice" and not trial_live and not free_hit and not cur_noball and not contacted and stump_bound and bounced and absf(dd.get("x_t",9.0)) <= .48 and absf(impact.x) < .38 and impact.y < .72 and previous.z < Z_STUMPS
+
 func track_keeper_delivery(dt: float) -> bool:
 	var chasing: bool = keeper_exchange.get("phase", "") == "bye_chase"
 	if not chasing and ball_pos.z < keeper.position.z - 1.05 and not (pad_checked and ball_rolling) and inbound_clock < 3.3:
@@ -6389,11 +6487,11 @@ func track_keeper_delivery(dt: float) -> bool:
 		var horizontal := Vector2(ball_vel.x, ball_vel.z)
 		var led := move + horizontal.limit_length(7.7) * 0.23
 		go_to_ball(keeper, led, dt)
-		if not runs_started and not trial_live and flow.mode != "practice" and (led.length() > 2.2 or ball_pos.y > 2.1):
+		if not runs_started and not trial_live and flow.mode != "practice" and (led.length_squared() > 4.84 or ball_pos.y > 2.1):
 			running_extra = "LB" if pad_checked else "B"
 			will_swing = false
 			swing_missed = true
-			start_early_runs(1)
+			start_early_runs(2 if match_card and match_card.solo else 1)
 		elif runs_started and live_run_count == 1 and live_completed_runs() == 1 and led.length() > 3.0:
 			start_early_runs(2)
 		if move.length() < 0.70 and ball_pos.y <= 1.54:
@@ -6526,16 +6624,56 @@ func field_set_ready(f: Node3D):
 	Chars.play_oneshot_then_idle(f, "field_set", "keeper_ready")
 	f.set_meta("last_clip", "keeper_ready")
 
-func spawn_ghost(p: Vector3):
-	if ghosts.size() >= ghost_cap:
-		var old = ghosts.pop_front()
-		if is_instance_valid(old):
-			old.queue_free()
-	var g = add_sphere(self, 0.13, p, COL.gold, true)
-	g.material_override = mat(COL.gold, true, true, 0.5)
-	ghosts.append(g)
+func fx_sphere() -> SphereMesh:
+	var mesh := SphereMesh.new()
+	mesh.radius = .13
+	mesh.height = .26
+	mesh.radial_segments = 8
+	mesh.rings = 4
+	return mesh
 
+func spawn_ghost(p: Vector3, radius := .13, life := .32):
+	if trail_pool == null: trail_pool = FxPool.new(self,32,fx_sphere(),mat(COL.gold,true,true,.75))
+	while trail_pool.active.size() >= ghost_cap: trail_pool.release_at(0)
+	var node: MeshInstance3D = trail_pool.acquire(p)
+	node.set_meta("radius",radius/.13)
+	node.set_meta("life",life)
+	node.set_meta("left",life)
+	node.scale = Vector3.ONE*(radius/.13)
+	node.material_override.albedo_color = Color(COL.gold,.78)
 
+func dust_mote(p: Vector3, radius: float, tint: Color, life: float):
+	if dust_pool == null: dust_pool = FxPool.new(self,24,fx_sphere(),mat(COL.cream,false,true,.60))
+	var node: MeshInstance3D = dust_pool.acquire(p)
+	node.set_meta("radius",radius/.13)
+	node.set_meta("life",life)
+	node.set_meta("left",life)
+	node.set_meta("alpha",tint.a)
+	node.scale = Vector3.ONE*(radius/.13)
+	node.material_override.albedo_color = tint
+
+func update_fx(dt: float):
+	for pool in [trail_pool,dust_pool]:
+		if pool == null: continue
+		for i in range(pool.active.size()-1,-1,-1):
+			var node: MeshInstance3D = pool.active[i]
+			var left: float = node.get_meta("left")-dt
+			if left <= 0.0:
+				pool.release_at(i)
+				continue
+			node.set_meta("left",left)
+			var f: float = left/float(node.get_meta("life"))
+			node.scale = Vector3.ONE *float(node.get_meta("radius"))*lerpf(.18,1.0,f)
+			var tint: Color = node.material_override.albedo_color
+			tint.a = f*float(node.get_meta("alpha",.78))
+			node.material_override.albedo_color = tint
+	if confetti_pool:
+		for i in range(confetti_pool.active.size()-1,-1,-1):
+			var node: MeshInstance3D = confetti_pool.active[i]
+			node.position.y -= dt*3.2
+			node.rotation_degrees.x += dt*220
+			node.rotation_degrees.z += dt*170
+			if node.position.y < 0: confetti_pool.release_at(i)
 
 # boundary light-up (#71): the parapet glows gold for a moment
 func parapet_glow():
@@ -6592,17 +6730,11 @@ func spawn_call(f: Node3D, text: String):
 	tw2.chain().tween_callback(l.queue_free)
 
 func release_flash(p: Vector3):
-	var f = add_sphere(self, 0.16, p, Color(1.0, 0.95, 0.7), true)
-	f.material_override = mat(Color(1.0, 0.95, 0.7), true, true, 0.85)
-	ghosts.append(f)
-	var f2 = add_sphere(self, 0.30, p, Color(1.0, 0.9, 0.55), true)
-	f2.material_override = mat(Color(1.0, 0.9, 0.55), true, true, 0.35)
-	ghosts.append(f2)
+	spawn_ghost(p,.16,.24)
+	spawn_ghost(p,.30,.17)
 
 func dust_puff(p: Vector3):
-	var g = add_sphere(self, 0.18, p, COL.cream)
-	g.material_override = mat(COL.cream, false, true, 0.6)
-	ghosts.append(g)
+	dust_mote(p,.18,Color(COL.cream,.6),.34)
 
 # six fireworks (#66): rockets rise, then burst into confetti
 func fireworks(o: Vector3):
@@ -6618,17 +6750,18 @@ func fireworks(o: Vector3):
 		tw.tween_callback(r0.queue_free)
 
 func spawn_confetti(origin: Vector3, n: int, tint := Color(0, 0, 0, 0)):
+	if confetti_pool == null:
+		var box := BoxMesh.new()
+		box.size = Vector3(.12,.02,.18)
+		confetti_pool = FxPool.new(self,60,box,mat(COL.gold,true,true))
 	n = max(1, int(n * (1.0 if quality == 2 else (0.65 if quality == 1 else 0.35))))
-	var cols = [COL.gold, COL.teal, COL.rust, COL.cream, COL.plum]
-	if tint.a > 0.0:
-		cols = [tint, tint, COL.gold, tint, COL.cream]
+	var cols = [COL.gold, COL.teal, COL.rust, COL.cream, COL.plum] if tint.a <= 0.0 else [tint,tint,COL.gold,tint,COL.cream]
 	for i in range(n):
-		var cf = add_box(self, Vector3(0.12, 0.02, 0.18), origin + Vector3(rng.randf_range(-2.5, 2.5), rng.randf_range(0, 2.5), rng.randf_range(-2.5, 2.5)), cols[i % cols.size()], true)
-		confetti.append(cf)
-	while confetti.size() > 60:
-		var old = confetti.pop_front()
-		if is_instance_valid(old):
-			old.queue_free()
+		var at := origin + Vector3(rng.randf_range(-2.5, 2.5),rng.randf_range(0,2.5),rng.randf_range(-2.5,2.5))
+		var node: MeshInstance3D = confetti_pool.acquire(at)
+		var color: Color = cols[i%cols.size()]
+		node.material_override.albedo_color = color
+		node.material_override.emission = color
 
 func pigeon_flutter():
 	for pg in pigeons:
@@ -6785,9 +6918,9 @@ var field_team = "kites"
 var night_nodes: Array = []
 var string_bulbs: Array = []
 var shaft_nodes: Array = []
-var mote_nodes: Array = []
+var mote_batch: MultiMeshInstance3D
 var mote_base: Array = []
-var firefly_nodes: Array = []
+var firefly_batch: MultiMeshInstance3D
 var firefly_base: Array = []
 var cshadow_nodes: Array = []
 var puddle_nodes: Array = []
@@ -7027,6 +7160,7 @@ func build_neighbors():
 		k.rotate_y(PI)
 		Chars.play(k, "idle", 0.9, randf())
 		neighbor_kids.append(k)
+		make_spectator_lod(k,shirts[i])
 	# #215: a kid on the left house roof who waves when a six is hit
 	waver_kid = build_kid(Color(0.95, 0.45, 0.20), true)
 	waver_kid.scale = Vector3.ONE * 1.2
@@ -7266,6 +7400,7 @@ func _build_crowd():
 		k.look_at(Vector3(0, roof_y, 0), Vector3.UP)
 		Chars.play(k, "idle", 0.9, 0.23 * i)  # #127: the crowd watches quietly until a six or a wicket lifts them
 		crowd.append(k)
+		make_spectator_lod(k,cols[i])
 	# #118: their cheering comes from their roof on the left, not from everywhere
 	crowd_3d = AudioStreamPlayer3D.new()
 	crowd_3d.stream = SFX["cheer"]
@@ -7323,6 +7458,15 @@ func _build_satellite_dish():
 	bowl.scale = Vector3(1.0, 0.45, 1.0)
 	bowl.rotation_degrees.x = -35.0
 	add_cyl(dish, 0.02, 0.7, Vector3(0, 1.45, 0.3), COL.plum).rotation_degrees.x = 35.0
+
+	var proxy := Node3D.new()
+	proxy.position = dish.position
+	add_child(proxy)
+	var cheek := add_box(proxy,Vector3(.93,.16,.55),Vector3(0,1.17,0),Color(.72,.75,.8))
+	cheek.rotation.z = -.4
+	cheek.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	proxy.hide()
+	prop_lod.append({"at":dish.position,"proxy":proxy,"detail":dish.find_children("*","MeshInstance3D",true,false)})
 
 func _build_grass_patch():
 	# #3: the visible grass patch that matches the physics zone in surface_at
@@ -7384,12 +7528,10 @@ func build_night_props():
 		pool.material_override = mat(Color(1.0, 0.85, 0.5), true, true, 0.22)
 		pool.material_override.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 		night_nodes.append(pool)
-	# #141: drifting dust motes caught in the golden light shafts
 	for i in range(20):
-		var mo = add_sphere(self, 0.09, Vector3(-8.0 + randf() * 16.0, 3.0 + randf() * 7.0, -19.5 + randf() * 1.2), Color(1.0, 0.85, 0.55), true)
-		mo.material_override = mat(Color(1.0, 0.85, 0.55), true, true, 0.9)
-		mote_nodes.append(mo)
-		mote_base.append(mo.position)
+		mote_base.append(Vector3(-8.0+randf()*16.0,3.0+randf()*7.0,-19.5+randf()*1.2))
+	mote_batch = ambient_batch(mote_base,Color(1,.85,.55,.90))
+	mote_batch.hide()
 	var glow = Color(1.0, 0.85, 0.5)
 	var lantern_cols = [Color(1.0, 0.85, 0.45), Color(1.0, 0.6, 0.35), Color(1.0, 0.92, 0.7)]
 	for i in range(34):
