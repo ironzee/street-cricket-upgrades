@@ -241,6 +241,7 @@ var bowler: Node3D
 var arm_pivot: Node3D
 var keeper: Node3D
 var fielders: Array = []
+var field_restore = null  # #247: one-ball spot restore for the keeper-directed fielder
 var vent_spots: Array = []
 var head_look: Node = null
 var debug_on := false
@@ -2810,6 +2811,14 @@ func next_ball():
 		bat_tap_t = 0.8
 	Chars.play(batter, "idle")
 	reset_fielders()
+	# #247: the directed fielder holds his new spot for one ball, then the preset takes him back
+	if field_restore != null:
+		var i247: int = field_restore["i"]
+		if i247 < fielder_home.size():
+			fielder_home[i247] = field_restore["home"]
+		if bowl != null and i247 < bowl.field_home.size():
+			bowl.field_home[i247] = field_restore["home"]
+		field_restore = null
 	ball.visible = false
 	ball_live = false
 	resolved = false
@@ -3331,6 +3340,22 @@ func end_ball(r: int, wicket: bool, note: String):
 	# #246: ball dead - the square-leg umpire straightens up
 	if sq_umpire != null and is_instance_valid(sq_umpire) and sq_umpire.has_meta("chars") and flow.mode == "match":
 		Chars.play(sq_umpire, "idle")
+	# #247: between balls the keeper points a fielder into a new spot, and the fielder shuffles over and holds it for the next ball
+	if keeper != null and is_instance_valid(keeper) and keeper.has_meta("chars") and flow.mode == "match" and randf() < 0.5 and fielders.size() > 0:
+		Chars.play_oneshot_then_idle(keeper, "point", "keeper_ready")
+		var idx247 := randi() % fielders.size()
+		var f247: Node3D = fielders[idx247]
+		if f247 != null and is_instance_valid(f247) and idx247 < fielder_home.size():
+			var home247: Vector3 = fielder_home[idx247]
+			var shift247 := home247 + Vector3((1.8 if randf() < 0.5 else -1.8), 0, -1.2)
+			shift247.x = clampf(shift247.x, -18.0, 18.0)
+			shift247.z = clampf(shift247.z, -18.0, 8.0)
+			field_restore = {"i": idx247, "home": home247}
+			fielder_home[idx247] = shift247
+			if bowl != null and idx247 < bowl.field_home.size():
+				bowl.field_home[idx247] = shift247
+			var tw247 := create_tween()
+			tw247.tween_property(f247, "position", shift247, 0.7).set_trans(Tween.TRANS_SINE).set_delay(0.25)
 	if r >= 1 and r <= 3 and not run_out:
 		if r > 0 or cur_noball:
 			if r >= 4:
