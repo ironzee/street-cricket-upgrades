@@ -102,15 +102,16 @@ static func play(k: Node3D, clip: String, speed := 1.0, start := 0.0):
 		if start > 0.0:
 			ap.seek(start, true)
 
-# play a one-shot clip at its impact moment (crossfade in), used when the ball meets the bat
-static func play_at(k: Node3D, clip: String, speed: float, start: float):
+# Start an externally clocked clip. Sample its authored pose without a paused crossfade.
+static func play_controlled(k: Node3D, clip: String):
 	if not k or not k.has_meta("anim"):
 		return
 	var ap: AnimationPlayer = k.get_meta("anim")
 	if ap.has_animation(clip):
 		_clear_oneshot(k, ap)
-		ap.play(clip, 0.07, speed)
-		ap.seek(start, true)
+		ap.play(clip, 0.0, 0.0)
+		ap.advance(0.0)
+		ap.seek(0.0, true)
 
 static func _clear_oneshot(k: Node3D, ap: AnimationPlayer):
 	var prev: Callable = k.get_meta("oneshot_callback", Callable())

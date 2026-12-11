@@ -125,3 +125,25 @@ func test_every_shot_name_has_a_unique_authored_clip_and_spoken_call() -> void:
 		seen[spec.clip] = true
 		assert_bool(anims.has_animation("bat_" + spec.clip)).is_true()
 		assert_bool(ResourceLoader.exists("res://sounds/shot_calls/" + spec.clip + ".ogg")).is_true()
+
+func test_drive_and_cut_matrix_matches_length_width_and_requested_sector() -> void:
+	var p = _make()
+	for row in [
+		["COVER DRIVE", "full", 0.82, 0.64, 0.75, 0.53, 0.94],
+		["OFF DRIVE", "full", 0.41, 0.59, 0.37, 0.23, 0.51],
+		["ON DRIVE", "full", -0.27, 0.59, -0.45, -0.65, -0.26],
+		["SQUARE DRIVE", "full", 1.08, 0.48, 1.38, 1.22, 1.57],
+		["BACK-FOOT PUNCH", "short", 0.77, 1.31, 0.97, 0.80, 1.23],
+		["SQUARE CUT", "short", 1.04, 1.43, 1.75, 1.60, 2.04],
+		["LATE CUT", "short", 1.05, 1.24, 2.54, 2.20, 2.86],
+	]:
+		var d := p.make_delivery("fast", row[1], "off")
+		var name: String = p.choose_shot(row[4], false, false, d, row[3], row[2])
+		assert_str(name).is_equal(row[0])
+		var h := p.shot_heading(Physics.SHOTS[name], row[4], 0.0, 1.0)
+		assert_float(h).is_between(row[5], row[6])
+
+func test_head_high_ball_does_not_get_low_late_cut() -> void:
+	var p = _make()
+	var d := p.make_delivery("fast", "bouncer", "off")
+	assert_str(p.choose_shot(2.55, false, false, d, 2.15, 1.05)).is_equal("SQUARE CUT")

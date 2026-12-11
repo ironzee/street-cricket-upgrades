@@ -424,6 +424,7 @@ var shot_name = ""
 var locked_shot := {}
 var wet_prep := 0.0
 var called_shot_player: AudioStreamPlayer
+var timing_tw: Tween
 var pending_run_count := 0
 var fielder_home := []
 var catch_rolls := {}
@@ -2832,9 +2833,11 @@ func move_marker(err: float):
 func show_timing(text: String):
 	hud_timing.text = text
 	hud_timing.modulate.a = 1.0
-	var tw = create_tween()
-	tw.tween_interval(1.0)
-	tw.tween_property(hud_timing, "modulate:a", 0.0, 0.3)
+	if timing_tw and timing_tw.is_valid():
+		timing_tw.kill()
+	timing_tw = create_tween()
+	timing_tw.tween_interval(1.0)
+	timing_tw.tween_property(hud_timing, "modulate:a", 0.0, 0.3)
 
 # timing feedback flash (#42): a quick full-screen tint so early/perfect/late
 # reads without looking at the text
@@ -3064,7 +3067,7 @@ func next_ball():
 
 func start_tap_runup():
 	if bat_setup_player:
-		Chars.play_at(batter, "bat_tap", 0.0, 0.0)
+		Chars.play_controlled(batter, "bat_tap")
 	Chars.play(bowler, bstyle.run, bstyle.rs)
 
 func innings_end():
@@ -3260,7 +3263,7 @@ func _on_swing():
 	charge_start = -1
 	if charge > 0.35:
 		show_timing("POWER SHOT")
-	Chars.play_at(batter, locked_shot.clip, 0.0, 0.0)
+	Chars.play_controlled(batter, locked_shot.clip)
 	bat_trail_t = 0.45
 	sfx("whoosh", -10.0, rng.randf_range(0.95, 1.05))
 
