@@ -4075,6 +4075,29 @@ func _process(delta):
 	# #238: the roof turbine vent spins steadily in the breeze
 	if vent_head != null and is_instance_valid(vent_head):
 		vent_head.rotation.y = anim_t * 1.4
+	# #239: the crow commutes on a slow loop, flapping only in flight
+	if crow_node != null and is_instance_valid(crow_node):
+		var ct = fmod(anim_t, 30.0)
+		var flying = false
+		if ct < 5.0:
+			var cu = ct / 5.0
+			crow_node.position = CROW_HOME.lerp(CROW_AWAY, cu) + Vector3(0, sin(cu * PI) * 1.6, 0)
+			crow_node.rotation.y = atan2(CROW_AWAY.x - CROW_HOME.x, CROW_AWAY.z - CROW_HOME.z)
+			flying = true
+		elif ct < 18.0:
+			crow_node.position = CROW_AWAY
+			crow_node.rotation.y = 0.6
+		elif ct < 23.0:
+			var cu2 = (ct - 18.0) / 5.0
+			crow_node.position = CROW_AWAY.lerp(CROW_HOME, cu2) + Vector3(0, sin(cu2 * PI) * 1.6, 0)
+			crow_node.rotation.y = atan2(CROW_HOME.x - CROW_AWAY.x, CROW_HOME.z - CROW_AWAY.z)
+			flying = true
+		else:
+			crow_node.position = CROW_HOME
+			crow_node.rotation.y = 2.4
+		var flap = sin(anim_t * 14.0) * 0.7 if flying else 0.12
+		crow_wing_l.rotation.z = flap
+		crow_wing_r.rotation.z = -flap
 	# #225: the hot air balloon only flies at golden hour and sunset
 	if balloon_node != null and is_instance_valid(balloon_node):
 		var bal_on = (tod_name == "golden" or tod_name == "sunset")
@@ -5106,6 +5129,7 @@ func build_scene_looks():
 	build_neighbors()
 	build_cat()
 	build_vent_spinner()
+	build_crow()
 	build_night_props()
 	set_team_kits(bat_team, field_team)
 	set_time_of_day(tod_name)
@@ -5362,6 +5386,24 @@ func _deject(k: Node3D):
 var cat_node: Node3D
 
 var vent_head: Node3D = null
+var crow_node: Node3D = null
+var crow_wing_l: MeshInstance3D = null
+var crow_wing_r: MeshInstance3D = null
+const CROW_HOME = Vector3(-22.6, 6.3, 5.6)   # nest in the krishnachura canopy
+const CROW_AWAY = Vector3(-13.0, 8.15, -10.2)  # clothesline rail on the house roof
+
+func build_crow():
+	# #239: a crow commutes between the krishnachura nest and the clothesline roof
+	crow_node = Node3D.new()
+	add_child(crow_node)
+	var black = Color(0.10, 0.09, 0.11)
+	add_box(crow_node, Vector3(0.16, 0.14, 0.34), Vector3(0, 0.1, 0), black)
+	add_sphere(crow_node, 0.085, Vector3(0, 0.22, 0.19), black)
+	add_box(crow_node, Vector3(0.03, 0.03, 0.08), Vector3(0, 0.21, 0.28), Color(0.85, 0.70, 0.20))
+	crow_wing_l = add_box(crow_node, Vector3(0.34, 0.02, 0.18), Vector3(-0.24, 0.14, 0), black)
+	crow_wing_r = add_box(crow_node, Vector3(0.34, 0.02, 0.18), Vector3(0.24, 0.14, 0), black)
+	add_box(self, Vector3(0.5, 0.1, 0.5), CROW_HOME + Vector3(0, -0.12, 0), Color(0.35, 0.25, 0.15))
+	crow_node.position = CROW_HOME
 
 func build_vent_spinner():
 	# #238: a turbine vent spins on the neighbor house roof near the crowd kids
