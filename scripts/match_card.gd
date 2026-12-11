@@ -12,6 +12,7 @@ var delivery_striker := 0
 var next_over := 6
 var solo := false
 var shots: Array = []
+var extras := {"B":0,"LB":0,"W":0,"NB":0}
 
 func _init(bat_names: Array, field_names: Array):
 	names = bat_names.duplicate()
@@ -85,6 +86,8 @@ func bats_text() -> String:
 		var status := " RET" if p.retired else (" *" if not p.out else "")
 		var sr := 100.0 * float(p.r) / maxi(1,int(p.b))
 		out += "\n%-17s %3d %3d  %2d %2d %6.1f" % [names[i] + status,p.r,p.b,p.four,p.six,sr]
+	if extras.B + extras.LB + extras.W + extras.NB > 0:
+		out += "\nEXTRAS: %d B · %d LB · %d W · %d NB" % [extras.B,extras.LB,extras.W,extras.NB]
 	return out
 
 func bowling_text() -> String:

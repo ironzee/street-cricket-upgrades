@@ -79,6 +79,14 @@ var is_miss = false
 var note = ""
 var ball_apex = 0.0
 var hit_shot_n = 0
+var keeper_play := {}
+var pad_deflection := false
+var running_extra := ""
+var run_out_at := 0.0
+var completed_extra_runs := 0
+var attempt_extra_run := false
+var live_clock := 0.0
+const EXTRA_RUN_TIME := 2.10
 
 func setup(main):
 	m = main
@@ -144,6 +152,16 @@ func begin_ball():
 	no_ball = false
 	bowl_bounces = 0
 	hit_bounce_at = 0.0
+	keeper_play.clear()
+	pad_deflection = false
+	running_extra = ""
+	run_out_at = 0.0
+	completed_extra_runs = 0
+	attempt_extra_run = false
+	m.clear_held_ball()
+	m.nonstriker.hide()
+	m.batter.position = Vector3(0.55, 0, m.Z_STUMPS - 1.0)
+	m.batter.rotation.y = PI
 	anim_reset()
 	if trial_now:
 		m.show_callout("TRIAL BALL • NO SCORE",m.COL.cream)
@@ -181,7 +199,7 @@ func bowl_release():
 		return
 	# touch + emulated mouse both fire for one tap: ignore a second press within 0.25s
 	var now = Time.get_ticks_msec()
-	if now - last_press_ms < 250:
+	if not bot and not touch_test and now - last_press_ms < 250:
 		return
 	last_press_ms = now
 	if phase == "dir":
@@ -206,7 +224,7 @@ func _process(delta):
 		return
 	m.ui.stick.visible = false
 	m.ui.bat_btn.visible = false
-	var d = delta * (2.5 if m.fast else 1.0)
+	var d = minf(delta,.12) * (2.5 if m.fast else 1.0)
 	t += d
 	if touch_test:
 		touch_step()
@@ -238,10 +256,15 @@ func _process(delta):
 			m.animate_bowler_arm(bstyle,arm_t)
 			if arm_t >= float(bstyle.release):
 				deliver()
-		"fly":
-			step_fly(d)
-		"hit":
-			step_hit(d)
+		"fly", "hit", "keeper":
+			live_clock = minf(live_clock+d,.22)
+			while live_clock + .0000001 >= m.LIVE_TICK and phase in ["fly","hit","keeper"]:
+				live_clock = maxf(0.0,live_clock-m.LIVE_TICK)
+				match phase:
+					"fly": step_fly(m.LIVE_TICK)
+					"hit": step_hit(m.LIVE_TICK)
+					"keeper": step_keeper_play(m.LIVE_TICK)
+			if phase not in ["fly","hit","keeper"]: live_clock = 0.0
 		"catch_settle":
 			if t >= .27: finish_ball()
 		"gap":
@@ -264,6 +287,7 @@ func prepare_delivery():
 	dd.x_t = locked_dir * 1.6 + m.rng.randf_range(-0.07, 0.07)
 	# Overstepping is possible when the player pushes the pace meter to the top.
 	no_ball = not challenge and not trial_now and p > 0.96 and sel_type in ["fast","bouncer","yorker"]
+	m.set_keeper_depth(sel_type == "spin")
 	bstyle = m.style_for_delivery(dd, ball_seq)
 	m.claim_bowler_for_return()
 	m.bowler.position = Vector3(0,0,bstyle.z0)
@@ -296,7 +320,7 @@ func deliver():
 	phase = "fly"
 	t = 0.0
 	passed = false
-	print("[bowl %d] %s %dkmh %s x=%.2f dir=%.2f power=%.2f" % [r_balls + 1, dd.type, int(dd.kmh), dd.length, dd.x_t, locked_dir, p])
+	if m.qa_log: print("[bowl %d] %s %dkmh %s x=%.2f dir=%.2f power=%.2f" % [r_balls + 1, dd.type, int(dd.kmh), dd.length, dd.x_t, locked_dir, p])
 
 func pick3() -> int:
 	var r = m.rng.randf()
@@ -362,6 +386,18 @@ func step_fly(d: float):
 			arrive()
 			if phase != "fly":
 				break
+		if is_miss and not pad_deflection and pos.z >= 6.4 and pos.z < m.Z_STUMPS and pos.y <= 1.02 and absf(pos.x) < 1.45 and m.Chars.pad_touch(m.batter,pos,0.16):
+			pad_deflection = true
+			m.meta.play_contact("pad",0.0)
+			vel *= Vector3(.63,.50,.45)
+			vel.x += (1.3 + absf(vel.z)*.47) * (1.0 if pos.x >= m.batter.position.x else -1.0)
+			vel.y = maxf(vel.y,.90)
+			if m.meta.rules_preset == 2 and not trial_now and not no_ball and not bowl_free_hit and bounced and absf(dd.x_t) <= .48 and absf(pos.x) < .38 and pos.y < .72:
+				outcome = "lbw"
+				finish_ball()
+				return
+			start_keeper_play(false)
+			return
 		if passed and not stump_checked and pos.z >= m.Z_STUMPS:
 			stump_checked = true
 			if is_miss and abs(pos.x) < 0.42 and pos.y < 1.05:
@@ -369,9 +405,149 @@ func step_fly(d: float):
 				note = ""
 				m.sfx("stumps", -5.0)
 				m.break_stumps(m.Z_STUMPS,Vector3(0,0,1))
-	m.ball.position = pos
-	if phase == "fly" and passed and (pos.z >= 9.6 or t > 2.5):
+		if phase == "fly" and passed and (outcome == "wide" or is_miss) and outcome != "bowled":
+			var k: Node3D = m.keeper
+			if pos.z >= k.position.z - 2.0:
+				k.position.x = move_toward(k.position.x,clampf(pos.x,-2.4,2.4),sd*6.2)
+			if pos.z >= k.position.z - .40 and pos.z <= k.position.z + .75 and absf(pos.x-k.position.x) < .77 and pos.y <= 2.65:
+				start_keeper_play(true)
+				return
+			if pos.z >= k.position.z + .75 or t > 2.5:
+				start_keeper_play(false)
+				return
+	m.show_flying_ball(pos)
+	if phase == "fly" and passed and (pos.z >= m.keeper.position.z + .75 or t > 2.5):
 		finish_ball()
+
+func start_keeper_play(clean: bool):
+	phase = "keeper"
+	keeper_play = {"beat":"chase", "age":0.0, "run_clock":0.0, "start":pos, "roll":false, "end":0.0, "runner":false}
+	if clean:
+		begin_keeper_pickup(true)
+	else:
+		m.show_field_bark(true)
+
+func begin_keeper_pickup(clean: bool):
+	keeper_play.beat = "gather"
+	keeper_play.age = 0.0
+	keeper_play.start = pos
+	m.Chars.play_controlled(m.keeper,"keeper_take" if clean else "field_scoop")
+
+func step_extra_runners(d: float):
+	if not keeper_play.runner:
+		return
+	var prev: float = keeper_play.run_clock
+	keeper_play.run_clock = minf(prev+d,EXTRA_RUN_TIME*2.0)
+	if prev < EXTRA_RUN_TIME and keeper_play.run_clock >= EXTRA_RUN_TIME:
+		completed_extra_runs = 1
+	if not attempt_extra_run and completed_extra_runs == 1:
+		keeper_play.run_clock = EXTRA_RUN_TIME
+	elif keeper_play.run_clock >= EXTRA_RUN_TIME*2.0:
+		completed_extra_runs = 2
+	var u := float(keeper_play.run_clock) / EXTRA_RUN_TIME
+	var cross := u if u <= 1.0 else 2.0-u
+	var stride := smoothstep(0.0,1.0,clampf(cross,0.0,1.0))
+	m.batter.position.z = lerpf(m.Z_STUMPS-1.0,m.Z_BOWL_STUMPS+1.0,stride)
+	m.nonstriker.position.z = lerpf(m.Z_BOWL_STUMPS+1.0,m.Z_STUMPS-1.0,stride)
+	if completed_extra_runs == 2 or (completed_extra_runs == 1 and not attempt_extra_run):
+		m.Chars.play(m.batter,"idle")
+		m.Chars.play(m.nonstriker,"idle")
+	elif completed_extra_runs == 1 and prev < EXTRA_RUN_TIME:
+		m.batter.rotate_y(PI)
+		m.nonstriker.rotate_y(PI)
+
+func step_keeper_play(d: float):
+	var k: Node3D = m.keeper
+	var ap: AnimationPlayer = k.get_meta("anim")
+	keeper_play.age += d
+	step_extra_runners(d)
+	var a: float = keeper_play.age
+	match keeper_play.beat:
+		"chase":
+			var steps: int = maxi(1,ceili(d/m.ph.MAX_STEP))
+			var sd := d / steps
+			for i in range(steps):
+				var sub: Dictionary = m.ph.field_step(pos,vel,keeper_play.roll,m.ball_kind,sd,m.surface_at(pos+vel*sd))
+				pos = sub.p
+				vel = sub.v
+				keeper_play.roll = sub.rolling
+			m.show_flying_ball(pos)
+			var gap := Vector2(pos.x-k.position.x,pos.z-k.position.z)
+			var lead := gap + Vector2(vel.x,vel.z).limit_length(7.7)*.22
+			m.go_to_ball(k,lead,d)
+			if not keeper_play.runner and not trial_now and not challenge and not (card and card.solo) and (lead.length_squared() > 7.0 or pos.y > 2.1):
+				keeper_play.runner = true
+				m.nonstriker.show()
+				m.nonstriker.position = Vector3(-.73,0,m.Z_BOWL_STUMPS+1.0)
+				m.batter.rotation.y = PI
+				m.nonstriker.rotation.y = 0.0
+				m.Chars.play(m.batter,"run",1.0)
+				m.Chars.play(m.nonstriker,"run",1.0)
+			if completed_extra_runs == 1 and lead.length_squared() > 4.0 and not attempt_extra_run:
+				attempt_extra_run = true
+				m.batter.rotate_y(PI)
+				m.nonstriker.rotate_y(PI)
+				m.Chars.play(m.batter,"run",1.0)
+				m.Chars.play(m.nonstriker,"run",1.0)
+			if m.boundary_extent(pos) >= m.ROOF_HALF:
+				completed_extra_runs = 4
+				finalize_keeper_play()
+			elif Vector2(pos.x-k.position.x,pos.z-k.position.z).length_squared() < .65 and pos.y <= 1.52:
+				begin_keeper_pickup(false)
+			elif a > 6.4:
+				finalize_keeper_play()
+		"gather":
+			ap.seek(minf(a*2.3,.24),true)
+			m.show_flying_ball((keeper_play.start as Vector3).lerp(m.hand_point(k),clampf(a/.13,0.0,1.0)))
+			if a >= .13:
+				m.hold_ball_with(k)
+				keeper_play.beat = "release"
+				keeper_play.age = 0.0
+				var mid_run: bool = keeper_play.runner and float(keeper_play.run_clock) > .0 and (completed_extra_runs == 0 or (attempt_extra_run and completed_extra_runs == 1))
+				keeper_play.end = m.Z_STUMPS if mid_run else m.Z_BOWL_STUMPS
+				m.claim_bowler_for_return()
+				if keeper_play.end < 0.0: m.bowler_back_for_return(.24)
+				k.look_at(Vector3(0.0,k.position.y,keeper_play.end),Vector3.UP,true)
+				m.Chars.play_controlled(k,"throw")
+		"release":
+			if keeper_play.end < 0.0: m.bowler_back_for_return(d)
+			ap.seek(minf(a*1.65,.38),true)
+			if a >= .23:
+				keeper_play.start = m.hand_point(k)
+				m.clear_held_ball()
+				m.Chars.play(k,"throw",1.1,.38)
+				if keeper_play.end < 0.0:
+					m.Chars.play_controlled(m.bowler,"keeper_take")
+				keeper_play.beat = "return"
+				keeper_play.age = 0.0
+		"return":
+			var near_end: bool = keeper_play.end > 0.0
+			var dest: Vector3 = Vector3(0.0,.64,keeper_play.end) if near_end else m.hand_point(m.bowler)
+			var origin: Vector3 = keeper_play.start
+			var u := clampf(a / clampf(origin.distance_to(dest)/20.0,.23,1.18),0.0,1.0)
+			m.show_flying_ball(origin.lerp(dest,u) + Vector3.UP*sin(u*PI)*(.32 if near_end else .80))
+			if u >= 1.0:
+				if near_end:
+					var runner: Node3D = m.nonstriker if completed_extra_runs == 0 else m.batter
+					var short: bool = runner.position.z + .28 < m.CREASE_NEAR
+					if short and (completed_extra_runs == 0 or (attempt_extra_run and completed_extra_runs == 1)):
+						run_out_at = keeper_play.end
+						m.break_stumps(run_out_at,Vector3(0,0,-1))
+						m.sfx("stumps",-5.0)
+				else:
+					m.hold_ball_with(m.bowler)
+				finalize_keeper_play()
+
+func finalize_keeper_play():
+	if completed_extra_runs > 0:
+		running_extra = "W" if outcome == "wide" else ("LB" if pad_deflection else "B")
+	out_runs = completed_extra_runs
+	if run_out_at != 0.0:
+		if outcome == "wide": running_extra = "W"
+		outcome = "run_out"
+	elif outcome != "wide" and out_runs > 0:
+		outcome = "extra"
+	finish_ball()
 
 func arrive():
 	if outcome == "wide":
@@ -396,8 +572,9 @@ func arrive():
 	else: aim = m.rng.randf_range(-0.5, 0.5)
 	var loft = m.rng.randf() < clamp((0.12 + 0.2 * skill) * (1.0 + 1.3 * aggro), 0.02, 0.75) * (0.5 if dd.length == "yorker" else 1.0)
 	var res = m.ph.resolve_shot({"err": err, "aim": aim, "loft": loft, "tapped": false, "ball_pos": pos, "ball_vel": vel, "d": dd, "window": 1.0, "bounced": bounced})
-	print("  shot %s %s err=%dms Q=%.2f" % [res.name, res.type, int(err * 1000), res.quality])
+	if m.qa_log: print("  shot %s %s err=%dms Q=%.2f" % [res.name, res.type, int(err * 1000), res.quality])
 	if res.type == "miss":
+		m.sfx("ooh",-14.0,.93)
 		is_miss = true
 		note = "PLAY AND MISS"
 		anim_bat_swing(res.name)
@@ -412,6 +589,7 @@ func arrive():
 	outcome = pr.outcome
 	note = ""
 	if res.type == "edge":
+		m.sfx("ooh",-10.5,1.08)
 		note = res.label
 		if outcome != "four" and outcome != "six":
 			var pc = 0.5 if res.edge_side > 0 else 0.2
@@ -540,13 +718,13 @@ func ball_result():
 	if trial_now:
 		trial_now = false
 		m.show_callout("TRIAL BALL • NOT COUNTED",m.COL.cream)
-		print("  -> trial ball (not counted)")
+		if m.qa_log: print("  -> trial ball (not counted)")
 		phase = "gap"
 		t = 0.0
 		return
-	var rule: Dictionary = m.ph.delivery_penalty(outcome == "wide",no_ball,false)
+	var rule: Dictionary = m.ph.delivery_penalty(outcome == "wide" or running_extra == "W",no_ball,false)
 	var protected_delivery := no_ball or bowl_free_hit
-	if protected_delivery and outcome in ["bowled","caught"]:
+	if protected_delivery and outcome in ["bowled","caught","lbw"]:
 		outcome = "dot"
 		note = "FREE HIT: NOT OUT" if bowl_free_hit and not no_ball else "NO BALL: NOT OUT"
 	if rule.legal:
@@ -555,15 +733,26 @@ func ball_result():
 	if no_ball:
 		bowl_free_hit = true
 	m.flow.set_free_hit(bowl_free_hit)
-	var credited: int = rule.runs + (out_runs if not rule.wide else 0)
+	var credited: int = rule.runs + (out_runs if not rule.wide or running_extra == "W" else 0)
+	var wicket: bool = outcome in ["bowled","caught","run_out","lbw"]
 	if card:
-		card.record_bat(card.striker,0 if rule.wide else out_runs,not rule.wide,out_runs if outcome in ["four","six"] else 0)
-		card.record_bowl(0,credited,rule.legal,outcome in ["bowled","caught"])
-		if outcome in ["four","six","run"] and out_runs > 0:
+		var is_bat: bool = running_extra.is_empty() and not rule.wide
+		card.record_bat(card.striker,out_runs if is_bat else 0,not rule.wide,out_runs if is_bat and outcome in ["four","six"] else 0)
+		card.record_bowl(0,credited - (out_runs if running_extra in ["B","LB"] else 0),rule.legal,wicket and outcome != "run_out")
+		if running_extra in ["B","LB","W"]:
+			card.extras[running_extra] += out_runs
+		if rule.wide: card.extras.W += rule.runs
+		if no_ball: card.extras.NB += rule.runs
+		if outcome in ["four","six","run"] and out_runs > 0 and is_bat:
 			var delta: Vector2 = Vector2(pos.x,pos.z-m.Z_CONTACT)
 			card.shots.append({"a":atan2(delta.x,-delta.y),"d":clampf(delta.length()/24.0,.1,1.0),"r":out_runs,"w":false})
-		if outcome in ["bowled","caught"]: card.replace_out(card.striker,m.meta.last_man_allowed())
-		elif not rule.wide and out_runs % 2 == 1: card.swap()
+		if wicket:
+			if outcome == "run_out" and out_runs % 2 == 1:
+				card.swap()
+			var dismissed: int = card.partner if outcome == "run_out" and not card.solo else card.striker
+			card.replace_out(dismissed,m.meta.last_man_allowed())
+		elif out_runs % 2 == 1 and (not rule.wide or running_extra == "W"):
+			card.swap()
 		if rule.legal and r_balls % 6 == 0: card.swap()
 	r_runs += credited
 	var txt = ""
@@ -571,10 +760,23 @@ func ball_result():
 	match outcome:
 		"wide":
 			m.umpire_ruling("wide")
-			txt = "WIDE +1"
+			txt = "WIDE +%d" % credited
 			col = m.COL.rust
 		"dot":
 			txt = note if note in ["PLAY AND MISS", "FREE HIT: NOT OUT"] else "DOT BALL"
+		"extra":
+			txt = "%d LEG-BYE%s" % [out_runs, "" if out_runs == 1 else "S"] if running_extra == "LB" else "%d BYE%s" % [out_runs, "" if out_runs == 1 else "S"]
+			if running_extra == "LB": m.umpire_ruling("leg_bye")
+		"run_out":
+			txt = "RUN OUT!" if out_runs == 0 else "RUN OUT! · %d %s" % [out_runs, "LB" if running_extra == "LB" else ("BYE" if running_extra == "B" else "WIDE")]
+			col = m.COL.red
+			r_wkts += 1
+			m.Chars.play_oneshot_then_idle(m.sq_umpire,"signal_out","idle")
+		"lbw":
+			txt = "LBW!"
+			col = m.COL.red
+			r_wkts += 1
+			m._umpire_signal()
 		"run":
 			txt = "%d RUN%s" % [out_runs, "" if out_runs == 1 else "S"]
 		"four":
@@ -601,7 +803,7 @@ func ball_result():
 	if no_ball:
 		txt = "NO BALL +1" if out_runs == 0 else "NO BALL +1 · " + txt
 		col = m.COL.rust
-	print("  -> %s (%d) %s" % ["no ball" if no_ball else outcome, credited, note])
+	if m.qa_log: print("  -> %s (%d) %s" % ["no ball" if no_ball else outcome, credited, note])
 	m.show_callout(txt, col)
 	update_ticker()
 	if shots_dir != "":
@@ -753,6 +955,7 @@ func anim_reset():
 	move_tweens.clear()
 	m.Chars.play(m.bowler, "idle")
 	m.Chars.play(m.batter, "idle")
+	m.set_keeper_depth(sel_type == "spin")
 	m.bowler.position = Vector3(0, 0, -13.5)
 	m.restore_stumps()
 	m.arm_pivot.rotation = Vector3.ZERO

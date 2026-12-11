@@ -1,6 +1,6 @@
 extends Control
 
-const BUILD_TAG := "batch-111"
+const BUILD_TAG := "batch-112"
 const Chars = preload("res://scripts/chars.gd")
 const TITLE_TIPS := [
 	"swipe early to drive straight",
@@ -918,6 +918,8 @@ var banner_tw: Tween
 var tut_group: Control
 var tut_step: Pill
 var tut_stats: Label
+var practice_hud_key := Vector3i(-1,-1,-1)
+var practice_guard := false
 var bowl_group: Control
 var bowl_dir: DirSlider
 var bowl_pow: PowerBar
@@ -2577,37 +2579,35 @@ func _process(delta):
 		_wheel_was = vis
 	# result screen text mirror
 	if result_brush != null and m.result_title != null:
-		result_brush.text = m.result_title.text
-		var win = m.result_title.text.begins_with("VICT")
-		result_brush.fill = PURPLE if win else Color(0.62, 0.20, 0.12)
-		result_brush.queue_redraw()
-	m.result_lines.text = m.result_lines.text.replace("Monsoon Strikers", "Midnight Kites")
-	m.pause_score.text = m.pause_score.text.replace("Monsoon Strikers", "Midnight Kites")
+		if result_brush.text != m.result_title.text:
+			result_brush.text = m.result_title.text
+			result_brush.fill = PURPLE if m.result_title.text.begins_with("VICT") else Color(0.62, 0.20, 0.12)
+			result_brush.queue_redraw()
+	if m.result_lines.text.contains("Monsoon Strikers"):
+		m.result_lines.text = m.result_lines.text.replace("Monsoon Strikers", "Midnight Kites")
+	if m.pause_score.text.contains("Monsoon Strikers"):
+		m.pause_score.text = m.pause_score.text.replace("Monsoon Strikers", "Midnight Kites")
 	# practice tutorial overlay driven by the real flow logic
 	var prac = (fl.mode == "practice" and show_hud) or preview == "tutorial"
 	if prac:
-		var tip = fl.tip_for_ball(m.balls)
-		var step = 1
-		var bub = "Tap when the marker reaches green"
-		if tip.begins_with("STEP 2"):
-			step = 2
-			bub = "Swipe left or right to place the shot"
-		elif tip.begins_with("STEP 3"):
-			step = 3
-			bub = "Swipe long to loft it for a SIX"
-		if m.state == m.BETWEEN or m.state == m.BOWL_RUNUP:
-			bub = "Bat down. Watch for three taps."
-		tut_step.text = "STEP %d OF 3" % step
-		tut_step.queue_redraw()
-		tut_bubble.text = bub
-		tut_bubble.queue_redraw()
-		tut_stats.text = "SHOTS %d/%d\nBEST  %s" % [fl.prac_shots, fl.PRACTICE_BALLS, "-" if fl.prac_best == 0 else str(fl.prac_best)]
+		var step := 1 if m.balls <= 1 else (2 if m.balls <= 3 else 3)
+		var taught := "Tap when the marker reaches green" if step == 1 else ("Swipe left or right to place the shot" if step == 2 else "Swipe long to loft it for a SIX")
+		var guard: bool = m.state == m.BETWEEN or m.state == m.BOWL_RUNUP
+		var key := Vector3i(step,fl.prac_shots,fl.prac_best)
+		if practice_hud_key != key or practice_guard != guard:
+			practice_hud_key = key
+			practice_guard = guard
+			tut_step.text = "STEP %d OF 3" % step
+			tut_step.queue_redraw()
+			tut_bubble.text = "Bat down. Watch for three taps." if guard else taught
+			tut_bubble.queue_redraw()
+			tut_stats.text = "SHOTS %d/%d\nBEST  %s" % [fl.prac_shots, fl.PRACTICE_BALLS, "-" if fl.prac_best == 0 else str(fl.prac_best)]
 	tut_group.visible = prac and show_hud
 	score_pill.visible = not prac
 	pause_btn.visible = not prac
 	stick.visible = not prac
 	bat_btn.glow = prac
-	if bowl_group.visible:
+	if bowl_group.visible or (m.bowl != null and m.bowl.active):
 		stick.visible = false
 		bat_btn.visible = false
 	else:

@@ -31,6 +31,8 @@ func setup(main_node):
 var cine_t := 0.0
 var cine_pos := Vector3.ZERO
 var cine_look := Vector3.ZERO
+var big_track := 0.0
+var entry_track := false
 
 # closer low side cut on a diving catch, with a short slow-mo beat
 func catch_cut(fpos: Vector3, fwd: Vector3):
@@ -59,6 +61,22 @@ func loft_cut():
 	cine_pos = m.cam_base + Vector3(-10.0, 4.5, 6.0)
 	cine_look = Vector3(0, 3.0, -2.0)
 
+func track_big_hit():
+	if not reduce_motion: big_track = .94
+
+func batter_entry():
+	if reduce_motion: return
+	cine_t = 1.14
+	entry_track = true
+	skippable = true
+
+func over_handoff():
+	if reduce_motion: return
+	cine_t = .48
+	cine_pos = m.cam_base + Vector3(-2.2,1.4,.9)
+	cine_look = Vector3(0.0,1.0,-8.0)
+	skippable = true
+
 # six (#44): a short slow-mo beat so the flight off the roof reads
 func big_hit_beat():
 	if reduce_motion:
@@ -76,15 +94,15 @@ func big_hit_beat():
 func stump_cut(base: Vector3, away: Vector3):
 	if reduce_motion:
 		return
-	cine_t = 1.5
+	cine_t = 1.08
 	cine_pos = base + Vector3(3.2, 1.3, 0.7 * (1.0 if away.z > 0.0 else -1.0))
 	cine_look = base + Vector3(0, 0.5, 0.5 * away.z)
 	if m.fast:
 		return
 	slow_token += 1
 	var tok = slow_token
-	Engine.time_scale = 0.3
-	await get_tree().create_timer(0.8, true, false, true).timeout
+	Engine.time_scale = 0.43
+	await get_tree().create_timer(0.54, true, false, true).timeout
 	if tok == slow_token:
 		Engine.time_scale = 1.0
 
@@ -124,6 +142,7 @@ func update(dt: float, shake: Vector3) -> bool:
 	if cine_t <= 0.0:
 		skippable = false
 		track_batters = false
+		entry_track = false
 	if m.state == m.BOWLING:
 		was_bowling = true
 		return false
@@ -133,6 +152,10 @@ func update(dt: float, shake: Vector3) -> bool:
 		look = m.BAT_LOOK
 		fov = m.BAT_FOV
 	if cine_t > 0.0:
+		if entry_track and m.batter != null:
+			var p: Vector3 = m.batter.position
+			cine_pos = Vector3(clampf(p.x-3.0,-5.0,8.0),2.1,13.7)
+			cine_look = p + Vector3(-.48,.94,0)
 		cine_t -= dt / maxf(Engine.time_scale, 0.1)
 		if track_batters and m.batter != null and m.nonstriker != null:
 			var lm = (m.batter.position + m.nonstriker.position) * 0.5
@@ -163,7 +186,7 @@ func update(dt: float, shake: Vector3) -> bool:
 		tlook.x -= 0.7
 		tfov = m.BAT_FOV - 6.0
 		rate_p = 1.6
-	if following:
+	if following and not reduce_motion:
 		var bp: Vector3 = m.ball_pos if m.state == m.HITBALL else hold_target
 		hold_target = bp
 		var lead = m.ball_vel * 0.12 if m.state == m.HITBALL else Vector3.ZERO
@@ -174,6 +197,12 @@ func update(dt: float, shake: Vector3) -> bool:
 		tfov = m.BAT_FOV + clamp(dist * 0.5, 0.0, FOV_MAX_EXTRA)
 		rate_p = 2.6
 		rate_l = 4.5
+		if big_track > 0.0 and m.state == m.HITBALL:
+			big_track = maxf(0.0,big_track-dt)
+			tlook.y = clampf(.76*bp.y+1.05,1.3,5.3)
+			tpos.y = minf(POS_MAX.y,tpos.y+1.1)
+			tfov = minf(m.BAT_FOV+FOV_MAX_EXTRA,tfov+3.5)
+			rate_l = 7.0
 	if m.state == m.BETWEEN and hold_t > 0.0:
 		hold_t -= dt
 	pos = pos.lerp(tpos, _damp(rate_p, dt))
@@ -232,6 +261,8 @@ func pickup():
 
 func reset():
 	cine_t = 0.0
+	big_track = 0.0
+	entry_track = false
 	slow_token += 1
 	Engine.time_scale = 1.0
 	hold_t = 0.0

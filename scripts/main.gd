@@ -252,7 +252,11 @@ var head_look: Node = null
 var debug_on := false
 var debug_label: Label = null
 var debug_lines: MeshInstance3D = null
-var debug_im := ImmediateMesh.new()
+var debug_im: ImmediateMesh
+var debug_due := 0.0
+var qa_log := false
+var live_clock := 0.0
+const LIVE_TICK := 1.0 / 120.0
 var stepped_out := false
 var lefty := false
 var batter_home := Vector3.ZERO
@@ -305,6 +309,8 @@ var hud_score: Label
 var hud_target: Label
 var hud_callout: Label
 var hud_timing: Label
+var field_bark: Label
+var bark_tw: Tween
 var flash_rect: ColorRect
 var hud_aim: Array = []
 var tb_marker: ColorRect
@@ -558,6 +564,7 @@ func announce_shot(clip: String):
 func _ready():
 	rng.seed = 20261204
 	var args = OS.get_cmdline_user_args()
+	qa_log = OS.is_debug_build() or "--trace" in args or "--auto" in args
 	for a in args:
 		if a == "--auto": auto_play = true
 		elif a == "--fast": fast = true
@@ -2475,6 +2482,12 @@ func build_hud():
 	flash_rect.modulate.a = 0.0
 	root.add_child(flash_rect)
 	root.move_child(flash_rect, 0)
+	field_bark = label("",15,COL.cream,root)
+	field_bark.position = Vector2(673,145)
+	field_bark.size = Vector2(178,28)
+	field_bark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	field_bark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	field_bark.hide()
 	chase_ticker = label("", 22, COL.cream, root)
 	chase_ticker.position = Vector2(187, 215)
 	chase_ticker.size = Vector2(480, 40)
@@ -2924,6 +2937,40 @@ func show_callout(text: String, c: Color):
 	tw.tween_interval(0.75)
 	tw.tween_property(hud_callout, "modulate:a", 0.0, 0.25)
 
+func show_field_bark(keeper_call: bool):
+	if field_bark == null or flow.mode != "match" or fast: return
+	if bark_tw and bark_tw.is_valid(): bark_tw.kill()
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(.07,.23,.26,.90)
+	style.set_corner_radius_all(11)
+	style.border_color = COL.gold
+	style.set_border_width_all(1)
+	field_bark.add_theme_stylebox_override("normal",style)
+	field_bark.text = "KEEPER · MINE!" if keeper_call else "FIELDER · MINE!"
+	field_bark.modulate.a = 1.0
+	field_bark.show()
+	bark_tw = create_tween()
+	bark_tw.tween_interval(.52)
+	bark_tw.tween_property(field_bark,"modulate:a",0.0,.17)
+	bark_tw.tween_callback(field_bark.hide)
+
+func shot_timing_tint(name: String, edge: bool) -> Color:
+	var spec: Dictionary = ph.SHOTS.get(name,{})
+	if edge or float(spec.get("risk",0.0)) >= 1.30: return COL.rust.lightened(.22)
+	if name.contains("DRIVE"): return COL.gold
+	return COL.cream if name.contains("DEFENCE") else COL.teal.lightened(.38)
+
+func contact_sparks(at: Vector3, exit: Vector3, type: String, q: float):
+	if type == "edge":
+		dust_mote(at,.07,Color(.98,.63,.34,.9),.12)
+		return
+	if exit.y > 3.0:
+		spawn_confetti(at,2+int(round(q*4.0)),COL.gold.lightened(.18))
+	else:
+		var flat := Vector3(exit.x,0,exit.z).normalized()
+		for i in range(2 + int(q >= .68)):
+			dust_mote(at + flat*(.13+i*.15),.10-i*.021,Color(.95,.75,.39,.88-i*.15),.16+i*.03)
+
 func move_marker(err: float):
 	tb_marker.offset_left = -2 + clamp(err / HIT_WINDOW, -1.0, 1.0) * 128.0
 	tb_marker.modulate.a = 1.0
@@ -2932,8 +2979,9 @@ func move_marker(err: float):
 	tw.tween_property(tb_marker, "modulate:a", 0.35, 0.3)
 	tw.tween_property(tb_marker, "offset_left", -2.0, 0.0)
 
-func show_timing(text: String):
+func show_timing(text: String, tint := COL.cream):
 	hud_timing.text = text
+	hud_timing.add_theme_color_override("font_color",tint)
 	hud_timing.modulate.a = 1.0
 	if timing_tw and timing_tw.is_valid():
 		timing_tw.kill()
@@ -3076,7 +3124,7 @@ func next_ball():
 				batting_field_base[i] = fielders[i].get_meta("home", batting_field_base[i])
 			if ui != null and ui.pp_chip: ui.pp_chip.visible = false
 	if flow.mode != "practice" and balls > 0 and balls % 6 == 0 and not fast:
-		cam_rig.skyline_cut()  # #189: between-overs skyline beauty shot
+		cam_rig.over_handoff()  # keeps the new bowler and field in frame
 		# #257: the sight screen is dragged to the other side for the new over
 		if sight_screen != null and (cam_rig == null or not cam_rig.reduce_motion):
 			var ss_tw := create_tween()
@@ -3101,7 +3149,7 @@ func next_ball():
 	ex.adapt_field()
 	# #204: queue a fielder warm-up once the over-change skyline cut hands back
 	if flow.mode != "practice" and balls > 0 and balls % 6 == 0 and not fast:
-		warm_t = 1.2
+		warm_t = .53
 	if batter:
 		batter.position = striker_home()
 		batter.rotation = Vector3(0, PI, 0)
@@ -3342,6 +3390,7 @@ func finish_practice():
 		get_tree().quit()
 
 func deliver():
+	live_clock = 0.0
 	if match_card: match_card.delivery_striker = match_card.striker
 	for tw in field_reset_tweens:
 		if tw.is_valid(): tw.kill()
@@ -3450,7 +3499,7 @@ func deliver():
 	traj.clear()  # #9: record this delivery for the review replay
 	state = FLIGHT
 	release_flash(ball_pos)
-	print("[ball %d] line_x=%.2f len_z=%.1f tp=%.2f stump_bound=%s type=%s kmh=%d len=%s ws=%s sa=%.2f res=%s" % [balls + 1, x_t, z_t, T, str(stump_bound), dd.type, int(dd.kmh), dd.length, str(will_swing), swing_age, str(resolved)])
+	if qa_log: print("[ball %d] line_x=%.2f len_z=%.1f tp=%.2f stump_bound=%s type=%s kmh=%d len=%s ws=%s sa=%.2f res=%s" % [balls + 1, x_t, z_t, T, str(stump_bound), dd.type, int(dd.kmh), dd.length, str(will_swing), swing_age, str(resolved)])
 
 func prepare_replacement_ball():
 	replace_lost_ball = false
@@ -3580,7 +3629,8 @@ func mark_swing_miss(shot: String):
 	resolved = false
 	locked_shot.made_contact = false
 	shot_name = shot
-	show_timing(shot + "  PLAY AND MISS")
+	show_timing(shot + "  PLAY AND MISS", COL.rust)
+	sfx("ooh",-14.0,.93)
 
 # Do not move the ball to the animation. When the incoming substep crosses the
 # strike plane, adjust the arms within their reach and test the actual blade.
@@ -3628,7 +3678,7 @@ func contact(hit: Dictionary) -> bool:
 		_practice_target_check(res.vel)
 	if res.type == "miss":
 		mark_swing_miss(res.name)
-		print("  MISS err=%dms shot=%s h=%.2f x=%.2f" % [int(err * 1000), res.name, ball_pos.y, ball_pos.x])
+		if qa_log: print("  MISS err=%dms shot=%s h=%.2f x=%.2f" % [int(err * 1000), res.name, ball_pos.y, ball_pos.x])
 		return false
 	contacted = true
 	# #252: the square-leg umpire swivels to watch the ball off the bat, back to the pitch when it is dead
@@ -3645,7 +3695,7 @@ func contact(hit: Dictionary) -> bool:
 			var tw252 := create_tween()
 			tw252.tween_property(sq_umpire, "rotation:y", yaw252, 0.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 		rp.mark_contact()
-	spawn_confetti(hit.point, 5, COL.gold)  # sparks at the actual blade contact
+	contact_sparks(hit.point,res.vel,res.type,float(res.quality))
 	if aim_ring:
 		aim_ring.visible = false
 	if charge > 0.35:
@@ -3665,8 +3715,8 @@ func contact(hit: Dictionary) -> bool:
 	bounced = false
 	trail_on = true
 	state = HITBALL
-	if ph.SHOTS[shot_name].air:
-		cam_rig.loft_cut()
+	if ph.SHOTS[shot_name].air or (res.vel.y > 4.0 and not edge_flag):
+		cam_rig.track_big_hit()
 	if not edge_flag:
 		var pred = predict_shot_runs()
 		if pred >= 1:
@@ -3697,12 +3747,13 @@ func contact(hit: Dictionary) -> bool:
 	else:
 		flash_screen(COL.rust, 0.16)
 	release_flash(ball_pos)
-	show_timing(shot_name + "  " + label_txt)
+	show_timing(shot_name + "  " + label_txt, shot_timing_tint(shot_name,edge_flag))
 	if shot_contact_dir != "":
 		contact_shots()
 	move_marker(err)
 	meta.play_contact(res.type, res.quality)
-	print("  contact err=%dms q=%.2f aim=%.2f loft=%s shot=%s %s h=%.2f" % [int(err * 1000), q, ang, str(loft), res.name, res.type, ball_pos.y])
+	if edge_flag: sfx("ooh",-10.5,1.08)
+	if qa_log: print("  contact err=%dms q=%.2f aim=%.2f loft=%s shot=%s %s h=%.2f" % [int(err * 1000), q, ang, str(loft), res.name, res.type, ball_pos.y])
 
 	return true
 
@@ -3725,7 +3776,7 @@ func end_ball(r: int, wicket: bool, note: String):
 		between_t = 0.0
 		show_timing("TRIAL BALL • NOT COUNTED")
 		schedule_bowler_walkback(false)
-		print("  -> trial ball (not counted)")
+		if qa_log: print("  -> trial ball (not counted)")
 		return
 	var rule: Dictionary = ph.delivery_penalty(cur_wide, cur_noball, contacted)
 	var run_out := wicket and note.begins_with("run out")
@@ -3785,11 +3836,21 @@ func end_ball(r: int, wicket: bool, note: String):
 		free_hit = false
 	flow.set_free_hit(free_hit)
 	var bat_runs := r if run_extra.is_empty() else 0
+	var personal_mark := 0
 	if match_card:
 		var boundary := bat_runs if actual_boundary else 0
+		var line: Dictionary = match_card.bat[match_card.delivery_striker]
+		var old_runs: int = line.r
 		match_card.record_bat(match_card.delivery_striker,bat_runs,not rule.wide,boundary)
+		for mark in [100,50,25]:
+			if old_runs < mark and int(line.r) >= mark:
+				personal_mark = mark
+				break
 		var charged := extra + (r if run_extra in ["", "W"] else 0)
 		match_card.record_bowl(match_card.ordered_bowler(balls-int(legal)), charged, legal, wicket and not run_out)
+		if rule.wide: match_card.extras.W += extra
+		if rule.no_ball: match_card.extras.NB += extra
+		if run_extra in ["B","LB","W"]: match_card.extras[run_extra] += r
 	ex.record(bat_runs, legal, extra, wicket, rule.wide, rule.no_ball, r if not run_extra.is_empty() else 0, run_extra, actual_boundary)
 	ex.dyn_note(bat_runs, wicket)
 	ex.record_ball_token(r, legal, wicket, rule.wide, rule.no_ball, run_extra)
@@ -3809,7 +3870,7 @@ func end_ball(r: int, wicket: bool, note: String):
 			batter_guard.hide()
 		wickets += 1
 		partnership_runs = 0  # #164
-	print("  -> %s (+%d, wk=%s) score %d/%d %s" % [note, r, str(wicket), runs, wickets, over_text(balls)])
+	if qa_log: print("  -> %s (+%d, wk=%s) score %d/%d %s" % [note, r, str(wicket), runs, wickets, over_text(balls)])
 	update_score_hud()
 	flow.on_ball_end(r, wicket)
 	meta.on_ball(bat_runs, wicket)
@@ -3849,6 +3910,13 @@ func end_ball(r: int, wicket: bool, note: String):
 			Chars.play_oneshot_then_idle(umpire, "signal_four", "idle")
 	elif r >= 1 and contacted:
 		cam_rig.pickup()
+	if personal_mark > 0 and not wicket and flow.mode == "match":
+		show_callout("%s · %d" % [match_card.names[match_card.delivery_striker],personal_mark],COL.gold)
+		sfx("cheer",-8.0)
+		if not cam_rig.reduce_motion and not fast:
+			Chars.play_oneshot_then_idle(batter,"bat_twirl","bat_idle",1.1)
+			if nonstriker.visible: Chars.play_oneshot_then_idle(nonstriker,"clap","idle")
+
 	if not fast and not wicket and r == 0 and flow.mode == "match" and batter.has_meta("teen"):
 		var check := int(balls) % 6 if legal else -1
 		if check == 2 or check == 5:
@@ -4596,7 +4664,7 @@ func apply_quality(q: int):
 
 func _ensure_debug():
 	# #39: tuning overlay (F3): FPS/state plus fielder-to-target lines
-	if debug_label != null:
+	if debug_label != null or OS.has_feature("rxi_release") or not OS.is_debug_build():
 		return
 	debug_label = Label.new()
 	if font:
@@ -4608,6 +4676,7 @@ func _ensure_debug():
 	cl.layer = 90
 	cl.add_child(debug_label)
 	add_child(cl)
+	debug_im = ImmediateMesh.new()
 	debug_lines = MeshInstance3D.new()
 	debug_lines.mesh = debug_im
 	var dm = StandardMaterial3D.new()
@@ -4619,9 +4688,12 @@ func _ensure_debug():
 	debug_label.visible = false
 	debug_lines.visible = false
 
-func _debug_update():
+func _debug_update(delta: float):
 	if not debug_on or debug_label == null:
 		return
+	debug_due -= delta
+	if debug_due > 0.0: return
+	debug_due = .25
 	debug_label.text = "FPS %d   state %d   %d/%d target %d   ball %s" % [Engine.get_frames_per_second(), state, runs, wickets, target, str(ball_pos)]
 	debug_im.clear_surfaces()
 	debug_im.surface_begin(Mesh.PRIMITIVE_LINES)
@@ -4704,7 +4776,7 @@ func _spawn_vent_smoke():
 		add_child(p)
 
 func _process(delta):
-	_debug_update()
+	_debug_update(delta)
 	fx_clock += delta
 	lod_t -= delta
 	if lod_t <= 0.0:
@@ -4805,7 +4877,7 @@ func _process(delta):
 	# #198: frame-rate adaptive effect scaling - steps effects down under
 	# sustained load and restores them when the frame rate recovers; never
 	# above the player's configured cap, never while BATTERY saver is on
-	if not (meta != null and meta.battery_saver):
+	if seed_arg < 0 and not (meta != null and meta.battery_saver):
 		var fps_now = Engine.get_frames_per_second()
 		if auto_q_cd > 0.0:
 			auto_q_cd -= delta
@@ -4926,14 +4998,13 @@ func _process(delta):
 			held_hb = catch_hb  # stays in the hand until the next delivery
 			catch_hb = null
 	var d = min(delta, 0.05) * (6.0 if fast else 1.0)
+	var play_dt := minf(delta,.12) * (6.0 if fast else 1.0)
 	if state == PAUSED:
 		return
 	if freeze_t > 0:
 		freeze_t -= delta
 		return
 	anim_t += d
-	if runs_started and (state == HITBALL or (state == FLIGHT and not running_extra.is_empty())):
-		advance_live_runs(d)
 	for i in range(clouds.size()):
 		clouds[i].position.x += d * 0.35
 		if clouds[i].position.x > 70:
@@ -5098,8 +5169,8 @@ func _process(delta):
 		if petal_t <= 0.0 and petals.size() < (6 if quality == 0 else 12):
 			petal_t = 1.4 if (cam_rig != null and cam_rig.reduce_motion) else 0.7
 			var src = PETAL_SRCS[randi() % PETAL_SRCS.size()]
-			var pq = add_box(self, Vector3(0.2, 0.03, 0.14), src + Vector3(rng.randf_range(-1.2, 1.2), rng.randf_range(-0.2, 0.2), rng.randf_range(-1.0, 1.0)), Color(1.0, 0.50, 0.75))
-			petals.append({"n": pq, "life": 5.0, "ph": rng.randf() * TAU})
+			var pq = add_box(self, Vector3(0.2, 0.03, 0.14), src + Vector3(randf_range(-1.2, 1.2), randf_range(-0.2, 0.2), randf_range(-1.0, 1.0)), Color(1.0, 0.50, 0.75))
+			petals.append({"n": pq, "life": 5.0, "ph": randf() * TAU})
 	for i in range(petals.size() - 1, -1, -1):
 		var pt = petals[i]
 		if not is_instance_valid(pt["n"]):
@@ -5118,7 +5189,6 @@ func _process(delta):
 	if batter and not (waiting_for_guard and state == BETWEEN):
 		batter.position.y = 0.03 + 0.03 * sin(anim_t * 2.2)
 	update_batter_pose(d)
-	advance_swing(d)
 	if run_t > 0.0:
 		run_t -= d
 		batter.rotation_degrees.y = run_face_s
@@ -5128,7 +5198,7 @@ func _process(delta):
 	var shake_off = Vector3.ZERO
 	if shake_t > 0:
 		shake_t -= delta
-		shake_off = Vector3(rng.randf_range(-1, 1), rng.randf_range(-1, 1), 0) * 0.12 * shake_t
+		shake_off = Vector3(randf_range(-1, 1), randf_range(-1, 1), 0) * 0.12 * shake_t
 	if not cam_rig.update(d, shake_off):
 		cam.position = cam_base + shake_off
 		if state == TITLE:  # #175: slow cinematic camera drift behind the title
@@ -5175,18 +5245,9 @@ func _process(delta):
 				deliver()
 				state = FLIGHT
 				continue_bowler_action(bstyle)
-		FLIGHT:
-			if keeper_exchange.is_empty() or keeper_exchange.get("phase") == "bye_chase":
-				step_ball(d)
-			else:
-				advance_keeper_exchange(d)
-		HITBALL:
-			if pickup.is_empty():
-				step_ball(d)
-				if pickup.is_empty() and state == HITBALL and trapped_age <= 0.0:
-					move_fielders(d)
-			else:
-				advance_pickup(d)
+		FLIGHT, HITBALL:
+			advance_live_clock(d)
+
 		BETWEEN:
 			between_t += d
 			if between_t >= (0.5 if fast else 1.1) and catch_hold <= 0.0 and not waiting_for_guard and not rp.pending and (not bowler_walk_tw or not bowler_walk_tw.is_running()):
@@ -5196,11 +5257,7 @@ func _process(delta):
 			if chase_t >= (0.15 if fast else 0.6):
 				chase_t = 0.0
 				chase_step()
-	if auto_play and bot_mode != "human" and bot_mode != "none" and state == FLIGHT and ball_live and not resolved and swing_age > 0.45 and ball_pos.z > Z_CONTACT - 1.6 and ball_vel.z > 0:
-		aim_idx = rng.randi_range(0, 4)
-		update_aim_hud()
-		loft = rng.randf() < 0.30
-		_on_swing()
+
 	if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP):
 		loft = true
 		if not btn_loft.button_pressed:
@@ -5223,8 +5280,38 @@ func _process(delta):
 			st.position.x += d * 3.5
 			if st.position.y < 0.0:
 				st.position.y = 12.0
-				st.position.x = rng.randf_range(-24, 24)
-				st.position.z = rng.randf_range(-26, 12)
+				st.position.x = randf_range(-24, 24)
+				st.position.z = randf_range(-26, 12)
+# The Web renderer can miss frames. Carry remainder between renders and test
+# contact, pickups and leg completion on one common fixed-time clock.
+func advance_live_clock(d: float) -> int:
+	live_clock = minf(live_clock+d,.31)
+	var n := 0
+	while live_clock + 0.0000001 >= LIVE_TICK and state in [FLIGHT,HITBALL]:
+		live_clock = maxf(0.0,live_clock-LIVE_TICK)
+		n += 1
+		advance_swing(LIVE_TICK)
+		if runs_started and (state == HITBALL or not running_extra.is_empty()):
+			advance_live_runs(LIVE_TICK)
+		if state == FLIGHT:
+			if keeper_exchange.is_empty() or keeper_exchange.get("phase") == "bye_chase":
+				step_ball(LIVE_TICK)
+			else:
+				advance_keeper_exchange(LIVE_TICK)
+		elif pickup.is_empty():
+			step_ball(LIVE_TICK)
+			if pickup.is_empty() and state == HITBALL and trapped_age <= 0.0:
+				move_fielders(LIVE_TICK)
+		else:
+			advance_pickup(LIVE_TICK)
+		if state == FLIGHT and auto_play and bot_mode not in ["human","none"] and ball_live and not resolved and swing_age > .45 and ball_pos.z > Z_CONTACT - 1.6 and ball_vel.z > 0.0:
+			aim_idx = rng.randi_range(0,4)
+			update_aim_hud()
+			loft = rng.randf() < .30
+			_on_swing()
+	if state not in [FLIGHT,HITBALL]: live_clock = 0.0
+	return n
+
 # Fallback root/body poses for legacy meshes. The teen rig plays the locked authored clip.
 var shot_kind = "drive"
 const SHOT_POSES = {
@@ -5867,6 +5954,7 @@ func commit_catcher(f: Node3D, spot: Vector2):
 	f.set_meta("last_clip", "field_mine")
 	if not fast:
 		play_effect_voice(MINE_CALL,4,-11.0,1.10)
+		show_field_bark(f == keeper)
 
 func pull_up(f: Node3D):
 	if f.get_meta("last_clip", "") in ["run", "field_walk", "field_sprint", "field_mine"]:
@@ -6786,7 +6874,7 @@ func _input(event):
 			get_viewport().set_input_as_handled()
 
 func _unhandled_input(event):
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F3:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F3 and OS.is_debug_build() and not OS.has_feature("rxi_release"):
 		debug_on = not debug_on
 		_ensure_debug()
 		debug_label.visible = debug_on
@@ -7222,6 +7310,7 @@ func _deject(k: Node3D):
 	deject_tw.tween_callback(func():
 		k.position = Vector3(10.0, 0.0, 8.5)
 		k.rotation.y = -PI / 2.0
+		cam_rig.batter_entry()
 		Chars.play(k, "run", [0.5, 0.38, 0.3][wstyle]))
 	deject_tw.tween_property(k, "position", Vector3(0.55, 0.0, 7.0), [1.6, 2.0, 2.4][wstyle])
 	deject_tw.tween_callback(func():
