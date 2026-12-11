@@ -258,10 +258,10 @@ var rain_on := false
 var wet_shine: MeshInstance3D = null
 var clouds: Array = []
 var cloths: Array = []
-var diya_flames: Array = []  # #232: diya flames flicker {n, halo, ph}
 var pennants: Array = []  # #234: parapet pennants flutter {n, ph}
-var anim_meshes_extra: Array = []  # #232/#234: animated meshes kept out of merge_flush
+var anim_meshes_extra: Array = []  # #234: animated meshes kept out of merge_flush
 var night_warmup := 0.0  # #233: seconds since the floodlights switched on
+var kid_kite: Node3D = null  # #232: kid-flown kite over the crowd roof
 var pigeons: Array = []
 var ghosts: Array = []
 var ghost_cap := 24
@@ -4042,16 +4042,15 @@ func _process(delta):
 			clouds[i].position.x = -70
 	for i in range(cloths.size()):
 		cloths[i].rotation_degrees.x = sin(anim_t * 1.8 + i * 1.3) * 9.0
-	# #232: diya flames breathe instead of burning steady, halos pulse with them
-	for i in range(diya_flames.size()):
-		var df2 = diya_flames[i]
-		var fl = 0.72 + 0.28 * sin(anim_t * 6.3 + df2["ph"]) + 0.08 * sin(anim_t * 16.1 + df2["ph"] * 2.3)
-		df2["n"].scale = Vector3.ONE * fl
-		df2["halo"].scale = Vector3.ONE * (0.80 + 0.45 * (fl - 0.72))
 	# #234: pennant bunting flutters in the rooftop breeze
 	for i in range(pennants.size()):
 		var pn = pennants[i]
 		pn["n"].rotation.z = 0.78 + sin(anim_t * 2.4 + pn["ph"]) * 0.30
+	# #232: the kid's kite bobs and tugs on its string over the crowd roof
+	if kid_kite != null:
+		kid_kite.position.y = 11.5 + sin(anim_t * 0.9) * 0.35
+		kid_kite.position.x = -16.5 + sin(anim_t * 0.53 + 1.2) * 0.5
+		kid_kite.rotation.z = sin(anim_t * 0.7 + 0.5) * 0.12
 	# #222: mynas peck at the outfield while they are on the ground
 	for m in mynas:
 		if not m["flying"] and is_instance_valid(m["n"]):
@@ -5516,9 +5515,6 @@ func build_night_props():
 		var dh = add_sphere(self, 0.15, dspot + Vector3(0, 0.09, 0), Color(1.0, 0.72, 0.30), true)
 		dh.material_override = mat(Color(1.0, 0.72, 0.30), true, true, 0.20)
 		night_nodes.append(dh)
-		diya_flames.append({"n": dfl, "halo": dh, "ph": dspot.x * 0.7 + dspot.z * 1.1})  # #232
-		anim_meshes_extra.append(dfl)
-		anim_meshes_extra.append(dh)
 	# #217: moths around the lantern strings at dusk and night
 	for mi2 in range(6):
 		if string_bulbs.size() <= mi2 * 2:
@@ -5988,6 +5984,20 @@ func build_rooftop_set():
 		for gi in range(3):
 			add_sphere(self, 0.22, Vector3(gx - 0.5 + gi * 0.5, 7.66, -12.4), Color(0.25, 0.55, 0.25))
 	add_cyl(self, 0.09, 0.35, Vector3(-16.6, 7.32, -12.2), Color(0.60, 0.60, 0.65))
+	# #232: a kid on the crowd roof flies a kite - it bobs and tugs on its string
+	kid_kite = Node3D.new()
+	add_child(kid_kite)
+	kid_kite.position = Vector3(-16.5, 11.5, -10.5)
+	var kf = add_box(kid_kite, Vector3(0.55, 0.75, 0.02), Vector3(0, 0, 0), Color(0.95, 0.45, 0.20))
+	kf.rotation.z = PI / 4.0
+	var kc = add_box(kid_kite, Vector3(0.06, 0.72, 0.03), Vector3(0, 0, 0.01), Color(0.98, 0.92, 0.85))
+	kc.rotation.z = PI / 4.0
+	for bi in range(4):
+		var bcol = Color(0.30, 0.60, 0.85) if bi % 2 == 0 else Color(0.98, 0.92, 0.85)
+		add_box(kid_kite, Vector3(0.10, 0.06, 0.02), Vector3(0.03 * (bi % 2 * 2 - 1), -0.55 - bi * 0.16, 0), bcol)
+	var ks2 = add_cyl(kid_kite, 0.015, 4.4, Vector3(0.5, -2.6, 0.4), Color(0.92, 0.92, 0.88))
+	ks2.rotation.z = -0.19
+	ks2.rotation.x = 0.18
 	# #231: a tyre swing hangs off the krishnachura branch and sways
 	swing_node = Node3D.new()
 	add_child(swing_node)
