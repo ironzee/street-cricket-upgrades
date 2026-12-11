@@ -540,6 +540,7 @@ integration-30 at the fork point).
 
 ## batch-99 (bigger changes pass)
 
+- #264 Kit bags by the chairs - the teams' coffin kit bags (one teal, one maroon) dumped by the pitchside chairs with bats sticking out, the player's gear pile every street match has (the #262 camera case is broadcast gear; no player's kit exists as props; static presence, off the field)
 - #263 Chai thela - a wooden tea cart with a striped canopy, kettle, lined-up glasses and a vendor in a cream kurta (towel over shoulder, glass in hand) stands at the right boundary edge beside the #262 cameraman (shop awnings and lit sign strips #89 live on skyline facades; no food stall on the roof itself; static presence, off the field)
 
 ## batch-98 (bigger changes pass)
@@ -550,7 +551,7 @@ integration-30 at the fork point).
 - #259 Dry pitch dust - in DRY weather the pitch bursts a tan dust cloud at the bounce, the dry counterpart of #73's monsoon splash (the ordinary bounce puff is a single small ghost)
 - #261 Street dog asleep by the chairs - a tan street dog dozes curled up beside the elder's chair, flank rising and falling as it breathes (the first ground animal; the others are all birds - mynas #222, perched birds #208, the #239 crow, parapet pigeons - plus the parapet cat; static presence, off the field; reduced-motion holds the breath)
 - #262 Broadcast cameraman - a cameraman with a tripod-mounted camera, tally light and equipment case films the match from the right boundary edge at mid-pitch (pairs with #253's broadcast push-in; no other broadcast crew or gear exists; static presence, off the field)
-- #260 Elder in the plastic chair - a white-bearded elder in a cap and kurta sits in the pitchside plastic chair watching the match, slowly wafting a palm-leaf fan (the dugout #226 and roof crowd #93 all stand; nobody sits pitchside; static presence, off the field; reduced-motion holds the fan)
+- #260 Elder in the plastic chair - a white-bearded elder in a cap and kurta sits in the pitchside plastic chair watching the match, slowly wafting a palm-leaf fan (the roof crowd #93 stands and the #226 bench sits at the far parapet; nobody sits pitchside; static presence, off the field; reduced-motion holds the fan)
 
 ## batch-96 (players cluster, ui-pass-61..70)
 
