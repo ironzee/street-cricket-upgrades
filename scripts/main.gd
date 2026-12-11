@@ -6053,6 +6053,19 @@ func build_night_props():
 	for i265 in range(5):
 		var strip = add_box(self, Vector3(0.34, 0.52, 0.02), Vector3(-11.5 + 0.19 + i265 * 0.33, 7.14 + 2.42, -9.5), COL.gold if i265 != 2 else Color(0.10, 0.45, 0.48))
 		flag_strips.append(strip)
+	# #266: a heavy pitch roller parked at the left edge, ready to roll the deck
+	var roller = Node3D.new()
+	roller.position = Vector3(-13.7, 0, -2.6)
+	roller.rotation.y = 2.79
+	add_child(roller)
+	var drum266 = add_cyl(roller, 0.46, 1.15, Vector3(0, 0.46, 0), Color(0.62, 0.16, 0.12))
+	drum266.rotation.z = PI * 0.5
+	add_cyl(roller, 0.12, 1.25, Vector3(0, 0.46, 0), Color(0.25, 0.25, 0.28)).rotation.z = PI * 0.5
+	for sx266 in [-0.55, 0.55]:
+		var rail266 = add_box(roller, Vector3(0.08, 0.08, 1.3), Vector3(sx266, 0.72, 0.55), Color(0.30, 0.30, 0.33))
+		rail266.rotation.x = -0.5
+	add_box(roller, Vector3(1.2, 0.07, 0.07), Vector3(0, 1.12, 1.05), Color(0.30, 0.30, 0.33))
+	add_box(roller, Vector3(0.5, 0.05, 0.35), Vector3(0, 0.03, -0.75), Color(0.45, 0.30, 0.16))
 	var cot = Node3D.new()
 	cot.position = Vector3(13.5, 0, -ROOF_HALF + 2.8)
 	cot.rotation.y = 0.35
