@@ -1,5 +1,23 @@
 # Changelog (upgrade #231)
 
+## batch-104 (last two shots, blade contact, edges)
+
+- #329 Slog sweep uses a loaded rear knee and a high, full-body follow-through.
+- #330 Slog sweep routes lofted spin toward deep midwicket, with a high risk on mistimed contact.
+- #331 Ramp stays low, holds the head steady, and opens the blade into a short lift.
+- #332 Ramp uses a full pace delivery on or just outside the stumps and a very fine lofted aim.
+- #333 Added a numbered shot wheel with all 20 live shot sectors and triggers in `docs/shot-wheel.md`.
+- #334 Automated selection matrix exercises all 20 reference shots.
+- #335 Release now requires the incoming ball to touch the actual visible blade. A bounded reach adjustment moves the hitter, not the ball.
+- #336 A middled hit uses a heavier layered crack at contact quality 0.90 or higher.
+- #337 Edges play a separate short, high tick.
+- #338 Contact with a shin pad uses the pad geometry and a separately synthesized low thump.
+- #339 Outside edges now preserve the incoming pace toward slips/third instead of using one shared edge trajectory.
+- #340 An inside edge can reach the pad, deflect to leg, or actually cross the wicket low for played-on.
+- #341 Hook and ramp top edges rise steeply behind the batter and can fall into the keeper's reach.
+- #342 Bottom edges go down hard with little forward speed so they can die beside the wicket.
+- #343 Punches have a distinct pace ceiling, straight drives stay quick, and lofted drives trade horizontal pace for elevation.
+
 ## batch-103 (hook, deflections, sweeps, and straight loft)
 
 - #314 Pull selection reads short waist/chest bounce and keeps the ball between midwicket and square leg.

@@ -325,6 +325,8 @@ var ph = null
 var dd := {}
 var swing_missed = false
 var edge_flag = false
+var edge_kind := ""
+var pad_checked := false
 var keeper_rolled = false
 var max_flight_h = 0.0
 var trail_on = false
@@ -442,6 +444,8 @@ var st_best_dist = 0.0
 # gameplay-screens: procedural sound effects (self-made WAVs, no licensing issues)
 const SFX = {
 	"bat": preload("res://sounds/bat.ogg"),
+	"edge_tick": preload("res://sounds/edge_tick.ogg"),
+	"pad_thump": preload("res://sounds/pad_thump.ogg"),
 	"whoosh": preload("res://sounds/whoosh.ogg"),
 	"bounce": preload("res://sounds/bounce.ogg"),
 	"stumps": preload("res://sounds/stumps.ogg"),
@@ -2855,8 +2859,11 @@ func kill_non_striker_setup():
 			tw.kill()
 	non_striker_setup.clear()
 
+func striker_home() -> Vector3:
+	return Vector3(-batter_home.x if lefty else batter_home.x, batter_home.y, batter_home.z)
+
 func guard_x() -> float:
-	return 2.0 * batter_home.x - RIGHT_GUARD_X if lefty else RIGHT_GUARD_X
+	return -RIGHT_GUARD_X if lefty else RIGHT_GUARD_X
 
 func reveal_guard():
 	batter_guard.position.x = guard_x()
@@ -2869,7 +2876,7 @@ func settle_striker():
 	if stance_return and stance_return.is_valid():
 		stance_return.kill()
 	var k: Node3D = batter
-	var home := batter_home
+	var home := striker_home()
 	var delay := 0.36 if contacted else 0.12
 	stance_return = create_tween()
 	stance_return.tween_interval(delay)
@@ -2905,6 +2912,7 @@ func backup_at_gather():
 			Chars.play(k, "idle"))
 
 func set_preball_depth(kind: String):
+	batter.position.x = striker_home().x
 	var spin := kind in SPIN_TYPES
 	batter.position.z = batter_home.z + (STRIKER_SPIN_DEPTH if spin else STRIKER_PACE_DEPTH)
 	if keeper:
@@ -2979,7 +2987,7 @@ func next_ball():
 	if flow.mode != "practice" and balls > 0 and balls % 6 == 0 and not fast:
 		warm_t = 1.2
 	if batter:
-		batter.position = Vector3(0.55, 0.0, 7.0)
+		batter.position = striker_home()
 		batter.rotation = Vector3(0, PI, 0)
 	stepped_out = false
 	if nonstriker:
@@ -3159,6 +3167,8 @@ func deliver():
 	stump_bound = abs(pred.x) < 0.38
 	swing_missed = false
 	edge_flag = false
+	edge_kind = ""
+	pad_checked = false
 	keeper_rolled = false
 	bounced = false
 	z_t = dd.z_t
@@ -3264,7 +3274,7 @@ func _on_swing():
 		h = float(dd.get("h_c", h))
 	var chosen: String = ph.choose_shot(aim, want_loft, tapped, dd, h, line * hand, block_mode, point_field_is_up(hand))
 	var clip: String = ph.SHOTS[chosen].clip
-	locked_shot = {"name": chosen, "aim": aim, "hand": hand, "loft": want_loft, "tapped": tapped, "clip": "bat_" + clip, "impact": 0.30}
+	locked_shot = {"name": chosen, "aim": aim, "hand": hand, "loft": want_loft, "tapped": tapped, "clip": "bat_" + clip, "impact": 0.30, "pressed_z": ball_pos.z, "guide": Vector3.ZERO, "made_contact": false}
 	shot_kind = clip
 	charge = 0.0
 	if charge_start > 0 and Time.get_ticks_msec() - charge_start < 1500:
@@ -3273,6 +3283,12 @@ func _on_swing():
 	if charge > 0.35:
 		show_timing("POWER SHOT")
 	Chars.play_controlled(batter, locked_shot.clip)
+	var ap: AnimationPlayer = batter.get_meta("anim")
+	ap.seek(0.30, true)
+	var blade_z := (Chars.bat_transform(batter) * Chars.Teen.BLADE_CENTER).z
+	ap.seek(0.0, true)
+	locked_shot.zone_z = clampf(maxf(ball_pos.z, blade_z), Z_CONTACT - 0.50, Z_STUMPS - 0.14)
+	locked_shot.timing = (ball_pos.z - blade_z) / maxf(1.0, ball_vel.z)
 	bat_trail_t = 0.45
 	sfx("whoosh", -10.0, rng.randf_range(0.95, 1.05))
 
@@ -3288,6 +3304,12 @@ func advance_swing(d: float):
 	if state == FLIGHT and not swing_missed and swing_age <= 0.45:
 		t = minf(t, impact - 0.015)
 	ap.seek(t, true)
+	if locked_shot.made_contact and t < impact + 0.20:
+		var keep := 1.0 - smoothstep(impact, impact + 0.20, t)
+		var authored := Chars.bat_transform(batter) * Chars.Teen.BLADE_CENTER
+		var at: Vector3 = locked_shot.guide
+		var follow := authored + (at - (locked_shot.pose_center as Vector3))
+		Chars.guide_blade(batter, follow, keep, locked_shot.clip == "bat_reverse_sweep")
 	if t >= end - 0.005 and not locked_shot.get("finished", false):
 		locked_shot.finished = true
 		if state == HITBALL and pending_run_count > 0:
@@ -3307,9 +3329,33 @@ func quality_of(err: float) -> float:
 		return 0.72
 	return 0.42
 
-func contact():
+# Do not move the ball to the animation. When the incoming substep crosses the
+# strike plane, adjust the arms within their reach and test the actual blade.
+func try_blade_contact(previous: Vector3):
+	if locked_shot.is_empty() or swing_missed or swing_age > 0.45:
+		return
+	var zone: float = locked_shot.zone_z
+	if ball_pos.z < zone:
+		return
+	var fraction := clampf((zone - previous.z) / maxf(0.00001, ball_pos.z - previous.z), 0.0, 1.0)
+	var at := previous.lerp(ball_pos, fraction)
+	var ap: AnimationPlayer = batter.get_meta("anim")
+	ap.seek(locked_shot.impact, true)
+	locked_shot.pose_center = Chars.bat_transform(batter) * Chars.Teen.BLADE_CENTER
+	Chars.guide_blade(batter, at, 1.0, locked_shot.clip == "bat_reverse_sweep")
+	var hit := Chars.blade_contact(batter, at, 0.16)
+	if not hit.touch or absf(float(locked_shot.timing)) > 0.37:
+		swing_missed = true
+		show_timing(locked_shot.name + "  PLAY AND MISS")
+		return
+	ball_pos = at
+	locked_shot.guide = at
+	locked_shot.made_contact = true
+	contact(hit)
+
+func contact(hit: Dictionary):
 	resolved = true
-	var err = (ball_pos.z - Z_CONTACT) / max(ball_vel.z, 0.01)
+	var err: float = locked_shot.timing
 	if ex.assist:
 		err *= 0.55  # aim assist (#60): a friendlier read of the moment
 	if charge > 0.35:
@@ -3322,11 +3368,8 @@ func contact():
 	use_swipe_ang = false
 	if stepped_out:
 		err *= 0.72
-	var res = ph.resolve_shot({"err": err, "aim": ang, "shot": locked_shot.name, "loft": locked_shot.loft, "tapped": locked_shot.tapped, "hand": locked_shot.hand, "ball_pos": ball_pos, "ball_vel": ball_vel, "d": dd, "window": ex.window_mult()})
+	var res = ph.resolve_shot({"err": err, "aim": ang, "shot": locked_shot.name, "loft": locked_shot.loft, "tapped": locked_shot.tapped, "hand": locked_shot.hand, "ball_pos": ball_pos, "ball_vel": ball_vel, "d": dd, "window": ex.window_mult(), "blade": hit})
 	shot_name = res.name
-	var ap: AnimationPlayer = batter.get_meta("anim", null)
-	if ap and ap.current_animation == locked_shot.clip:
-		ap.seek(locked_shot.impact, true)
 	if res.type != "miss" and flow.mode == "practice":
 		_practice_target_check(res.vel)
 	if res.type == "miss":
@@ -3353,23 +3396,15 @@ func contact():
 			var tw252 := create_tween()
 			tw252.tween_property(sq_umpire, "rotation:y", yaw252, 0.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 		rp.mark_contact()
-	spawn_confetti(ball_pos, 5, COL.gold)  # bat-on-ball sparks (#67)
+	spawn_confetti(hit.point, 5, COL.gold)  # sparks at the actual blade contact
 	if aim_ring:
 		aim_ring.visible = false
 	if charge > 0.35:
 		res.vel *= 1.0 + 0.22 * charge
 	charge = 0.0
-	# the contact window opens before the ball reaches the bat: carry the ball on to the bat plane first,
-	# so the ball leaves from the bat face instead of from the air in front of it
-	if batter and ball_vel.z > 1.0:
-		var z_bat = batter.position.z - 0.45
-		var t_adv = (z_bat - ball_pos.z) / ball_vel.z
-		if t_adv > 0.0 and t_adv < 0.14:
-			ball_pos += ball_vel * t_adv
-			if ball:
-				ball.global_position = ball_pos
 	ball_vel = res.vel
 	edge_flag = res.type == "edge"
+	edge_kind = res.get("edge_kind", "")
 	shot_name = res.name
 	catch_rolls.clear()
 	pitch_spots.clear()
@@ -3412,7 +3447,7 @@ func contact():
 	if shot_contact_dir != "":
 		contact_shots()
 	move_marker(err)
-	meta.play_bat(q)
+	meta.play_contact(res.type, res.quality)
 	print("  contact err=%dms q=%.2f aim=%.2f loft=%s shot=%s %s h=%.2f" % [int(err * 1000), q, ang, str(loft), res.name, res.type, ball_pos.y])
 
 func end_ball(r: int, wicket: bool, note: String):
@@ -3655,7 +3690,7 @@ func end_ball(r: int, wicket: bool, note: String):
 			if r % 2 == 1:
 				swap_strike()
 			else:
-				batter.position = Vector3(0.55, 0.0, 7.0)
+				batter.position = striker_home()
 				nonstriker.position = Vector3(-1.2, 0.0, -8.0)
 		else:
 			run_between_wickets(r)
@@ -3803,7 +3838,7 @@ func swap_strike():
 	nonstriker.scale.x = absf(nonstriker.scale.x)
 	set_lefty(lefty)
 	Chars.set_role(batter, "bat")  # fix: the new striker's real bat and pads were never switched on after a swap (bat vanished after odd runs)
-	batter.position = Vector3(0.55, 0.0, 7.0)
+	batter.position = striker_home()
 	nonstriker.position = Vector3(-1.2, 0.0, -8.0)
 	nonstriker.rotation_degrees.y = 0.0
 	setup_non_striker()
@@ -4146,6 +4181,7 @@ func set_lefty(v: bool):
 	lefty = v
 	if batter:
 		batter.scale.x = -abs(batter.scale.x) if v else abs(batter.scale.x)
+		batter.position.x = striker_home().x
 	if batter_guard:
 		batter_guard.position.x = guard_x()
 
@@ -4837,6 +4873,7 @@ func step_ball(d: float):
 	var steps = max(1, int(ceil(d / 0.008)))
 	var sd = d / steps
 	for s in range(steps):
+		var previous := ball_pos
 		ball_vel.y -= ph.gravity_for(dd, bounced, state == FLIGHT) * sd
 		if state == FLIGHT and not bounced:
 			ball_vel.x += ph.air_accel_x(dd, bounced, true) * sd
@@ -4890,10 +4927,24 @@ func step_ball(d: float):
 		if auto_play and bot_mode == "human" and state == FLIGHT and not resolved and swing_age > 0.45 and will_swing and ball_vel.z > 0 and ball_pos.z >= Z_CONTACT + planned_err * ball_vel.z - 0.02:
 			_on_swing()
 		if state == FLIGHT and not resolved and not swing_missed and swing_age <= 0.45 and ball_vel.z > 0:
-			if not locked_shot.is_empty() and ball_pos.z >= Z_CONTACT - 0.9 and ball_pos.z <= Z_CONTACT + 1.6:
-				contact()
+			try_blade_contact(previous)
+			if state == HITBALL:
 				break
-		if state == FLIGHT and not resolved and swing_age > 0.45 and stump_bound and ball_pos.z >= 7.0 and ball_pos.z < Z_STUMPS and abs(ball_pos.x - 0.2) < 0.45 and ball_pos.y < 0.62:
+		if not pad_checked and ball_vel.z > 0.0 and ball_pos.z >= 6.4 and ball_pos.z <= 7.60 and ball_pos.y <= 1.02 and absf(ball_pos.x) < 1.45 and (state == FLIGHT or edge_kind == "inside"):
+			if Chars.pad_touch(batter, ball_pos, 0.16):
+				pad_checked = true
+				meta.play_contact("pad", 0.0)
+				ball_vel *= Vector3(0.63, 0.50, 0.45)
+				if state == FLIGHT and not stump_bound:
+					hold_ball_with(keeper)
+					end_ball(0, false, "off pads")
+					return
+		if state == HITBALL and edge_kind == "inside" and previous.z < Z_STUMPS and ball_pos.z >= Z_STUMPS and absf(ball_pos.x) < 0.31 and ball_pos.y < 0.98:
+			break_stumps(Z_STUMPS, Vector3(0, 0, 1))
+			sfx("stumps", -5.0)
+			end_ball(0, true, "played on")
+			return
+		if state == FLIGHT and not resolved and (pad_checked or swing_age > 0.45) and stump_bound and ball_pos.z >= 7.0 and ball_pos.z < Z_STUMPS and abs(ball_pos.x - 0.2) < 0.45 and ball_pos.y < 0.62:
 			resolved = true
 			freeze_t = 0.06
 			shake_t = 0.3
@@ -4917,18 +4968,18 @@ func step_ball(d: float):
 				end_ball(0, false, "dot (keeper)")
 				hold_ball_with(keeper)
 			return
-		if state == HITBALL and edge_flag and not keeper_rolled and ball_pos.z > 9.0 and not bounced:
-			keeper_rolled = true
-			if ball_pos.y < 1.9 and ball_pos.y > 0.3 and abs(ball_pos.x) < 2.6 and rng.randf() < 0.62:
-				freeze_t = 0.06
-				shake_t = 0.3
-				if keeper_home == Vector3.ZERO:
-					keeper_home = keeper.position
-				catch_cinematic(keeper)
-				show_callout("CAUGHT BEHIND!", COL.red)
-				sfx("ooh", -6.0)
-				end_ball(0, true, "caught behind")
-				return
+		if state == HITBALL and edge_flag and not keeper_rolled and not bounced and ball_vel.y < 1.8:
+			var keeper_dxz := Vector2(ball_pos.x - keeper.position.x, ball_pos.z - keeper.position.z)
+			if keeper_dxz.length_squared() <= 4.1 and ball_pos.y < 2.1 and ball_pos.y > 0.24:
+				keeper_rolled = true
+				if rng.randf() < (0.56 if edge_kind == "top" else 0.69):
+					freeze_t = 0.06
+					shake_t = 0.3
+					catch_cinematic(keeper)
+					show_callout("CAUGHT BEHIND!", COL.red)
+					sfx("ooh", -6.0)
+					end_ball(0, true, "caught behind")
+					return
 		if state == HITBALL:
 			# fielders: catch (with a drop chance) or stop the ball
 			for f in fielders:

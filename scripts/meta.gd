@@ -140,6 +140,18 @@ func play_bat(q: float):
 	var nm = "bat_crack" if q >= 1.0 else ("bat_thwack" if q > 0.5 else "bat_thud")
 	m.sfx(nm, -4.0, m.rng.randf_range(0.94, 1.08))
 
+# Bat-face quality, a nick off the edge, and a strike on the pad each sound different.
+func play_contact(kind: String, quality: float):
+	match kind:
+		"edge": m.sfx("edge_tick", -7.0, m.rng.randf_range(0.97, 1.05))
+		"pad": m.sfx("pad_thump", -5.0, m.rng.randf_range(0.94, 1.02))
+		_:
+			if quality >= 0.90:
+				m.sfx("bat_crack", -2.5, m.rng.randf_range(0.89, 0.99))
+				m.sfx("bat_thud", -15.0, 0.74)
+			else:
+				play_bat(minf(quality, 0.89))
+
 var tod_mode := "auto"      # auto, day, sunset, night
 var team_kind := "sun"
 var weather_mode := "auto"  # auto (team-based), clear, rain

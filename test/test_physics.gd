@@ -203,3 +203,37 @@ func test_fast_hook_is_more_prone_to_edges_than_slow_hook() -> void:
 	for i in range(300):
 		fast += int(p.resolve_shot(ctx).type == "edge")
 	assert_int(fast).is_greater(slow + 30)
+
+
+func test_the_twenty_reference_selections_are_all_reachable() -> void:
+	var p = _make()
+	var seen := {}
+	var rows := [["FORWARD DEFENCE", "fast", "good", 0.10, 0.85, 0.0, false], ["BACK-FOOT DEFENCE", "fast", "short", 0.10, 1.28, 0.0, false], ["STRAIGHT DRIVE", "fast", "full", 0.17, 0.60, 0.10, false], ["OFF DRIVE", "fast", "full", 0.41, 0.59, 0.37, false], ["COVER DRIVE", "fast", "full", 0.82, 0.64, 0.75, false], ["ON DRIVE", "fast", "full", -0.27, 0.59, -0.45, false], ["SQUARE DRIVE", "fast", "full", 1.08, 0.48, 1.38, false], ["BACK-FOOT PUNCH", "fast", "short", 0.77, 1.31, 0.97, false], ["SQUARE CUT", "fast", "short", 1.04, 1.43, 1.75, false], ["LATE CUT", "fast", "short", 1.05, 1.24, 2.54, false], ["PULL SHOT", "fast", "short", -0.2, 1.52, -1.35, false], ["HOOK SHOT", "fast", "bouncer", -0.52, 1.93, -2.33, false], ["LEG GLANCE", "fast", "good", -0.42, 0.67, -2.36, false], ["WRISTY FLICK", "fast", "full", -0.42, 0.68, -0.98, false], ["SWEEP", "offspin", "full", -0.13, 0.45, -1.58, false], ["REVERSE SWEEP", "legspin", "full", 0.52, 0.53, 2.32, false], ["PADDLE SWEEP", "legspin", "full", -0.47, 0.46, -2.77, false], ["LOFTED STRAIGHT DRIVE", "fast", "full", 0.18, 0.63, 0.1, true], ["SLOG SWEEP", "legspin", "full", -0.25, 0.58, -1.14, true], ["RAMP SHOT", "fast", "full", 0.41, 0.57, -3.02, true]]
+	for r in rows:
+		var d := p.make_delivery(r[1], r[2], "stumps")
+		var picked := p.choose_shot(r[5], r[6], r[5] == 0.0, d, r[4], r[3])
+		assert_str(picked).is_equal(r[0])
+		seen[picked] = true
+	assert_int(seen.size()).is_equal(20)
+
+func test_edge_types_launch_behind_away_or_down() -> void:
+	var p = _make()
+	var ball := Vector3(0.2, 0.85, 6.5)
+	var coming := Vector3(0.0, 0.0, 12.5)
+	var outside := p.edge_result("outside", "SQUARE CUT", 1.0, ball, coming, {})
+	var top := p.edge_result("top", "HOOK SHOT", 1.0, ball, coming, {})
+	var bottom := p.edge_result("bottom", "STRAIGHT DRIVE", 1.0, ball, coming, {})
+	assert_float(outside.vel.x).is_greater(3.0)
+	assert_float(outside.vel.z).is_greater(0.0)
+	assert_float(top.vel.y).is_greater(7.0)
+	assert_float(top.vel.z).is_greater(0.0)
+	assert_float(bottom.vel.y).is_less(-2.5)
+	var stump := false
+	var pad := false
+	var square_leg := false
+	for i in range(90):
+		var inside := p.edge_result("inside", "OFF DRIVE", 1.0, ball, coming, {})
+		stump = stump or (inside.vel.x < 0.0 and inside.vel.z > 7.0)
+		pad = pad or (inside.vel.x > 0.0 and inside.vel.y < -1.0)
+		square_leg = square_leg or (inside.vel.x < -6.0 and inside.vel.y >= 0.0)
+	assert_bool(stump and pad and square_leg).is_true()
