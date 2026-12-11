@@ -3118,7 +3118,19 @@ func contact():
 		print("  MISS err=%dms shot=%s h=%.2f x=%.2f" % [int(err * 1000), res.name, ball_pos.y, ball_pos.x])
 		return
 	contacted = true
-	if rp != null:
+	# #252: the square-leg umpire swivels to watch the ball off the bat, back to the pitch when it is dead
+	if sq_umpire != null and is_instance_valid(sq_umpire) and flow.mode == "match":
+		var land252: Vector3 = ball_pos + res.vel * 1.2
+		land252.x = clampf(land252.x, -22.0, 22.0)
+		land252.z = clampf(land252.z, -22.0, 22.0)
+		if land252.distance_squared_to(sq_umpire.position) > 0.04:
+			var home252: float = sq_umpire.rotation.y
+			sq_umpire.look_at(Vector3(land252.x, sq_umpire.position.y, land252.z), Vector3.UP)
+			var yaw252: float = sq_umpire.rotation.y
+			sq_umpire.rotation.y = home252
+			sq_umpire.set_meta("home_y", home252)
+			var tw252 := create_tween()
+			tw252.tween_property(sq_umpire, "rotation:y", yaw252, 0.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 		rp.mark_contact()
 	spawn_confetti(ball_pos, 5, COL.gold)  # bat-on-ball sparks (#67)
 	if aim_ring:
@@ -3350,6 +3362,9 @@ func end_ball(r: int, wicket: bool, note: String):
 		# #245: same flourish after a four
 		if batter != null and batter.has_meta("chars") and flow.mode == "match":
 			Chars.play_oneshot_then_idle(batter, "bat_twirl")
+		# #251: the standing umpire waves the four across his chest (distinct from the #227 appeal finger)
+		if umpire != null and is_instance_valid(umpire) and umpire.has_meta("chars") and flow.mode == "match":
+			Chars.play_oneshot_then_idle(umpire, "signal_four", "idle")
 	elif r >= 1 and contacted:
 		cam_rig.pickup()
 	# #248: beaten - once the ball is dead the striker shadows the shot he should have played
@@ -3368,6 +3383,9 @@ func end_ball(r: int, wicket: bool, note: String):
 		clapped249 = true
 	# #246: ball dead - the square-leg umpire straightens up
 	if sq_umpire != null and is_instance_valid(sq_umpire) and sq_umpire.has_meta("chars") and flow.mode == "match":
+		if sq_umpire.has_meta("home_y"):
+			var tw252b := create_tween()
+			tw252b.tween_property(sq_umpire, "rotation:y", sq_umpire.get_meta("home_y"), 0.5).set_trans(Tween.TRANS_SINE)
 		Chars.play(sq_umpire, "idle")
 	# #247: between balls the keeper points a fielder into a new spot, and the fielder shuffles over and holds it for the next ball
 	if not clapped249 and keeper != null and is_instance_valid(keeper) and keeper.has_meta("chars") and flow.mode == "match" and randf() < 0.5 and fielders.size() > 0:

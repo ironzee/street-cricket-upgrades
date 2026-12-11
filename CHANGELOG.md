@@ -529,9 +529,11 @@ integration-30 at the fork point).
 
 ## batch-97 (players cluster, ui-pass-78)
 
-- #248 Shadow practice - beaten by a ball, the striker replays the shot he should have played (full drive clip) once the ball is dead, then settles back into his stance (distinct from #240: that is the non-striker's practice swing; from #113/#114: trigger is a beaten ball, not a random between-delivery fidget)
+- #248 Shadow practice - beaten by a ball, the striker replays the shot he should have played (full drive clip) once the ball is dead - NOT COUNTED: reads like the ordinary batting stance behind the keeper at normal view (parent ruling); code stays as uncounted ambient
 - #249 Keeper glove-clap - after a dot ball the keeper rises and claps his gloves twice in encouragement (new clap clip; kept exclusive with the #247 point so only one keeper gesture plays per ball)
-- #250 Keeper lob to the bowler - when no fielder is near the dead ball, the keeper underarms it back to the bowler, who takes it at his mark (return direction is the reverse of #116's fielder throw-in to the keeper)
+- #250 Keeper lob to the bowler - when no fielder is near the dead ball, the keeper underarms it back to the bowler, who takes it at his mark (return direction is the reverse of #116's fielder throw-in to the keeper; release reads, ball flight and catch not verified in stills)
+- #251 Umpire waves the four - the standing umpire sweeps his right arm horizontally across his body on a four (new signal_four clip; distinct from the #227 appeal finger, which is vertical)
+- #252 Square-leg umpire tracks the ball - the #246 umpire swivels to watch the ball off the bat, then turns back to the pitch once it is dead
 
 ## batch-96 (players cluster, ui-pass-61..70)
 
