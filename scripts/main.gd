@@ -975,6 +975,20 @@ func build_floodlights():
 		streak.visible = false
 		holder.add_child(streak)
 		flood_nodes.append(streak)
+		# #237: soft light shafts hang under each rig at night
+		for syaw in [0.0, PI / 2.0]:
+			var shaft = MeshInstance3D.new()
+			var shq = QuadMesh.new()
+			shq.size = Vector2(2.4, 6.4)
+			shaft.mesh = shq
+			var shm = mat(Color(1.0, 0.95, 0.80), true, true, 0.07)
+			shm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+			shaft.material_override = shm
+			shaft.position = fp + Vector3(0, 3.6, 0)
+			shaft.rotation.y = syaw
+			shaft.visible = false
+			holder.add_child(shaft)
+			flood_nodes.append(shaft)
 	for fp2 in [Vector3(-17, 0, -17), Vector3(17, 0, 17)]:
 		var sl = SpotLight3D.new()
 		sl.position = fp2 + Vector3(0, 6.9, 0)
@@ -3154,6 +3168,16 @@ func end_ball(r: int, wicket: bool, note: String):
 	ball_live = false
 	trail_on = false
 	if wicket:
+		# #236: the close cordon appeals in chorus before the finger goes up
+		var near_f = fielders.duplicate()
+		near_f = near_f.filter(func(f): return is_instance_valid(f) and f != keeper)
+		near_f.sort_custom(func(a, b): return a.global_position.distance_squared_to(Vector3(0, 0, Z_STUMPS)) < b.global_position.distance_squared_to(Vector3(0, 0, Z_STUMPS)))
+		var chorus := [keeper]
+		for ci in range(min(2, near_f.size())):
+			chorus.append(near_f[ci])
+		for c in chorus:
+			if c and is_instance_valid(c) and c.has_meta("anim"):
+				Chars.play_oneshot_then_idle(c, "appeal", "idle")
 		_umpire_signal()  # #227: the finger goes up
 	for f in fielders:
 		if f.get_meta("last_clip", "") == "run":
@@ -5336,6 +5360,13 @@ func _deject(k: Node3D):
 			Chars.play_oneshot_then_idle(k, "highfive", "bat_idle")  # bat salute to the pavilion
 		else:
 			Chars.play(k, "bat_idle"))
+	# #235: on arrival the new batter raises the bat for middle and the umpire points it back
+	deject_tw.tween_interval(0.6)
+	deject_tw.tween_callback(func():
+		if is_instance_valid(k):
+			Chars.play_oneshot_then_idle(k, "appeal", "bat_idle")
+		if umpire != null and is_instance_valid(umpire):
+			Chars.play_oneshot_then_idle(umpire, "appeal", "idle"))
 
 
 var cat_node: Node3D
