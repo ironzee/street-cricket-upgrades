@@ -354,6 +354,9 @@ var catch_caller: Node3D
 var catch_call_t := 0.0
 var field_reset_tweens: Array[Tween] = []
 var batting_field_base: Array = []
+# Independent of the player-bowling ATTACK preset. One slip sits outside
+# the strip; point, midwicket and long-off cover distinct lanes.
+const BATTING_POWERPLAY_SPOTS := [Vector3(2.65,0,8.60), Vector3(9.25,0,1.5), Vector3(-8.5,0,-3.0), Vector3(5.75,0,-13.0)]
 var shot_zone_sample := Vector3.ZERO
 var body_blocks := {}
 var rebound_grace := 0.0
@@ -906,6 +909,7 @@ func build_world():
 	sq_umpire.scale = Vector3.ONE * 1.06
 	add_child(sq_umpire)
 	_apply_kit(sq_umpire, um_kit)
+	square_leg_face_batter()
 	Chars.play(sq_umpire, "idle")
 	bowler = build_kid(COL.rust, false)
 	bowler.position = Vector3(0, 0, -13.5)
@@ -928,6 +932,7 @@ func build_world():
 	for p in fpos:
 		var f = build_kid(COL.rust if fielders.size() % 2 == 0 else COL.blue, fielders.size() % 2 == 1)
 		f.position = p
+		f.set_meta("home", p)
 		add_child(f)
 		f.look_at(Vector3(0, 0, 6), Vector3.UP)
 		f.rotate_y(PI)
@@ -1286,6 +1291,7 @@ var dog_head: Node3D = null  # #223: the charpai dog's head pivot
 var dog_tail: MeshInstance3D = null  # #223: its tail
 var umpire: Node3D = null  # #227: standing umpire in white at the bowler's end
 var sq_umpire: Node3D = null  # #246: square-leg umpire in white near the striker's crease
+var square_leg_turn: Tween
 var train_node: Node3D = null  # #229: elevated metro crossing the far skyline at dusk/night
 var swing_node: Node3D = null  # #231: tyre swing on the krishnachura
 var sil_node: Node3D = null  # #210: lit-window silhouette
@@ -3124,19 +3130,8 @@ func next_ball():
 	leave_mode = false
 	wall_hit = false
 	pp_balls = max(6, TOTAL_BALLS / 3)
-	if flow.mode != "practice":
-		if not pp_active and balls < pp_balls:
-			pp_active = true
-			var inside: Array = bowl.FIELD_PRESETS.ATTACK
-			for i in range(mini(inside.size(), batting_field_base.size())):
-				var spot: Vector2 = inside[i]
-				batting_field_base[i] = Vector3(spot.x, 0, spot.y)
-			if ui != null and ui.pp_chip: ui.pp_chip.visible = true
-		elif pp_active and balls >= pp_balls:
-			pp_active = false
-			for i in range(fielders.size()):
-				batting_field_base[i] = fielders[i].get_meta("home", batting_field_base[i])
-			if ui != null and ui.pp_chip: ui.pp_chip.visible = false
+	pp_active = flow.mode != "practice" and balls < pp_balls
+	if ui != null and ui.pp_chip: ui.pp_chip.visible = pp_active
 	if flow.mode != "practice" and balls > 0 and balls % 6 == 0 and not fast:
 		cam_rig.over_handoff()  # keeps the new bowler and field in frame
 		# #257: the sight screen is dragged to the other side for the new over
@@ -3160,7 +3155,13 @@ func next_ball():
 	ex.kill_react_tweens()
 	if batting_field_base.size() == fielders.size():
 		fielder_home = batting_field_base.duplicate()
-	ex.adapt_field()
+	if pp_active:
+		for i in range(mini(fielder_home.size(), BATTING_POWERPLAY_SPOTS.size())):
+			var spot: Vector3 = BATTING_POWERPLAY_SPOTS[i]
+			if lefty: spot.x = -spot.x
+			fielder_home[i] = spot
+	else:
+		ex.adapt_field()
 	# #204: queue a fielder warm-up once the over-change skyline cut hands back
 	if flow.mode != "practice" and balls > 0 and balls % 6 == 0 and not fast:
 		warm_t = .53
@@ -3187,7 +3188,8 @@ func next_ball():
 				continue
 			var slot254: int = fielders.find(f254)
 			var home254: Vector3 = fielder_home[slot254] if slot254 >= 0 and slot254 < fielder_home.size() else f254.position
-			f254.position = Vector3(home254.x * 0.15, home254.y, -7.0 - fan_i254 * 0.5)
+			var outside := signf(home254.x)
+			f254.position = home254 + Vector3(1.55*outside,0,-1.4)
 			f254.look_at(Vector3(home254.x, home254.y, home254.z + 0.01), Vector3.UP)
 			if f254.has_meta("chars"):
 				Chars.play(f254, "run")
@@ -3252,6 +3254,7 @@ func next_ball():
 	else:
 		pending_dd = planned_over_delivery(int(balls / 6.0))
 	set_preball_depth(String(pending_dd.get("type", "fast")))
+	square_leg_face_batter()
 	bstyle = style_for_delivery(pending_dd, balls, [0.9, 1.0, 1.08][ex.diff_i] * [1.0, 0.92, 1.03][ball_kind])
 	claim_bowler_for_return()
 	bowler.position = Vector3(0, 0, bstyle.z0)
@@ -3270,16 +3273,18 @@ func next_ball():
 			break
 		if not is_instance_valid(f) or f == keeper:
 			continue
-		if f.global_position.distance_to(Vector3(0, 0, Z_STUMPS)) < 9.0:
-			var fdir = (Vector3(0, 0, 4.0) - f.global_position).normalized() * 1.6
+		var slot: int = fielders.find(f)
+		var base: Vector3 = fielder_home[slot]
+		if base.distance_to(Vector3(0, 0, Z_STUMPS)) < 9.0:
+			var fdir := (Vector3(0, 0, 4.0) - base).normalized() * .74
+			var approach := base + fdir
+			approach.x = signf(base.x)*maxf(absf(approach.x),2.45)
 			if f.has_meta("chars"):
 				Chars.play(f, "run", 1.1, 0.0)
 			var ftw = create_tween()
 			field_reset_tweens.append(ftw)
 			ftw.tween_interval(0.50)
-			var slot: int = fielders.find(f)
-			var base: Vector3 = fielder_home[slot]
-			ftw.tween_property(f, "global_position", base + fdir, 1.1).set_trans(Tween.TRANS_SINE)
+			ftw.tween_property(f, "global_position", approach, 1.1).set_trans(Tween.TRANS_SINE)
 			ftw.tween_callback(func():
 				if state == BOWL_RUNUP and is_instance_valid(f) and f.has_meta("chars"):
 					Chars.play_oneshot_then_idle(f, "field_set", "keeper_ready", 1.1)
@@ -3710,19 +3715,12 @@ func contact(hit: Dictionary) -> bool:
 		if qa_log: print("  MISS err=%dms shot=%s h=%.2f x=%.2f" % [int(err * 1000), res.name, ball_pos.y, ball_pos.x])
 		return false
 	contacted = true
-	# #252: the square-leg umpire swivels to watch the ball off the bat, back to the pitch when it is dead
-	if sq_umpire != null and is_instance_valid(sq_umpire) and flow.mode == "match":
-		var land252: Vector3 = ball_pos + res.vel * 1.2
-		land252.x = clampf(land252.x, -22.0, 22.0)
-		land252.z = clampf(land252.z, -22.0, 22.0)
-		if land252.distance_squared_to(sq_umpire.position) > 0.04:
-			var home252: float = sq_umpire.rotation.y
-			sq_umpire.look_at(Vector3(land252.x, sq_umpire.position.y, land252.z), Vector3.UP)
-			var yaw252: float = sq_umpire.rotation.y
-			sq_umpire.rotation.y = home252
-			sq_umpire.set_meta("home_y", home252)
-			var tw252 := create_tween()
-			tw252.tween_property(sq_umpire, "rotation:y", yaw252, 0.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	# #252: the square-leg umpire tracks the shot, then returns to the striker.
+	if flow.mode == "match":
+		var landing: Vector3 = ball_pos + res.vel * 1.2
+		landing.x = clampf(landing.x, -22.0, 22.0)
+		landing.z = clampf(landing.z, -22.0, 22.0)
+		turn_square_leg_toward(landing,.50)
 		rp.mark_contact()
 	contact_sparks(hit.point,res.vel,res.type,float(res.quality))
 	if aim_ring:
@@ -3978,9 +3976,7 @@ func end_ball(r: int, wicket: bool, note: String):
 		clapped249 = true
 	# #246: ball dead - the square-leg umpire straightens up
 	if sq_umpire != null and is_instance_valid(sq_umpire) and sq_umpire.has_meta("chars") and flow.mode == "match":
-		if sq_umpire.has_meta("home_y"):
-			var tw252b := create_tween()
-			tw252b.tween_property(sq_umpire, "rotation:y", sq_umpire.get_meta("home_y"), 0.5).set_trans(Tween.TRANS_SINE)
+		square_leg_face_batter(.50)
 		if not (run_out or note == "fielded close call"):
 			Chars.play(sq_umpire, "idle")
 	# #247: between balls the keeper points a fielder into a new spot, and the fielder shuffles over and holds it for the next ball
@@ -4782,12 +4778,31 @@ func _practice_target_check(v: Vector3):
 			sfx("cheer", -6.0)
 			spawn_confetti(ring.position + Vector3(0, 1.0, 0), 14, COL.gold)
 
+func square_leg_face_batter(duration := 0.0):
+	if batter and is_instance_valid(batter):
+		turn_square_leg_toward(batter.global_position,duration)
+
+func turn_square_leg_toward(at: Vector3, duration := 0.0):
+	if not is_instance_valid(sq_umpire): return
+	var offset: Vector3 = at - sq_umpire.global_position
+	if Vector2(offset.x,offset.z).length_squared() < .015: return
+	if square_leg_turn and square_leg_turn.is_valid(): square_leg_turn.kill()
+	# The visible face of the kid rig is +Z, not Godot's default -Z look axis.
+	var yaw := atan2(offset.x,offset.z)
+	if duration <= 0.0:
+		sq_umpire.rotation.y = yaw
+	else:
+		var here: float = sq_umpire.rotation.y
+		square_leg_turn = create_tween()
+		square_leg_turn.tween_property(sq_umpire,"rotation:y",here+angle_difference(here,yaw),duration).set_trans(Tween.TRANS_SINE)
+
 func set_lefty(v: bool):
 	# #51: mirror the batter's rig and the whole aim map
 	lefty = v
 	if batter:
 		batter.scale.x = -abs(batter.scale.x) if v else abs(batter.scale.x)
 		batter.position.x = striker_home().x
+		square_leg_face_batter()
 	if batter_guard:
 		batter_guard.position.x = guard_x()
 

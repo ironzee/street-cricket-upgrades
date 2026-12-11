@@ -162,6 +162,7 @@ func begin_ball():
 	m.nonstriker.hide()
 	m.batter.position = Vector3(0.55, 0, m.Z_STUMPS - 1.0)
 	m.batter.rotation.y = PI
+	m.square_leg_face_batter()
 	anim_reset()
 	if trial_now:
 		m.show_callout("TRIAL BALL • NO SCORE",m.COL.cream)
