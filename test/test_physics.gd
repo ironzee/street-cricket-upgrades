@@ -147,3 +147,59 @@ func test_head_high_ball_does_not_get_low_late_cut() -> void:
 	var p = _make()
 	var d := p.make_delivery("fast", "bouncer", "off")
 	assert_str(p.choose_shot(2.55, false, false, d, 2.15, 1.05)).is_equal("SQUARE CUT")
+
+func test_specialty_shots_use_line_height_spin_and_aim() -> void:
+	var p = _make()
+	for r in [
+		["PULL SHOT", "fast", "short", -0.17, 1.40, -1.39, false, -1.72, -1.06],
+		["HOOK SHOT", "bouncer", "bouncer", -0.51, 1.95, -2.32, false, -2.63, -1.97],
+		["LEG GLANCE", "fast", "good", -0.42, 0.68, -2.39, false, -2.69, -2.09],
+		["WRISTY FLICK", "fast", "full", -0.39, 0.66, -0.94, false, -1.20, -0.68],
+		["SWEEP", "offspin", "full", -0.12, 0.46, -1.58, false, -1.83, -1.32],
+		["REVERSE SWEEP", "legspin", "full", 0.53, 0.52, 2.32, false, 1.96, 2.60],
+		["PADDLE SWEEP", "offspin", "full", -0.49, 0.44, -2.78, false, -3.01, -2.55],
+		["LOFTED STRAIGHT DRIVE", "fast", "full", 0.18, 0.63, 0.1, true, -0.38, 0.38],
+	]:
+		var d := p.make_delivery(r[1], r[2], "stumps")
+		var shot := p.choose_shot(r[5], r[6], false, d, r[4], r[3])
+		assert_str(shot).is_equal(r[0])
+		assert_float(p.shot_heading(Physics.SHOTS[shot], r[5], 0.08, 0.8)).is_between(r[7], r[8])
+	var leg := p.make_delivery("legspin", "full", "off")
+	assert_str(p.choose_shot(1.66, false, false, leg, 0.5, 0.6, false, true)).is_equal("REVERSE SWEEP")
+	assert_str(p.choose_shot(1.66, false, false, leg, 0.5, 0.6, false, false)).is_not_equal("REVERSE SWEEP")
+	var fast := p.make_delivery("fast", "full", "stumps")
+	assert_str(p.choose_shot(-1.6, false, false, fast, 0.5, -0.18)).is_not_equal("SWEEP")
+	assert_str(p.choose_shot(0.1, true, false, fast, 0.5, 0.95)).is_not_equal("LOFTED STRAIGHT DRIVE")
+	assert_str(p.choose_shot(0.1, false, false, fast, 0.5, 0.15)).is_equal("STRAIGHT DRIVE")
+
+func test_glance_and_paddle_are_soft_contact_at_full_timing() -> void:
+	var p = _make()
+	var d := p.make_delivery("legspin", "full", "leg")
+	var ctx := {"shot":"LEG GLANCE", "err":0.0, "aim":-2.39, "loft":false, "tapped":false, "ball_pos":Vector3(-0.45, 0.58, 6.2), "ball_vel":Vector3(0.0, 0.0, 10.0), "d":d, "window":1.0}
+	var glance := p.resolve_shot(ctx)
+	ctx.shot = "PADDLE SWEEP"
+	ctx.aim = -2.78
+	var paddle := p.resolve_shot(ctx)
+	ctx.shot = "WRISTY FLICK"
+	ctx.aim = -0.94
+	var flick := p.resolve_shot(ctx)
+	assert_float(glance.vel.length()).is_less(10.3)
+	assert_float(glance.vel.y).is_less(0.4)
+	assert_float(paddle.vel.length()).is_less(glance.vel.length())
+	assert_float(flick.vel.length()).is_greater(glance.vel.length() + 4.0)
+
+func test_fast_hook_is_more_prone_to_edges_than_slow_hook() -> void:
+	var p = _make()
+	var d := p.make_delivery("fast", "bouncer", "stumps")
+	var ctx := {"shot":"HOOK SHOT", "err":0.11, "aim":-2.30, "loft":false, "tapped":false, "ball_pos":Vector3(-0.13, 1.92, 6.2), "ball_vel":Vector3(0.0, 0.0, 13.0), "d":d, "window":1.0}
+	var start: int = p.rng.state
+	d.kmh = 103.0
+	var slow := 0
+	for i in range(300):
+		slow += int(p.resolve_shot(ctx).type == "edge")
+	p.rng.state = start
+	d.kmh = 147.0
+	var fast := 0
+	for i in range(300):
+		fast += int(p.resolve_shot(ctx).type == "edge")
+	assert_int(fast).is_greater(slow + 30)
