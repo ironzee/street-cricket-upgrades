@@ -2692,6 +2692,37 @@ func show_callout(text: String, c: Color):
 		_crowd_moment()
 		_deject(batter)
 		spawn_reaction(["OHH!", "GONE!", "OUT!"][randi() % 3])
+		# #255: the bowler and the close ring mob mid-pitch on a wicket, then jog back
+		# (#120's pile is the match win only; #115 is appeal arms in place)
+		if flow.mode == "match" and bowler != null and is_instance_valid(bowler) and (cam_rig == null or not cam_rig.reduce_motion):
+			var mob255: Array = [bowler]
+			var near255: Array = []
+			for f255 in fielders:
+				if f255 != null and is_instance_valid(f255) and f255.visible and f255 != catcher:
+					near255.append(f255)
+			near255.sort_custom(func(a255, b255): return a255.global_position.length() < b255.global_position.length())
+			for i255 in range(min(3, near255.size())):
+				mob255.append(near255[i255])
+			for i255 in range(mob255.size()):
+				var f255b: Node3D = mob255[i255]
+				var home255: Vector3 = f255b.global_position
+				var spot255 := Vector3(0, 0, 0.5) + Vector3(cos(TAU * i255 / mob255.size() + 0.9), 0, sin(TAU * i255 / mob255.size() + 0.9)) * 1.15
+				if f255b.has_meta("chars"):
+					Chars.play(f255b, "run", 1.2)
+				var tw255 := create_tween()
+				tw255.tween_property(f255b, "global_position", spot255, 1.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+				var cap255b := f255b
+				tw255.tween_callback(func():
+					if is_instance_valid(cap255b) and cap255b.has_meta("chars"):
+						Chars.play(cap255b, "celebrate", 1.0, 0.0))
+				tw255.tween_interval(1.4)
+				tw255.tween_callback(func():
+					if is_instance_valid(cap255b) and cap255b.has_meta("chars"):
+						Chars.play(cap255b, "run", 1.1))
+				tw255.tween_property(f255b, "global_position", home255, 1.3).set_trans(Tween.TRANS_SINE)
+				tw255.tween_callback(func():
+					if is_instance_valid(cap255b) and cap255b.has_meta("chars"):
+						Chars.play(cap255b, "idle"))
 	if ui != null:
 		ui.show_banner(text, c)
 		return
