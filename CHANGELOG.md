@@ -542,6 +542,7 @@ integration-30 at the fork point).
 
 - #256 Practice-wall mural - the near house wall facing the pitch gets a big hand-painted mural: cream canvas, teal field, orange sun with rays and an XI mark (distinct from #88's 0.7m graffiti stamps on far mid-rise walls; static set dressing, off the field)
 - #257 Sight screen - a bedsheet sight screen on a wood frame stands at the far end behind the bowler's arm, dragged to the other side at each over break (plain backdrop behind the far stumps; reduced-motion keeps it parked)
+- #258 Visible wind gusts - in WIND weather a slow gust envelope swells every sway together (palms, laundry, pennants, bushes), so the WIND callout is seen and not just felt in swing physics (reduced-motion holds the calm base)
 
 ## batch-96 (players cluster, ui-pass-61..70)
 

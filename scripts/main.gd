@@ -367,6 +367,15 @@ var swipe_line: Line2D
 var bowl_mark: MeshInstance3D
 var pitch_spots: Array = []
 var weather_name := ""
+
+# #258: in WIND matches a slow gust envelope swells every sway together
+# (palms, laundry, pennants, bushes), so the weather is visible, not just physics
+func gust_mult() -> float:
+	if weather_name != "WIND":
+		return 1.0
+	if cam_rig != null and cam_rig.reduce_motion:
+		return 1.0
+	return 1.0 + 2.2 * pow(maxf(0.0, sin(anim_t * 0.42)), 3.0)
 var walls_on := true
 var wall_hit := false
 var wall_bonus := 0
@@ -4270,11 +4279,11 @@ func _process(delta):
 		if clouds[i].position.x > 70:
 			clouds[i].position.x = -70
 	for i in range(cloths.size()):
-		cloths[i].rotation_degrees.x = sin(anim_t * 1.8 + i * 1.3) * 9.0
+		cloths[i].rotation_degrees.x = sin(anim_t * 1.8 + i * 1.3) * 9.0 * gust_mult()
 	# #234: pennant bunting flutters in the rooftop breeze
 	for i in range(pennants.size()):
 		var pn = pennants[i]
-		pn["n"].rotation.z = 0.78 + sin(anim_t * 2.4 + pn["ph"]) * 0.30
+		pn["n"].rotation.z = 0.78 + sin(anim_t * 2.4 + pn["ph"]) * 0.30 * gust_mult()
 	# #232: the kid's kite bobs and tugs on its string over the crowd roof
 	if kid_kite != null:
 		kid_kite.position.y = 11.5 + sin(anim_t * 0.9) * 0.35
@@ -4335,7 +4344,7 @@ func _process(delta):
 		swing_node.rotation.z = sin(anim_t * 0.8) * 0.07
 		swing_node.rotation.x = cos(anim_t * 0.61) * 0.045
 	# gentle palm sway: weather-scaled, softened under LOW MOTION
-	var sway_amt = (1.7 if rain_on else 1.0) * (0.3 if (cam_rig != null and cam_rig.reduce_motion) else 1.0)
+	var sway_amt = (1.7 if rain_on else 1.0) * (0.3 if (cam_rig != null and cam_rig.reduce_motion) else 1.0) * gust_mult()
 	for f in palm_fronds:
 		if is_instance_valid(f["n"]):
 			f["n"].rotation.z = f["base"] + sin(anim_t * 1.1 + f["ph"]) * 0.05 * sway_amt
