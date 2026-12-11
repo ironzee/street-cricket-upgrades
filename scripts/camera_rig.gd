@@ -129,6 +129,12 @@ func update(dt: float, shake: Vector3) -> bool:
 	var tfov = m.BAT_FOV
 	var rate_p = 2.0
 	var rate_l = 2.2
+	# #253: slow broadcast push-in while the bowler runs in, released at the delivery
+	if (m.state == m.BOWL_RUNUP or m.state == m.BOWL_ARM) and not reduce_motion:
+		var in_dir253: Vector3 = (m.BAT_LOOK - m.cam_base).normalized()
+		tpos = m.cam_base + in_dir253 * 2.4 + Vector3(0, -0.3, 0)
+		tfov = m.BAT_FOV - 6.0
+		rate_p = 1.6
 	if following:
 		var bp: Vector3 = m.ball_pos if m.state == m.HITBALL else hold_target
 		hold_target = bp
