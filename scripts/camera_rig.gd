@@ -132,7 +132,10 @@ func update(dt: float, shake: Vector3) -> bool:
 	# #253: slow broadcast push-in while the bowler runs in, released at the delivery
 	if (m.state == m.BOWL_RUNUP or m.state == m.BOWL_ARM) and not reduce_motion:
 		var in_dir253: Vector3 = (m.BAT_LOOK - m.cam_base).normalized()
-		tpos = m.cam_base + in_dir253 * 2.4 + Vector3(0, -0.3, 0)
+		tpos = m.cam_base + in_dir253 * 2.4 + Vector3(-3.1, -0.3, 0)
+		# Hold a side-on sightline through the crease during the taps. The keeper
+		# otherwise overlaps the striker and hides the bat blade at ground level.
+		tlook.x -= 0.7
 		tfov = m.BAT_FOV - 6.0
 		rate_p = 1.6
 	if following:
