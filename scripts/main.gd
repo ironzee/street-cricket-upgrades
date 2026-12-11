@@ -2839,6 +2839,11 @@ func next_ball():
 	bowler.position = Vector3(0, 0, bstyle.z0)
 	if bowler_walk_tw != null and bowler_walk_tw.is_valid():
 		bowler_walk_tw.kill()  # #221: run-up wins over the walk-back
+	# #244: the keeper reads the bowler - up at the stumps for spin, back on his feet for pace
+	if keeper != null and is_instance_valid(keeper) and keeper.has_meta("chars") and flow.mode == "match" and keeper_home != Vector3.ZERO:
+		var spin244 := String(pending_dd.get("type", "fast")) in ["offspin", "legspin", "slower"]
+		keeper.position = keeper_home + Vector3(0, 0, -0.7 if spin244 else 1.1)
+		Chars.play(keeper, "keeper_ready" if spin244 else "idle")
 	# #240: the non-striker practices the drive between deliveries - a shimmy across and a full swing
 	if nonstriker != null and is_instance_valid(nonstriker) and nonstriker.has_meta("anim") and flow.mode == "match" and randf() < 0.45:
 		Chars.play_oneshot_then_idle(nonstriker, "swing", "idle")
@@ -3306,9 +3311,15 @@ func end_ball(r: int, wicket: bool, note: String):
 	elif r == 6:
 		ex.react("six")
 		cam_rig.highlight("six")
+		# #245: the striker twirls the bat in a little flourish after a boundary
+		if batter != null and batter.has_meta("chars") and flow.mode == "match":
+			Chars.play_oneshot_then_idle(batter, "bat_twirl")
 	elif r == 4:
 		ex.react("four")
 		cam_rig.highlight("four")
+		# #245: same flourish after a four
+		if batter != null and batter.has_meta("chars") and flow.mode == "match":
+			Chars.play_oneshot_then_idle(batter, "bat_twirl")
 	elif r >= 1 and contacted:
 		cam_rig.pickup()
 	if r >= 1 and r <= 3 and not run_out:
