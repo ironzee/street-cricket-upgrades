@@ -1,6 +1,6 @@
 extends Control
 
-const BUILD_TAG := "batch-100"
+const BUILD_TAG := "batch-101"
 const Chars = preload("res://scripts/chars.gd")
 const TITLE_TIPS := [
 	"swipe early to drive straight",
@@ -692,8 +692,6 @@ var use_art = false
 var team_pick = null
 var team_chips := {}
 var pp_chip: Pill = null
-var comm_lbl: Label = null
-var comm_tw: Tween = null
 var wheel = null
 var shot_wheel: ShotWheel
 var pitch_map: PitchMap
@@ -1154,9 +1152,9 @@ func setup(main_node: Node, root: Control):
 		if ch == self or ch in keep:
 			continue
 		ch.visible = false
-	m.hud_timing.position = Vector2(187, 150)
+	m.hud_timing.position = Vector2(187, 406)
 	m.hud_timing.add_theme_font_override("font", U.F_BODY)
-	m.hud_timing.add_theme_font_size_override("font_size", 22)
+	m.hud_timing.add_theme_font_size_override("font_size", 15)
 	m.hud_callout.visible = false
 	m.chase_ticker.add_theme_font_override("font", U.F_BODY)
 	for a0 in OS.get_cmdline_user_args():
@@ -1343,11 +1341,6 @@ func build_hud():
 	st_lbl.position = Vector2(214, 466)
 	st_lbl.size = Vector2(426, 12)
 	st_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	comm_lbl = lab(hud_c, "", 15, Color(1, 1, 1, 0.92), false, 3)
-	comm_lbl.position = Vector2(214, 406)
-	comm_lbl.size = Vector2(426, 22)
-	comm_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	comm_lbl.modulate.a = 0.0
 	# stick (bottom-left), bat button (bottom-right)
 	stick = Stick.new()
 	stick.main_node = m
@@ -1627,18 +1620,6 @@ func exit_practice():
 	m.state = m.FLOWMENU
 	m.flow.mode = "match"
 	goto("lobby")
-
-# commentary line (#115): one faded line under the score area, per ball
-func set_comm(t: String):
-	if comm_lbl == null or t == "":
-		return
-	comm_lbl.text = t
-	comm_lbl.modulate.a = 1.0
-	if comm_tw and comm_tw.is_valid():
-		comm_tw.kill()
-	comm_tw = create_tween()
-	comm_tw.tween_interval(2.6)
-	comm_tw.tween_property(comm_lbl, "modulate:a", 0.0, 0.4)
 
 func show_banner(text: String, _c: Color):
 	var fill = PURPLE
@@ -2529,6 +2510,8 @@ func _process(delta):
 		elif tip.begins_with("STEP 3"):
 			step = 3
 			bub = "Swipe long to loft it for a SIX"
+		if m.state == m.BETWEEN or m.state == m.BOWL_RUNUP:
+			bub = "Bat down. Watch for three taps."
 		tut_step.text = "STEP %d OF 3" % step
 		tut_step.queue_redraw()
 		tut_bubble.text = bub
