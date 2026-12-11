@@ -565,6 +565,20 @@ func ai_batter(d: Dictionary, skill: float, over_i: int) -> Dictionary:
 	if r < six: return {"outcome": "six", "runs": 6}
 	return {"outcome": "caught", "runs": 0}
 
+static func quick_length(v: Vector2) -> float:
+	var hi := maxf(absf(v.x),absf(v.y))
+	var lo := minf(absf(v.x),absf(v.y))
+	return hi*.9604 + lo*.3978
+
+static func field_distance_for_time(seconds: float, effort: float) -> float:
+	var remain := (seconds-.12)*maxf(.1,effort)
+	if remain < 0.0: return 0.0
+	var walk := 1.4/1.75
+	var run := 4.6/3.85
+	if remain <= walk: return .62+remain*1.75
+	if remain <= walk+run: return 2.02+(remain-walk)*3.85
+	return 6.62+(remain-walk-run)*5.5
+
 static func field_reach_seconds(distance: float, effort: float) -> float:
 	var reach := maxf(0.0, distance - 0.62)
 	return 0.12 + (minf(reach, 1.4) / 1.75 + minf(maxf(reach - 1.4, 0.0), 4.6) / 3.85 + maxf(reach - 6.0, 0.0) / 5.5) / maxf(0.1, effort)

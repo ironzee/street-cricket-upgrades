@@ -14,6 +14,25 @@ static var hair_counter := 0  # #136: non-cap hair cycles per kid made, not by g
 const Teen = preload("res://scripts/teen.gd")
 const USE_TEEN = true
 
+static var legacy_libraries := {}
+
+static func shared_libraries(ap: AnimationPlayer):
+	for label in ap.get_animation_library_list():
+		var original := ap.get_animation_library(label)
+		var key := original.resource_path if not original.resource_path.is_empty() else str(label)
+		if not legacy_libraries.has(key):
+			# Import normalization happens once; don't mutate the GLB resource per instance.
+			var lib := AnimationLibrary.new()
+			for id in original.get_animation_list():
+				var animation := original.get_animation(id)
+				if id in LOOPING:
+					animation = animation.duplicate()
+					animation.loop_mode = Animation.LOOP_LINEAR
+				lib.add_animation(id,animation)
+			legacy_libraries[key] = lib
+		ap.remove_animation_library(label)
+		ap.add_animation_library(label,legacy_libraries[key])
+
 static func available() -> bool:
 	if USE_TEEN:
 		return true
@@ -83,9 +102,7 @@ static func make(cap := false, hair_kind := "") -> Node3D:
 					"hair": d.albedo_color = hair
 	var ap: AnimationPlayer = c.find_child("AnimationPlayer", true, false)
 	if ap:
-		for a in LOOPING:
-			if ap.has_animation(a):
-				ap.get_animation(a).loop_mode = Animation.LOOP_LINEAR
+		shared_libraries(ap)
 		root.set_meta("anim", ap)
 		play(root, "idle", 1.0, randf() * 2.0)
 	return root
@@ -97,6 +114,8 @@ static func play(k: Node3D, clip: String, speed := 1.0, start := 0.0):
 	if clip == "idle" and k.has_meta("idle_alias"):
 		clip = k.get_meta("idle_alias")
 	if ap.has_animation(clip):
+		if start <= 0.0 and ap.is_playing() and ap.current_animation == clip and ap.get_animation(clip).loop_mode != Animation.LOOP_NONE and ap.callback_mode_process == AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE and is_equal_approx(ap.get_playing_speed(),speed):
+			return
 		_clear_oneshot(k, ap)
 		ap.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE
 		ap.play(clip, 0.12, speed)

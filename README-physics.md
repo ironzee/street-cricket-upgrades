@@ -47,3 +47,7 @@ When batting, a ball that gets away from the keeper may send the batters off for
 Rain removes one chase over in monsoon matches with at least two scheduled overs. The target is one above the par calculated by the game's small, fixed resource table. This is an arcade rule, not official Duckworth-Lewis-Stern. See the [ICC resource explanation](https://www.icc-cricket.com/news/icc-media-information-duckworthlewis-calculations-explained) for the real method.
 
 The leg-bye knee gesture and arm signals follow the [MCC umpire signals](https://lawsofcricket.lords.org/umpire-signals). Pause or Results > Card shows the two innings' player figures. When the opponent's innings is simulated, it does not invent a spatial shot map.
+
+## Rules presets
+
+Cycle the rules on the title screen. Street leaves LBW off. Tape-ball League starts with a trial, enables first-tip one-hand catches, retires batters at 25, and allows the last player to bat solo in a full six-player game. Retired batters can come back in retirement order after the bench runs out. A solo batter must return to their starting end to bank a pair. Laws-ish removes the wall bonus and calls LBW on clearly straight low pad hits; it does not claim to model every MCC condition. The individual trial, catch and retirement settings are still available.
