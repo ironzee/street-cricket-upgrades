@@ -1,5 +1,23 @@
 # Changelog (upgrade #231)
 
+## batch-107 (fielding decisions and keeper play)
+
+- #374 One fielder calls “Mine,” signals and takes the catch lane. Nearby teammates clear space.
+- #375 Chasers visibly brake when a ground ball is too quick to catch before the roof edge.
+- #376 Short returns fly flat; long throws loop higher, with a playable skip into the keeper on eligible throws.
+- #377 Throw dispersion grows with distance, so deep throws have more overthrow risk.
+- #378 On a routine striker-end return, the keeper lobs the same ball to the bowler before the next ball.
+- #379 Fielders move back into position and plant for the next delivery instead of resetting into an idle pose.
+- #380 A pickup feeds straight into the set and release poses; the throw leaves the hand at release.
+- #381 The second chaser cuts behind and beside the lead fielder, giving a separate backup angle.
+- #382 A hard ball can hit the fielder's lower body, deflect and stay live for a second gather.
+- #383 The keeper stands up and uses a tighter stance for spin overs, and takes more depth for pace.
+- #384 The keeper stays in play and chases a ball that gets past him before gathering and returning it.
+- #385 Recent off-the-bat vectors, including dots, feed the wagon wheel and move one teammate toward the favored sector.
+- #386 A low bat-pad or short chance in the inner ring can trigger a live scoop catch.
+- #387 First chase assignment weighs approach angle and wicket return lane, favoring a fielder who can cut across the ball.
+- #388 Late in longer innings, chasing speed drops and fielders jog in situations where they would sprint early.
+
 ## batch-106 (throws, live run-outs, boundary fielding)
 
 - #359 The throw can go to the bowler when that end has the shorter window to beat the incoming runner.

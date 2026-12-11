@@ -334,6 +334,16 @@ var ball_rolling := false
 var pickup := {}
 var rope_used := false
 var catch_plan := {}
+var catch_caller: Node3D
+var catch_call_t := 0.0
+var field_reset_tweens: Array[Tween] = []
+var batting_field_base: Array = []
+var shot_zone_sample := Vector3.ZERO
+var body_blocks := {}
+var rebound_grace := 0.0
+var keeper_standing_up := false
+var over_spin := false
+var keeper_over := -1
 var runner_origin_s := 7.0
 var runner_origin_n := -8.0
 var live_run_count := 0
@@ -483,6 +493,7 @@ const SFX = {
 }
 var sfx_pool := []
 var shot_call_cache := {}
+const MINE_CALL := preload("res://sounds/shot_calls/keeper_mine.ogg")
 var sfx_i = 0
 
 func sfx(name: String, vol_db := 0.0, pitch := 1.0):
@@ -2628,6 +2639,9 @@ func begin_innings():
 	ex.reset_card()
 	ex.reset_summary()
 	ex.apply_field()
+	batting_field_base = fielder_home.duplicate()
+	keeper_over = -1
+	pp_active = false
 	review_used = false
 	free_hit = false
 	flow.set_free_hit(false)
@@ -2935,15 +2949,26 @@ func backup_at_gather():
 		if k == nonstriker and state in [BOWL_ARM, FLIGHT]:
 			Chars.play(k, "idle"))
 
+func set_keeper_depth(spin: bool):
+	keeper_standing_up = spin
+	if not keeper:
+		return
+	keeper.position = Vector3(0.15, 0, Z_STUMPS + 0.63 if spin else Z_KEEPER + 0.95)
+	keeper.rotation.y = PI
+	keeper_home = keeper.position
+	Chars.play(keeper, "keeper_up" if spin else "keeper_ready")
+
 func set_preball_depth(kind: String):
 	batter.position.x = striker_home().x
-	var spin := kind in SPIN_TYPES
-	batter.position.z = batter_home.z + (STRIKER_SPIN_DEPTH if spin else STRIKER_PACE_DEPTH)
-	if keeper:
-		keeper.position.x = 0.15
-		keeper.rotation.y = PI
-		keeper.position.z = Z_STUMPS + 1.05 if spin else Z_KEEPER + 0.45
-		keeper_home = keeper.position
+	batter.position.z = batter_home.z + (STRIKER_SPIN_DEPTH if kind in SPIN_TYPES else STRIKER_PACE_DEPTH)
+	set_keeper_depth(kind in SPIN_TYPES)
+
+func planned_over_delivery(over: int) -> Dictionary:
+	var margin: float = over / maxf(1.0, ceilf(TOTAL_BALLS / 6.0))
+	if keeper_over != over:
+		keeper_over = over
+		over_spin = (over == 1 or margin >= 0.34) and margin < 0.72
+	return ph.roll_over_delivery(over, ceili(TOTAL_BALLS / 6.0), ex.diff_i, over_spin)
 
 func next_ball():
 	if bowling_follow_tw and bowling_follow_tw.is_valid():
@@ -2951,6 +2976,13 @@ func next_ball():
 	pickup.clear()
 	last_return.clear()
 	catch_plan.clear()
+	catch_caller = null
+	catch_call_t = 0.0
+	body_blocks.clear()
+	rebound_grace = 0.0
+	for tw in field_reset_tweens:
+		if tw.is_valid(): tw.kill()
+	field_reset_tweens.clear()
 	rope_used = false
 	live_run_count = 0
 	keeper_exchange.clear()
@@ -2965,11 +2997,15 @@ func next_ball():
 	if flow.mode != "practice":
 		if not pp_active and balls < pp_balls:
 			pp_active = true
-			bowl.set_field_preset("ATTACK")
+			var inside: Array = bowl.FIELD_PRESETS.ATTACK
+			for i in range(mini(inside.size(), batting_field_base.size())):
+				var spot: Vector2 = inside[i]
+				batting_field_base[i] = Vector3(spot.x, 0, spot.y)
 			if ui != null and ui.pp_chip: ui.pp_chip.visible = true
 		elif pp_active and balls >= pp_balls:
 			pp_active = false
-			bowl.reset_field_default()
+			for i in range(fielders.size()):
+				batting_field_base[i] = fielders[i].get_meta("home", batting_field_base[i])
 			if ui != null and ui.pp_chip: ui.pp_chip.visible = false
 	if flow.mode != "practice" and balls > 0 and balls % 6 == 0 and not fast:
 		cam_rig.skyline_cut()  # #189: between-overs skyline beauty shot
@@ -2977,30 +3013,6 @@ func next_ball():
 		if sight_screen != null and (cam_rig == null or not cam_rig.reduce_motion):
 			var ss_tw := create_tween()
 			ss_tw.tween_property(sight_screen, "position:x", -sign(sight_screen.position.x) * 1.8, 1.6).set_trans(Tween.TRANS_SINE)
-	# #254: on the first ball of an innings the field jogs out to its marks
-	# as the bowler runs in (begin_innings itself fires under the intro cam;
-	# placed after the powerplay preset so the jog targets the ATTACK spots)
-	if balls == 0 and (cam_rig == null or not cam_rig.reduce_motion):
-		var fan_i254 := 0
-		for f254 in fielders:
-			if f254 == null or not is_instance_valid(f254) or not f254.visible:
-				continue
-			var home254: Vector3 = f254.position
-			f254.position = Vector3(home254.x * 0.15, home254.y, -7.0 - fan_i254 * 0.5)
-			f254.look_at(Vector3(home254.x, home254.y, home254.z + 0.01), Vector3.UP)
-			if f254.has_meta("chars"):
-				Chars.play(f254, "run")
-			var tw254 := create_tween()
-			tw254.tween_interval(1.2 + 0.12 * fan_i254)
-			tw254.tween_property(f254, "position", home254, 1.9).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-			var cap254: Node3D = f254
-			tw254.tween_callback(func():
-				if is_instance_valid(cap254):
-					cap254.look_at(Vector3(0, 0, 6), Vector3.UP)
-					cap254.rotate_y(PI)
-					if cap254.has_meta("chars"):
-						Chars.play(cap254, "idle"))
-			fan_i254 += 1
 	catcher = null
 	decided_runs = -1
 	runs_started = false
@@ -3014,12 +3026,11 @@ func next_ball():
 	if keeper_home != Vector3.ZERO and keeper:
 		keeper.position = keeper_home
 		keeper.rotation = Vector3(0, PI, 0)
-		Chars.play(keeper, "keeper_ready")
+		Chars.play(keeper, "keeper_up" if keeper_standing_up else "keeper_ready")
 	ex.kill_react_tweens()
+	if batting_field_base.size() == fielders.size():
+		fielder_home = batting_field_base.duplicate()
 	ex.adapt_field()
-	for f in fielders:
-		Chars.play(f, "keeper_ready", 0.6, randf())
-		f.set_meta("last_clip", "keeper_ready")
 	# #204: queue a fielder warm-up once the over-change skyline cut hands back
 	if flow.mode != "practice" and balls > 0 and balls % 6 == 0 and not fast:
 		warm_t = 1.2
@@ -3033,7 +3044,34 @@ func next_ball():
 		setup_non_striker()
 	rng.randf()  # preserve seeded delivery order after removing the old random tap
 	Chars.play(batter, "idle")
-	reset_fielders()
+	reset_fielders(not fast and balls > 0)
+	# #254: on the first ball of an innings the field jogs out to its marks
+	# as the bowler runs in (begin_innings itself fires under the intro cam;
+	# placed after the powerplay preset so the jog targets the ATTACK spots)
+	if balls == 0 and not fast and (cam_rig == null or not cam_rig.reduce_motion):
+		var fan_i254 := 0
+		for f254 in fielders:
+			if f254 == null or not is_instance_valid(f254) or not f254.visible:
+				continue
+			var slot254: int = fielders.find(f254)
+			var home254: Vector3 = fielder_home[slot254] if slot254 >= 0 and slot254 < fielder_home.size() else f254.position
+			f254.position = Vector3(home254.x * 0.15, home254.y, -7.0 - fan_i254 * 0.5)
+			f254.look_at(Vector3(home254.x, home254.y, home254.z + 0.01), Vector3.UP)
+			if f254.has_meta("chars"):
+				Chars.play(f254, "run")
+			var tw254 := create_tween()
+			field_reset_tweens.append(tw254)
+			tw254.tween_interval(0.22 + 0.09 * fan_i254)
+			tw254.tween_property(f254, "position", home254, 1.08).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+			var cap254: Node3D = f254
+			tw254.tween_callback(func():
+				if is_instance_valid(cap254):
+					cap254.look_at(Vector3(0, 0, 6), Vector3.UP)
+					cap254.rotate_y(PI)
+					if cap254.has_meta("chars"):
+						Chars.play_oneshot_then_idle(cap254, "field_set", "keeper_ready")
+						cap254.set_meta("last_clip", "keeper_ready"))
+			fan_i254 += 1
 	# #247: the directed fielder holds his new spot for one ball, then the preset takes him back
 	if field_restore != null:
 		var i247: int = field_restore["i"]
@@ -3069,7 +3107,7 @@ func next_ball():
 	if flow.mode == "practice":
 		pending_dd = ph.make_delivery("fast", "good", "off")
 	else:
-		pending_dd = ph.roll_delivery(balls / 6, max(1, TOTAL_BALLS / 6), ex.diff_i)
+		pending_dd = planned_over_delivery(int(balls / 6.0))
 	set_preball_depth(String(pending_dd.get("type", "fast")))
 	bstyle = Chars.Teen.bowl_style(String(pending_dd.get("type", "fast")))
 	if String(pending_dd.get("length", "")) == "bouncer" and bstyle.bowl == "bowl_fast":
@@ -3095,10 +3133,15 @@ func next_ball():
 			if f.has_meta("chars"):
 				Chars.play(f, "run", 1.1, 0.0)
 			var ftw = create_tween()
-			ftw.tween_property(f, "global_position", f.global_position + fdir, 1.4).set_trans(Tween.TRANS_SINE)
+			field_reset_tweens.append(ftw)
+			ftw.tween_interval(0.50)
+			var slot: int = fielders.find(f)
+			var base: Vector3 = fielder_home[slot]
+			ftw.tween_property(f, "global_position", base + fdir, 1.1).set_trans(Tween.TRANS_SINE)
 			ftw.tween_callback(func():
 				if state == BOWL_RUNUP and is_instance_valid(f) and f.has_meta("chars"):
-					Chars.play(f, "idle", 0.9, 0.0)
+					Chars.play_oneshot_then_idle(f, "field_set", "keeper_ready", 1.1)
+					f.set_meta("last_clip", "keeper_ready")
 			)
 			walkin += 1
 	bat_tap_index = 0
@@ -3150,6 +3193,12 @@ func finish_practice():
 		get_tree().quit()
 
 func deliver():
+	for tw in field_reset_tweens:
+		if tw.is_valid(): tw.kill()
+	field_reset_tweens.clear()
+	for f: Node3D in fielders:
+		if f.visible and (f.get_meta("anim") as AnimationPlayer).current_animation in ["run", "field_walk"]:
+			field_set_ready(f)
 	if rp != null:
 		rp.mark_release()
 	if held_hb:
@@ -3450,6 +3499,7 @@ func contact(hit: Dictionary) -> bool:
 		res.vel *= 1.0 + 0.22 * charge
 	charge = 0.0
 	ball_vel = res.vel
+	shot_zone_sample = ball_pos + ball_vel.normalized() * minf(23.0, Vector2(ball_vel.x, ball_vel.z).length() * 1.50)
 	ball_rolling = false
 	edge_flag = res.type == "edge"
 	edge_kind = res.get("edge_kind", "")
@@ -3573,7 +3623,7 @@ func end_ball(r: int, wicket: bool, note: String):
 	if not shot_name.is_empty() and not locked_shot.is_empty():
 		announce_shot(locked_shot.clip)
 	if contacted:
-		ex.record_shot(r, wicket, ball_pos)
+		ex.record_shot(r, wicket, shot_zone_sample)
 	if wicket:
 		if wickets + 1 < TOTAL_WICKETS and balls < TOTAL_BALLS:
 			_deject(batter)
@@ -3725,7 +3775,7 @@ func ball_path(seconds := 3.6, sample := 0.08) -> Array:
 			t += dt
 			if absf(p.x) > ROOF_HALF or absf(p.z) > ROOF_HALF:
 				return path
-		path.append({"p": p, "t": t, "ground": landed, "rest": grounded and v.length() < 0.08})
+		path.append({"p": p, "v": v, "t": t, "ground": landed, "rest": grounded and v.length() < 0.08})
 		if path.back().rest:
 			break
 	return path
@@ -4799,7 +4849,7 @@ func _process(delta):
 			if arm_t >= 0.9 and state == BOWL_ARM:
 				state = FLIGHT
 		FLIGHT:
-			if keeper_exchange.is_empty():
+			if keeper_exchange.is_empty() or keeper_exchange.get("phase") == "bye_chase":
 				step_ball(d)
 			else:
 				advance_keeper_exchange(d)
@@ -4986,6 +5036,7 @@ func step_ball(d: float):
 		var surf: String = surface_at(ball_pos + ball_vel * sd)
 		var landed := false
 		if state == HITBALL:
+			rebound_grace = maxf(0.0, rebound_grace - sd)
 			var sub: Dictionary = ph.field_step(ball_pos, ball_vel, ball_rolling, ball_kind, sd, surf)
 			ball_pos = sub.p
 			ball_vel = sub.v
@@ -5041,6 +5092,10 @@ func step_ball(d: float):
 				pad_checked = true
 				meta.play_contact("pad", 0.0)
 				ball_vel *= Vector3(0.63, 0.50, 0.45)
+				if state == HITBALL:
+					ball_vel.x += 1.42 * (1.0 if ball_pos.x >= batter.position.x else -1.0)
+					ball_vel.y = maxf(ball_vel.y, 2.65)
+					ball_rolling = false
 
 		if state == HITBALL and edge_kind == "inside" and previous.z < Z_STUMPS and ball_pos.z >= Z_STUMPS and absf(ball_pos.x) < 0.31 and ball_pos.y < 0.98:
 			break_stumps(Z_STUMPS, Vector3(0, 0, 1))
@@ -5068,26 +5123,8 @@ func step_ball(d: float):
 				sfx("ooh", -7.0)
 				end_ball(0, true, "bowled")
 				return
-		if state == FLIGHT and not resolved and ball_pos.z >= keeper.position.z - 1.05:
-			var keeper_x := clampf(ball_pos.x, -2.4, 2.4)
-			keeper.position.x = move_toward(keeper.position.x, keeper_x, sd * 6.2)
-			if ball_pos.z >= keeper.position.z - 0.40 and absf(ball_pos.x - keeper.position.x) < 0.77 and ball_pos.y <= 2.65:
-				start_keeper_exchange()
-				return
-			if ball_pos.z >= keeper.position.z + 2.8:
-				end_ball(0, false, "dot (past keeper)")
-				return
-		if state == FLIGHT and not resolved and (pad_checked or inbound_clock > 3.3) and (ball_rolling or inbound_clock > 3.8):
-			var just_behind := Vector2(ball_pos.x, ball_pos.z + 0.35)
-			var from := Vector2(keeper.position.x, keeper.position.z)
-			var step := (just_behind - from).limit_length(4.8 * sd)
-			keeper.position += Vector3(step.x, 0.0, step.y)
-			if from.distance_to(just_behind) <= 0.60:
-				start_keeper_exchange()
-				return
-			if inbound_clock > 5.0:
-				end_ball(0, false, "dot (dead ball)")
-				return
+		if state == FLIGHT and not resolved and track_keeper_delivery(sd):
+			return
 		if state == HITBALL and edge_flag and not keeper_rolled and not bounced and not cur_noball and not free_hit and ball_vel.y < 1.8:
 			var keeper_dxz := Vector2(ball_pos.x - keeper.position.x, ball_pos.z - keeper.position.z)
 			if keeper_dxz.length_squared() <= 4.1 and ball_pos.y < 2.1 and ball_pos.y > 0.24:
@@ -5101,17 +5138,16 @@ func step_ball(d: float):
 					end_ball(0, true, "caught behind")
 					return
 		if state == HITBALL:
+			if catch_plan.get("short", false):
+				catch_plan.clear()
+			if not bounced and (pad_checked or ball_vel.length() < 10.5):
+				try_short_chance()
 			if catch_plan.is_empty() and not bounced and ball_vel.y < 0.20 and chase_clock <= 0.0:
 				catch_plan = plan_high_catch(ball_path(0.40, 0.045))
-			if ball_vel.y < 0.20 and not bounced and not cur_noball and not free_hit and try_live_catch():
+			if ball_vel.y < (0.62 if catch_plan.get("short", false) else 0.20) and not bounced and not cur_noball and not free_hit and try_live_catch():
 				return
-			for f: Node3D in fielders:
-				if not f.visible:
-					continue
-				var d2 := Vector2(ball_pos.x - f.position.x, ball_pos.z - f.position.z).length_squared()
-				if bounced and d2 <= 1.35 and ball_pos.y <= 0.52 and ball_vel.length() < 18.0:
-					begin_pickup(f)
-					return
+			if bounced and rebound_grace <= 0.0 and ball_pos.y <= 0.52 and field_ground_contact(previous):
+				return
 			# The fielding boundary is the roof edge, not the decorative inner ring.
 			if maxf(absf(ball_pos.x), absf(ball_pos.z)) > ROOF_HALF - 0.82 and not rope_used and try_rope_save(previous):
 				return
@@ -5281,13 +5317,17 @@ func try_live_catch() -> bool:
 		return false
 	var gap := Vector2(ball_pos.x - f.position.x, ball_pos.z - f.position.z).length()
 	var max_reach := 1.66 if ball_pos.y <= 1.78 else 0.95
+	if catch_plan.get("short", false):
+		max_reach = 1.13
 	if gap > max_reach:
 		return false
 	var fid := f.get_instance_id()
 	if catch_rolls.has(fid):
 		return false
-	var dive := gap > 0.83 and ball_pos.y <= 1.72
-	var success: bool = force_extra == "catch" or rng.randf() < ex.catch_prob(0.87 if not dive else 0.75, ball_vel.length(), clampf(gap / 1.9, 0, 1))
+	var short_chance: bool = catch_plan.get("short", false)
+	var dive := gap > 0.83 and ball_pos.y <= 1.72 and not short_chance
+	var chance := 0.78 if short_chance else (0.87 if not dive else 0.75)
+	var success: bool = force_extra == "catch" or rng.randf() < ex.catch_prob(chance, ball_vel.length(), clampf(gap / 1.9, 0, 1))
 	catch_rolls[fid] = success
 	if not success:
 		ex.on_drop()
@@ -5299,7 +5339,7 @@ func try_live_catch() -> bool:
 	var reach := Vector3(ball_pos.x - f.position.x, 0.0, ball_pos.z - f.position.z)
 	if reach.length_squared() > 0.01:
 		f.rotation.y = atan2(reach.x, reach.z)
-	var clip := "dive" if dive else ("jump" if ball_pos.y > 1.70 else "keeper_take")
+	var clip := "field_scoop" if short_chance else ("dive" if dive else ("jump" if ball_pos.y > 1.70 else "keeper_take"))
 	var landing := f.position + reach * (0.72 if dive else 0.19)
 	var momentum := Vector3(ball_vel.x, 0, ball_vel.z).normalized()
 	landing += momentum * (0.37 if dive else 0.23)
@@ -5386,6 +5426,11 @@ func advance_rope_save(dt: float):
 		chase_clock = 0.0
 		show_timing("SAVED AT THE ROPE")
 
+func field_effort() -> float:
+	if flow.mode == "practice":
+		return 1.0
+	return lerpf(1.0, 0.78, smoothstep(12.0, maxf(23.0, TOTAL_BALLS * 0.91), float(balls)))
+
 func go_to_ball(f: Node3D, to: Vector2, dt: float, backup := false):
 	var distance := to.length()
 	if distance < 0.10:
@@ -5394,19 +5439,30 @@ func go_to_ball(f: Node3D, to: Vector2, dt: float, backup := false):
 			Chars.play(f, "idle")
 			f.set_meta("last_clip", "idle")
 		return
-	var running := distance > 7.0 and not backup
+	var effort := field_effort() if f in fielders else 1.0
+	var running := distance > lerpf(22.0, 7.0, effort) and not backup
 	var walking := distance < 1.6
 	var pace := 1.75 if walking else (FIELDER_SPEED if running else 3.85)
 	var clip := "field_walk" if walking else ("field_sprint" if running else "run")
-	var step := to.limit_length(pace * dt)
+	var step := to.limit_length(pace * effort * dt)
 	f.position += Vector3(step.x, -f.position.y, step.y)
 	f.rotation.y = lerp_angle(f.rotation.y, atan2(to.x, to.y), 0.4)
 	if f.get_meta("last_clip", "") != clip:
-		Chars.play(f, clip, 1.0 if walking or running else 0.82)
+		Chars.play(f, clip, effort * (1.0 if walking or running else 0.82))
 		f.set_meta("last_clip", clip)
 
 func interception_orders(path: Array) -> Array:
 	var sorted := []
+	var effort := field_effort()
+	var crossing := 0.0
+	if path.is_empty() and boundary_extent(ball_pos) > ROOF_HALF - 2.0 and Vector2(ball_vel.x, ball_vel.z).length() > 2.5:
+		return sorted
+	if not path.is_empty():
+		var finish: Dictionary = path.back()
+		var edge_speed: Vector3 = finish.get("v", Vector3.ZERO)
+		var distance_to_edge := ROOF_HALF - boundary_extent(finish.p)
+		if distance_to_edge < 2.0 and edge_speed.length() > 2.5 and not finish.rest:
+			crossing = float(finish.t) + maxf(0.0, distance_to_edge) / edge_speed.length()
 	for f: Node3D in fielders:
 		if not f.visible:
 			continue
@@ -5419,8 +5475,15 @@ func interception_orders(path: Array) -> Array:
 				continue
 			var at := Vector2(p.x, p.z)
 			var reach := maxf(0.0, from.distance_to(at) - 0.62)
-			var reach_time := 0.12 + minf(reach, 1.4) / 1.75 + minf(maxf(reach - 1.4, 0.0), 4.6) / 3.85 + maxf(reach - 6.0, 0.0) / FIELDER_SPEED
-			var cost := maxf(float(row.t), reach_time) + 1.8 * maxf(0.0, reach_time - float(row.t))
+			var reach_time := 0.12 + (minf(reach, 1.4) / 1.75 + minf(maxf(reach - 1.4, 0.0), 4.6) / 3.85 + maxf(reach - 6.0, 0.0) / FIELDER_SPEED) / effort
+			if crossing > 0.0 and reach_time > crossing + 0.18:
+				continue
+			var vel3: Vector3 = row.get("v", Vector3.ZERO)
+			var lane := Vector2(vel3.x, vel3.z).normalized()
+			var approach := (at - from).normalized()
+			var trailing := maxf(0.0, lane.dot(approach)) * minf(0.49, vel3.length() * 0.043)
+			var throw_lane := 0.045 * absf(at.x)
+			var cost := maxf(float(row.t), reach_time) + 1.8 * maxf(0.0, reach_time - float(row.t)) + trailing + throw_lane
 			if row.rest:
 				cost = maxf(float(row.t), reach_time)
 			if cost < best:
@@ -5428,7 +5491,7 @@ func interception_orders(path: Array) -> Array:
 				point = at
 			if row.t >= reach_time:
 				break
-		if best >= 1000.0 and not bounced:
+		if best >= 1000.0 and (not bounced or crossing > 0.0):
 			continue
 		if best >= 1000.0:
 			best = from.distance_to(point) / FIELDER_SPEED + 3.0
@@ -5449,7 +5512,7 @@ func plan_high_catch(path: Array) -> Dictionary:
 				continue
 			var spot := Vector2(clampf(p.x, -ROOF_HALF + 0.24, ROOF_HALF - 0.24), clampf(p.z, -ROOF_HALF + 0.24, ROOF_HALF - 0.24))
 			var meters := spot.distance_to(Vector2(f.position.x, f.position.z))
-			var late := meters / 6.4 - float(sample.t)
+			var late := meters / (6.4 * field_effort()) - float(sample.t)
 			if late > 0.26:
 				continue
 			var value := float(sample.t) + maxf(late, 0.0) * 4.0 + meters * 0.06
@@ -5460,6 +5523,41 @@ func plan_high_catch(path: Array) -> Dictionary:
 				best = {"f": f, "at": spot, "time": sample.t}
 	return best
 
+func commit_catcher(f: Node3D, spot: Vector2):
+	if catch_caller == f:
+		return
+	if catch_caller and catch_caller.get_meta("last_clip", "") == "field_mine":
+		Chars.play(catch_caller, "keeper_ready")
+		catch_caller.set_meta("last_clip", "keeper_ready")
+	catch_caller = f
+	catch_call_t = 0.34
+	var direction := spot - Vector2(f.position.x, f.position.z)
+	if direction.length_squared() > 0.024:
+		f.rotation.y = atan2(direction.x, direction.y)
+	Chars.play(f, "field_mine", 1.0)
+	f.set_meta("last_clip", "field_mine")
+	if not fast and not sfx_pool.is_empty():
+		var p: AudioStreamPlayer = sfx_pool[sfx_i]
+		sfx_i = (sfx_i + 1) % sfx_pool.size()
+		p.stream = MINE_CALL
+		p.volume_db = -11.0 + meta.sfx_db()
+		p.pitch_scale = 1.10
+		p.play()
+
+func pull_up(f: Node3D):
+	if f.get_meta("last_clip", "") in ["run", "field_walk", "field_sprint", "field_mine"]:
+		Chars.play_oneshot_then_idle(f, "field_brake", "keeper_ready")
+		f.set_meta("last_clip", "field_brake")
+
+func backup_lane(lead: Vector2, direction: Vector2, from: Vector2) -> Vector2:
+	if direction.length_squared() < 0.04:
+		direction = (lead - Vector2(0, Z_CONTACT)).normalized()
+	if direction.length_squared() < 0.04:
+		direction = Vector2.UP
+	var side := direction.orthogonal()
+	var aim := lead + direction * 1.65 + side * (1.62 if side.dot(from - lead) > 0.0 else -1.62)
+	return aim.clamp(Vector2.ONE * (-ROOF_HALF + 0.55), Vector2.ONE * (ROOF_HALF - 0.55))
+
 func move_fielders(d: float):
 	if not ball_live or not pickup.is_empty():
 		return
@@ -5468,12 +5566,20 @@ func move_fielders(d: float):
 		chase_clock = 0.11
 		chase_trace = ball_path(3.7, 0.085)
 		chase_orders = interception_orders(chase_trace)
-		catch_plan = plan_high_catch(chase_trace) if not bounced else {}
+		var high := plan_high_catch(chase_trace) if not bounced else {}
+		if not high.is_empty() or catch_plan.get("short", false) == false:
+			catch_plan = high
 	if not catch_plan.is_empty():
 		var catcher0: Node3D = catch_plan.f
 		var spot: Vector2 = catch_plan.at
 		var to := spot - Vector2(catcher0.position.x, catcher0.position.z)
-		if to.length() > 0.24:
+		if float(catch_plan.time) >= 0.23 and float(catch_plan.time) <= 1.1 and to.length() < 3.1:
+			commit_catcher(catcher0, spot)
+		catch_call_t = maxf(0.0, catch_call_t - d)
+		if catch_call_t > 0.0 and catcher0 == catch_caller:
+			var short_step := to.limit_length(d * 2.4)
+			catcher0.position += Vector3(short_step.x, 0.0, short_step.y)
+		elif to.length() > 0.24:
 			go_to_ball(catcher0, to, d)
 		else:
 			go_to_ball(catcher0, Vector2.ZERO, d)
@@ -5484,19 +5590,69 @@ func move_fielders(d: float):
 			if cover == catcher0:
 				continue
 			var offset := Vector2(cover.position.x, cover.position.z) - spot
-			if offset.length() < 2.5:
+			if offset.length() < 2.5 and offset.length_squared() > 0.0001:
 				go_to_ball(cover, offset.normalized() * (2.65 - offset.length()), d, true)
+			else:
+				pull_up(cover)
 		return
-	for i in range(chase_orders.size()):
-		var row: Dictionary = chase_orders[i]
-		var f: Node3D = row.f
-		if i == 0:
-			go_to_ball(f, row.at - Vector2(f.position.x, f.position.z), d)
-		elif i == 1 and row.time < 3.0:
-			var aim: Vector2 = row.at + (Vector2(f.position.x, f.position.z) - row.at).normalized() * 2.1
-			go_to_ball(f, aim - Vector2(f.position.x, f.position.z), d, true)
+	var leader: Node3D = chase_orders[0].f if not chase_orders.is_empty() else null
+	var helper: Node3D = chase_orders[1].f if chase_orders.size() > 1 and chase_orders[1].time < 3.0 else null
+	for f: Node3D in fielders:
+		if f == leader:
+			go_to_ball(f, (chase_orders[0].at as Vector2) - Vector2(f.position.x, f.position.z), d)
+		elif f == helper:
+			var from := Vector2(f.position.x, f.position.z)
+			var aim := backup_lane(chase_orders[0].at, Vector2(ball_vel.x, ball_vel.z).normalized(), from)
+			go_to_ball(f, aim - from, d, true)
 		else:
-			go_to_ball(f, Vector2.ZERO, d)
+			pull_up(f)
+
+func try_short_chance():
+	if ball_pos.y < 0.27 or ball_pos.y > 1.45 or ball_vel.y > 0.62:
+		return
+	if Vector2(ball_pos.x, ball_pos.z - Z_STUMPS).length() > 5.3:
+		return
+	var nearest := 1.13
+	var chosen: Node3D = null
+	for f: Node3D in fielders:
+		if not f.visible or catch_rolls.has(f.get_instance_id()):
+			continue
+		var meters := Vector2(f.position.x - ball_pos.x, f.position.z - ball_pos.z).length()
+		if meters < nearest:
+			nearest = meters
+			chosen = f
+	if chosen:
+		catch_plan = {"f": chosen, "at": Vector2(ball_pos.x, ball_pos.z), "time": 0.08, "short": true}
+
+func field_ground_contact(previous: Vector3) -> bool:
+	var from := Vector2(previous.x, previous.z)
+	var to := Vector2(ball_pos.x, ball_pos.z)
+	var speed := Vector2(ball_vel.x, ball_vel.z).length()
+	for f: Node3D in fielders:
+		if not f.visible:
+			continue
+		var feet := Vector2(f.position.x, f.position.z)
+		if feet.distance_squared_to(Geometry2D.get_closest_point_to_segment(feet, from, to)) > 1.35:
+			continue
+		if speed < 10.1:
+			begin_pickup(f)
+			return true
+		if feet.distance_squared_to(Geometry2D.get_closest_point_to_segment(feet, from, to)) < 0.46 and not body_blocks.has(f.get_instance_id()):
+			var rebound := (to - feet).normalized()
+			var incoming := Vector2(ball_vel.x, ball_vel.z).normalized()
+			if rebound.length_squared() < 0.04 or absf(incoming.dot(rebound)) > 0.88:
+				rebound = incoming.orthogonal()
+			ball_vel = Vector3(rebound.x * speed * 0.23, 1.38, rebound.y * speed * 0.23)
+			ball_rolling = false
+			body_blocks[f.get_instance_id()] = true
+			rebound_grace = 0.16
+			f.rotation.y = atan2(-incoming.x, -incoming.y)
+			Chars.play_oneshot_then_idle(f, "field_brake", "keeper_ready", 1.5)
+			f.set_meta("last_clip", "field_brake")
+			chase_clock = 0.0
+			sfx("pad_thump", -10.0, 0.81)
+			return false # Ball has actually deflected. Don't hand him the ball in the same frame.
+	return false
 
 func begin_pickup(f: Node3D):
 	catch_plan.clear()
@@ -5557,6 +5713,8 @@ func advance_pickup(d: float):
 					hold_ball_with(f)
 					pickup.phase = "rise"
 					pickup.elapsed = 0.0
+					if int(pickup.runs) > 0:
+						start_early_runs(int(pickup.runs))
 		"fumble":
 			ap.seek(0.14 + minf(0.14, t * 0.42), true)
 			var progress := clampf(t / 0.34, 0.0, 1.0)
@@ -5570,8 +5728,9 @@ func advance_pickup(d: float):
 				pickup.phase = "rise"
 				pickup.elapsed = 0.0
 		"rise":
-			ap.seek(0.28 + minf(0.20, t), true)
-			if t >= 0.20:
+			var set_time := 0.075 if pickup.style == "field_attack" else 0.137
+			ap.seek(0.28 + 0.20 * clampf(t / set_time, 0.0, 1.0), true)
+			if t >= set_time:
 				if int(pickup.runs) > 0:
 					start_early_runs(int(pickup.runs))
 				if pickup.get("recovery", 0) > 0:
@@ -5584,7 +5743,7 @@ func advance_pickup(d: float):
 					bowling_follow_tw.kill()
 				bowler_back_for_return(d)
 			move_return_backup(d)
-			ap.seek(minf(0.38, t * 1.45), true)
+			ap.seek(minf(0.36, t * 1.47), true)
 			if t >= 0.245:
 				launch_field_throw(f)
 		"relay_hold":
@@ -5692,7 +5851,10 @@ func prepare_return_throw(f: Node3D, z: float):
 		f.look_at(Vector3(aim.x, f.position.y, aim.z), Vector3.UP, true)
 	if not pickup.relay:
 		reserve_return_backup(f, z, f.position)
-	Chars.play_controlled(f, "throw")
+	Chars.play_controlled(f, "field_return_release")
+
+func throw_scatter(distance: float) -> float:
+	return 0.05 + pow(maxf(0.0, distance) / 14.0, 1.45) * 0.41
 
 func launch_field_throw(f: Node3D):
 	var recv: Node3D = pickup.relay if pickup.relay else pickup.recv
@@ -5702,7 +5864,10 @@ func launch_field_throw(f: Node3D):
 	pickup.release_margin = crease_margin(z)
 	var danger: bool = pickup.release_margin < 0.3
 	var direct: bool = not pickup.relay and pickup.recovery == 0 and distance <= 12.0 and danger and (rng.randf() < 0.66 or force_extra == "runout")
-	var error := 0.0 if pickup.relay or pickup.recovery > 0 else rng.randfn(0.0, 0.09 + distance * 0.033)
+	var error := rng.randfn(0.0, throw_scatter(distance)) * (0.38 if pickup.relay else (0.0 if pickup.recovery > 0 else 1.0))
+	var arc := 0.08 if direct else lerpf(0.17, 1.14, smoothstep(5.8, 18.0, distance))
+	pickup.arc = arc
+	pickup.skip = not direct and not pickup.relay and z > 0.0 and distance > 11.4 and absf(error) < 0.75 and absf(from.x) > 3.1
 	if force_extra == "runout" and direct:
 		error = 0.0
 	if pickup.relay:
@@ -5723,10 +5888,10 @@ func launch_field_throw(f: Node3D):
 	pickup.direct = direct
 	pickup.throw_error = error
 	pickup.direct_hit = false
-	pickup.dur = maxf(0.24, from.distance_to(pickup.goal) / (25.5 if direct else 20.5))
+	pickup.dur = maxf(0.24, from.distance_to(pickup.goal) / (25.5 if direct else lerpf(23.5, 17.0, smoothstep(6.0, 19.0, distance))))
 	clear_held_ball()
 	show_flying_ball(from)
-	Chars.play(f, "throw", 1.15, 0.38)
+	Chars.play(f, "field_return_release", 1.15, 0.36)
 	Chars.play_controlled(recv, "keeper_take")
 	pickup.phase = "return"
 	pickup.elapsed = 0.0
@@ -5752,10 +5917,18 @@ func advance_field_throw(dt: float):
 	move_return_backup(dt)
 	var from: Vector3 = pickup.start
 	var at := from.lerp(pickup.goal, u)
-	at.y += sin(PI * u) * (0.08 if direct else 0.27)
+	at.y += sin(PI * u) * float(pickup.arc)
+	if pickup.skip and u > 0.58:
+		if u < 0.82:
+			at.y = at.y * (1.0 - smoothstep(0.58, 0.82, u)) + ph.BALL_RADIUS * smoothstep(0.58, 0.82, u)
+		else:
+			at.y = lerpf(ph.BALL_RADIUS, float(pickup.goal.y), smoothstep(0.82, 1.0, u))
+			if not pickup.get("skipped", false):
+				pickup.skipped = true
+				sfx("bounce", -14.0, 1.07)
 	var accurate := absf(pickup.throw_error) <= 0.64
 	if not direct and accurate and u > 0.80:
-		at = at.lerp(hand_point(recv), smoothstep(0.80, 1.0, u))
+		at = at.lerp(hand_point(recv), smoothstep(0.88 if pickup.skip else 0.80, 1.0, u))
 	if direct and return_hits_stumps(pickup.last, at, z):
 		var hit := Vector3(clampf(at.x, -0.26, 0.26), clampf(at.y, 0.11, 0.87), z)
 		show_flying_ball(hit)
@@ -5871,15 +6044,49 @@ func finish_field_return(out: bool, note: String):
 				# Reuse the striker slot for the departing batter animation, even when it was the partner.
 				swap_strike()
 			show_callout("RUN OUT!", COL.red)
+	var z: float = pickup.end
 	pickup.clear()
-	end_ball(r, out, note)
+	if not out and z > 0.0 and held_hb == keeper.get_meta("model").get_meta("hand_ball"):
+		start_keeper_exchange(r, note, true)
+	else:
+		end_ball(r, out, note)
 
-func start_keeper_exchange():
+func track_keeper_delivery(dt: float) -> bool:
+	var chasing: bool = keeper_exchange.get("phase", "") == "bye_chase"
+	if not chasing and ball_pos.z < keeper.position.z - 1.05 and not (pad_checked and ball_rolling) and inbound_clock < 3.3:
+		return false
+	if not chasing:
+		var keeper_x := clampf(ball_pos.x, -1.82 if keeper_standing_up else -2.4, 1.82 if keeper_standing_up else 2.4)
+		keeper.position.x = move_toward(keeper.position.x, keeper_x, dt * (5.4 if keeper_standing_up else 6.2))
+		if ball_pos.z >= keeper.position.z - 0.40 and ball_pos.z <= keeper.position.z + 0.75 and absf(ball_pos.x - keeper.position.x) < 0.77 and ball_pos.y <= 2.65:
+			start_keeper_exchange()
+			return true
+		if ball_pos.z >= keeper.position.z + 0.75 or inbound_clock > 3.3 or (pad_checked and ball_rolling):
+			keeper_exchange = {"phase": "bye_chase", "elapsed": 0.0}
+			chasing = true
+	if chasing:
+		var move := Vector2(ball_pos.x - keeper.position.x, ball_pos.z - keeper.position.z)
+		var led := move + Vector2(ball_vel.x, ball_vel.z).limit_length(5.9) * 0.16
+		go_to_ball(keeper, led, dt)
+		if move.length() < 0.70 and ball_pos.y <= 1.54:
+			start_keeper_exchange(0, "dot (keeper chased bye)")
+			return true
+		if inbound_clock > 6.4 or boundary_extent(ball_pos) >= ROOF_HALF:
+			keeper_exchange.clear()
+			end_ball(0, false, "dot (escaped keeper)")
+			return true
+	return false
+
+func start_keeper_exchange(r := 0, note := "", already_held := false):
 	resolved = true
 	ball.global_position = ball_pos
-	keeper.rotation.y = PI
+	if not already_held:
+		keeper.rotation.y = PI
 	Chars.play_controlled(keeper, "keeper_take")
-	keeper_exchange = {"phase": "take", "elapsed": 0.0, "start": ball_pos}
+	if already_held:
+		(keeper.get_meta("anim") as AnimationPlayer).seek(0.24, true)
+	keeper_exchange = {"phase": "hold" if already_held else "take", "elapsed": 0.0, "start": ball_pos, "runs": r, "note": note}
+	state = FLIGHT
 
 func advance_keeper_exchange(d: float):
 	keeper_exchange.elapsed += d
@@ -5925,8 +6132,10 @@ func advance_keeper_exchange(d: float):
 			if u >= 1.0:
 				hold_ball_with(bowler)
 				Chars.play(bowler, "keeper_take", 1.0, 0.24)
+				var runs_out: int = keeper_exchange.runs
+				var reason: String = keeper_exchange.note
 				keeper_exchange.clear()
-				end_ball(0, false, "off pads" if pad_checked else "dot (keeper)")
+				end_ball(runs_out, false, reason if not reason.is_empty() else ("off pads" if pad_checked else "dot (keeper)"))
 
 # landing marker for the bowling aim (#48): teal disc on the pitch, moves with
 # the direction slider and pulses with the power meter
@@ -5954,13 +6163,29 @@ func set_bowl_mark(on: bool, x := 0.0, z := 5.0, pulse := 0.0):
 		var sc = 1.0 + 0.12 * sin(pulse * 6.0)
 		bowl_mark.scale = Vector3(sc, 1.0, sc)
 
-func reset_fielders():
-	for i in range(fielders.size()):
-		if i < fielder_home.size():
-			fielders[i].position = fielder_home[i]
-			fielders[i].rotation = Vector3.ZERO
-			fielders[i].look_at(Vector3(0, 0, 6), Vector3.UP)
-			fielders[i].rotate_y(PI)
+func reset_fielders(animated := false):
+	for i in range(min(fielders.size(), fielder_home.size())):
+		var f: Node3D = fielders[i]
+		if not f.visible:
+			continue
+		var home: Vector3 = fielder_home[i]
+		var stride := home - f.position
+		if animated and stride.length() > 0.6:
+			f.rotation.y = atan2(stride.x, stride.z)
+			Chars.play(f, "field_walk", 1.12)
+			var tw := create_tween()
+			field_reset_tweens.append(tw)
+			tw.tween_property(f, "position", home, minf(0.53, stride.length() * 0.10)).set_trans(Tween.TRANS_SINE)
+			tw.tween_callback(field_set_ready.bind(f))
+		else:
+			f.position = home
+			field_set_ready(f)
+
+func field_set_ready(f: Node3D):
+	var toward := Vector3(0, 0, 6) - f.position
+	f.rotation = Vector3(0, atan2(toward.x, toward.z), 0)
+	Chars.play_oneshot_then_idle(f, "field_set", "keeper_ready")
+	f.set_meta("last_clip", "keeper_ready")
 
 func spawn_ghost(p: Vector3):
 	if ghosts.size() >= ghost_cap:

@@ -612,6 +612,30 @@ static func build_anims() -> AnimationLibrary:
 		var s = sin(i / 4.0 * TAU)
 		rdk.append([i * 0.5, {"spine": V(0.55 + 0.02 * s), "head": V(-0.45), "shL": V(-0.7, 0, 0.18), "shR": V(-0.7, 0, -0.18), "elL": V(-0.9), "elR": V(-0.9), "hipL": V(-1.0, 0, -0.1), "hipR": V(-1.0, 0, 0.1), "knL": V(1.7), "knR": V(1.7), "y": -0.36 + 0.006 * s, "z": 0.0}])
 	lib.add_animation("keeper_ready", _clip(rdk, 2.0, true))
+	# Fielders call and clear the catcher, load the feet between balls and brake on a lost chase.
+	lib.add_animation("field_mine", _clip([
+		[0.0, {"spine": V(0.16), "shR": V(-0.64, 0, -0.28), "elR": V(-1.16), "head": V(-0.16)}],
+		[0.13, {"spine": V(-0.13, 0.18), "shR": V(-2.86, -0.12, -0.21), "elR": V(-0.16), "shL": V(-0.90, 0.32, 0.23), "elL": V(-0.86), "head": V(-0.45, -0.36), "knR": V(0.32)}],
+		[0.27, {"shR": V(-2.95, 0.06, -0.43), "elR": V(-0.29), "shL": V(-1.2, 0.25, 0.43), "elL": V(-0.42), "head": V(-0.33, 0.29), "knL": V(0.46), "y": -0.07}],
+		[0.38, {"spine": V(0.28), "shR": V(-1.1, 0.16, -0.16), "elR": V(-0.8), "shL": V(-1.13, -0.16, 0.16), "elL": V(-0.8), "knL": V(0.51), "knR": V(0.52), "y": -0.16}]], 0.38, false))
+	lib.add_animation("field_brake", _clip([
+		[0.0, {"spine": V(0.36), "hipL": V(-0.49), "hipR": V(0.23), "knL": V(0.50), "knR": V(0.74), "shL": V(-0.4, 0.45, 0.52), "shR": V(0.32, -0.4, -0.53), "y": -0.10}],
+		[0.15, {"spine": V(-0.31), "head": V(0.18), "hipL": V(-0.71), "hipR": V(0.03), "knL": V(0.82), "knR": V(0.81), "shL": V(-0.75, 0.55, 0.64), "shR": V(-0.71, -0.55, -0.64), "y": -0.24}],
+		[0.36, {"spine": V(0.46), "knL": V(1.12), "knR": V(1.23), "hipL": V(-0.62), "hipR": V(-0.63), "y": -0.26}]], 0.36, false))
+	lib.add_animation("field_set", _clip([
+		[0.0, {"spine": V(0.02), "hipL": V(0.0, 0.0, -0.07), "hipR": V(0.0, 0.0, 0.07), "head": V(0, 0.36)}],
+		[0.15, {"head": V(-0.11, -0.28), "shR": V(-0.22, 0.0, -0.34), "elR": V(-1.02), "hipL": V(-0.21, 0, -0.25), "hipR": V(-0.21, 0, 0.25), "knL": V(0.47), "knR": V(0.51), "y": -0.10}],
+		[0.34, rdk[0][1]]], 0.34, false))
+	var up := {"spine": V(0.42), "head": V(-0.28), "shL": V(-1.0, 0.04, 0.16), "shR": V(-1.0, -0.03, -0.16), "elL": V(-0.72), "elR": V(-0.72), "hipL": V(-0.89, 0, -0.2), "hipR": V(-0.89, 0, 0.2), "knL": V(1.52), "knR": V(1.52), "y": -0.33}
+	lib.add_animation("keeper_up", _clip([[0.0, up], [0.78, up.merged({"y": -0.36, "head": V(-0.3, -0.06)}, true)], [1.56, up]], 1.56, true))
+	var scoop := {"spine": V(0.88), "head": V(0.06), "shL": V(-0.76, 0.18, -0.08), "shR": V(-0.76, -0.20, 0.08), "elL": V(-0.16), "elR": V(-0.12), "hipL": V(-0.92, 0.0, -0.3), "hipR": V(-0.59, 0.0, 0.11), "knL": V(1.52), "knR": V(1.22), "y": -0.48, "z": 0.26}
+	lib.add_animation("field_scoop", _clip([[0.0, rdk[0][1]], [0.15, scoop], [0.36, scoop.merged({"elR": V(-0.94), "elL": V(-1.12), "head": V(-0.16), "spine": V(0.62)}, true)]], 0.36, false))
+	# The first key matches the gather's final set pose so the ball stays in hand.
+	var set_pose := {"spine": V(0.20, -0.14), "shR": V(-0.7, 0.2, -0.12), "elR": V(-1.25), "shL": V(-0.35, 0.02, 0.14), "elL": V(-0.74), "knL": V(0.26), "knR": V(0.20), "y": -0.055}
+	lib.add_animation("field_return_release", _clip([[0.0, set_pose],
+		[0.14, {"spine": V(-0.16, 0.68), "shR": V(-1.83, -0.4, -0.54), "elR": V(-1.65), "shL": V(-1.19, 0.28, 0.29), "elL": V(-0.50), "head": V(-0.06, -0.51), "hipL": V(-0.24), "knL": V(0.40), "y": -0.09}],
+		[0.36, {"spine": V(0.32, -0.27), "shR": V(-1.69, -0.11, -0.11), "elR": V(-0.13), "shL": V(-0.53, 0.16, 0.31), "elL": V(-0.95), "head": V(-0.13), "hipL": V(-0.64), "hipR": V(0.18), "knL": V(0.48), "knR": V(0.48), "z": 0.14, "y": -0.10}],
+		[0.54, {"spine": V(0.46, -0.39), "shR": V(-0.48, 0.01, 0.19), "elR": V(-0.40), "hipL": V(-0.23), "knL": V(0.44), "knR": V(0.64), "z": 0.18, "y": -0.12}]], 0.54, false))
 	# celebrate: bat/fist up, bounce
 	var cb = []
 	for i in range(5):
