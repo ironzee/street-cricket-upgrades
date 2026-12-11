@@ -231,7 +231,7 @@ func reset_card():
 	c_boundary_runs = 0
 	pending_turn = 0.0
 
-func record(r: int, legal: bool, extra: int, wicket: bool, wide: bool, noball: bool, run_extras := 0, kind := ""):
+func record(r: int, legal: bool, extra: int, wicket: bool, wide: bool, noball: bool, run_extras := 0, kind := "", boundary := true):
 	c_runs_bat += r
 	c_extras += extra + run_extras
 	if kind == "B": c_byes += run_extras
@@ -243,7 +243,7 @@ func record(r: int, legal: bool, extra: int, wicket: bool, wide: bool, noball: b
 		c_balls += 1
 		if r + run_extras == 0 and not wicket:
 			c_dots += 1
-	if r == 4 or r == 6:
+	if boundary and (r == 4 or r == 6):
 		c_boundary_runs += r
 
 # #166: one-line ball-by-ball ticker, overs separated by bars

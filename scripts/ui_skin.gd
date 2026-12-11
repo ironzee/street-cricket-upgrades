@@ -1,6 +1,6 @@
 extends Control
 
-const BUILD_TAG := "batch-109"
+const BUILD_TAG := "batch-110"
 const Chars = preload("res://scripts/chars.gd")
 const TITLE_TIPS := [
 	"swipe early to drive straight",
@@ -719,6 +719,12 @@ var wkt_flash := 0.0  # #160
 var vig: TextureRect = null  # #157
 var info_head: Brush
 var info_body: Label
+var info_summary: Label
+var info_wheel: WagonWheel
+var card_overlay: Control
+var card_batting: Label
+var card_bowling: Label
+var card_note: Label
 var info_go: Btn
 var share_gold: Label  # #190: golden-hour nudge near SHARE on the result screen
 var high_contrast := false  # #193: stronger outlines + shadow on the in-match HUD
@@ -964,15 +970,17 @@ func mk_brush(parent: Node, text: String, pos: Vector2, sz: Vector2, fsize: int,
 
 class WagonWheel extends Control:
 	var shots: Array = []
+	var dark := false
 	func _draw():
 		var c = size / 2
 		var r = min(size.x, size.y) * 0.46
-		draw_arc(c, r, 0, TAU, 48, Color(0.95, 0.89, 0.78, 0.85), 2.0)
-		draw_arc(c, r * 0.5, 0, TAU, 32, Color(0.95, 0.89, 0.78, 0.35), 1.0)
-		draw_circle(c, 3.0, Color(0.95, 0.89, 0.78))
+		var line := Color(.19,.31,.33) if dark else Color(.95,.89,.78)
+		draw_arc(c, r, 0, TAU, 48, line, 2.0)
+		draw_arc(c, r * 0.5, 0, TAU, 32, Color(line,0.35), 1.0)
+		draw_circle(c, 3.0, line)
 		for sh in shots:
 			var dir = Vector2(sin(sh.a), -cos(sh.a))
-			var col = Color(0.95, 0.89, 0.78, 0.9)
+			var col = line
 			if sh.w: col = Color(0.85, 0.25, 0.22)
 			elif sh.r >= 6: col = Color(0.98, 0.78, 0.30)
 			elif sh.r >= 4: col = Color(0.20, 0.80, 0.78)
@@ -2054,11 +2062,18 @@ func build_info():
 	var pn = Panel2.new()
 	mk(st, pn, Vector2(207, 100), Vector2(440, 230))
 	info_head = mk_brush(st, "MIDNIGHT KITES", Vector2(227, 112), Vector2(400, 64), 30, PURPLE)
-	info_body = lab(st, "", 22, Color(0.14, 0.2, 0.22), false)
-	info_body.position = Vector2(227, 190)
-	info_body.size = Vector2(400, 80)
+	info_body = lab(st, "", 18, Color(0.14, 0.2, 0.22), false)
+	info_body.position = Vector2(227, 179)
+	info_body.size = Vector2(400, 65)
 	info_body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	info_body.autowrap_mode = TextServer.AUTOWRAP_WORD
+	info_summary = lab(st,"",14,TEAL_D,true)
+	info_summary.position = Vector2(237,246)
+	info_summary.size = Vector2(285,66)
+	info_summary.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	info_wheel = WagonWheel.new()
+	mk(st,info_wheel,Vector2(540,232),Vector2(87,85))
+	info_wheel.dark = true
 	info_go = mk_btn(st, "START BATTING", "orange", "bat", Vector2(277, 340), Vector2(300, 60), 24)
 	info_go.pressed.connect(func():
 		goto("")
@@ -2118,8 +2133,16 @@ func style_info(handoff: bool):
 	info_head.queue_redraw()
 	for c in [info_p1, info_arr, info_p2]:
 		c.visible = handoff
+	var has_card: bool = m.flow.break_card != null and not handoff
+	info_summary.visible = has_card
+	info_wheel.visible = has_card
+	if has_card:
+		info_summary.text = m.flow.break_card.highlights()
+		info_wheel.shots = m.flow.break_shots
+		if info_wheel.shots.is_empty(): info_summary.text += "\nNo recorded shots"
+		info_wheel.queue_redraw()
 	if info_go != null:
-		info_go.text = "TAP TO BAT" if handoff else "START BATTING"
+		info_go.text = "TAP TO BAT" if handoff else ("START BOWLING" if m.flow.break_for_bowling else "START BATTING")
 
 func sync_daily_badge():
 	if daily_badge != null and m != null:
@@ -2172,6 +2195,8 @@ func build_result_pause():
 	share_gold.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	share_gold.add_theme_stylebox_override("normal", U.sbox(Color(0.99, 0.80, 0.28), Color(1.0, 0.95, 0.75), 10, 2))
 	share_gold.visible = false
+	var result_card_btn := mk_btn(st,"CARD","teal_d","",Vector2(245,400),Vector2(103,30),14)
+	result_card_btn.pressed.connect(func(): show_match_card())
 	var rg = RoundBtn.new()
 	rg.icon = "gear"
 	rg.pressed.connect(func(): m.meta.toggle_panel())
@@ -2256,12 +2281,71 @@ func build_result_pause():
 	glos_btn.pressed.connect(func(): toggle_glossary())
 	sync_vol_btns.call_deferred()
 	sync_quality_btn()
+	var score_btn := mk_btn(st2,"CARD","teal_d","",Vector2(423,95),Vector2(92,30),14)
+	score_btn.pressed.connect(func(): show_match_card())
 	var pg = RoundBtn.new()
 	pg.icon = "gear"
 	pg.pressed.connect(func(): m.meta.toggle_panel())
 	mk(st2, pg, Vector2(528, 100), Vector2(36, 36))
 	m.pause_panel = ps
 	_build_glossary(ps)
+	build_match_card_overlay()
+
+func build_match_card_overlay():
+	card_overlay = Control.new()
+	card_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	card_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	card_overlay.visible = false
+	add_child(card_overlay)
+	var dim := ColorRect.new()
+	dim.color = Color(.05,.10,.19,.78)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	card_overlay.add_child(dim)
+	var st := Control.new()
+	st.set_anchors_preset(Control.PRESET_CENTER)
+	st.offset_left = -427
+	st.offset_top = -240
+	st.offset_right = 427
+	st.offset_bottom = 240
+	card_overlay.add_child(st)
+	mk(st,Panel2.new(),Vector2(85,54),Vector2(684,372))
+	mk_brush(st,"SCORECARD",Vector2(267,68),Vector2(320,58),32,TEAL_D)
+	card_batting = lab(st,"",14,TEAL_D,true)
+	card_bowling = lab(st,"",14,TEAL_D,true)
+	var mono := SystemFont.new()
+	mono.font_names = PackedStringArray(["monospace"])
+	for label in [card_batting,card_bowling]:
+		label.add_theme_font_override("font",mono)
+		label.add_theme_constant_override("line_spacing",10)
+	card_batting.position = Vector2(113,154)
+	card_batting.size = Vector2(350,195)
+	card_bowling.position = Vector2(486,154)
+	card_bowling.size = Vector2(250,195)
+	card_note = lab(st,"",13,TEAL_D,false)
+	card_note.position = Vector2(115,358)
+	card_note.size = Vector2(619,26)
+	card_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var btn := mk_btn(st,"CLOSE","orange","",Vector2(367,383),Vector2(120,32),14)
+	btn.pressed.connect(func(): card_overlay.hide())
+	var switch_btn := mk_btn(st,"OTHER INNINGS","teal_d","",Vector2(535,383),Vector2(171,32),13)
+	switch_btn.pressed.connect(func():
+		card_show_other = not card_show_other
+		fill_match_card())
+
+var card_show_other := false
+
+func show_match_card():
+	card_show_other = false
+	fill_match_card()
+	card_overlay.show()
+
+func fill_match_card():
+	var other: RefCounted = m.bowl.card if m.bowl and (m.bowl.active or m.first_card == m.bowl.card) else m.first_card
+	var card: RefCounted = other if card_show_other or m.bowl.active else m.match_card
+	if m.bowl.active and card_show_other: card = m.match_card
+	card_batting.text = card.bats_text() if card else "No batting card for this innings"
+	card_bowling.text = card.bowling_text() if card else ""
+	card_note.text = "* Not out   •   RET Retired" if card else "Only played deliveries appear in the scorecard."
 
 var emote_i := 0
 const EMOTES = ["celebrate", "six_pose", "dejected"]
@@ -2402,7 +2486,7 @@ func _process(delta):
 		var balls_left = max(0, m.TOTAL_BALLS - m.balls)
 		var runs_need = max(0, fl.chase_target - m.runs)
 		# #122: required rate, not just the raw need
-		need_lbl.text = "NEED %d OFF %d (%.1f/OV)" % [runs_need, balls_left, (6.0 * runs_need / balls_left) if balls_left > 0 else 0.0]
+		need_lbl.text = fl.required_text(runs_need,balls_left)
 		# #172: the target chip pulses once the chase gets close
 		if runs_need > 0 and runs_need <= 12:
 			var pk = 1.0 + 0.07 * sin(u_t * 7.0)
@@ -2433,14 +2517,14 @@ func _process(delta):
 				s_target.text = "TARGET %d" % (mt.get_string(2).to_int() + need_i)
 				s_target.queue_redraw()
 				need_lbl.visible = true
-				need_lbl.text = "NEED %d OFF %s" % [need_i, mt.get_string(6)]
+				need_lbl.text = fl.required_text(need_i,mt.get_string(6).to_int())
 			s_live.visible = false
 	else:
 		m.chase_ticker.modulate.a = 1.0
 		if team_saved != "":
 			s_team.text = team_saved
 			team_saved = ""
-	fh_pill.visible = fl.fh_lbl != null and fl.fh_lbl.visible and show_hud
+	fh_pill.visible = show_hud and ((fl.fh_lbl != null and fl.fh_lbl.visible) or (m.bowl.active and m.bowl.bowl_free_hit))
 	# #159/#160: score bug pop on runs, red flash on wickets
 	var sc = s_score.text.split("/")
 	if sc.size() == 2 and _prev_score_txt != "" and s_score.text != _prev_score_txt:
@@ -2606,13 +2690,14 @@ var squad_av: Array = []
 var squad_ring: ColorRect
 var squad_name: Label
 
-func squad_update(names: Array, outs: int, you: bool):
+func squad_update(names: Array, outs: int, you: bool, card: RefCounted = null):
 	# batting side lineup: batter index = wickets fallen (last man stays in)
 	if squad_av.is_empty() or squad_ring == null:
 		return
-	var cur = clamp(outs, 0, squad_av.size() - 1)
+	var cur = card.striker if card else clampi(outs, 0, squad_av.size() - 1)
 	for i in range(squad_av.size()):
-		squad_av[i].modulate = Color(1, 1, 1, 1) if i >= outs else Color(0.45, 0.45, 0.5, 0.55)
+		var unavailable: bool = (card.bat[i].out or card.bat[i].retired) if card else i < outs
+		squad_av[i].modulate = Color(0.45, 0.45, 0.5, 0.55) if unavailable else Color.WHITE
 	squad_ring.position = Vector2(12 + cur * 29, 44)
 	# UI pass E178: keep the (YOU) marker on the lineup label (mockup: crown for you)
 	var nm = str(names[cur]) + (" (YOU)" if you and not str(names[cur]).contains("(YOU)") else "")  # idempotent: names already carry (YOU) for the player

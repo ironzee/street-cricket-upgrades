@@ -431,6 +431,10 @@ var walls_on := true
 var wall_hit := false
 var wall_bonus := 0
 var ball_scuff := 0.0
+var replace_lost_ball := false
+var prop_pockets: Array[AABB] = []
+var trapped_age := 0.0
+var trapped_label := ""
 var bat_trail_t := 0.0
 var charge := 0.0
 var charge_start := -1
@@ -2649,13 +2653,17 @@ func begin_innings():
 	meta.on_innings_start()
 	ex.reset_card()
 	ex.reset_summary()
+	match_card = MatchCard.new(SQUAD_YOU,SQUAD_OPP)
 	ex.apply_field()
 	batting_field_base = fielder_home.duplicate()
 	keeper_over = -1
 	over_deliveries.clear()
 	consult_next = false
 	consult_time = 0.0
-	trial_pending = meta.trial_ball and flow.mode != "practice"
+	trial_pending = meta.trial_ball and flow.mode != "practice" and not flow.super_over
+	ball_scuff = 0.0
+	replace_lost_ball = false
+	ball_look()
 	trial_live = false
 	last_trial = false
 	pp_active = false
@@ -2702,8 +2710,11 @@ func _on_pause():
 		pause_score.text = "Sun Chasers %d/%d (%s)" % [runs, wickets, over_text(balls)]
 		if pause_overs != null:
 			pause_overs.text = ex.overs_ticker_text()  # #166
-		if flow.chase_target > 0 and runs < flow.chase_target:
-			pause_score.text += "\nNEED %d OFF %d" % [flow.chase_target - runs, TOTAL_BALLS - balls]
+		if bowl.active:
+			pause_score.text = "Monsoon Strikers %d/%d (%s)" % [bowl.r_runs,bowl.r_wkts,over_text(bowl.r_balls)]
+			if bowl.target > 0: pause_score.text += "\n" + flow.required_text(bowl.target-bowl.r_runs,TOTAL_BALLS-bowl.r_balls)
+		elif flow.chasing:
+			pause_score.text += "\n" + flow.required_text(flow.chase_target-runs,TOTAL_BALLS-balls)
 		pause_panel.visible = true
 		sfx("tap", -10.0)
 
@@ -2717,6 +2728,13 @@ const SQUAD_OPP = ["SUNNY", "ROCKY", "BUNTY", "PAPPU", "CHINTU", "GUDDU"]
 # fielding roles for a squad of 6: bowler, keeper, 4 fielders (the 2 batters are the other team's)
 const SQUAD_ROLES = ["BOWLER", "KEEPER", "FIELDER", "FIELDER", "FIELDER", "FIELDER"]
 
+const MatchCard = preload("res://scripts/match_card.gd")
+var match_card: RefCounted
+var first_card: RefCounted
+
+func batter_swap_ids():
+	if match_card: match_card.swap()
+
 func squad_batting_you() -> bool:
 	return not (chase_ticker != null and chase_ticker.visible)
 
@@ -2725,7 +2743,8 @@ func squad_refresh():
 		return
 	var you = squad_batting_you()
 	var outs = wickets if you else ai_wickets
-	ui.squad_update(SQUAD_YOU if you else SQUAD_OPP, outs, you)
+	var active_card: RefCounted = match_card if you else (bowl.card if bowl and bowl.active else null)
+	ui.squad_update(SQUAD_YOU if you else SQUAD_OPP, outs, you, active_card)
 
 func update_score_hud():
 	squad_refresh()
@@ -2994,6 +3013,8 @@ func next_ball():
 	if bowling_follow_tw and bowling_follow_tw.is_valid():
 		bowling_follow_tw.kill()
 	pickup.clear()
+	trapped_age = 0.0
+	trapped_label = ""
 	queued_walkback.clear()
 	last_return.clear()
 	catch_plan.clear()
@@ -3120,7 +3141,12 @@ func next_ball():
 		waiting_for_guard = false
 		innings_end()
 		return
+	if match_card and balls >= match_card.next_over:
+		match_card.next_over += 6
+		swap_strike()
 	flow.on_ball_start(balls)
+	if replace_lost_ball:
+		prepare_replacement_ball()
 	if free_hit:
 		show_callout("FREE HIT", COL.gold)
 		ex.react("extra")
@@ -3290,6 +3316,7 @@ func finish_practice():
 		get_tree().quit()
 
 func deliver():
+	if match_card: match_card.delivery_striker = match_card.striker
 	for tw in field_reset_tweens:
 		if tw.is_valid(): tw.kill()
 	field_reset_tweens.clear()
@@ -3327,8 +3354,7 @@ func deliver():
 		elif er < 0.12:
 			cur_noball = true
 			show_callout("NO BALL!", COL.yellow)
-			show_timing("umpire signals: arm out - free hit next")
-			_umpire_signal()  # #227: the umpire mirrors the call
+			umpire_ruling("no_ball")
 			ex.react("extra")
 	# PHYSICS: real delivery types (pace, swing, seam, spin) with line and length
 	dd = pending_dd if not pending_dd.is_empty() else ph.make_delivery("fast", "good", "off")
@@ -3399,6 +3425,12 @@ func deliver():
 	state = FLIGHT
 	release_flash(ball_pos)
 	print("[ball %d] line_x=%.2f len_z=%.1f tp=%.2f stump_bound=%s type=%s kmh=%d len=%s ws=%s sa=%.2f res=%s" % [balls + 1, x_t, z_t, T, str(stump_bound), dd.type, int(dd.kmh), dd.length, str(will_swing), swing_age, str(resolved)])
+
+func prepare_replacement_ball():
+	replace_lost_ball = false
+	ball_scuff = 0.0
+	ball_look()
+	show_callout("REPLACEMENT BALL", COL.cream)
 
 func ball_look():
 	if ball == null:
@@ -3603,7 +3635,6 @@ func contact(hit: Dictionary) -> bool:
 	shot_name = res.name
 	catch_rolls.clear()
 	pitch_spots.clear()
-	ball_scuff = 0.0
 	ball_look()
 	bounced = false
 	trail_on = true
@@ -3672,16 +3703,17 @@ func end_ball(r: int, wicket: bool, note: String):
 		return
 	var rule: Dictionary = ph.delivery_penalty(cur_wide, cur_noball, contacted)
 	var run_out := wicket and note.begins_with("run out")
+	var off_throw: int = int(last_return.get("overthrow_runs",0))
+	var actual_boundary := note.to_upper() in ["FOUR","SIX"]
 	var run_extra := running_extra if not contacted else ""
 	if rule.wide and r > 0:
 		run_extra = "W"
 	running_extra = ""
-	if (rule.wide or rule.no_ball) and not run_out:
+	if wicket and not run_out and (rule.wide or rule.no_ball or free_hit):
 		wicket = false
-	if free_hit and wicket and not run_out:
-		wicket = false
-		note = "free hit, not out"
-		show_timing("FREE HIT: NOT OUT")
+		if free_hit or rule.no_ball:
+			note = "free hit, not out" if free_hit else "no ball, not out"
+			show_timing("FREE HIT: NOT OUT" if free_hit else "NO BALL: NOT OUT")
 	if wicket:
 		# #236: the close cordon appeals in chorus before the finger goes up
 		var near_f = fielders.duplicate()
@@ -3721,13 +3753,18 @@ func end_ball(r: int, wicket: bool, note: String):
 			_high_five()
 	if legal:
 		balls += 1
-	if cur_noball:
+	if rule.no_ball:
 		free_hit = true
 	elif legal:
 		free_hit = false
 	flow.set_free_hit(free_hit)
 	var bat_runs := r if run_extra.is_empty() else 0
-	ex.record(bat_runs, legal, extra, wicket, rule.wide, rule.no_ball, r if not run_extra.is_empty() else 0, run_extra)
+	if match_card:
+		var boundary := bat_runs if actual_boundary else 0
+		match_card.record_bat(match_card.delivery_striker,bat_runs,not rule.wide,boundary)
+		var charged := extra + (r if run_extra in ["", "W"] else 0)
+		match_card.record_bowl(match_card.ordered_bowler(balls-int(legal)), charged, legal, wicket and not run_out)
+	ex.record(bat_runs, legal, extra, wicket, rule.wide, rule.no_ball, r if not run_extra.is_empty() else 0, run_extra, actual_boundary)
 	ex.dyn_note(bat_runs, wicket)
 	ex.record_ball_token(r, legal, wicket, rule.wide, rule.no_ball, run_extra)
 	if not shot_name.is_empty() and not locked_shot.is_empty():
@@ -3735,6 +3772,7 @@ func end_ball(r: int, wicket: bool, note: String):
 	if contacted:
 		ex.record_shot(r, wicket, shot_zone_sample)
 	if wicket:
+		if match_card: match_card.replace_out(match_card.striker)
 		if wickets + 1 < TOTAL_WICKETS and balls < TOTAL_BALLS:
 			_deject(batter)
 		if batter_guard:
@@ -3758,18 +3796,19 @@ func end_ball(r: int, wicket: bool, note: String):
 		between_t = -2.95 if not flow.innings_done() else -0.8   # time for the walk off and the next batter walking in
 	if rule.wide:
 		show_callout("WIDE!", COL.yellow)
-		show_timing("umpire signals: arms out - +1 run")
-		_umpire_signal()  # #227: the umpire's arms go out too
+		umpire_ruling("wide")
 		ex.react("extra")
 	elif wicket:
 		ex.react("wicket")
-	elif bat_runs == 6:
+	elif run_extra == "LB" and r > 0:
+		umpire_ruling("leg_bye")
+	elif bat_runs == 6 and actual_boundary:
 		ex.react("six")
 		cam_rig.highlight("six")
 		# #245: the striker twirls the bat in a little flourish after a boundary
 		if batter != null and batter.has_meta("chars") and flow.mode == "match":
 			Chars.play_oneshot_then_idle(batter, "bat_twirl")
-	elif bat_runs == 4:
+	elif bat_runs == 4 and actual_boundary:
 		ex.react("four")
 		cam_rig.highlight("four")
 		# #245: same flourish after a four
@@ -3834,12 +3873,13 @@ func end_ball(r: int, wicket: bool, note: String):
 			tw247.tween_property(f247, "position", shift247, 0.7).set_trans(Tween.TRANS_SINE).set_delay(0.25)
 	if r > 0 and not run_extra.is_empty() and (r >= 4 or run_out):
 		show_timing(running_extra_label(r, run_extra, rule.no_ball))
-	if r >= 1 and r <= 3 and not run_out:
+	if r >= 1 and (r <= 3 or (runs_started and note.begins_with("fielded"))) and not run_out:
 		var run_cols = [COL.cream, COL.cream, COL.teal, COL.gold]
 		var run_line := "%d RUN%s" % [r, "S" if r > 1 else ""]
 		if not run_extra.is_empty(): run_line = running_extra_label(r, run_extra, rule.no_ball)
 		elif cur_noball: run_line = "NB +%d" % (r + 1)
-		show_callout(run_line, run_cols[r])
+		show_callout(run_line, run_cols[mini(r,3)])
+		if off_throw > 0: show_timing("%d RUNS • %d ON THE OVERTHROW" % [r,off_throw])
 		sfx("cheer", -16.0, 1.3)
 		if runs_started:
 			# the batters set off at contact; just finish the strike swap here
@@ -3859,6 +3899,13 @@ func end_ball(r: int, wicket: bool, note: String):
 			run_between_wickets(r)
 		if run_shot_dir != "" and r >= 2:
 			run_shots()
+
+	if match_card and not wicket and not flow.innings_done() and flow.mode != "practice" and not flow.super_over:
+		var id: int = match_card.delivery_striker
+		if match_card.try_retire(id,meta.retire_limit):
+			show_timing("%s RETIRES AT %d" % [match_card.names[id],match_card.bat[id].r])
+			partnership_runs = 0
+			update_score_hud()
 
 func running_extra_label(r: int, kind: String, no_ball: bool) -> String:
 	if kind == "W": return "%d WIDES" % (r + 1)
@@ -4112,6 +4159,7 @@ func kill_run_tweens():
 func swap_strike():
 	kill_run_tweens()
 	kill_non_striker_setup()
+	batter_swap_ids()
 	var old = batter
 	batter = nonstriker
 	nonstriker = old
@@ -4124,15 +4172,22 @@ func swap_strike():
 	nonstriker.rotation_degrees.y = 0.0
 	setup_non_striker()
 
-func start_chase():
-	ph.wear = 0.6  # pitch wear (#16): the second innings turns and kicks more
-	target = runs + 1
+func start_chase(show_break := true):
+	if show_break and not auto_play:
+		flow.setup_break_for_bowling()
+		return
+	ph.wear = 0.6
+	var base: int = flow.scheduled_balls if not flow.super_over and flow.scheduled_balls > 0 else TOTAL_BALLS
+	var chase: Dictionary = flow.plan_chase(runs,base,rain_on and not flow.super_over)
+	TOTAL_BALLS = chase.balls
+	target = chase.target
 	ai_runs = 0
 	ai_wickets = 0
 	ai_balls = 0
 	if bowl.interactive():
 		bowl.start(target, "chase")
 		return
+	first_card = MatchCard.new(SQUAD_OPP,SQUAD_YOU)
 	state = CHASE
 	chase_t = 0.0
 	chase_ticker.visible = true
@@ -4203,6 +4258,13 @@ func chase_step():
 		_:
 			ai_wickets += 1
 			note = "WICKET!"
+	if first_card:
+		var scored: int = [0,1,2,4,6,0][pick]
+		first_card.record_bat(first_card.striker,scored,true,scored if scored >= 4 else 0)
+		first_card.record_bowl(first_card.ordered_bowler(ai_balls-1),scored,true,pick == 5)
+		if pick == 5: first_card.replace_out(first_card.striker)
+		elif scored % 2 == 1: first_card.swap()
+		if ai_balls % 6 == 0: first_card.swap()
 	chase_ticker.text = "MONSOON STRIKERS %d/%d  %s  (need %d off %d)" % [ai_runs, ai_wickets, over_text(ai_balls), max(0, target - ai_runs), TOTAL_BALLS - ai_balls]
 	print("[chase] %s -> %d/%d %s (aggr=%.2f skill=%.2f)" % [note, ai_runs, ai_wickets, over_text(ai_balls), aggr, skill])
 	if ai_runs >= target or ai_balls >= TOTAL_BALLS or ai_wickets >= TOTAL_WICKETS:
@@ -4246,10 +4308,13 @@ func _victory_pile():
 func finish_match():
 	state = RESULT
 	chase_ticker.visible = false
+	if flow.super_over and flow.super_leg == 2:
+		finish_super_over_result()
+		return
 	if flow.chasing:
 		finish_user_chase()
 		return
-	if ai_runs == runs and not flow.super_over:
+	if ai_runs == target - 1 and not flow.super_over:
 		flow.start_super_over()
 		return
 	var win = ai_runs < target
@@ -4280,25 +4345,31 @@ func finish_match():
 		get_tree().quit()
 
 func finish_super_over():
-	var res = flow.sim_ai_innings()
-	var so_runs = runs
-	var so_w = wickets
-	var win = so_runs > res[0]
-	var tie = so_runs == res[0]
+	if flow.super_leg == 1:
+		flow.super_leg = 2
+		start_chase(false)
+		return
+	finish_super_over_result()
+
+func finish_super_over_result():
+	var win: bool = ai_runs < runs
+	var tie: bool = ai_runs == runs
+	if tie and flow.super_round < 3:
+		flow.start_super_over(true)
+		return
 	state = RESULT
+	chase_ticker.visible = false
 	result_title.text = "VICTORY!" if win else ("TIE!" if tie else "SO CLOSE!")
 	result_title.add_theme_color_override("font_color", COL.gold if win else COL.rust)
-	result_lines.text = "SUPER OVER\nSun Chasers %d/%d\nMonsoon Strikers %d/%d" % [so_runs, so_w, res[0], res[1]]
-	result_stats.text = "SIXES %d   FOURS %d   PERFECT %d\n" % [st_sixes, st_fours, st_perfect] + ex.scorecard_text()
+	result_lines.text = "SUPER OVER %d\nSun Chasers %d/%d\nMonsoon Strikers %d/%d" % [flow.super_round,runs,wickets,ai_runs,ai_wickets]
+	result_stats.text = ex.scorecard_text()
 	result_panel.visible = true
 	_pop_result(win)
 	ex.show_summary()
 	sfx("cheer", -4.0) if win else sfx("ooh", -8.0)
-	print("[result] SUPER OVER %s you=%d/%d ai=%d/%d" % ["WIN" if win else ("TIE" if tie else "LOSS"), so_runs, so_w, res[0], res[1]])
+	print("[result] SUPER OVER %s you=%d/%d ai=%d/%d" % ["WIN" if win else ("TIE" if tie else "LOSS"),runs,wickets,ai_runs,ai_wickets])
 	meta.on_match_end(win, tie, win)
 	flow.super_over = false
-	if win:
-		spawn_confetti(Vector3(0, 6, 0), 40)
 	if quit_at_result and not result_printed:
 		result_printed = true
 		await get_tree().create_timer(0.5).timeout
@@ -4988,13 +5059,13 @@ func _process(delta):
 		HITBALL:
 			if pickup.is_empty():
 				step_ball(d)
-				if pickup.is_empty() and state == HITBALL:
+				if pickup.is_empty() and state == HITBALL and trapped_age <= 0.0:
 					move_fielders(d)
 			else:
 				advance_pickup(d)
 		BETWEEN:
 			between_t += d
-			if between_t >= (0.5 if fast else 1.1) and catch_hold <= 0.0 and not waiting_for_guard and (not bowler_walk_tw or not bowler_walk_tw.is_running()):
+			if between_t >= (0.5 if fast else 1.1) and catch_hold <= 0.0 and not waiting_for_guard and not rp.pending and (not bowler_walk_tw or not bowler_walk_tw.is_running()):
 				next_ball()
 		CHASE:
 			chase_t += d
@@ -5272,6 +5343,10 @@ func step_ball(d: float):
 					end_ball(0, true, "caught behind")
 					return
 		if state == HITBALL:
+			if check_trapped_ball(previous, sd):
+				return
+			if trapped_age > 0.0:
+				break
 			if catch_plan.get("short", false):
 				catch_plan.clear()
 			if not bounced and (pad_checked or ball_vel.length() < 10.5):
@@ -5318,6 +5393,9 @@ func step_ball(d: float):
 					fireworks(Vector3(ball_pos.x, 2.0, ball_pos.z))
 					parapet_glow()
 					cancel_early_runs()
+					if flow.mode != "practice":
+						replace_lost_ball = true
+						show_timing("BALL LOST • SIX")
 					end_ball(6, false, "SIX")
 				else:
 					freeze_t = 0.06
@@ -6168,6 +6246,8 @@ func judge_wicket(away: Vector3, direct: bool):
 	else:
 		show_timing("NOT OUT")
 		Chars.play_oneshot_then_idle(sq_umpire if z > 0 else umpire, "signal_not_out", "idle")
+	if direct and absf(margin) <= 1.15 and flow.mode == "match" and (not auto_play or replay_test):
+		rp.request_runout(z,out)
 	if direct or absf(margin) < 0.9:
 		cam_rig.close_call(Vector3(0, 0, z), away)
 	if out:
@@ -6185,6 +6265,7 @@ func begin_overthrow(dir: Vector3):
 	pickup.phase = "overthrow"
 	pickup.elapsed = 0.0
 	pickup.backed = false
+	pickup.at_throw_completed = live_completed_runs()
 	pickup.recovery += 1
 
 func advance_overthrow(dt: float):
@@ -6195,7 +6276,7 @@ func advance_overthrow(dt: float):
 	var quick: bool = pickup.elapsed <= 0.45
 	if not quick and not pickup.get("extra_run", false) and (not cover or cover.position.distance_to(ball_pos) > 0.84):
 		pickup.extra_run = true
-		pickup.runs = mini(3, maxi(int(pickup.runs), live_run_count) + 1)
+		pickup.runs = maxi(int(pickup.get("at_throw_completed", 0)), maxi(int(pickup.runs), live_run_count)) + 1
 		start_early_runs(pickup.runs)
 		show_timing("OVERTHROW")
 	if (not cover or not quick) and fielders.size() > 0:
@@ -6226,9 +6307,52 @@ func advance_overthrow(dt: float):
 	if pickup.elapsed > 3.0 or maxf(absf(ball_pos.x), absf(ball_pos.z)) > ROOF_HALF:
 		finish_field_return(false, "fielded overthrow")
 
+func check_trapped_ball(previous: Vector3, dt: float) -> bool:
+	if flow.mode == "practice" or ball_pos.y > 1.45 or (not ball_rolling and ball_vel.length() > 7.4):
+		trapped_age = 0.0
+		return false
+	var inside := false
+	for i in range(prop_pockets.size()):
+		var pocket := prop_pockets[i]
+		if pocket.has_point(ball_pos) or pocket.intersects_segment(previous, ball_pos) != null:
+			inside = true
+			trapped_label = "CHAI CART" if i == prop_pockets.size() - 1 else "PLANTER"
+			ball_vel *= exp(-28.0 * dt)
+			break
+	if not inside:
+		trapped_age = 0.0
+		return false
+	trapped_age += dt
+	if trapped_age < 0.13:
+		return false
+	dead_ball_rebowl(trapped_label)
+	return true
+
+func dead_ball_rebowl(reason: String):
+	cancel_early_runs()
+	running_extra = ""
+	pickup.clear()
+	keeper_exchange.clear()
+	ball_live = false
+	trail_on = false
+	ball.visible = false
+	resolved = true
+	wall_bonus = 0
+	last_return.clear()
+	if trial_live:
+		trial_pending = true
+	trial_live = false
+	show_callout("DEAD BALL",COL.cream)
+	show_timing(reason + " • REBOWL")
+	umpire_ruling("dead_ball")
+	state = BETWEEN
+	between_t = -0.38
+	schedule_bowler_walkback(false,0.0,0.40)
+
 func finish_field_return(out: bool, note: String):
 	var r := int(pickup.completed) if out else live_completed_runs()
-	last_return.merge({"end": pickup.end, "out": out, "direct": pickup.get("direct_hit", false), "relay": pickup.get("relay_done", false), "overthrow": pickup.get("extra_run", false), "backed": pickup.get("backed", false), "runs": r}, true)
+	var extra_throw: int = maxi(0,r-int(pickup.get("at_throw_completed",r))) if pickup.get("extra_run",false) else 0
+	last_return.merge({"end": pickup.end, "out": out, "direct": pickup.get("direct_hit", false), "relay": pickup.get("relay_done", false), "overthrow": pickup.get("extra_run", false), "overthrow_runs":extra_throw, "backed": pickup.get("backed", false), "runs": r}, true)
 	if r == 0 or out:
 		if not out:
 			cancel_early_runs()
@@ -6752,6 +6876,7 @@ func build_planters():
 	var idx = 0
 	for x in range(-18, 19, 4):
 		var pos = Vector3(x + rng.randf_range(-0.6, 0.6), 0, -ROOF_HALF + 1.2)
+		prop_pockets.append(AABB(pos - Vector3(.42,0,.42),Vector3(.84,1.30,.84)))
 		add_cyl(self, 0.42, 0.65, pos + Vector3(0, 0.32, 0), Color(0.78, 0.40, 0.25))
 		var bsh = add_sphere(self, 0.55, pos + Vector3(0, 1.0, 0), Color(0.25, 0.52, 0.28))
 		bush_nodes.append({"n": bsh, "y0": pos.y + 1.0, "ph": randf() * TAU})
@@ -6762,6 +6887,7 @@ func build_planters():
 	# bright flower pots along the near parapet and beside the pitch ends
 	for x2 in [-16.0, -11.5, -7.0, 7.0, 11.5, 16.0]:
 		var pp = Vector3(x2, 0, ROOF_HALF - 1.0)
+		prop_pockets.append(AABB(pp - Vector3(.53,0,.46),Vector3(1.06,1.42,.92)))
 		# UI pass: bigger foreground pots and fuller foliage like the mockup corners
 		add_cyl(self, 0.5, 0.75, pp + Vector3(0, 0.37, 0), Color(0.85, 0.42, 0.26))
 		add_cyl(self, 0.56, 0.12, pp + Vector3(0, 0.78, 0), Color(0.7, 0.34, 0.2))
@@ -6777,6 +6903,7 @@ func build_planters():
 	for z in [-6.0, 4.0, 11.0]:
 		for sx in [-1.0, 1.0]:
 			var pos2 = Vector3(sx * (ROOF_HALF - 1.0), 0, z)
+			prop_pockets.append(AABB(pos2 - Vector3(.39,0,.39),Vector3(.78,1.21,.78)))
 			add_cyl(self, 0.38, 0.6, pos2 + Vector3(0, 0.3, 0), Color(0.78, 0.40, 0.25))
 			var bsh4 = add_sphere(self, 0.5, pos2 + Vector3(0, 0.95, 0), Color(0.25, 0.52, 0.28))
 			bush_nodes.append({"n": bsh4, "y0": pos2.y + 0.95, "ph": randf() * TAU})
@@ -7085,6 +7212,14 @@ func mynas_return():
 		tw3.tween_interval(randf_range(6.0, 14.0))
 		tw3.tween_property(m["n"], "position", m["home"], 1.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 		tw3.tween_callback(func(): m["flying"] = false)
+
+func umpire_ruling(kind: String):
+	var clip: String = {"wide":"signal_wide","no_ball":"signal_no_ball","leg_bye":"signal_leg_bye","dead_ball":"signal_dead"}.get(kind, "")
+	if clip.is_empty(): return
+	if umpire and is_instance_valid(umpire):
+		Chars.play_oneshot_then_idle(umpire,clip,"idle")
+	if kind in ["wide", "no_ball", "dead_ball"]:
+		announce_shot("wide_ball" if kind == "wide" else kind)
 
 func _umpire_signal() -> void:
 	if umpire == null or not is_instance_valid(umpire):

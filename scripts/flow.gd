@@ -34,6 +34,14 @@ var chase_target = 0
 var ai_first_runs = 0
 var ai_first_wkts = 0
 var ai_first_balls = 0
+var scheduled_balls := 0
+var rain_adjusted := false
+var rain_original_target := 0
+var break_for_bowling := false
+var break_card: RefCounted
+var break_shots: Array = []
+var super_leg := 0
+var super_round := 0
 var p1_runs = 0               # #174: pass-and-play - player 1 first-innings score
 var p1_wkts = 0
 var p1_balls = 0
@@ -314,15 +322,27 @@ func _build_info():
 func _on_info_go():
 	panel_info.visible = false
 	m.sfx("tap", -10.0)
-	m.begin_innings()
+	if break_for_bowling:
+		break_for_bowling = false
+		m.start_chase(false)
+	else:
+		m.begin_innings()
 
 # ---------- match launch ----------
 func _apply_limits():
 	m.TOTAL_BALLS = OVERS_CHOICES[overs_i] * 6
+	scheduled_balls = m.TOTAL_BALLS
 	m.TOTAL_WICKETS = wkts
 
 func launch_match():
 	super_over = false
+	super_leg = 0
+	super_round = 0
+	break_for_bowling = false
+	break_card = null
+	break_shots.clear()
+	m.first_card = null
+	rain_adjusted = false
 	if m.meta and m.meta.tourn.get("on", false):  # #165: tournament matches use the bracket teams
 		m.set_team_kits(m.meta.kit_id(m.meta.team_kind), m.meta.kit_id(m.meta.tourn.opp))
 	_apply_limits()
@@ -339,16 +359,54 @@ func launch_match():
 		m.bowl.start(0, "first")
 		return
 	var res = sim_ai_innings()
-	after_user_bowled(res[0], res[1], res[2])
+	after_user_bowled(res[0], res[1], res[2],res[3])
 
-func after_user_bowled(r, w, b):
+static func required_text(need: int, left: int) -> String:
+	if need <= 0: return "TARGET REACHED"
+	if left <= 0: return "%d SHORT • NO BALLS LEFT" % need
+	return "NEED %d OFF %d  •  %.1f/OV" % [need,left,need*6.0/left]
+
+# Arcade par table: short chases get proportionally more value from wickets in hand.
+# This is deliberately not the official ICC/DLS table.
+static func plan_chase(first_total: int, original: int, monsoon: bool) -> Dictionary:
+	var cut := 6 if monsoon and original >= 12 else 0
+	var length := maxi(1,original - cut)
+	var fraction := float(length) / maxi(original,1)
+	var band := clampi(roundi(fraction*12),0,12)
+	var pct: int = [0,14,25,36,46,55,64,71,78,84,90,95,100][band]
+	var par := floori(first_total*pct/100.0) if cut > 0 else first_total
+	return {"balls":length,"target":par+1,"par":par,"cut":cut,"original_target":first_total+1}
+
+func set_chase_plan(first_total: int):
+	var plan := plan_chase(first_total,scheduled_balls,m.rain_on and mode == "match" and not super_over)
+	m.TOTAL_BALLS = plan.balls
+	chase_target = plan.target
+	rain_adjusted = plan.cut > 0
+	rain_original_target = plan.original_target
+
+func setup_break_for_bowling():
+	break_for_bowling = true
+	break_card = m.match_card
+	break_shots = m.ex.shots.duplicate(true)
+	var plan := plan_chase(m.runs,scheduled_balls,m.rain_on)
+	rain_adjusted = plan.cut > 0
+	info_title.text = "SUN CHASERS %d/%d" % [m.runs,m.wickets]
+	info_body.text = "%s\n%s" % ["RAIN PAR %d • TARGET %d" % [plan.par,plan.target] if rain_adjusted else "TARGET %d" % plan.target, required_text(plan.target,plan.balls)]
+	panel_info.visible = true
+	m.state = m.FLOWMENU
+
+func after_user_bowled(r, w, b, card: RefCounted = null):
 	ai_first_runs = r
 	ai_first_wkts = w
 	ai_first_balls = b
+	break_for_bowling = false
+	break_card = card
+	m.first_card = card
+	break_shots = card.shots.duplicate(true) if card else []
 	chasing = true
-	chase_target = ai_first_runs + 1
+	set_chase_plan(ai_first_runs)
 	info_title.text = "MONSOON STRIKERS %d/%d" % [ai_first_runs, ai_first_wkts]
-	info_body.text = "(%s)\nTARGET %d to win off %d balls" % [m.over_text(ai_first_balls), chase_target, m.TOTAL_BALLS]
+	info_body.text = "%s\n%s" % ["RAIN PAR %d • TARGET %d" % [chase_target-1,chase_target] if rain_adjusted else "TARGET %d" % chase_target,required_text(chase_target,m.TOTAL_BALLS)]
 	if m.auto_play:
 		_on_info_go()
 		return
@@ -361,6 +419,7 @@ func sim_ai_innings() -> Array:
 	var r = 0
 	var w = 0
 	var b = 0
+	var card: RefCounted = m.MatchCard.new(m.SQUAD_OPP,m.SQUAD_YOU)
 	var skills = [1.0, 0.88, 0.72, 0.55, 0.45]
 	while b < m.TOTAL_BALLS and w < m.TOTAL_WICKETS:
 		b += 1
@@ -394,10 +453,19 @@ func sim_ai_innings() -> Array:
 			3: r += 4
 			4: r += 6
 			5: w += 1
-	return [r, w, b]
+		var score: int = [0,1,2,4,6,0][pick]
+		card.record_bat(card.striker,score,true,score if score >= 4 else 0)
+		card.record_bowl(card.ordered_bowler(b-1),score,true,pick == 5)
+		if pick == 5: card.replace_out(card.striker)
+		elif score % 2 == 1: card.swap()
+		if b % 6 == 0: card.swap()
+	return [r, w, b, card]
 
 # ---------- #174: pass-and-play handoff ----------
 func start_p2_innings():
+	break_card = null
+	break_shots.clear()
+	break_for_bowling = false
 	p1_runs = m.runs
 	p1_wkts = m.wickets
 	p1_balls = m.balls
@@ -419,7 +487,7 @@ func update_target_hud():
 	if chasing:
 		var need = max(0, chase_target - m.runs)
 		var left = m.TOTAL_BALLS - m.balls
-		target_lbl.text = "TARGET %d   NEED %d OFF %d" % [chase_target, need, left]
+		target_lbl.text = "TARGET %d   %s" % [chase_target,required_text(need,left)]
 		target_lbl.visible = true
 	else:
 		target_lbl.visible = false
@@ -484,14 +552,17 @@ func set_free_hit(on: bool):
 # ---------- super over (tied scores) ----------
 var super_over = false
 
-func start_super_over():
+func start_super_over(repeat := false):
 	super_over = true
+	super_leg = 1
+	super_round = super_round + 1 if repeat else 1
 	chasing = false
+	rain_adjusted = false
 	m.state = m.FLOWMENU
 	m.TOTAL_BALLS = 6
 	m.TOTAL_WICKETS = 2
-	m.show_callout("TIE! SUPER OVER", m.COL.gold)
+	m.show_callout("SUPER OVER %d" % super_round, m.COL.gold)
 	m.sfx("whistle", -6.0)
-	print("[flow] scores tied, super over (6 balls, 2 wickets)")
+	print("[flow] scores tied, super over %d (6 balls, 2 wickets each)" % super_round)
 	await get_tree().create_timer(0.3 if m.fast else 2.2).timeout
-	m.begin_innings()
+	if m.state == m.FLOWMENU and super_over: m.begin_innings()

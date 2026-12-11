@@ -62,6 +62,7 @@ var move_tweens: Array = []
 var ball_seq := 0
 var trial_now := false
 var bowl_bounces := 0
+var card: RefCounted
 var hit_bounce_at := 0.0
 var no_ball := false
 var bowl_free_hit := false
@@ -100,9 +101,11 @@ func start(tgt: int, k: String):
 	r_runs = 0
 	r_wkts = 0
 	r_balls = 0
+	card = m.MatchCard.new(m.SQUAD_OPP,[m.SQUAD_YOU[0]])
 	active = true
 	ball_seq = 0
 	bowl_free_hit = false
+	m.flow.set_free_hit(false)
 	saved_cam_base = m.cam_base
 	m.cam_base = Vector3(0.2, 4.4, -13.5)
 	m.cam.position = m.cam_base
@@ -137,7 +140,7 @@ func begin_ball():
 	phase = "dir"
 	t = 0.0
 	ball_seq += 1
-	trial_now = ball_seq == 1 and not challenge and m.meta.trial_ball
+	trial_now = ball_seq == 1 and not challenge and not m.flow.super_over and m.meta.trial_ball
 	no_ball = false
 	bowl_bounces = 0
 	hit_bounce_at = 0.0
@@ -239,6 +242,8 @@ func _process(delta):
 			step_fly(d)
 		"hit":
 			step_hit(d)
+		"catch_settle":
+			if t >= .27: finish_ball()
 		"gap":
 			if t >= 0.9 and (not m.bowler_walk_tw or not m.bowler_walk_tw.is_running()):
 				next_ball_or_end()
@@ -280,6 +285,7 @@ func deliver():
 	out_runs = 0
 	if no_ball:
 		m.show_callout("NO BALL +1", m.COL.rust)
+		m.umpire_ruling("no_ball")
 	if abs(dd.x_t) > 1.35 and not no_ball:
 		var call: Dictionary = m.ph.delivery_penalty(true,false,false)
 		outcome = "wide"
@@ -518,7 +524,8 @@ func try_house_catch() -> bool:
 	outcome = "caught"
 	note = "ONE TIP, ONE HAND!" if one_hand else "ONE-BOUNCE CATCH!"
 	out_runs = 0
-	finish_ball()
+	phase = "catch_settle"
+	t = 0.0
 	return true
 
 func finish_ball():
@@ -547,12 +554,23 @@ func ball_result():
 		bowl_free_hit = false
 	if no_ball:
 		bowl_free_hit = true
+	m.flow.set_free_hit(bowl_free_hit)
 	var credited: int = rule.runs + (out_runs if not rule.wide else 0)
+	if card:
+		card.record_bat(card.striker,0 if rule.wide else out_runs,not rule.wide,out_runs if outcome in ["four","six"] else 0)
+		card.record_bowl(0,credited,rule.legal,outcome in ["bowled","caught"])
+		if outcome in ["four","six","run"] and out_runs > 0:
+			var delta: Vector2 = Vector2(pos.x,pos.z-m.Z_CONTACT)
+			card.shots.append({"a":atan2(delta.x,-delta.y),"d":clampf(delta.length()/24.0,.1,1.0),"r":out_runs,"w":false})
+		if outcome in ["bowled","caught"]: card.replace_out(card.striker)
+		elif not rule.wide and out_runs % 2 == 1: card.swap()
+		if rule.legal and r_balls % 6 == 0: card.swap()
 	r_runs += credited
 	var txt = ""
 	var col = m.COL.teal
 	match outcome:
 		"wide":
+			m.umpire_ruling("wide")
 			txt = "WIDE +1"
 			col = m.COL.rust
 		"dot":
@@ -669,8 +687,9 @@ func end_innings():
 	print("[bowl] innings over %d/%d off %d" % [r_runs, r_wkts, r_balls])
 	if kind == "first":
 		m.chase_ticker.visible = false
-		m.flow.after_user_bowled(r_runs, r_wkts, r_balls)
+		m.flow.after_user_bowled(r_runs, r_wkts, r_balls, card)
 	else:
+		m.first_card = card
 		m.finish_match()
 
 # batting controls (stick, bat button, timing bar) are hidden while the user bowls

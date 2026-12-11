@@ -1,5 +1,23 @@
 # Changelog (upgrade #231)
 
+## batch-110 (street scoring and innings presentation)
+
+- #419 An unbacked overthrow adds a new running leg on top of completed runs, including after three; the score counts only grounded legs.
+- #420 A six over the parapet loses the ball. The next delivery starts with a fresh, unscuffed replacement.
+- #421 Optional retirement at 25 or 50 batter runs brings in the next batter without adding a wicket. A retiree can resume the same score when the bench empties.
+- #422 The free-hit badge works when bowling too; wides, no-balls and dead balls do not consume it, and a run-out is still valid.
+- #423 A wide now uses a proper two-arm signal and a spoken call.
+- #424 A no-ball uses a distinct right-arm signal and a spoken call.
+- #425 A leg-bye uses a raised knee and hand touch, separate from wides and no-balls.
+- #426 A slow ball that lodges in a planter or the chai cart becomes dead and is re-bowled with no score change.
+- #427 Very close direct hits trigger a dedicated, skippable run-out broadcast replay at the affected crease (outside reduced-motion mode).
+- #428 Pause and result scorecards show each batter's runs, balls faced, fours, sixes and strike rate.
+- #429 The scorecard shows each bowler's overs, charged runs and wickets, excluding run-outs from their wickets.
+- #430 Need, balls left and required rate use the same calculation in chase HUDs, pause and innings breaks.
+- #431 Extends the existing super over: the opponent's reply can now be bowled interactively; a tied reply starts another super over, with a draw after the third tied round.
+- #432 Monsoon matches of two overs or more can lose one chase over and use a roof-cricket par table, not the official DLS method.
+- #433 The innings-break card shows the top batter, best bowling figures and an available shot map before either chase.
+
 ## batch-109 (bowler reactions and optional street rules)
 
 - #404 Bowling selections now suppress repeat-heavy overs and make rarer spin and change-of-pace deliveries available.
