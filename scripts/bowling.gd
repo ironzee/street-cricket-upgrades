@@ -125,6 +125,8 @@ func start(tgt: int, k: String):
 	begin_ball()
 
 func begin_ball():
+	if m.bowler_walk_tw and m.bowler_walk_tw.is_valid():
+		m.bowler_walk_tw.kill()
 	phase = "dir"
 	t = 0.0
 	ball_seq += 1
@@ -462,6 +464,11 @@ func finish_ball():
 	ball_result()
 
 func ball_result():
+	for tw in move_tweens:
+		if tw and tw.is_valid():
+			tw.kill()
+	move_tweens.clear()
+	m.schedule_bowler_walkback(true, float(bstyle.get("z0", -13.5)))
 	var counted = outcome != "wide"
 	if counted:
 		r_balls += 1

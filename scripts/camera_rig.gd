@@ -88,6 +88,21 @@ func stump_cut(base: Vector3, away: Vector3):
 	if tok == slow_token:
 		Engine.time_scale = 1.0
 
+func close_call(base: Vector3, direction: Vector3):
+	if reduce_motion:
+		return
+	cine_t = 1.0
+	cine_pos = base + Vector3(3.7, 1.15, 1.15 * signf(direction.z))
+	cine_look = base + Vector3(0, 0.47, -0.46 * signf(base.z))
+	if m.fast:
+		return
+	slow_token += 1
+	var tok = slow_token
+	Engine.time_scale = 0.44
+	await get_tree().create_timer(0.52, true, false, true).timeout
+	if tok == slow_token:
+		Engine.time_scale = 1.0
+
 var contact_kick := Vector3.ZERO
 
 func contact_nudge(hand: float):

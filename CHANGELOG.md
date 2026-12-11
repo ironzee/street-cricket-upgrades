@@ -1,5 +1,23 @@
 # Changelog (upgrade #231)
 
+## batch-106 (throws, live run-outs, boundary fielding)
+
+- #359 The throw can go to the bowler when that end has the shorter window to beat the incoming runner.
+- #360 The bowler moves back behind his wicket after following through, ready to take a fielder's return.
+- #361 Every dead ball schedules a walk back to the run-up mark, including wickets and interactive bowling.
+- #362 The keeper receives the ball and reaches the striker-end wicket before the crease decision.
+- #363 The bowler receives and breaks his own end instead of reusing the keeper-end animation.
+- #364 A flat throw must cross the actual wicket to score a direct hit. Only completed runs count on the dismissal.
+- #365 Direct hits and close crease calls get a short camera beat and an out or not-out signal. Reduce Motion skips the camera beat.
+- #366 The bowler or an available nearby fielder backs up the line behind the keeper's wicket.
+- #367 A teammate in the mid-on or mid-off area can cover the return behind the bowler's wicket.
+- #368 A throw that gets through the backup rolls live for another chase, and an additional completed run can count.
+- #369 A deep throw can pass through a halfway teammate, who gathers and releases the second throw.
+- #370 A fielder inside the roof edge can slide and flick a low ball back before it goes for a boundary.
+- #371 A catch at the edge uses foot contact before and after the catch; out-of-bounds control gives six.
+- #372 A descending high ball assigns a fielder to the predicted catch point, so they can set their feet before it arrives.
+- #373 A catch within diving reach but outside standing reach plays a full-body dive and gathers to the hand.
+
 ## batch-105 (ball flight, ground fielding, keeper return)
 
 - #344 The bat keeps moving through contact and follows through from the same playhead.
