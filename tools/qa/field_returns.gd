@@ -54,6 +54,8 @@ func reset():
 	m.freeze_t = 0.0
 	m.force_extra = ""
 	m.pickup.clear()
+	m.keeper_exchange.clear()
+	m.body_blocks.clear()
 	m.catch_rolls.clear()
 	m.catch_plan.clear()
 	m.last_return.clear()
@@ -64,9 +66,13 @@ func reset():
 		m.Chars.play(m.fielders[i], "idle")
 func run_logic(steps: int):
 	for i in range(steps):
-		if m.state != m.HITBALL or m.pickup.is_empty(): break
-		if m.runs_started: m.advance_live_runs(.01)
-		m.advance_pickup(.01)
+		if m.state == m.FLIGHT and not m.keeper_exchange.is_empty():
+			m.advance_keeper_exchange(.01)
+		elif m.state == m.HITBALL and not m.pickup.is_empty():
+			if m.runs_started: m.advance_live_runs(.01)
+			m.advance_pickup(.01)
+		else:
+			break
 func until_phase(target: String, limit := 320) -> bool:
 	for i in range(limit):
 		if m.pickup.get("phase", "") == target: return true

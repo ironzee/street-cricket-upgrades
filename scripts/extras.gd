@@ -275,7 +275,8 @@ const EXTRA_SPOTS = [Vector3(-16, 0, -6), Vector3(16, 0, -7), Vector3(-9.5, 0, 3
 const FIELD_N = [0, 0, 0]               # extra fielders by difficulty
 var base_f: Array = []
 var extra_f: Array = []
-var hit_hist: Array = []                # recent hit angles (radians, 0 = straight, + = right)
+var hit_hist: Array = []                # early post-contact vector samples, not ball-return positions
+var last_field_zone := -1
 
 func build_extra_fielders():
 	base_f = m.fielders.duplicate()
@@ -306,32 +307,57 @@ func apply_field():
 	for f in active:
 		m.fielder_home.append(f.get_meta("home") if f.has_meta("home") else f.position)
 	hit_hist.clear()
+	last_field_zone = -1
 	print("[extras] field set: %d fielders (%s)" % [active.size(), DIFFS[diff_i]])
 
+func strongest_zone() -> int:
+	if hit_hist.size() < 3:
+		return -1
+	var tally := PackedFloat32Array([0, 0, 0, 0, 0, 0, 0, 0])
+	for hit: Dictionary in hit_hist:
+		var bin := posmod(roundi(float(hit.a) * 8.0 / TAU), 8)
+		tally[bin] += 0.75 + float(hit.d) * 0.50
+	var best := 0
+	for i in range(1, 8):
+		if tally[i] > tally[best]:
+			best = i
+	return best if tally[best] >= 1.72 else -1
+
 func adapt_field():
-	# smarter opponent: once the user favors a side, extra fielders slide toward it (hard/normal only)
-	if diff_i == 0 or hit_hist.size() < 2:
+	if diff_i == 0 or m.fielders.size() < 4:
 		return
-	var avg = 0.0
-	for a in hit_hist:
-		avg += a
-	avg /= hit_hist.size()
-	var side = clamp(avg / 0.9, -1.0, 1.0)
-	var changed = false
-	for i in range(extra_f.size()):
-		var f = extra_f[i]
-		if not f.visible:
+	var zone := strongest_zone()
+	last_field_zone = -1
+	if zone < 0:
+		return
+	var angle := float(zone) * TAU / 8.0
+	var ray := Vector2(sin(angle), -cos(angle))
+	var pivot := Vector2(0, m.Z_CONTACT)
+	var profile := 0.0
+	var n := 0
+	for hit: Dictionary in hit_hist:
+		if posmod(roundi(float(hit.a) * 8.0 / TAU), 8) == zone:
+			profile += float(hit.d)
+			n += 1
+	profile /= maxf(1.0, n)
+	var target := (pivot + ray * lerpf(6.2, 17.0, profile)).clamp(Vector2(-17.0, -17.0), Vector2(17.0, 17.0))
+	var candidate := -1
+	var distance := INF
+	for i in range(min(m.fielders.size(), m.fielder_home.size())):
+		var f: Node3D = m.fielders[i]
+		if not f.visible or i == 0:
 			continue
-		var base_pos: Vector3 = EXTRA_SPOTS[i]
-		# pull toward the favored side, capped inside the roof
-		var nx = clamp(base_pos.x + side * 14.0 * (1.0 if i < 2 else 0.5) * (1.0 if base_pos.x * side > 0 else 0.0) + side * 4.0, -17.0, 17.0)
-		f.set_meta("home", Vector3(nx, 0, base_pos.z))
-		changed = true
-	if changed:
-		m.fielder_home.clear()
-		for f in m.fielders:
-			m.fielder_home.append(f.get_meta("home") if f.has_meta("home") else f.position)
-		print("[extras] field adapts toward side %.2f" % side)
+		var base: Vector3 = m.fielder_home[i]
+		var meters := Vector2(base.x, base.z).distance_to(target)
+		if meters < distance:
+			candidate = i
+			distance = meters
+	if candidate >= 0:
+		var prior: Vector3 = m.fielder_home[candidate]
+		var from := Vector2(prior.x, prior.z)
+		var set_at := from + (target - from).limit_length(5.4 if diff_i == 1 else 7.0)
+		m.fielder_home[candidate] = Vector3(set_at.x, 0, set_at.y)
+		last_field_zone = zone
 
 # ---------- wagon wheel + over summary ----------
 var shots: Array = []        # {a: angle, d: dist 0..1, r: runs, w: wicket}
@@ -378,9 +404,9 @@ func record_shot(r: int, wicket: bool, pos: Vector3):
 	if r >= 4:
 		dist = 1.0
 	shots.append({"a": ang, "d": dist, "r": r, "w": wicket})
-	if r > 0:
-		hit_hist.append(ang)
-		if hit_hist.size() > 4:
+	if not wicket:
+		hit_hist.append({"a": ang, "d": dist})
+		if hit_hist.size() > 8:
 			hit_hist.pop_front()
 
 func _all_overs() -> Array:

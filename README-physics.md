@@ -19,3 +19,11 @@ Sources: theconversation.com/how-cricket-balls-move-the-science-behind-swing-sea
 - Rules references: [MCC Law 38, Run out](https://www.lords.org/mcc/the-laws/run-out/), [Law 19, Boundaries](https://www.lords.org/mcc/the-laws/boundaries/), and [Law 33, Caught](https://www.lords.org/mcc/the-laws/caught/). The opposition batting in interactive bowling still uses a separate scoring preview; the live pickup and return state machine applies when you bat (including pass and play).
 
 Run the return/catch scenario probe with `godot --headless --path . --script tools/qa/field_returns.gd -- --auto --seed=1 --tod=day`.
+
+## Fielding choices (batch-107)
+
+- Fielders consider interceptions, angle of approach and the path back to the wicket. Their speed drops late in longer innings. The second fielder backs the most likely miss rather than running to the same point.
+- A hard low ball can deflect off a lower-body collision proxy. Close bat-pad catches use a short catch animation with the live ball. Return paths are tuned curves (some long returns skip on the surface), not exact ballistic reconstructions. Batting shot zones use the early post-contact vector, not the ball location after it has been returned.
+- Spin and seam have different keeper depths. The keeper chases a miss; scoring byes and leg-byes separately is later rules work. Boundary escapes still settle as dots or wides under the existing street rules.
+
+Run `godot --headless --path . --script tools/qa/field_play.gd -- --auto --seed=1 --tod=day` for the new fielding scenarios.

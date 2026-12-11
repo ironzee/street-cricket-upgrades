@@ -143,6 +143,15 @@ func roll_delivery(over_i: int, total_overs: int, diff_i: int) -> Dictionary:
 	var key = pick_weighted(phase_weights(over_i, total_overs, diff_i))
 	return make_delivery(key)
 
+func roll_over_delivery(over: int, overs: int, difficulty: int, spin: bool) -> Dictionary:
+	var weights := phase_weights(over, overs, difficulty)
+	for k in weights.keys():
+		if (k in ["offspin", "legspin", "googly", "doosra", "carrom"]) != spin:
+			weights.erase(k)
+	if weights.is_empty():
+		weights = {"offspin": 0.56, "legspin": 0.44} if spin else {"fast": 0.62, "seam": 0.38}
+	return make_delivery(pick_weighted(weights))
+
 # user bowling: line from the direction slider, pace from the power bar
 func user_delivery(dir_v: float, power: float) -> Dictionary:
 	var key = "fast"
