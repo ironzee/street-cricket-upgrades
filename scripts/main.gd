@@ -769,7 +769,7 @@ func build_world():
 	Chars.play(umpire, "idle")
 	# #246: the square-leg umpire watches from square of the striker's crease - hands on knees while the ball is live, upright between balls
 	sq_umpire = build_kid(Color(0.94, 0.92, 0.86), true)
-	sq_umpire.position = Vector3(-10.5, 0, 7.5)
+	sq_umpire.position = Vector3(-8.0, 0, 8.0)
 	sq_umpire.scale = Vector3.ONE * 1.06
 	add_child(sq_umpire)
 	_apply_kit(sq_umpire, um_kit)
