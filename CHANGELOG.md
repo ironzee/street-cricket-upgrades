@@ -1,5 +1,9 @@
 # Changelog (upgrade #231)
 
+## batch-115 (manual running preview)
+
+- Batters no longer take off on their own. A RUN button appears while the ball is live after contact, and each tap calls another run until the ball is dead. Runners caught short of the crease when the throw comes in are run out. A bye can be stolen with the same button while the keeper is chasing a ball that beat the bat.
+
 ## batch-114 (field placement preview)
 
 - The opening batting field has one slip, with point, midwicket and long-off spread out. The regular field returns after the powerplay, and the opening jog no longer starts players in a line down the strip.

@@ -167,7 +167,9 @@ func go():
 	m.pickup.backup = null
 	ck(until_phase("overthrow"),"An unbacked miss turns into a second chase")
 	run_logic(55)
-	ck(m.pickup.get("extra_run",false) and m.live_run_count == 1,"Unbacked overthrow offers and animates an extra leg")
+	ck(m.pickup.get("extra_run",false) and not m.runs_started,"Unbacked overthrow offers an extra leg without sending the runner")
+	m._on_run_pressed()
+	ck(m.runs_started and m.live_run_count == 1,"Player calls the offered overthrow run")
 	m.fielders[1].visible = true
 	m.advance_live_runs(.63)
 	m.fielders[1].position = m.ball_pos * Vector3(1,0,1)
