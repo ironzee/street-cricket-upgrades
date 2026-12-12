@@ -139,6 +139,8 @@ func go():
 	ck(m.runs_started and m.live_run_count == 1, "First call starts a single")
 	m.update_run_button()
 	ck(m.btn_run.text == "RUN 2", "Button offers the second run while the ball stays live")
+	m.update_run_button()
+	await frame("run-button", Vector3(0,0.8,7.2), Vector3(-3.4,2.0,4.6))
 	m.advance_live_runs(1.45)  # the leg is nearly run by the time the fielder gathers
 	ball_to_fielder()
 	run_logic(600)
@@ -151,7 +153,8 @@ func go():
 	ck(m.live_completed_runs() == 1, "First leg is complete before the second call")
 	m._on_run_pressed()
 	ck(m.live_run_count == 2, "Second call turns the batters for another")
-	m.advance_live_runs(0.6)
+	m.advance_live_runs(0.75)
+	m.update_run_button()
 	await frame("second-run", Vector3(0,0.6,0), Vector3(9.0,5.0,10.0))
 	ball_to_fielder(Vector3(12.0, 0.0, 12.2))  # too far out for a flat shy
 	run_logic(900)
@@ -171,7 +174,20 @@ func go():
 	run_logic(5)
 	m._on_run_pressed()
 	ck(m.runs_started, "Late call sends the runner anyway")
-	run_logic(400)
+	var seen_decision := false
+	for i in range(90):
+		run_logic(1)
+		if m.pickup.get("phase", "") == "decision":
+			seen_decision = true
+			break
+	ck(seen_decision and not m.run_button_live(), "Judged wicket closes the Run call immediately")
+	m._on_run_pressed()
+	ck(not m.runs_started, "A tap after the judgment does not start a run")
+	run_logic(90)
+	m.update_run_button()
+	ck(not m.btn_run.visible, "Button clears once the ball is dead")
+	await frame("run-out", Vector3(0,0.75,8.2), Vector3(-3.6,1.5,-3.4))
+	run_logic(260)
 	ck(m.last_return.get("out", false), "Throw to the wickets beats the late runner")
 	ck(m.wickets == 1 and m.runs == 0, "Run out is recorded with no completed run")
 
