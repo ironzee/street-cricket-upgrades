@@ -315,6 +315,7 @@ var flash_rect: ColorRect
 var hud_aim: Array = []
 var tb_marker: ColorRect
 var btn_loft: Button
+var btn_run: Button  # #115: manual running between the wickets
 var title_panel: Control
 var ui_root: Control = null
 var ui = null  # ui-mockup: UI skin module (scripts/ui_skin.gd)
@@ -2537,6 +2538,16 @@ func build_hud():
 	btn_loft.toggle_mode = true
 	btn_loft.toggled.connect(func(on): loft = on)
 	root.add_child(btn_loft)
+	btn_run = Button.new()
+	btn_run.text = "RUN"
+	if font: btn_run.add_theme_font_override("font", font)
+	btn_run.add_theme_font_size_override("font_size", 22)
+	btn_run.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	btn_run.position = Vector2(-150, -200)
+	btn_run.size = Vector2(130, 76)
+	btn_run.visible = false
+	btn_run.pressed.connect(_on_run_pressed)
+	root.add_child(btn_run)
 	title_panel = PanelContainer.new()
 	var tsb = StyleBoxFlat.new()
 	tsb.bg_color = Color(0.14, 0.08, 0.20, 0.72)
@@ -3748,7 +3759,8 @@ func contact(hit: Dictionary) -> bool:
 		var pred = predict_shot_runs()
 		if pred >= 1:
 			decided_runs = pred
-			pending_run_count = pred
+			if auto_runs():
+				pending_run_count = pred
 	var label_txt: String
 	if q == 1.0:
 		label_txt = "PERFECT!  %dms" % int(err * 1000)
@@ -4079,6 +4091,53 @@ func predict_shot_runs() -> int:
 		if point.rest:
 			return ground_runs(Vector2(p.x, p.z - Z_CONTACT).length(), 6.5)
 	return -1
+
+# #115: the player's batters only leave the crease on a Run call. The automated
+# match harness (and any bot batting) keeps the old automatic running.
+func auto_runs() -> bool:
+	return auto_play
+
+func run_call_legs() -> int:
+	return 2 if match_card and match_card.solo else 1
+
+# A run can be called while the ball is live after contact, or while the keeper
+# is chasing a ball that beat the bat (a bye). Not during a catch, a decided
+# run-out, a trial ball, or the automated harness.
+func run_button_live() -> bool:
+	if auto_play or not ball_live or trial_live:
+		return false
+	if state == HITBALL:
+		if not pickup.is_empty() and pickup.get("phase", "") in ["catch_settle", "decision"]:
+			return false
+		return true
+	if state == FLIGHT:
+		return not resolved and keeper_exchange.get("phase", "") == "bye_chase"
+	return false
+
+func update_run_button():
+	if btn_run == null:
+		return
+	var live := run_button_live()
+	btn_run.visible = live
+	if live:
+		var legs := run_call_legs()
+		var nxt := legs
+		if runs_started:
+			nxt = maxi(1, mini(ceili(run_elapsed / RUN_LEG_TIME), live_run_count)) + legs
+		btn_run.text = "RUN" if nxt <= 1 else "RUN %d" % nxt
+
+func _on_run_pressed():
+	if not run_button_live():
+		return
+	sfx("tap", -10.0)
+	var legs := run_call_legs()
+	if not runs_started:
+		if state == FLIGHT:
+			running_extra = "LB" if pad_checked else "B"
+		start_early_runs(legs)
+	else:
+		var underway := maxi(1, mini(ceili(run_elapsed / RUN_LEG_TIME), live_run_count))
+		live_run_count = maxi(live_run_count, underway + legs)
 
 func start_early_runs(r: int):
 	if match_card and match_card.solo: r -= r % 2
@@ -5330,6 +5389,7 @@ func _process(delta):
 		loft = true
 		if not btn_loft.button_pressed:
 			btn_loft.set_pressed_no_signal(true)
+	update_run_button()
 	update_fx(d)
 	if ball_shadow and is_instance_valid(ball_shadow) and ball:
 		ball_shadow.visible = ball.visible
@@ -6205,7 +6265,7 @@ func advance_pickup(d: float):
 					hold_ball_with(f)
 					pickup.phase = "rise"
 					pickup.elapsed = 0.0
-					if int(pickup.runs) > 0:
+					if int(pickup.runs) > 0 and auto_runs():
 						start_early_runs(int(pickup.runs))
 		"fumble":
 			ap.seek(0.14 + minf(0.14, t * 0.42), true)
@@ -6224,7 +6284,7 @@ func advance_pickup(d: float):
 			var set_time := 0.075 if pickup.style == "field_attack" else 0.137
 			ap.seek(0.28 + 0.20 * clampf(t / set_time, 0.0, 1.0), true)
 			if t >= set_time:
-				if int(pickup.runs) > 0:
+				if int(pickup.runs) > 0 and auto_runs():
 					start_early_runs(int(pickup.runs))
 				if pickup.get("recovery", 0) > 0:
 					prepare_return_throw(f, pickup.end)
@@ -6526,7 +6586,8 @@ func advance_overthrow(dt: float):
 	if not quick and not pickup.get("extra_run", false) and (not cover or cover.position.distance_to(ball_pos) > 0.84):
 		pickup.extra_run = true
 		pickup.runs = maxi(int(pickup.get("at_throw_completed", 0)), maxi(int(pickup.runs), live_run_count)) + 1
-		start_early_runs(pickup.runs)
+		if auto_runs():
+			start_early_runs(pickup.runs)
 		show_timing("OVERTHROW")
 	if (not cover or not quick) and fielders.size() > 0:
 		var distance := INF
@@ -6643,12 +6704,12 @@ func track_keeper_delivery(dt: float) -> bool:
 		var horizontal := Vector2(ball_vel.x, ball_vel.z)
 		var led := move + horizontal.limit_length(7.7) * 0.23
 		go_to_ball(keeper, led, dt)
-		if not runs_started and not trial_live and flow.mode != "practice" and (led.length_squared() > 4.84 or ball_pos.y > 2.1):
+		if not runs_started and not trial_live and flow.mode != "practice" and auto_runs() and (led.length_squared() > 4.84 or ball_pos.y > 2.1):
 			running_extra = "LB" if pad_checked else "B"
 			will_swing = false
 			swing_missed = true
 			start_early_runs(2 if match_card and match_card.solo else 1)
-		elif runs_started and live_run_count == 1 and live_completed_runs() == 1 and led.length() > 3.0:
+		elif auto_runs() and runs_started and live_run_count == 1 and live_completed_runs() == 1 and led.length() > 3.0:
 			start_early_runs(2)
 		if move.length() < 0.70 and ball_pos.y <= 1.54:
 			if runs_started:
@@ -6956,6 +7017,8 @@ func _unhandled_input(event):
 		match event.keycode:
 			KEY_SPACE:
 				_on_swing()
+			KEY_R:
+				_on_run_pressed()
 			KEY_A, KEY_LEFT:
 				aim_idx = max(0, aim_idx - 1)
 				update_aim_hud()
