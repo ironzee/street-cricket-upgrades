@@ -17,6 +17,7 @@ const MANIFEST = "res://story/manifest.json"
 var m: Node = null
 var ui: Node = null
 var level: Dictionary = {}
+var entry: Dictionary = {}
 var snapshot := {}
 var active := false
 var settled := false
@@ -127,17 +128,22 @@ func _clear_buttons() -> void:
 		c.queue_free()
 
 
-func level_path(scenario_id: String) -> String:
-	var txt := FileAccess.get_file_as_string(MANIFEST)
-	var man = JSON.parse_string(txt)
-	if typeof(man) != TYPE_DICTIONARY:
-		return ""
-	for chap in man.get("chapters", []):
-		for lvl in chap.get("levels", []):
-			if lvl.get("id", "") == scenario_id:
-				return "res://story/levels/%s/%s.json" % [chap.get("id", ""), scenario_id]
-	return ""
+func _manifest_entry(scenario_id: String) -> Dictionary:
+	var man = JSON.parse_string(FileAccess.get_file_as_string(MANIFEST))
+	if not man is Dictionary:
+		return {}
+	for chapter in man.get("chapters", []):
+		for item in chapter.get("levels", []):
+			if item.get("id") == scenario_id:
+				var found: Dictionary = item.duplicate(true)
+				found["chapter_id"] = chapter.id
+				return found
+	return {}
 
+
+func level_path(scenario_id: String) -> String:
+	var item := _manifest_entry(scenario_id)
+	return "" if item.is_empty() else "res://story/levels/%s/%s.json" % [item.chapter_id, scenario_id]
 
 func start(scenario_id: String) -> bool:
 	var p := level_path(scenario_id)
@@ -150,19 +156,13 @@ func start(scenario_id: String) -> bool:
 		_return({})
 		return false
 	level = data
+	entry = _manifest_entry(scenario_id)
 	_show_intro()
 	return true
 
 
 func _tie_clears() -> bool:
-	var manifest = JSON.parse_string(FileAccess.get_file_as_string(MANIFEST))
-	if manifest is Dictionary:
-		for chapter in manifest.get("chapters", []):
-			for entry in chapter.get("levels", []):
-				if entry.get("id") == level.get("id"):
-					return entry.get("tie_clears", false) == true
-	return false
-
+	return entry.get("tie_clears", false) == true
 
 func _show_intro() -> void:
 	var st: Dictionary = level.start
@@ -198,6 +198,7 @@ func _play() -> void:
 			"venue_i": m.venue_i, "skyline_i": m.skyline_i, "walls_on": m.walls_on,
 			"balls": m.TOTAL_BALLS, "wickets": m.TOTAL_WICKETS,
 			"super_over": m.flow.super_over,
+			"time_of_day": m.tod_name, "ambient_cycle": m.ambient_cycle,
 		}
 	m.TOTAL_BALLS = int(level.start.overs_completed) * 6 + int(level.rules.legal_balls)
 	m.TOTAL_WICKETS = level.batting_card.xi.size() - 1
@@ -215,6 +216,8 @@ func _play() -> void:
 	m.daily_on = false
 	m.ball_kind = 0
 	active = true
+	m.ambient_cycle = false
+	m.set_time_of_day(entry.get("presentation", {}).get("time_of_day", "sunset"))
 	m.begin_innings()
 	m.trial_pending = false  # no first-time tutorial inside a historical chase
 	var st: Dictionary = level.start
@@ -282,6 +285,7 @@ func abort() -> void:
 	active = false
 	settled = false
 	level = {}
+	entry = {}
 	_hide_card()
 
 
@@ -305,6 +309,8 @@ func _restore_rules() -> void:
 		m.daily_on = snapshot.daily_on
 		m.ball_kind = snapshot.ball_kind
 		m.ball_look()
+		m.set_time_of_day(snapshot.time_of_day)
+		m.ambient_cycle = snapshot.ambient_cycle
 		snapshot = {}
 
 
@@ -357,6 +363,7 @@ func _return(result: Dictionary) -> void:
 	_hide_card()
 	active = false
 	level = {}
+	entry = {}
 	# defensive restore; flow._apply_limits() also resets these on every
 	# normal launch, so regular matches are never affected
 	_restore_rules()

@@ -8000,7 +8000,7 @@ func set_time_of_day(tod: String):
 		for wn in win_nodes:
 			var w2 = wn
 			w2.visible = false
-			get_tree().create_timer(0.15 + wi * 0.12).timeout.connect(func(): if is_instance_valid(w2): w2.visible = true)
+			get_tree().create_timer(0.15 + wi * 0.12).timeout.connect(func(): if is_instance_valid(w2) and tod_name == tod: w2.visible = true)
 			wi += 1
 	else:
 		for wn in win_nodes:

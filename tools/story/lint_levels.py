@@ -200,6 +200,8 @@ def check_manifest():
     seen = {}
     for chap in man.get("chapters", []):
         for lvl in chap.get("levels", []):
+            if lvl.get("presentation", {}).get("time_of_day") not in {"day", "golden", "sunset", "dusk", "night"}:
+                errs.append(f"{lvl.get('id')}: missing or unknown cosmetic time_of_day")
             cl = lvl.get("campaign_level")
             if not isinstance(cl, int) or cl < 1:
                 errs.append(f"{lvl.get('id')}: campaign_level must be a positive int")

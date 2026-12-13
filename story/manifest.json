@@ -25,7 +25,10 @@
           },
           "matchup": "USA vs Pakistan",
           "venue": "Grand Prairie Stadium",
-          "event": "2024 T20 World Cup"
+          "event": "2024 T20 World Cup",
+          "presentation": {
+            "time_of_day": "day"
+          }
         },
         {
           "id": "lakr-seo-2024-morrisville",
@@ -47,7 +50,10 @@
           },
           "matchup": "Los Angeles vs Seattle",
           "venue": "Church Street Park",
-          "event": "2024 Major League Cricket"
+          "event": "2024 Major League Cricket",
+          "presentation": {
+            "time_of_day": "sunset"
+          }
         }
       ]
     }
