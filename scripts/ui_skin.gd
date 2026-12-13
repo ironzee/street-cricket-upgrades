@@ -6,6 +6,11 @@ const StoryMap = preload("res://scripts/story/us_tour_map.gd")
 var story_map: Control
 var story_entry: StoryTitleBtn
 var story_pause_exit: Btn
+var story_ball_switch: Btn
+var story_pause_settings: RoundBtn
+var story_other_innings: Btn
+var story_pause_rules: Label
+var _story_squad_visible := false
 
 const BUILD_TAG := "batch-113"
 const Chars = preload("res://scripts/chars.gd")
@@ -1422,12 +1427,14 @@ func build_hud():
 	pp_chip = mk_pill(top_l, "POWERPLAY", Vector2(104, 140), Vector2(96, 26), GOLD, 13, Color(0.3, 0.15, 0.0), Color(1, 1, 1, 0.8))
 	pp_chip.visible = false
 	var cb = mk_btn(opts, "BALL: RED", "teal_d", "", Vector2(14, 36), Vector2(120, 26), 12)
+	story_ball_switch = cb
 	# #100: emotes - celebrate, six pose, dejected
 	var em = mk_btn(opts, "EMOTE", "teal_d", "", Vector2(14, 68), Vector2(120, 26), 12)
 	var rv = mk_btn(opts, "REVIEW", "teal_d", "", Vector2(14, 100), Vector2(120, 26), 12)  # #9
 	rv.pressed.connect(func(): m.start_review())
 	em.pressed.connect(func(): cycle_emote())
 	cb.pressed.connect(func():
+		if _story_session() != null: return
 		var bk = m.cycle_ball()
 		cb.text = ["BALL: RED", "BALL: TENNIS", "BALL: TAPE"][bk]
 		return
@@ -2382,7 +2389,14 @@ func build_result_pause():
 	assist_btn = mk_btn(st2, "ASSIST: OFF", "teal_d", "", Vector2(457, 296), Vector2(200, 46), 20)
 	assist_btn.pressed.connect(func(): toggle_assist())
 	walls_btn = mk_btn(st2, "WALLS: ON", "teal_d", "", Vector2(237, 352), Vector2(200, 46), 20)
-	walls_btn.pressed.connect(func(): toggle_walls())
+	walls_btn.pressed.connect(func():
+		if _story_session() == null: toggle_walls())
+	story_pause_rules = lab(st2, "MATCH RULES LOCKED", 15, TEAL_D, false)
+	story_pause_rules.position = walls_btn.position
+	story_pause_rules.size = walls_btn.size
+	story_pause_rules.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	story_pause_rules.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	story_pause_rules.hide()
 	# volume sliders (#176) with speaker state icons (#177)
 	mus_icon = SoundIcon.new()
 	mk(st2, mus_icon, Vector2(457, 355), Vector2(40, 40))
@@ -2403,8 +2417,10 @@ func build_result_pause():
 	var score_btn := mk_btn(st2,"CARD","teal_d","",Vector2(423,95),Vector2(92,30),14)
 	score_btn.pressed.connect(func(): show_match_card())
 	var pg = RoundBtn.new()
+	story_pause_settings = pg
 	pg.icon = "gear"
-	pg.pressed.connect(func(): m.meta.toggle_panel())
+	pg.pressed.connect(func():
+		if _story_session() == null: m.meta.toggle_panel())
 	mk(st2, pg, Vector2(528, 100), Vector2(36, 36))
 	m.pause_panel = ps
 	_build_glossary(ps)
@@ -2469,7 +2485,9 @@ func build_match_card_overlay():
 	var btn := mk_btn(st,"CLOSE","orange","",Vector2(367,383),Vector2(120,32),14)
 	btn.pressed.connect(func(): card_overlay.hide())
 	var switch_btn := mk_btn(st,"OTHER INNINGS","teal_d","",Vector2(535,383),Vector2(171,32),13)
+	story_other_innings = switch_btn
 	switch_btn.pressed.connect(func():
+		if _story_session() != null: return
 		card_show_other = not card_show_other
 		fill_match_card())
 
@@ -2481,6 +2499,14 @@ func show_match_card():
 	card_overlay.show()
 
 func fill_match_card():
+	var story := _story_session()
+	story_other_innings.visible = story == null
+	if story != null:
+		var participants := _story_participants(story)
+		card_batting.text = "ON STRIKE\n%s\n\nNON-STRIKER\n%s" % [_participant(participants, "striker"), _participant(participants, "partner")]
+		card_bowling.text = "BOWLER\n%s\n\nTARGET\n%d" % [_participant(participants, "bowler"), m.flow.chase_target]
+		card_note.text = "Active players only"
+		return
 	var other: RefCounted = m.bowl.card if m.bowl and (m.bowl.active or m.first_card == m.bowl.card) else m.first_card
 	var card: RefCounted = other if card_show_other or m.bowl.active else m.match_card
 	if m.bowl.active and card_show_other: card = m.match_card
@@ -2621,11 +2647,23 @@ func _process(delta):
 		return
 	if share_gold != null:
 		share_gold.visible = m.result_panel != null and m.result_panel.visible and m.tod_name in ["golden", "sunset"]  # #190
+	var story := _story_session()
+	var is_story := story != null
+	if story_ball_switch:
+		story_ball_switch.visible = not is_story
 	if story_pause_exit and m.pause_panel.visible:
-		var pause_label := "MAP" if _story_session() != null else "MENU"
+		var pause_label := "MAP" if is_story else "MENU"
 		if story_pause_exit.text != pause_label:
 			story_pause_exit.text = pause_label
 			story_pause_exit.queue_redraw()
+		walls_btn.visible = not is_story
+		story_pause_settings.visible = not is_story
+		story_pause_rules.visible = is_story
+		m.pause_overs.visible = not is_story
+		if is_story:
+			var needed := maxi(0, int(m.flow.chase_target) - int(m.runs))
+			var left := maxi(0, int(m.TOTAL_BALLS) - int(m.balls))
+			m.pause_score.text = "%s %d/%d (%s)\n%s" % [s_team.text, m.runs, m.wickets, m.over_text(m.balls), m.flow.required_text(needed, left)]
 	var fl = m.flow
 	# take over the old flow panels: they stay as logic only, the skin draws the screens
 	if fl.panel_setup.visible:
@@ -2838,10 +2876,39 @@ var squad_name: Label
 
 var last_squad_key := []
 
+func _story_participants(story: Node) -> Dictionary:
+	if story == null or not story.has_method("active_participants"):
+		return {}
+	var participants: Variant = story.active_participants()
+	return participants if participants is Dictionary else {}
+
+func _participant(participants: Dictionary, role: String) -> String:
+	var value: Variant = participants.get(role, "")
+	return value if value is String and not value.is_empty() else "Not shown"
+
 func squad_update(names: Array, outs: int, you: bool, card: RefCounted = null):
 	# batting side lineup: batter index = wickets fallen (last man stays in)
 	if squad_av.is_empty() or squad_ring == null:
 		return
+	var story := _story_session()
+	if story != null:
+		var participants := _story_participants(story)
+		var striker := _participant(participants, "striker")
+		var partner := _participant(participants, "partner")
+		var key2 := ["story", striker, partner, outs]
+		if key2 != last_squad_key:
+			last_squad_key = key2
+			_story_squad_visible = true
+			for i in range(squad_av.size()):
+				squad_av[i].visible = i < 2
+				squad_av[i].modulate = Color.WHITE
+			squad_ring.position = Vector2(12, 44)
+			squad_name.text = "%s*  /  %s" % [striker, partner]
+		return
+	if _story_squad_visible:
+		_story_squad_visible = false
+		for avatar in squad_av:
+			avatar.show()
 	var cur = card.striker if card else clampi(outs, 0, squad_av.size() - 1)
 	var bits := 0
 	for i in range(squad_av.size()):
