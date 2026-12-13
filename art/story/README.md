@@ -47,3 +47,8 @@ Little Rock [566.61, 394.24] (https://www.geonames.org/4119403/little-rock.html)
 Omaha [499.03, 246.51] (https://www.geonames.org/5074472/omaha.html),
 and Indianapolis [667.78, 271.76] (https://www.geonames.org/4259418/indianapolis.html)
 use the same city-only references and atlas projection.
+
+Cheyenne [348.74, 242.24] (https://www.geonames.org/5821086/cheyenne.html),
+Columbus [721.37, 260.85] (https://www.geonames.org/4509177/columbus.html),
+and Jackson [608.89, 448.11] (https://www.geonames.org/4431410/jackson.html)
+use the same city-only references and atlas projection.

@@ -1,0 +1,73 @@
+{
+  "id": "exhibition-wy-cheyenne",
+  "title": "18 off 18 in Cheyenne",
+  "exhibition": {
+    "home": "Highcoil Ibex",
+    "away": "Crossglass Vultures"
+  },
+  "hud_team": "HCI",
+  "start": {
+    "score": 126,
+    "wickets": 1,
+    "overs_completed": 17,
+    "target": 144,
+    "batters": [
+      {
+        "name": "Delquar",
+        "runs": 54,
+        "balls": 42,
+        "on_strike": true
+      },
+      {
+        "name": "Orravik",
+        "runs": 26,
+        "balls": 29,
+        "on_strike": false
+      }
+    ]
+  },
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 18,
+    "need_to_tie": 17,
+    "legal_balls": 18
+  },
+  "batting_card": {
+    "xi": [
+      "Xoryven",
+      "Delquar",
+      "Orravik",
+      "Zalvexo",
+      "Brimqor",
+      "Nerzavel",
+      "Draymox",
+      "Quelzari",
+      "Endrovek",
+      "Korvym",
+      "Veydran"
+    ],
+    "out": [
+      {
+        "name": "Xoryven",
+        "runs": 38,
+        "balls": 31
+      }
+    ],
+    "striker_index": 1,
+    "partner_index": 2
+  },
+  "remaining_bowlers": [
+    {
+      "over": 18,
+      "name": "Vexlorn"
+    },
+    {
+      "over": 19,
+      "name": "Trenzavo"
+    },
+    {
+      "over": 20,
+      "name": "Yulqarek"
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "id": "exhibition-oh-columbus",
+  "title": "38 off 24 in Columbus",
+  "exhibition": {
+    "home": "Stonewire Mantises",
+    "away": "Cindervane Gulls"
+  },
+  "hud_team": "SWM",
+  "start": {
+    "score": 116,
+    "wickets": 7,
+    "overs_completed": 16,
+    "target": 154,
+    "batters": [
+      {
+        "name": "Kerzalo",
+        "runs": 22,
+        "balls": 16,
+        "on_strike": true
+      },
+      {
+        "name": "Porveth",
+        "runs": 3,
+        "balls": 5,
+        "on_strike": false
+      }
+    ]
+  },
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 38,
+    "need_to_tie": 37,
+    "legal_balls": 24
+  },
+  "batting_card": {
+    "xi": [
+      "Arelqor",
+      "Sovrikan",
+      "Fenqiri",
+      "Lyvarok",
+      "Ervazul",
+      "Draxovan",
+      "Uldrenix",
+      "Kerzalo",
+      "Porveth",
+      "Xenvaro",
+      "Belzori"
+    ],
+    "out": [
+      {
+        "name": "Arelqor",
+        "runs": 14,
+        "balls": 13
+      },
+      {
+        "name": "Sovrikan",
+        "runs": 22,
+        "balls": 15
+      },
+      {
+        "name": "Fenqiri",
+        "runs": 12,
+        "balls": 10
+      },
+      {
+        "name": "Lyvarok",
+        "runs": 17,
+        "balls": 12
+      },
+      {
+        "name": "Ervazul",
+        "runs": 7,
+        "balls": 8
+      },
+      {
+        "name": "Draxovan",
+        "runs": 9,
+        "balls": 10
+      },
+      {
+        "name": "Uldrenix",
+        "runs": 5,
+        "balls": 7
+      }
+    ],
+    "striker_index": 7,
+    "partner_index": 8
+  },
+  "remaining_bowlers": [
+    {
+      "over": 17,
+      "name": "Malzurik"
+    },
+    {
+      "over": 18,
+      "name": "Drexorin"
+    },
+    {
+      "over": 19,
+      "name": "Thazvel"
+    },
+    {
+      "over": 20,
+      "name": "Quervok"
+    }
+  ]
+}

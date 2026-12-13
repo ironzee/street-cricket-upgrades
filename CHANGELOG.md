@@ -8,6 +8,8 @@
 
 - Little Rock, Omaha and Indianapolis join the U.S. Tour as fictional chases (Levels 32–34). Atlas badge positions are adjusted to keep every existing touch target at full size.
 
+- Cheyenne, Columbus and Jackson join the U.S. Tour as fictional chases (Levels 35–37), including a one-boundary finish in Jackson that can also bring up a century.
+
 ## batch-113 (final play and training)
 
 - #464 Win camera frames the squad coming together; a loss gets a quiet walk-off instead. Reduce Motion keeps the camera steady and skips movement.

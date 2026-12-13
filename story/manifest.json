@@ -777,6 +777,81 @@
           "presentation": {
             "time_of_day": "sunset"
           }
+        },
+        {
+          "id": "exhibition-wy-cheyenne",
+          "stop": "Cheyenne, WY",
+          "title": "18 off 18 in Cheyenne",
+          "gates": [
+            "exhibition-in-indianapolis"
+          ],
+          "campaign_level": 35,
+          "reward_tier": "standard",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "WY",
+            "state_name": "Wyoming",
+            "pin": [
+              348.74,
+              242.24
+            ],
+            "prompt": "18 off 18 to win. Win to clear."
+          },
+          "matchup": "Highcoil Ibex vs Crossglass Vultures",
+          "presentation": {
+            "time_of_day": "day"
+          }
+        },
+        {
+          "id": "exhibition-oh-columbus",
+          "stop": "Columbus, OH",
+          "title": "38 off 24 in Columbus",
+          "gates": [
+            "exhibition-wy-cheyenne"
+          ],
+          "campaign_level": 36,
+          "reward_tier": "harder",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "OH",
+            "state_name": "Ohio",
+            "pin": [
+              721.37,
+              260.85
+            ],
+            "prompt": "38 off 24 to win. Win to clear."
+          },
+          "matchup": "Stonewire Mantises vs Cindervane Gulls",
+          "presentation": {
+            "time_of_day": "night"
+          }
+        },
+        {
+          "id": "exhibition-ms-jackson",
+          "stop": "Jackson, MS",
+          "title": "4 off 6 in Jackson",
+          "gates": [
+            "exhibition-oh-columbus"
+          ],
+          "campaign_level": 37,
+          "reward_tier": "standard",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "MS",
+            "state_name": "Mississippi",
+            "pin": [
+              608.89,
+              448.11
+            ],
+            "prompt": "4 off 6 to win. Win to clear."
+          },
+          "matchup": "Rivercoil Toads vs Ivorywing Bats",
+          "presentation": {
+            "time_of_day": "golden"
+          }
         }
       ]
     },
