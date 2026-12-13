@@ -1,0 +1,166 @@
+{
+  "id": "sl-eng-2016-delhi",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Delhi, India",
+    "venue": "Feroz Shah Kotla"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2016",
+    "stage": "Match 29, Super 10 Group 1",
+    "date": "2016-03-26",
+    "teams": [
+      "England",
+      "Sri Lanka"
+    ]
+  },
+  "title": "34 off 18 in Delhi",
+  "start": {
+    "innings": 2,
+    "batting_team": "Sri Lanka",
+    "bowling_team": "England",
+    "score": 138,
+    "wickets": 6,
+    "overs_completed": 17,
+    "target": 172,
+    "batters": [
+      {
+        "name": "Dasun",
+        "data_name": "MD Shanaka",
+        "runs": 0,
+        "balls": 2,
+        "on_strike": true
+      },
+      {
+        "name": "Angelo",
+        "data_name": "AD Mathews",
+        "runs": 66,
+        "balls": 45,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Dinesh",
+      "Tillakaratne",
+      "Milinda",
+      "Lahiru",
+      "Angelo",
+      "Chamara",
+      "Thisara",
+      "Dasun",
+      "Rangana",
+      "Jeffrey",
+      "Dushmantha"
+    ],
+    "xi_full": [
+      "LD Chandimal",
+      "TM Dilshan",
+      "TAM Siriwardana",
+      "HDRL Thirimanne",
+      "AD Mathews",
+      "CK Kapugedera",
+      "NLTC Perera",
+      "MD Shanaka",
+      "HMRKB Herath",
+      "JDF Vandersay",
+      "PVD Chameera"
+    ],
+    "out": [
+      {
+        "name": "Tillakaratne",
+        "data_name": "TM Dilshan",
+        "runs": 2,
+        "balls": 2
+      },
+      {
+        "name": "Dinesh",
+        "data_name": "LD Chandimal",
+        "runs": 1,
+        "balls": 3
+      },
+      {
+        "name": "Milinda",
+        "data_name": "TAM Siriwardana",
+        "runs": 7,
+        "balls": 7
+      },
+      {
+        "name": "Lahiru",
+        "data_name": "HDRL Thirimanne",
+        "runs": 3,
+        "balls": 5
+      },
+      {
+        "name": "Chamara",
+        "data_name": "CK Kapugedera",
+        "runs": 30,
+        "balls": 27
+      },
+      {
+        "name": "Thisara",
+        "data_name": "NLTC Perera",
+        "runs": 20,
+        "balls": 11
+      }
+    ],
+    "striker_index": 7,
+    "partner_index": 4
+  },
+  "bowling_xi": [
+    "Jason",
+    "Alex",
+    "Joe",
+    "Jos",
+    "Eoin",
+    "Ben",
+    "Moeen",
+    "Chris",
+    "David",
+    "Adil",
+    "Liam"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 34,
+    "need_to_tie": 33,
+    "legal_balls": 18
+  },
+  "historical": {
+    "outcome": "loss",
+    "detail": "Sri Lanka finished 161/8 in 20 overs. England won by 10 runs. Angelo finished unbeaten on 73.",
+    "rewrite_history": true,
+    "finish": {
+      "score": 161,
+      "wickets": 8,
+      "legal_balls": 120
+    }
+  },
+  "hud_team": "SL",
+  "remaining_bowlers": [
+    {
+      "over": 18,
+      "name": "David",
+      "data_name": "DJ Willey",
+      "full_name": "David Willey"
+    },
+    {
+      "over": 19,
+      "name": "Chris",
+      "data_name": "CJ Jordan",
+      "full_name": "Chris Jordan"
+    },
+    {
+      "over": 20,
+      "name": "Ben",
+      "data_name": "BA Stokes",
+      "full_name": "Ben Stokes"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/world-t20-2015-16-901359/england-vs-sri-lanka-29th-match-super-10-group-1-951361/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/world-t20-2015-16-901359/england-vs-sri-lanka-29th-match-super-10-group-1-951361/ball-by-ball-commentary",
+    "data": "cricsheet:951361"
+  }
+}

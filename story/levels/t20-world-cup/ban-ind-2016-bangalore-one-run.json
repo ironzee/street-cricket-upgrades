@@ -1,0 +1,160 @@
+{
+  "id": "ban-ind-2016-bangalore-one-run",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Bangalore, India",
+    "venue": "M Chinnaswamy Stadium"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2016",
+    "stage": "Match 25, Super 10 Group 2",
+    "date": "2016-03-23",
+    "teams": [
+      "India",
+      "Bangladesh"
+    ]
+  },
+  "title": "27 off 18 in Bangalore",
+  "start": {
+    "innings": 2,
+    "batting_team": "Bangladesh",
+    "bowling_team": "India",
+    "score": 120,
+    "wickets": 5,
+    "overs_completed": 17,
+    "target": 147,
+    "batters": [
+      {
+        "name": "Soumya",
+        "data_name": "Soumya Sarkar",
+        "runs": 16,
+        "balls": 17,
+        "on_strike": true
+      },
+      {
+        "name": "Mahmudullah",
+        "data_name": "Mahmudullah",
+        "runs": 9,
+        "balls": 15,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Tamim",
+      "Mithun",
+      "Sabbir",
+      "Shakib",
+      "Mashrafe",
+      "Mahmudullah",
+      "Soumya",
+      "Mushfiqur",
+      "Shuvagata",
+      "Mustafizur",
+      "Al-Amin"
+    ],
+    "xi_full": [
+      "Tamim Iqbal",
+      "Mohammad Mithun",
+      "Sabbir Rahman",
+      "Shakib Al Hasan",
+      "Mashrafe Mortaza",
+      "Mahmudullah",
+      "Soumya Sarkar",
+      "Mushfiqur Rahim",
+      "Shuvagata Hom",
+      "Mustafizur Rahman",
+      "Al-Amin Hossain"
+    ],
+    "out": [
+      {
+        "name": "Mithun",
+        "data_name": "Mohammad Mithun",
+        "runs": 1,
+        "balls": 3
+      },
+      {
+        "name": "Tamim",
+        "data_name": "Tamim Iqbal",
+        "runs": 35,
+        "balls": 32
+      },
+      {
+        "name": "Sabbir",
+        "data_name": "Sabbir Rahman",
+        "runs": 26,
+        "balls": 15
+      },
+      {
+        "name": "Mashrafe",
+        "data_name": "Mashrafe Mortaza",
+        "runs": 6,
+        "balls": 5
+      },
+      {
+        "name": "Shakib",
+        "data_name": "Shakib Al Hasan",
+        "runs": 22,
+        "balls": 15
+      }
+    ],
+    "striker_index": 6,
+    "partner_index": 5
+  },
+  "bowling_xi": [
+    "Rohit",
+    "Shikhar",
+    "Virat",
+    "Suresh",
+    "Hardik",
+    "Dhoni",
+    "Yuvraj",
+    "Ravindra",
+    "Ravichandran",
+    "Ashish",
+    "Jasprit"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 27,
+    "need_to_tie": 26,
+    "legal_balls": 18
+  },
+  "historical": {
+    "outcome": "loss",
+    "detail": "Bangladesh finished 145/9 in 20 overs. India won by one run after three wickets in the last three balls.",
+    "rewrite_history": true,
+    "finish": {
+      "score": 145,
+      "wickets": 9,
+      "legal_balls": 120
+    }
+  },
+  "hud_team": "BAN",
+  "remaining_bowlers": [
+    {
+      "over": 18,
+      "name": "Ashish",
+      "data_name": "A Nehra",
+      "full_name": "Ashish Nehra"
+    },
+    {
+      "over": 19,
+      "name": "Jasprit",
+      "data_name": "JJ Bumrah",
+      "full_name": "Jasprit Bumrah"
+    },
+    {
+      "over": 20,
+      "name": "Hardik",
+      "data_name": "HH Pandya",
+      "full_name": "Hardik Pandya"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/world-t20-2015-16-901359/india-vs-bangladesh-25th-match-super-10-group-2-951353/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/world-t20-2015-16-901359/india-vs-bangladesh-25th-match-super-10-group-2-951353/ball-by-ball-commentary",
+    "data": "cricsheet:951353"
+  }
+}

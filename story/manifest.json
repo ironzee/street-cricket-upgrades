@@ -1893,6 +1893,48 @@
           "reward_tier": "harder",
           "tie_clears": false,
           "prompt": "46 off 18 to win in regulation."
+        },
+        {
+          "id": "ban-ind-2016-bangalore-one-run",
+          "stop": "Bangalore, India",
+          "title": "27 off 18 in Bangalore",
+          "matchup": "Bangladesh vs India",
+          "venue": "M Chinnaswamy Stadium",
+          "event": "ICC Men’s T20 World Cup 2016",
+          "stage": "Match 25, Super 10 Group 2",
+          "year": 2016,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 100,
+          "gates": [
+            "nep-eng-2026-mumbai"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "27 off 18 to win in regulation."
+        },
+        {
+          "id": "sl-eng-2016-delhi",
+          "stop": "Delhi, India",
+          "title": "34 off 18 in Delhi",
+          "matchup": "Sri Lanka vs England",
+          "venue": "Feroz Shah Kotla",
+          "event": "ICC Men’s T20 World Cup 2016",
+          "stage": "Match 29, Super 10 Group 1",
+          "year": 2016,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 102,
+          "gates": [
+            "sa-ban-2019-london-oval"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "34 off 18 to win in regulation."
         }
       ]
     },
@@ -2299,6 +2341,27 @@
           "reward_tier": "harder",
           "tie_clears": false,
           "prompt": "42 off 18 to win in regulation."
+        },
+        {
+          "id": "sa-ban-2019-london-oval",
+          "stop": "London, England",
+          "title": "44 off 18 in London",
+          "matchup": "South Africa vs Bangladesh",
+          "venue": "The Oval",
+          "event": "ICC Men’s Cricket World Cup 2019",
+          "stage": "Match 5",
+          "year": 2019,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 101,
+          "gates": [
+            "ban-ind-2016-bangalore-one-run"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "44 off 18 to win in regulation."
         }
       ]
     }
