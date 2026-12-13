@@ -258,6 +258,9 @@ func _display_marker_center(level: Dictionary) -> Vector2:
 		"exhibition-nm-albuquerque": return anchor + Vector2(5, 1)
 		"exhibition-pa-pittsburgh": return anchor + Vector2(72, 40)
 		"exhibition-ky-louisville": return anchor + Vector2(56, 57)
+		"exhibition-mt-billings": return anchor + Vector2(6, 12)
+		"exhibition-ok-tulsa": return anchor + Vector2(-63, 58)
+		"exhibition-wi-milwaukee": return anchor + Vector2(-95, -70)
 	return anchor
 
 func _add_pin_leader(center: Vector2, anchor: Vector2) -> void:

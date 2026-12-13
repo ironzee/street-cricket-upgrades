@@ -552,6 +552,81 @@
           "presentation": {
             "time_of_day": "day"
           }
+        },
+        {
+          "id": "exhibition-mt-billings",
+          "stop": "Billings, MT",
+          "title": "30 off 30 in Billings",
+          "gates": [
+            "exhibition-ky-louisville"
+          ],
+          "campaign_level": 26,
+          "reward_tier": "standard",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "MT",
+            "state_name": "Montana",
+            "pin": [
+              300.64,
+              130.35
+            ],
+            "prompt": "30 off 30 to win. Win to clear."
+          },
+          "matchup": "Skyforge Pikas vs Flintglass Shrikes",
+          "presentation": {
+            "time_of_day": "golden"
+          }
+        },
+        {
+          "id": "exhibition-ok-tulsa",
+          "stop": "Tulsa, OK",
+          "title": "17 off 12 in Tulsa",
+          "gates": [
+            "exhibition-mt-billings"
+          ],
+          "campaign_level": 27,
+          "reward_tier": "standard",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "OK",
+            "state_name": "Oklahoma",
+            "pin": [
+              498.15,
+              363.36
+            ],
+            "prompt": "17 off 12 to win. Win to clear."
+          },
+          "matchup": "Windspool Bison vs Cindercoil Hawks",
+          "presentation": {
+            "time_of_day": "sunset"
+          }
+        },
+        {
+          "id": "exhibition-wi-milwaukee",
+          "stop": "Milwaukee, WI",
+          "title": "14 off 6 in Milwaukee",
+          "gates": [
+            "exhibition-ok-tulsa"
+          ],
+          "campaign_level": 28,
+          "reward_tier": "harder",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "WI",
+            "state_name": "Wisconsin",
+            "pin": [
+              631.34,
+              200.1
+            ],
+            "prompt": "14 off 6 to win. Win to clear."
+          },
+          "matchup": "Glowwheel Grebes vs Snowglass Otters",
+          "presentation": {
+            "time_of_day": "night"
+          }
         }
       ]
     },

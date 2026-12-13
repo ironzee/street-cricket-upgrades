@@ -4029,7 +4029,9 @@ func end_ball(r: int, wicket: bool, note: String):
 		var run_line := "%d RUN%s" % [r, "S" if r > 1 else ""]
 		if not run_extra.is_empty(): run_line = running_extra_label(r, run_extra, rule.no_ball)
 		elif cur_noball: run_line = "NB +%d" % (r + 1)
-		show_callout(run_line, run_cols[mini(r,3)])
+		# Keep the batting milestone banner visible instead of replacing it with the run count.
+		if personal_mark == 0 or wicket or flow.mode != "match" or not run_extra.is_empty() or cur_noball:
+			show_callout(run_line, run_cols[mini(r,3)])
 		if off_throw > 0: show_timing("%d RUNS • %d ON THE OVERTHROW" % [r,off_throw])
 		sfx("cheer", -16.0, 1.3)
 		if runs_started:

@@ -32,3 +32,8 @@ Albuquerque [302.37, 376.87] (https://www.geonames.org/5454711/albuquerque.html)
 Pittsburgh [770.68, 242.16] (https://www.geonames.org/5206379/pittsburgh.html),
 and Louisville [678.36, 305.52] (https://www.geonames.org/4299276/louisville.html)
 use the same city-only references and atlas projection.
+
+Billings [300.64, 130.35] (https://www.geonames.org/5640350/billings.html),
+Tulsa [498.15, 363.36] (https://www.geonames.org/4553433/tulsa.html), and
+Milwaukee [631.34, 200.10] (https://www.geonames.org/5263045/milwaukee.html)
+use the same city-only references and atlas projection.
