@@ -318,6 +318,7 @@ var btn_loft: Button
 var title_panel: Control
 var ui_root: Control = null
 var ui = null  # ui-mockup: UI skin module (scripts/ui_skin.gd)
+var story = null  # Story Play runtime (scripts/story/story_run.gd), Batch 2 seam
 var result_panel: Control
 var result_title: Label
 var result_lines: Label
@@ -653,6 +654,20 @@ func _ready():
 	add_child(meta)
 	meta.setup(self)
 	ui.refresh_rules()
+	# Story Play (Batch 2): runtime bootstrap + launch seam. ui_skin emits
+	# story_launch(scenario_id); the runtime returns via ui.open_story_map.
+	story = load("res://scripts/story/story_run.gd").new()
+	story.setup(self)
+	add_child(story)
+	story.hook(ui)
+	var story_test := ""
+	if OS.has_feature("web"):
+		story_test = str(JavaScriptBridge.eval("new URLSearchParams(location.search).get('storytest') || ''"))
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--story="):
+			story_test = a.get_slice("=", 1)
+	if story_test != "":
+		story.start(story_test)
 	cam_rig = load("res://scripts/camera_rig.gd").new()
 	add_child(cam_rig)
 	cam_rig.setup(self)
@@ -2795,7 +2810,9 @@ func squad_refresh():
 	var you = squad_batting_you()
 	var outs = wickets if you else ai_wickets
 	var active_card: RefCounted = match_card if you else (bowl.card if bowl and bowl.active else null)
-	ui.squad_update(SQUAD_YOU if you else SQUAD_OPP, outs, you, active_card)
+	# story sessions carry an 11-name real card; the lineup strip must follow
+	# the card's names, not the 6-name squad constants (same values normally)
+	ui.squad_update(active_card.names if active_card else (SQUAD_YOU if you else SQUAD_OPP), outs, you, active_card)
 
 func update_score_hud():
 	squad_refresh()

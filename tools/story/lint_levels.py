@@ -98,6 +98,46 @@ def check(path):
         errs.append("need_to_win does not equal target - score")
     if lvl["rules"]["need_to_tie"] != lvl["rules"]["need_to_win"] - 1:
         errs.append("need_to_tie must be need_to_win - 1")
+
+    # batting card: full XI, out batters' figures from the data, valid crease
+    bc = lvl.get("batting_card")
+    if not bc:
+        errs.append("missing batting_card (story sessions play with the real XI)")
+        return errs
+    xi = bc.get("xi", [])
+    if len(xi) != 11:
+        errs.append(f"batting_card.xi must have 11 names, has {len(xi)}")
+    if not lvl.get("bowling_xi") or len(lvl["bowling_xi"]) != 11:
+        errs.append("bowling_xi must have 11 names")
+    si, pi = bc.get("striker_index", -1), bc.get("partner_index", -1)
+    if not (0 <= si < len(xi) and 0 <= pi < len(xi) and si != pi):
+        errs.append("striker/partner index out of range")
+    else:
+        crease_names = {xi[si], xi[pi]}
+        level_names = {b["name"] for b in st["batters"]}
+        if crease_names != level_names:
+            errs.append(f"crease mismatch: card {sorted(crease_names)} vs start.batters {sorted(level_names)}")
+    # out batters' figures must match the raw record
+    raw = json.load(open(raw_path))
+    inn = raw["innings"][st["innings"] - 1]
+    real_runs, real_balls, dismissed = {}, {}, []
+    for ov in inn["overs"]:
+        if ov["over"] >= st["overs_completed"]:
+            break
+        for dl in ov["deliveries"]:
+            real_runs[dl["batter"]] = real_runs.get(dl["batter"], 0) + dl["runs"]["batter"]
+            if legal(dl):
+                real_balls[dl["batter"]] = real_balls.get(dl["batter"], 0) + 1
+            for w in dl.get("wickets", []):
+                dismissed.append(w["player_out"])
+    for ob in bc.get("out", []):
+        dn = ob.get("data_name", ob["name"])
+        if dn not in dismissed:
+            errs.append(f"card says out but data does not: {ob['name']}")
+        elif real_runs.get(dn) != ob["runs"] or real_balls.get(dn) != ob["balls"]:
+            errs.append(
+                f"out figures drift: {ob['name']} card says {ob['runs']}({ob['balls']}), "
+                f"data says {real_runs.get(dn)}({real_balls.get(dn)})")
     return errs
 
 
