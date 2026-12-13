@@ -14,6 +14,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 LEVELS = os.path.join(ROOT, "story", "levels")
 RAW = os.path.join(ROOT, "story", "data", "raw")
+EXHIBITIONS = os.path.join(ROOT, "story", "exhibitions")
 
 REQUIRED_TOP = ["id", "chapter", "stop", "match", "title", "start", "rules", "historical", "sources", "remaining_bowlers"]
 REQUIRED_START = ["innings", "batting_team", "score", "wickets", "overs_completed", "target", "batters"]
@@ -202,6 +203,46 @@ def check(path):
     return errs
 
 
+def check_exhibition(item, path):
+    """A separately authored chase, never a sourced or purported historic match."""
+    with open(path) as src:
+        level = json.load(src)
+    allowed = {"id", "title", "start", "rules", "hud_team", "batting_card", "remaining_bowlers", "exhibition"}
+    if item.get("historical") is not False or set(level) != allowed or set(item) & {"venue", "match", "sources"}:
+        return ["fictional exhibition contains historical or unexpected fields"]
+    if level["id"] != item.get("id"):
+        return ["fictional exhibition ID differs from manifest"]
+    try:
+        teams, start, rules, card = (level[k] for k in ("exhibition", "start", "rules", "batting_card"))
+        if set(teams) != {"home", "away"} or not all(isinstance(n,str) and n.strip() for n in teams.values()) or teams["home"] == teams["away"]:
+            return ["fictional exhibition needs two distinct invented teams"]
+        if item.get("matchup") != f"{teams['home']} vs {teams['away']}":
+            return ["fictional exhibition card teams must match the fixture"]
+        if set(start) != {"score", "wickets", "overs_completed", "target", "batters"}:
+            return ["fictional starting state includes unexpected details"]
+        score, wickets, overs, target = (start[k] for k in ("score", "wickets", "overs_completed", "target"))
+        if any(type(x) is not int for x in (score, wickets, overs, target)) or not (0 <= score < target and 0 <= wickets < 10 and 0 <= overs < 20):
+            return ["fictional exhibition needs a valid chase state"]
+        if rules != {"mode":"chase", "need_to_win":target-score, "need_to_tie":target-score-1, "legal_balls":(20-overs)*6}:
+            return ["fictional chase arithmetic does not match its starting state"]
+        xi = card["xi"]
+        si, pi = card["striker_index"], card["partner_index"]
+        roles = {b['on_strike']: b['name'] for b in start['batters']}
+        outs = [b['name'] for b in card['out']]
+        if len(xi) != 11 or len(set(xi)) != 11 or not (0 <= si < 11 and 0 <= pi < 11 and si != pi):
+            return ["fictional exhibition needs an unambiguous invented lineup"]
+        if len(start['batters']) != 2 or roles != {True:xi[si],False:xi[pi]} or len(outs) != wickets or len(set(outs)) != wickets or set(outs) & set(roles.values()) or set(xi[:max(si,pi)+1]) != set(outs) | set(roles.values()):
+            return ["fictional exhibition lineup, active players and wickets must agree"]
+        bow = level['remaining_bowlers']
+        if [b['over'] for b in bow] != list(range(overs+1,21)) or any(set(b) != {'over','name'} for b in bow):
+            return ["fictional exhibition requires one invented bowler role per remaining over"]
+        if any(not isinstance(n,str) or len(n.split()) != 1 for n in xi + [b['name'] for b in bow]):
+            return ["fictional names must be single display tokens"]
+    except (TypeError, KeyError, IndexError, ValueError):
+        return ["malformed fictional exhibition fixture"]
+    return []
+
+
 def check_manifest():
     """Campaign numbering: one canonical ordered path, unique stable ints."""
     errs = []
@@ -219,9 +260,16 @@ def check_manifest():
             if cl in seen:
                 errs.append(f"campaign_level {cl} used by both {seen[cl]} and {lvl.get('id')}")
             seen[cl] = lvl.get("id")
-            lp = os.path.join(LEVELS, chap.get("id", ""), str(lvl.get("id")) + ".json")
+            kind = lvl.get("historical")
+            if type(kind) is not bool:
+                errs.append(f"{lvl.get('id')}: historical must be explicitly true or false")
+                continue
+            folder = LEVELS if kind else EXHIBITIONS
+            lp = os.path.join(folder, chap.get("id", ""), str(lvl.get("id")) + ".json")
             if not os.path.exists(lp):
                 errs.append(f"manifest entry has no level file: {lp}")
+            elif not kind:
+                errs.extend(f"{lvl.get('id')}: {err}" for err in check_exhibition(lvl,lp))
     return errs
 
 

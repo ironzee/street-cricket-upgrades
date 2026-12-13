@@ -37,6 +37,8 @@ func open_and_play() -> bool:
 	if m.ui.cur_screen != "story_map":
 		m.ui.open_story_map()
 	m.ui.story_map._pin.pressed.emit()
+	if m.ui.story_map.venue_chooser_is_open():
+		m.ui.story_map._chooser.find_child("usa-pak-2024-dallas", true, false).pressed.emit()
 	m.ui.story_map._action.pressed.emit()
 	await process_frame
 	return await press(m.story.btn_row, ["PLAY", "Play", "PLAY CHASE", "Play chase"])

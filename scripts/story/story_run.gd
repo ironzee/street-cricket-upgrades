@@ -21,6 +21,7 @@ var level: Dictionary = {}
 var entry: Dictionary = {}
 var snapshot := {}
 var active := false
+var historical := true
 var settled := false
 var settle_t := -1.0
 var last_result: Dictionary = {}
@@ -148,20 +149,44 @@ func _manifest_entry(scenario_id: String) -> Dictionary:
 
 func level_path(scenario_id: String) -> String:
 	var item := _manifest_entry(scenario_id)
-	return "" if item.is_empty() else "res://story/levels/%s/%s.json" % [item.chapter_id, scenario_id]
+	if not item.get("historical") is bool:
+		return ""
+	var folder := "levels" if item.historical else "exhibitions"
+	return "res://story/%s/%s/%s.json" % [folder, item.chapter_id, scenario_id]
+
+func valid_fixture(item: Dictionary, data: Dictionary) -> bool:
+	if not item.get("historical") is bool or item.get("id") != data.get("id"):
+		return false
+	if item.historical:
+		return data.get("historical") is Dictionary and data.get("match") is Dictionary and data.get("sources") is Dictionary and data.get("stop") is Dictionary and not data.has("exhibition")
+	if data.has("historical") or data.has("match") or data.has("sources") or data.has("stop"):
+		return false
+	if item.has("venue") or not item.get("stop") is String:
+		return false
+	var exhibit: Variant = data.get("exhibition")
+	if not exhibit is Dictionary or exhibit.keys().size() != 2:
+		return false
+	for key in ["home", "away"]:
+		if not exhibit.get(key) is String or exhibit[key].strip_edges().is_empty():
+			return false
+	return exhibit.home != exhibit.away
+
 
 func start(scenario_id: String) -> bool:
+	var item := _manifest_entry(scenario_id)
 	var p := level_path(scenario_id)
 	if p.is_empty() or not FileAccess.file_exists(p):
 		print("[story] unknown scenario: " + scenario_id)
 		_return({})
 		return false
 	var data = JSON.parse_string(FileAccess.get_file_as_string(p))
-	if typeof(data) != TYPE_DICTIONARY:
+	if typeof(data) != TYPE_DICTIONARY or not valid_fixture(item, data):
+		push_warning("Story fixture rejected: " + scenario_id)
 		_return({})
 		return false
 	level = data
-	entry = _manifest_entry(scenario_id)
+	entry = item
+	historical = item.historical
 	_show_intro()
 	return true
 
@@ -173,8 +198,11 @@ func _show_intro() -> void:
 	var st: Dictionary = level.start
 	var wk_left: int = level.batting_card.xi.size() - 1 - int(st.wickets)
 	card_title.text = level.get("title", level.id)
-	card_sub.text = "%s, %s  -  %s  -  %s, %s" % [
-		level.stop.venue, level.stop.city, level.match.date, level.match.event, level.match.stage]
+	if historical:
+		card_sub.text = "%s, %s  -  %s  -  %s, %s" % [
+			level.stop.venue, level.stop.city, level.match.date, level.match.event, level.match.stage]
+	else:
+		card_sub.text = "Fictional exhibition | %s\n%s vs %s" % [entry.stop, level.exhibition.home, level.exhibition.away]
 	var striker: String = level.batting_card.xi[int(level.batting_card.striker_index)]
 	var partner: String = level.batting_card.xi[int(level.batting_card.partner_index)]
 	var clear_text := "Win or tie to clear." if _tie_clears() else "Win to clear."
@@ -350,13 +378,13 @@ func _settle() -> void:
 		outcome = "tie"
 	last_result = {"scenario_id": level.id, "outcome": outcome}
 	card_title.text = {"win": "TARGET CHASED", "tie": "MATCH TIED", "loss": "FELL SHORT"}[outcome]
-	card_sub.text = level.get("title", level.id)
+	card_sub.text = level.get("title", level.id) if historical else "Fictional exhibition | " + str(entry.stop)
 	var you := "Your finish: %d/%d (%s)" % [m.runs, m.wickets, m.over_text(m.balls)]
-	var real: String = level.historical.get("detail", "")
+	var real: String = "\n\nWhat really happened: " + str(level.historical.get("detail", "")) if historical else ""
 	var passed := outcome == "win" or (outcome == "tie" and _tie_clears())
 	var note := "Level cleared." if passed else "Win the chase to clear this level."
-	_result_detail = "%s\n%s\n\nWhat really happened: %s" % [you, note, real]
-	_result_unsaved = "%s\nResult not saved. Retry saving to keep your progress.\n\nWhat really happened: %s" % [you, real]
+	_result_detail = "%s\n%s%s" % [you, note, real]
+	_result_unsaved = "%s\nResult not saved. Retry saving to keep your progress.%s" % [you, real]
 	_save_result()
 	_show_card()
 

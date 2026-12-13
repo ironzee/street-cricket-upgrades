@@ -13,6 +13,7 @@
           "difficulty": "normal",
           "gates": [],
           "campaign_level": 1,
+          "historical": true,
           "tie_clears": true,
           "map": {
             "state": "TX",
@@ -39,6 +40,7 @@
             "usa-pak-2024-dallas"
           ],
           "campaign_level": 2,
+          "historical": true,
           "tie_clears": false,
           "map": {
             "state": "NC",
@@ -65,6 +67,7 @@
             "lakr-seo-2024-morrisville"
           ],
           "campaign_level": 3,
+          "historical": true,
           "tie_clears": false,
           "map": {
             "state": "CA",
@@ -92,6 +95,7 @@
           ],
           "campaign_level": 4,
           "reward_tier": "standard",
+          "historical": true,
           "tie_clears": false,
           "map": {
             "state": "NY",
@@ -118,6 +122,7 @@
           ],
           "campaign_level": 5,
           "reward_tier": "harder",
+          "historical": true,
           "tie_clears": false,
           "map": {
             "state": "FL",
@@ -134,6 +139,44 @@
           "presentation": {
             "time_of_day": "dusk"
           }
+        },
+        {
+          "id": "wf-miny-2025-grand-prairie-final",
+          "stop": "Dallas, TX",
+          "title": "12 off 6 for the title",
+          "gates": ["wi-pak-2025-lauderhill"],
+          "campaign_level": 6,
+          "reward_tier": "final",
+          "historical": true,
+          "tie_clears": false,
+          "map": {
+            "state": "TX",
+            "state_name": "Texas",
+            "pin": [479.34, 441.18],
+            "prompt": "12 off 6 to win. Win to clear."
+          },
+          "matchup": "Washington vs New York",
+          "venue": "Grand Prairie Stadium",
+          "event": "2025 Major League Cricket Final",
+          "presentation": {"time_of_day": "night"}
+        },
+        {
+          "id": "exhibition-wa-seattle",
+          "stop": "Seattle, WA",
+          "title": "10 off 6 in Seattle",
+          "gates": ["wf-miny-2025-grand-prairie-final"],
+          "campaign_level": 7,
+          "reward_tier": "standard",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "WA",
+            "state_name": "Washington",
+            "pin": [97.63, 46.32],
+            "prompt": "10 off 6 to win. Win to clear."
+          },
+          "matchup": "Sound Lanterns vs Cloud Kestrels",
+          "presentation": {"time_of_day": "day"}
         }
       ]
     }

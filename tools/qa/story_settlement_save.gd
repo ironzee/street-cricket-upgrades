@@ -16,6 +16,8 @@ func check(ok: bool, label: String) -> void:
 func play(id: String) -> void:
 	m.ui.open_story_map()
 	m.ui.story_map._pins[id].pressed.emit()
+	if m.ui.story_map.venue_chooser_is_open():
+		m.ui.story_map._chooser.find_child(id, true, false).pressed.emit()
 	m.ui.story_map._action.pressed.emit()
 	m.story.btn_row.get_child(0).pressed.emit()
 	await process_frame

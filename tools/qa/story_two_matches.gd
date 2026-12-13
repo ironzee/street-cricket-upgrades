@@ -15,6 +15,8 @@ func play(id: String) -> void:
 		m.ui.open_story_map()
 	var map = m.ui.story_map
 	map._pins[id].pressed.emit()
+	if map.venue_chooser_is_open():
+		map._chooser.find_child(id, true, false).pressed.emit()
 	check(not map._action.disabled, "Map enables " + id)
 	map._action.pressed.emit()
 	if not m.story.layer.visible or m.story.level.get("id") != id:

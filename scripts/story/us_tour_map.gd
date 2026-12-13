@@ -23,8 +23,6 @@ const LIGHTING_LABELS := {
 	"day": "Daylight", "golden": "Golden hour", "sunset": "Evening",
 	"dusk": "Dusk", "night": "Night",
 }
-# Compatibility for the original Dallas-only manifests (and the fallback route).
-const DALLAS_MAP := {"state": "TX", "state_name": "Texas", "pin": [479.34, 441.18], "prompt": "Last two overs"}
 const DARK := Color("111e2b")
 
 var _pin: Button
@@ -39,6 +37,11 @@ var _current := DALLAS
 var _levels := {}
 var _pins := {}
 var _pin_frames := {}
+var _venue_groups := {}
+var _venue_marker_ids: Array[String] = []
+var _chooser: Control
+var _chooser_key := ""
+var _chooser_focus := {}
 var _kicker: Label
 var _city: Label
 var _matchup: Label
@@ -61,6 +64,7 @@ func record_story_result(result: Dictionary) -> bool:
 	return _campaign != null and _campaign.record_result(result)
 
 func show_tour(runtime_ready: bool, result: Dictionary = {}, already_settled := false) -> void:
+	close_venue_chooser(false)
 	_runtime_ready = runtime_ready
 	var scenario: Variant = result.get("scenario_id", "")
 	var been_recorded := already_settled or record_story_result(result)
@@ -75,7 +79,7 @@ func show_tour(runtime_ready: bool, result: Dictionary = {}, already_settled := 
 		_focus_current.call_deferred()
 
 func _focus_current() -> void:
-	if is_visible_in_tree() and not shop_is_open() and _pins.has(_current):
+	if is_visible_in_tree() and not shop_is_open() and not venue_chooser_is_open() and _pins.has(_current):
 		_pins[_current].grab_focus()
 
 func _build() -> void:
@@ -94,12 +98,18 @@ func _build() -> void:
 	map.stretch_mode = TextureRect.STRETCH_SCALE
 	_place(self, map, MAP_RECT)
 	for level in _campaign.chapter_levels(CHAPTER):
-		var geo: Variant = level.get("map", DALLAS_MAP if level.id == DALLAS else {})
-		if not geo is Dictionary or not _valid_pin(geo.get("pin")):
+		var geo: Variant = level.get("map", {})
+		if not level.get("historical") is bool or not geo is Dictionary or not _valid_pin(geo.get("pin")):
 			continue
 		level["map"] = geo
 		_levels[level.id] = level
-		_add_marker(level)
+		_pins[level.id] = null
+		var key := _venue_key(geo.pin)
+		if not _venue_groups.has(key):
+			_venue_groups[key] = []
+		_venue_groups[key].append(level)
+	for group in _venue_groups.values():
+		_add_marker(group)
 	_pin = _pins.get(DALLAS)
 	_progress = _text("", Rect2(35, 429, 235, 19), 14, GOLD)
 	_build_credits()
@@ -162,7 +172,7 @@ func _refresh_shop_button() -> void:
 func _open_shop() -> void:
 	if not _shop_button.visible or shop_is_open(): return
 	_map_focus_modes.clear()
-	var controls := [_back, _action, _shop_button] + _pins.values() + _credit_links
+	var controls := _navigation_controls()
 	for button in controls:
 		_map_focus_modes[button] = button.focus_mode
 		button.focus_mode = Control.FOCUS_NONE
@@ -189,10 +199,18 @@ func _valid_pin(value: Variant) -> bool:
 			return false
 	return float(value[0]) >= 0 and float(value[0]) <= MAP_VIEW.x and float(value[1]) >= 0 and float(value[1]) <= MAP_VIEW.y
 
-func _add_marker(level: Dictionary) -> void:
+func _venue_key(xy: Array) -> String:
+	# Variant arrays preserve the exact numeric values; no pixel or city-name rounding.
+	return var_to_str([float(xy[0]), float(xy[1])])
+
+func _marker_center(xy: Array) -> Vector2:
+	return MAP_RECT.position + MAP_RECT.size * Vector2(float(xy[0]), float(xy[1])) / MAP_VIEW
+
+func _add_marker(group: Array) -> void:
+	var level: Dictionary = group[0]
 	var id: String = level.id
 	var xy: Array = level.map.pin
-	var center := MAP_RECT.position + MAP_RECT.size * Vector2(float(xy[0]), float(xy[1])) / MAP_VIEW
+	var center := _marker_center(xy)
 	var city := _city_name(level)
 	var halo := Rect2(center - Vector2(34, 29), Vector2(68, 58))
 	# At the coast, crop the decorative halo at the map edge without moving the pin.
@@ -201,16 +219,137 @@ func _add_marker(level: Dictionary) -> void:
 	var pin := _button("%02d" % int(level.campaign_level), Rect2(center - Vector2(25, 23), Vector2(50, 46)), true)
 	pin.name = id
 	pin.tooltip_text = str(level.get("stop", city))
-	pin.pressed.connect(func() -> void: _select(id, true, true))
-	_pins[id] = pin
+	_venue_marker_ids.append(id)
+	for stop in group:
+		_pins[stop.id] = pin
+	if group.size() == 1:
+		pin.pressed.connect(func() -> void: _select(id, true, true))
+	else:
+		var key := _venue_key(xy)
+		pin.tooltip_text = "%s • %d stops" % [city, group.size()]
+		pin.pressed.connect(_open_venue_chooser.bind(key))
+		var extent := 24.0 if group.size() < 100 else 31.0
+		var badge := _panel(Rect2(center + Vector2(15, -29), Vector2(extent, 22)), Color("174c51"), Color("a9dfcc"), 11)
+		var count := _text(str(group.size()), Rect2(0, 0, extent, 22), 14, CREAM, false, badge)
+		count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	# Keep the eastern labels within the map panel rather than under the card.
 	var east := center.x > MAP_RECT.position.x + MAP_RECT.size.x * 0.68
 	var label := _text(city.to_upper(), Rect2(center + Vector2(-168 if east else 42, -13), Vector2(132, 27)), 16 if east else 19, CREAM)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if east else HORIZONTAL_ALIGNMENT_LEFT
 	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 
+func _marker_buttons() -> Array:
+	return _venue_marker_ids.map(func(id: String) -> Button: return _pins[id])
+
+func _navigation_controls() -> Array:
+	return [_back, _action, _shop_button] + _marker_buttons() + _credit_links
+
+func venue_chooser_is_open() -> bool:
+	return is_instance_valid(_chooser)
+
+func close_venue_chooser(restore_focus := true) -> void:
+	if not venue_chooser_is_open(): return
+	_chooser.hide()
+	_chooser.queue_free()
+	_chooser = null
+	for button in _chooser_focus:
+		button.focus_mode = _chooser_focus[button]
+	_chooser_focus.clear()
+	if restore_focus:
+		_pins[_venue_groups[_chooser_key][0].id].grab_focus()
+	_chooser_key = ""
+
+func _open_venue_chooser(key: String) -> void:
+	if venue_chooser_is_open() or shop_is_open(): return
+	_chooser_key = key
+	var group: Array = _venue_groups[key]
+	var first: Dictionary = group[0]
+	var center := _marker_center(first.map.pin)
+	for control in _navigation_controls():
+		_chooser_focus[control] = control.focus_mode
+		control.focus_mode = Control.FOCUS_NONE
+	var backdrop := ColorRect.new()
+	backdrop.name = "VenueChooser"
+	backdrop.color = Color(0.025, 0.06, 0.09, 0.72)
+	backdrop.mouse_filter = Control.MOUSE_FILTER_STOP
+	_place(self, backdrop, Rect2(0, 0, 854, 480), false)
+	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	backdrop.gui_input.connect(func(event: InputEvent) -> void:
+		if (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT) or (event is InputEventScreenTouch and event.pressed):
+			backdrop.accept_event()
+			close_venue_chooser())
+	_chooser = backdrop
+	var popup := Panel.new()
+	popup.add_theme_stylebox_override("panel", U.sbox(Color("213444"), Color("83aaad"), 14, 2))
+	var width := 378.0
+	var body_height := minf(176.0, 60.0 * group.size() - 6.0)
+	var height := 76.0 + body_height
+	var position_on_map := Vector2(clampf(center.x - width * 0.5, 32.0, 822.0 - width), clampf(center.y - height - 12.0, 89.0, 416.0 - height))
+	_place(backdrop, popup, Rect2(position_on_map, Vector2(width, height)), false)
+	var venue := str(first.get("venue", ""))
+	for stop in group:
+		if not stop.historical or stop.get("venue", "") != venue:
+			venue = ""
+			break
+	var header := _text(venue if not venue.is_empty() else _city_name(first), Rect2(16, 8, 290, 26), 20, CREAM, true, popup)
+	header.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_text("%s  •  %d stops" % [first.stop, group.size()], Rect2(16, 37, 290, 20), 15, SOFT, false, popup)
+	var close := _button("Close", Rect2(308, 11, 55, 44), false, popup)
+	close.add_theme_font_size_override("font_size", 16)
+	close.pressed.connect(func() -> void: close_venue_chooser())
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
+	_place(popup, scroll, Rect2(16, 62, 346, body_height), false)
+	var rows := VBoxContainer.new()
+	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rows.add_theme_constant_override("separation", 6)
+	scroll.add_child(rows)
+	var focusable: Array[Button] = [close]
+	for stop in group:
+		var id: String = stop.id
+		var status := _stop_status(id)
+		var look := _look(stop)
+		var row := _button("", Rect2(), false, rows)
+		row.name = id
+		row.custom_minimum_size.y = 54
+		row.disabled = status == "Locked"
+		var kind := " • Fictional exhibition" if stop.historical == false else ""
+		row.tooltip_text = "%s | %s%s" % [stop.get("title", ""), stop.get("matchup", ""), kind]
+		row.pressed.connect(_choose_stop.bind(id))
+		var heading := _text("%02d  %s" % [stop.campaign_level, stop.get("title", _city_name(stop))], Rect2(10, 1, 310, 26), 16, SOFT if row.disabled else CREAM, false, row)
+		heading.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		var detail := _text("%s  •  %s  •  %s%s" % [stop.get("matchup", ""), look, status, kind], Rect2(10, 27, 310, 21), 14, SOFT if row.disabled else GOLD, false, row)
+		detail.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		if not row.disabled:
+			focusable.append(row)
+	for i in focusable.size():
+		var button := focusable[i]
+		var previous := focusable[(i + focusable.size() - 1) % focusable.size()]
+		var following := focusable[(i + 1) % focusable.size()]
+		button.focus_neighbor_left = button.get_path_to(button)
+		button.focus_neighbor_right = button.get_path_to(button)
+		button.focus_neighbor_top = button.get_path_to(previous)
+		button.focus_neighbor_bottom = button.get_path_to(following)
+		button.focus_next = button.get_path_to(following)
+		button.focus_previous = button.get_path_to(previous)
+	focusable[1 if focusable.size() > 1 else 0].grab_focus()
+
+func _choose_stop(id: String) -> void:
+	if not venue_chooser_is_open() or not _campaign.is_unlocked(id): return
+	close_venue_chooser(false)
+	_select(id, true, true)
+
+func _stop_status(id: String) -> String:
+	if _campaign.is_cleared(id): return "Cleared"
+	return "Available" if _campaign.is_unlocked(id) else "Locked"
+
+func _look(level: Dictionary) -> String:
+	var presentation: Variant = level.get("presentation", {})
+	return LIGHTING_LABELS.get(presentation.get("time_of_day", ""), "") if presentation is Dictionary else ""
+
 func _wire_marker_focus() -> void:
-	var ordered: Array = _pins.values()
+	var ordered := _marker_buttons()
 	if ordered.is_empty():
 		return
 	_back.focus_neighbor_right = _back.get_path_to(ordered[0])
@@ -229,6 +368,9 @@ func _select(id: String, selected: bool, focus_action := false) -> void:
 	if not _levels.has(id):
 		_action.disabled = true
 		_action.text = "Stop unavailable"
+		_status.text = "No valid stop selected"
+		if not _marker_buttons().is_empty():
+			_marker_buttons()[0].grab_focus()
 		return
 	_current = id
 	_selected = selected
@@ -236,19 +378,36 @@ func _select(id: String, selected: bool, focus_action := false) -> void:
 	var city := _city_name(level)
 	var number := int(level.campaign_level)
 	var unlocked: bool = _campaign.is_unlocked(id)
-	for marker_id in _pins:
-		_pin_frames[marker_id].visible = marker_id == id
-		_pins[marker_id].modulate = Color.WHITE if _campaign.is_unlocked(marker_id) else Color(0.62, 0.70, 0.79)
+	for marker_id in _venue_marker_ids:
+		var marker: Button = _pins[marker_id]
+		var group: Array = _venue_groups[_venue_key(_levels[marker_id].map.pin)]
+		var badge_level: Dictionary = group[0]
+		var any_unlocked := false
+		for stop in group:
+			if _campaign.is_unlocked(stop.id):
+				badge_level = stop
+				any_unlocked = true
+				break
+		marker.text = "%02d" % int(badge_level.campaign_level)
+		_pin_frames[marker_id].visible = marker == _pins[id]
+		marker.modulate = Color.WHITE if any_unlocked else Color(0.62, 0.70, 0.79)
 	_kicker.text = "LEVEL %d / %s" % [number, str(level.map.get("state_name", level.map.get("state", ""))).to_upper()]
 	_city.text = city
-	_matchup.text = str(level.get("matchup", "USA vs Pakistan" if id == DALLAS else ""))
-	_event.text = str(level.get("event", "2024 T20 World Cup" if id == DALLAS else ""))
-	_venue.text = str(level.get("venue", "Grand Prairie Stadium" if id == DALLAS else ""))
+	_matchup.text = str(level.get("matchup", ""))
+	_event.text = str(level.get("event", "")) if level.historical else "Fictional exhibition"
+	_event.add_theme_color_override("font_color", SOFT if level.historical else GOLD)
+	_venue.text = str(level.get("venue", "")) if level.historical else ""
 	_fit_card_line(_city, 34, 24)
-	_fit_card_line(_matchup, 25, 20)
+	# Fictional team names may need a second line. Keep the type label below both lines.
+	_matchup.size.y = 46.0 if level.historical else 54.0
+	_event.position.y = 141.0 if level.historical else 154.0
+	if level.historical:
+		_fit_card_line(_matchup, 25, 20)
+	else:
+		_matchup.add_theme_font_size_override("font_size", 21)
+	_fit_card_line(_event, 19, 15)
 	_fit_card_line(_venue, 18, 16)
-	var presentation: Variant = level.get("presentation", {})
-	var look: String = LIGHTING_LABELS.get(presentation.get("time_of_day", ""), "") if presentation is Dictionary else ""
+	var look := _look(level)
 	_lighting.visible = not look.is_empty()
 	_lighting.text = "Rooftop lighting: " + look if _lighting.visible else ""
 	_progress.text = "LEVEL %d  •  %s" % [number, "CLEARED" if _campaign.is_cleared(id) else ("AVAILABLE" if unlocked else "LOCKED")]

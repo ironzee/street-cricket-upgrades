@@ -41,3 +41,15 @@ Ball-by-ball records come from Cricsheet (https://cricsheet.org/),
 Open Data Commons Attribution License (ODC-BY) / CC BY 4.0 for XML.
 See LICENSES.md. Re-check https://cricsheet.org/licensing/ before shipping
 data in a public build (a licensing change was posted 2026-10-07).
+
+## Fictional exhibitions
+
+Each route entry sets `historical` explicitly. `true` points at `story/levels`
+and still requires raw delivery verification. `false` points at the separate
+`story/exhibitions/<chapter>/<scenario-id>.json` folder. The exhibition has
+invented `exhibition.home` and `exhibition.away` team names, only invented
+single-token character names, an authored chase state, and one invented
+bowler role per remaining over. Do not set an actual venue, date, source,
+league result or historical finish. The map and intro label the stop
+"Fictional exhibition," and its result only describes the player's finish.
+The city/state is a location on the tour, not a real match venue claim.

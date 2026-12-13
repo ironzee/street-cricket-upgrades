@@ -1767,6 +1767,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		if story_map.shop_is_open():
 			story_map.close_shop()
+		elif story_map.venue_chooser_is_open():
+			story_map.close_venue_chooser()
 		else:
 			_story_back()
 

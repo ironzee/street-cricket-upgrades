@@ -26,6 +26,8 @@ func _run() -> void:
 	ui.story_entry.pressed.emit()
 	_check(ui.cur_screen == "story_map", "Title control opens Story Play")
 	map._pin.pressed.emit()
+	if map.venue_chooser_is_open():
+		map._chooser.find_child(expected, true, false).pressed.emit()
 	_check(map._action.disabled, "Dallas cannot start when runtime is unconnected")
 	map._back.pressed.emit()
 	_check(ui.cur_screen == "title", "Back returns to title")
