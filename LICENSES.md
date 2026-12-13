@@ -39,4 +39,4 @@ Update this in the same PR that brings anything new in.
 | art/menu_bg_*.jpg | Created for this project | Ours |
 | fonts/ | Bundled fonts | Verify per-font license before release |
 | Z's mockups and art sheets | Z | His, the target look |
-| story/data/raw/*.json | Cricsheet ball-by-ball records (https://cricsheet.org/) | ODC-BY 1.0 (JSON/YAML) / CC BY 4.0 (XML), attribution required |
+| story/data/raw/*.json | Cricsheet ball-by-ball records (https://cricsheet.org/) | [ODC-BY 1.0](https://opendatacommons.org/licenses/by/1-0/) (JSON), attribution required; [raw data notice](story/data/raw/NOTICE.md) |
