@@ -627,6 +627,81 @@
           "presentation": {
             "time_of_day": "night"
           }
+        },
+        {
+          "id": "exhibition-nv-reno",
+          "stop": "Reno, NV",
+          "title": "29 off 24 in Reno",
+          "gates": [
+            "exhibition-wi-milwaukee"
+          ],
+          "campaign_level": 29,
+          "reward_tier": "standard",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "NV",
+            "state_name": "Nevada",
+            "pin": [
+              89.48,
+              234.58
+            ],
+            "prompt": "29 off 24 to win. Win to clear."
+          },
+          "matchup": "Silverloop Jackrabbits vs Mirage Spindles",
+          "presentation": {
+            "time_of_day": "day"
+          }
+        },
+        {
+          "id": "exhibition-ia-des-moines",
+          "stop": "Des Moines, IA",
+          "title": "13 off 12 in Des Moines",
+          "gates": [
+            "exhibition-nv-reno"
+          ],
+          "campaign_level": 30,
+          "reward_tier": "standard",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "IA",
+            "state_name": "Iowa",
+            "pin": [
+              538.28,
+              238.13
+            ],
+            "prompt": "13 off 12 to win. Win to clear."
+          },
+          "matchup": "Prairieloom Cranes vs Amberwhorl Finches",
+          "presentation": {
+            "time_of_day": "dusk"
+          }
+        },
+        {
+          "id": "exhibition-va-richmond",
+          "stop": "Richmond, VA",
+          "title": "11 off 6 in Richmond",
+          "gates": [
+            "exhibition-ia-des-moines"
+          ],
+          "campaign_level": 31,
+          "reward_tier": "harder",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "VA",
+            "state_name": "Virginia",
+            "pin": [
+              826.18,
+              299.19
+            ],
+            "prompt": "11 off 6 to win. Win to clear."
+          },
+          "matchup": "Riverwheel Kestrels vs Violet Meanders",
+          "presentation": {
+            "time_of_day": "golden"
+          }
         }
       ]
     },

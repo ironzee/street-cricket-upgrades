@@ -37,3 +37,8 @@ Billings [300.64, 130.35] (https://www.geonames.org/5640350/billings.html),
 Tulsa [498.15, 363.36] (https://www.geonames.org/4553433/tulsa.html), and
 Milwaukee [631.34, 200.10] (https://www.geonames.org/5263045/milwaukee.html)
 use the same city-only references and atlas projection.
+
+Reno [89.48, 234.58] (https://www.geonames.org/5511077/reno.html),
+Des Moines [538.28, 238.13] (https://www.geonames.org/4853828/des-moines.html),
+and Richmond [826.18, 299.19] (https://www.geonames.org/4781708/richmond.html)
+use the same city-only references and atlas projection.

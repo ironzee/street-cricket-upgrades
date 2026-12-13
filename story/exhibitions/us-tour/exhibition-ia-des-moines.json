@@ -1,0 +1,79 @@
+{
+  "id": "exhibition-ia-des-moines",
+  "title": "13 off 12 in Des Moines",
+  "exhibition": {
+    "home": "Prairieloom Cranes",
+    "away": "Amberwhorl Finches"
+  },
+  "hud_team": "PLC",
+  "start": {
+    "score": 141,
+    "wickets": 3,
+    "overs_completed": 18,
+    "target": 154,
+    "batters": [
+      {
+        "name": "Drexavo",
+        "runs": 35,
+        "balls": 29,
+        "on_strike": true
+      },
+      {
+        "name": "Mirqel",
+        "runs": 5,
+        "balls": 6,
+        "on_strike": false
+      }
+    ]
+  },
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 13,
+    "need_to_tie": 12,
+    "legal_balls": 12
+  },
+  "batting_card": {
+    "xi": [
+      "Wyrakor",
+      "Temvorel",
+      "Fynzavel",
+      "Drexavo",
+      "Mirqel",
+      "Arexun",
+      "Talziro",
+      "Kenvrax",
+      "Yrolan",
+      "Lunveq",
+      "Esmarix"
+    ],
+    "out": [
+      {
+        "name": "Wyrakor",
+        "runs": 33,
+        "balls": 22
+      },
+      {
+        "name": "Temvorel",
+        "runs": 41,
+        "balls": 32
+      },
+      {
+        "name": "Fynzavel",
+        "runs": 22,
+        "balls": 19
+      }
+    ],
+    "striker_index": 3,
+    "partner_index": 4
+  },
+  "remaining_bowlers": [
+    {
+      "over": 19,
+      "name": "Nezviro"
+    },
+    {
+      "over": 20,
+      "name": "Crelvorn"
+    }
+  ]
+}

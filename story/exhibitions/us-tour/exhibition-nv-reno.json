@@ -1,0 +1,97 @@
+{
+  "id": "exhibition-nv-reno",
+  "title": "29 off 24 in Reno",
+  "exhibition": {
+    "home": "Silverloop Jackrabbits",
+    "away": "Mirage Spindles"
+  },
+  "hud_team": "SLJ",
+  "start": {
+    "score": 125,
+    "wickets": 5,
+    "overs_completed": 16,
+    "target": 154,
+    "batters": [
+      {
+        "name": "Yevlor",
+        "runs": 27,
+        "balls": 19,
+        "on_strike": true
+      },
+      {
+        "name": "Zynveth",
+        "runs": 5,
+        "balls": 7,
+        "on_strike": false
+      }
+    ]
+  },
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 29,
+    "need_to_tie": 28,
+    "legal_balls": 24
+  },
+  "batting_card": {
+    "xi": [
+      "Kyvorel",
+      "Raxtoven",
+      "Emzurik",
+      "Flavren",
+      "Galdex",
+      "Yevlor",
+      "Zynveth",
+      "Thalnex",
+      "Orruven",
+      "Bravzel",
+      "Ulmorix"
+    ],
+    "out": [
+      {
+        "name": "Kyvorel",
+        "runs": 28,
+        "balls": 21
+      },
+      {
+        "name": "Raxtoven",
+        "runs": 13,
+        "balls": 11
+      },
+      {
+        "name": "Emzurik",
+        "runs": 19,
+        "balls": 16
+      },
+      {
+        "name": "Flavren",
+        "runs": 17,
+        "balls": 12
+      },
+      {
+        "name": "Galdex",
+        "runs": 11,
+        "balls": 10
+      }
+    ],
+    "striker_index": 5,
+    "partner_index": 6
+  },
+  "remaining_bowlers": [
+    {
+      "over": 17,
+      "name": "Fravol"
+    },
+    {
+      "over": 18,
+      "name": "Dezaryn"
+    },
+    {
+      "over": 19,
+      "name": "Clorveth"
+    },
+    {
+      "over": 20,
+      "name": "Mythrel"
+    }
+  ]
+}

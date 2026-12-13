@@ -4,6 +4,8 @@
 
 - Dallas is Level 1 of the U.S. Tour. A single scenario manifest orders verified levels across chapters; progress still reads the original Story Play save. This changes no rewards.
 
+- Reno, Des Moines and Richmond join the U.S. Tour as fictional chases (Levels 29–31). When a selected badge sits away from its city, the map traces the link to the actual city location without moving or shrinking the buttons.
+
 ## batch-113 (final play and training)
 
 - #464 Win camera frames the squad coming together; a loss gets a quiet walk-off instead. Reduce Motion keeps the camera steady and skips movement.

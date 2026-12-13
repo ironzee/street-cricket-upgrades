@@ -1,0 +1,95 @@
+{
+  "id": "exhibition-va-richmond",
+  "title": "11 off 6 in Richmond",
+  "exhibition": {
+    "home": "Riverwheel Kestrels",
+    "away": "Violet Meanders"
+  },
+  "hud_team": "RWK",
+  "start": {
+    "score": 146,
+    "wickets": 7,
+    "overs_completed": 19,
+    "target": 157,
+    "batters": [
+      {
+        "name": "Tralvex",
+        "runs": 17,
+        "balls": 15,
+        "on_strike": true
+      },
+      {
+        "name": "Ozmavel",
+        "runs": 2,
+        "balls": 3,
+        "on_strike": false
+      }
+    ]
+  },
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 11,
+    "need_to_tie": 10,
+    "legal_balls": 6
+  },
+  "batting_card": {
+    "xi": [
+      "Salmorix",
+      "Vaeltren",
+      "Onzavik",
+      "Ternovik",
+      "Selkari",
+      "Prylven",
+      "Brenqor",
+      "Tralvex",
+      "Ozmavel",
+      "Devaryn",
+      "Nymvorel"
+    ],
+    "out": [
+      {
+        "name": "Salmorix",
+        "runs": 13,
+        "balls": 12
+      },
+      {
+        "name": "Vaeltren",
+        "runs": 24,
+        "balls": 17
+      },
+      {
+        "name": "Onzavik",
+        "runs": 16,
+        "balls": 13
+      },
+      {
+        "name": "Ternovik",
+        "runs": 31,
+        "balls": 20
+      },
+      {
+        "name": "Selkari",
+        "runs": 21,
+        "balls": 15
+      },
+      {
+        "name": "Prylven",
+        "runs": 10,
+        "balls": 11
+      },
+      {
+        "name": "Brenqor",
+        "runs": 7,
+        "balls": 8
+      }
+    ],
+    "striker_index": 7,
+    "partner_index": 8
+  },
+  "remaining_bowlers": [
+    {
+      "over": 20,
+      "name": "Grelviro"
+    }
+  ]
+}

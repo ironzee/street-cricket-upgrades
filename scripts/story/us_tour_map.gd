@@ -25,6 +25,8 @@ const LIGHTING_LABELS := {
 	"dusk": "Dusk", "night": "Night",
 }
 const DARK := Color("111e2b")
+const CITY_ANCHOR := Color("bfffe9")
+const LEADER_INK := Color("0d2530")
 
 var _pin: Button
 var _back: Button
@@ -59,6 +61,10 @@ var _tabs := {}
 var _chapter_label: Label
 var _atlas: Control
 var _atlas_leaders: Control
+var _city_locator: Control
+var _city_link_edge: Line2D
+var _city_link: Line2D
+var _city_dot: Panel
 var _tour_index: Button
 var _stage_panel: Panel
 var _stage_buttons := {}
@@ -146,6 +152,7 @@ func _build() -> void:
 		_tour_index.name = "TourIndex"
 		_tour_index.add_theme_font_size_override("font_size", 15)
 		_tour_index.pressed.connect(_open_venue_chooser.bind(""))
+	_build_city_locator()
 	_pin = _pins.get(DALLAS)
 	_build_stage_list()
 	_progress = _text("", Rect2(35, 429, 235, 19), 14, GOLD)
@@ -261,6 +268,9 @@ func _display_marker_center(level: Dictionary) -> Vector2:
 		"exhibition-mt-billings": return anchor + Vector2(6, 12)
 		"exhibition-ok-tulsa": return anchor + Vector2(-63, 58)
 		"exhibition-wi-milwaukee": return anchor + Vector2(-95, -70)
+		"exhibition-nv-reno": return anchor + Vector2(-15, -35)
+		"exhibition-ia-des-moines": return anchor + Vector2(-51, -32)
+		"exhibition-va-richmond": return anchor + Vector2(40, 62)
 	return anchor
 
 func _add_pin_leader(center: Vector2, anchor: Vector2) -> void:
@@ -271,6 +281,62 @@ func _add_pin_leader(center: Vector2, anchor: Vector2) -> void:
 	line.points = PackedVector2Array([center, anchor])
 	_atlas_leaders.add_child(line)
 	_panel(Rect2(anchor - Vector2(3, 3), Vector2(6, 6)), Color("a9dfcc"), Color("132a36"), 3, _atlas_leaders)
+
+func _build_city_locator() -> void:
+	# This decorative layer is above badges (a city can be under another badge),
+	# but below the index and other overlays. It never changes a touch target.
+	_city_locator = Control.new()
+	_city_locator.name = "SelectedCityLocator"
+	_place(_atlas, _city_locator, Rect2(0, 0, 854, 480))
+	for width in [8.0, 4.0]:
+		var line := Line2D.new()
+		line.width = width
+		line.default_color = LEADER_INK if width == 8.0 else CITY_ANCHOR
+		line.antialiased = true
+		line.begin_cap_mode = Line2D.LINE_CAP_ROUND
+		line.end_cap_mode = Line2D.LINE_CAP_ROUND
+		_city_locator.add_child(line)
+		if width == 8.0: _city_link_edge = line
+		else: _city_link = line
+	_city_dot = _panel(Rect2(0, 0, 16, 16), CITY_ANCHOR, LEADER_INK, 8, _city_locator)
+	_city_dot.add_theme_stylebox_override("panel", U.sbox(CITY_ANCHOR, LEADER_INK, 8, 3))
+	var key := _panel(Rect2(47, 379, 129, 30), LEADER_INK, Color("365564"), 8, _city_locator)
+	_panel(Rect2(10, 10, 10, 10), CITY_ANCHOR, LEADER_INK, 5, key)
+	_text("City location", Rect2(27, 0, 100, 30), 16, CITY_ANCHOR, false, key)
+	_city_locator.hide()
+
+func _show_city_locator(id: String) -> void:
+	_city_locator.hide()
+	var selected_pin: Button = _pins.get(id)
+	if _chapter != CHAPTER or selected_pin == null: return
+	var anchor := _marker_center(_levels[id].map.pin)
+	var bounds := Rect2(selected_pin.position, selected_pin.size)
+	# For tiny offsets, the badge already covers its anchor. Avoid putting the
+	# dot over its number. For other stops, start just inside the badge edge.
+	if bounds.grow(8).has_point(anchor): return
+	var center := bounds.get_center()
+	var delta := anchor - center
+	var scale := minf((bounds.size.x * 0.5 - 3) / maxf(absf(delta.x), 1.0),
+		(bounds.size.y * 0.5 - 3) / maxf(absf(delta.y), 1.0))
+	var edge := center + delta * scale
+	var points := PackedVector2Array([edge, anchor])
+	_city_link_edge.points = points
+	_city_link.points = points
+	_city_dot.position = anchor - _city_dot.size * 0.5
+	_city_locator.show()
+	# Keep the selected number at full contrast. De-emphasize nearby numbers
+	# only where the bright line or city dot crosses them.
+	for marker: Button in _marker_buttons():
+		if marker == selected_pin: continue
+		var hitbox := Rect2(marker.position, marker.size).grow(5)
+		var corners := [hitbox.position, Vector2(hitbox.end.x, hitbox.position.y), hitbox.end,
+			Vector2(hitbox.position.x, hitbox.end.y)]
+		var crossed := hitbox.grow(3).has_point(anchor)
+		for i in range(4):
+			if Geometry2D.segment_intersects_segment(edge, anchor, corners[i], corners[(i + 1) % 4]) != null:
+				crossed = true
+		if crossed: marker.modulate.a = 0.38
+
 
 func _add_marker(group: Array) -> void:
 	var level: Dictionary = group[0]
@@ -620,6 +686,7 @@ func _select(id: String, selected: bool, focus_action := false) -> void:
 		_selected = false
 		_progress.text = ""
 		_action.disabled = true
+		_city_locator.hide()
 		return
 	_current = id
 	_selected = selected
@@ -640,6 +707,7 @@ func _select(id: String, selected: bool, focus_action := false) -> void:
 		marker.text = "%02d" % int(badge_level.campaign_level)
 		_pin_frames[marker_id].visible = marker == _pins.get(id)
 		marker.modulate = Color.WHITE if any_unlocked else Color(0.62, 0.70, 0.79)
+	_show_city_locator(id)
 	var is_tour: bool = level.chapter_id == CHAPTER
 	var geo: Dictionary = level.get("map", {}) if is_tour else {}
 	for stage_id in _stage_states:

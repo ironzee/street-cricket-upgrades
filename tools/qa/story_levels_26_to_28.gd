@@ -52,7 +52,7 @@ func run() -> void:
 	map = m.ui.story_map
 	var campaign = map._campaign
 	var visual := "--visual-only" in OS.get_cmdline_user_args()
-	ck(campaign.route_length() == 28 and map._pins.size() == 25 and map._marker_buttons().size() == 24 and map._stage_buttons.size() == 3, "One interleaved route: 25 U.S. stops on 24 pins plus three World Cup stages")
+	ck(campaign.route_length() >= 28 and map._pins.keys().slice(22,25) == [DATA[0][0],DATA[1][0],DATA[2][0]] and map._stage_buttons.size() == 3, "One interleaved route: Billings through Milwaukee remain in order plus three World Cup stages")
 	var targets: Array[Rect2] = []
 	for id in map._venue_marker_ids:
 		var button: Button = map._pins[id]
