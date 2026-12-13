@@ -1,0 +1,178 @@
+{
+  "id": "wi-aus-2019-nottingham",
+  "chapter": "odi-world-cup",
+  "stop": {
+    "city": "Nottingham, England",
+    "venue": "Trent Bridge"
+  },
+  "match": {
+    "event": "ICC Men’s Cricket World Cup 2019",
+    "stage": "Match 10",
+    "date": "2019-06-06",
+    "teams": [
+      "Australia",
+      "West Indies"
+    ]
+  },
+  "title": "34 off 18 in Nottingham",
+  "start": {
+    "innings": 2,
+    "batting_team": "West Indies",
+    "bowling_team": "Australia",
+    "score": 255,
+    "wickets": 8,
+    "overs_completed": 47,
+    "target": 289,
+    "batters": [
+      {
+        "name": "Ashley",
+        "data_name": "AR Nurse",
+        "runs": 2,
+        "balls": 5,
+        "on_strike": true
+      },
+      {
+        "name": "Sheldon",
+        "data_name": "SS Cottrell",
+        "runs": 1,
+        "balls": 1,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Chris",
+      "Evin",
+      "Shai",
+      "Nicholas",
+      "Shimron",
+      "Jason",
+      "Andre",
+      "Carlos",
+      "Ashley",
+      "Sheldon",
+      "Oshane"
+    ],
+    "xi_full": [
+      "CH Gayle",
+      "E Lewis",
+      "SD Hope",
+      "N Pooran",
+      "SO Hetmyer",
+      "JO Holder",
+      "AD Russell",
+      "CR Brathwaite",
+      "AR Nurse",
+      "SS Cottrell",
+      "O Thomas"
+    ],
+    "out": [
+      {
+        "name": "Evin",
+        "data_name": "E Lewis",
+        "runs": 1,
+        "balls": 5
+      },
+      {
+        "name": "Chris",
+        "data_name": "CH Gayle",
+        "runs": 21,
+        "balls": 17
+      },
+      {
+        "name": "Nicholas",
+        "data_name": "N Pooran",
+        "runs": 40,
+        "balls": 36
+      },
+      {
+        "name": "Shimron",
+        "data_name": "SO Hetmyer",
+        "runs": 21,
+        "balls": 28
+      },
+      {
+        "name": "Shai",
+        "data_name": "SD Hope",
+        "runs": 68,
+        "balls": 105
+      },
+      {
+        "name": "Andre",
+        "data_name": "AD Russell",
+        "runs": 15,
+        "balls": 11
+      },
+      {
+        "name": "Carlos",
+        "data_name": "CR Brathwaite",
+        "runs": 16,
+        "balls": 17
+      },
+      {
+        "name": "Jason",
+        "data_name": "JO Holder",
+        "runs": 51,
+        "balls": 57
+      }
+    ],
+    "striker_index": 8,
+    "partner_index": 9
+  },
+  "bowling_xi": [
+    "David",
+    "Aaron",
+    "Usman",
+    "Steve",
+    "Glenn",
+    "Marcus",
+    "Alex",
+    "Nathan",
+    "Pat",
+    "Mitchell",
+    "Adam"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 34,
+    "need_to_tie": 33,
+    "legal_balls": 18
+  },
+  "historical": {
+    "outcome": "loss",
+    "detail": "West Indies finished 273/9 in 50 overs. Australia won by 15 runs.",
+    "rewrite_history": true,
+    "finish": {
+      "score": 273,
+      "wickets": 9,
+      "legal_balls": 300
+    }
+  },
+  "hud_team": "WI",
+  "remaining_bowlers": [
+    {
+      "over": 48,
+      "name": "Mitchell",
+      "data_name": "MA Starc",
+      "full_name": "Mitchell Starc"
+    },
+    {
+      "over": 49,
+      "name": "Marcus",
+      "data_name": "MP Stoinis",
+      "full_name": "Marcus Stoinis"
+    },
+    {
+      "over": 50,
+      "name": "Nathan",
+      "data_name": "NM Coulter-Nile",
+      "full_name": "Nathan Coulter-Nile"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-cricket-world-cup-2019-1144415/australia-vs-west-indies-10th-match-1144492/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-cricket-world-cup-2019-1144415/australia-vs-west-indies-10th-match-1144492/ball-by-ball-commentary",
+    "data": "cricsheet:1144492"
+  }
+}

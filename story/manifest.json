@@ -1557,6 +1557,48 @@
           "reward_tier": "harder",
           "tie_clears": false,
           "prompt": "31 off 12 to win in regulation."
+        },
+        {
+          "id": "eng-sa-2016-mumbai",
+          "stop": "Mumbai, India",
+          "title": "28 off 18 in Mumbai",
+          "matchup": "England vs South Africa",
+          "venue": "Wankhede Stadium",
+          "event": "ICC Men’s T20 World Cup 2016",
+          "stage": "Match 18, Super 10 Group 1",
+          "year": 2016,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 76,
+          "gates": [
+            "ind-pak-2022-melbourne"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "28 off 18 to win in regulation."
+        },
+        {
+          "id": "ind-wi-2026-kolkata",
+          "stop": "Kolkata, India",
+          "title": "17 off 12 in Kolkata",
+          "matchup": "India vs West Indies",
+          "venue": "Eden Gardens",
+          "event": "ICC Men’s T20 World Cup 2026",
+          "stage": "Match 52, Super Eights Group 1",
+          "year": 2026,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 78,
+          "gates": [
+            "wi-aus-2019-nottingham"
+          ],
+          "reward_tier": "standard",
+          "tie_clears": false,
+          "prompt": "17 off 12 to win in regulation."
         }
       ]
     },
@@ -1795,6 +1837,27 @@
           "reward_tier": "standard",
           "tie_clears": false,
           "prompt": "20 off 18 to win in regulation."
+        },
+        {
+          "id": "wi-aus-2019-nottingham",
+          "stop": "Nottingham, England",
+          "title": "34 off 18 in Nottingham",
+          "matchup": "West Indies vs Australia",
+          "venue": "Trent Bridge",
+          "event": "ICC Men’s Cricket World Cup 2019",
+          "stage": "Match 10",
+          "year": 2019,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 77,
+          "gates": [
+            "eng-sa-2016-mumbai"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "34 off 18 to win in regulation."
         }
       ]
     }

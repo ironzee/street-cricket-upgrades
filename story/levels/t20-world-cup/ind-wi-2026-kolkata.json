@@ -1,0 +1,148 @@
+{
+  "id": "ind-wi-2026-kolkata",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Kolkata, India",
+    "venue": "Eden Gardens"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2026",
+    "stage": "Match 52, Super Eights Group 1",
+    "date": "2026-03-01",
+    "teams": [
+      "West Indies",
+      "India"
+    ]
+  },
+  "title": "17 off 12 in Kolkata",
+  "start": {
+    "innings": 2,
+    "batting_team": "India",
+    "bowling_team": "West Indies",
+    "score": 179,
+    "wickets": 4,
+    "overs_completed": 18,
+    "target": 196,
+    "batters": [
+      {
+        "name": "Hardik",
+        "data_name": "HH Pandya",
+        "runs": 17,
+        "balls": 12,
+        "on_strike": true
+      },
+      {
+        "name": "Sanju",
+        "data_name": "SV Samson",
+        "runs": 87,
+        "balls": 48,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Abhishek",
+      "Sanju",
+      "Ishan",
+      "Suryakumar",
+      "Tilak",
+      "Hardik",
+      "Shivam",
+      "Axar",
+      "Arshdeep",
+      "Varun",
+      "Jasprit"
+    ],
+    "xi_full": [
+      "Abhishek Sharma",
+      "SV Samson",
+      "Ishan Kishan",
+      "SA Yadav",
+      "Tilak Varma",
+      "HH Pandya",
+      "S Dube",
+      "AR Patel",
+      "Arshdeep Singh",
+      "CV Varun",
+      "JJ Bumrah"
+    ],
+    "out": [
+      {
+        "name": "Abhishek",
+        "data_name": "Abhishek Sharma",
+        "runs": 10,
+        "balls": 11
+      },
+      {
+        "name": "Ishan",
+        "data_name": "Ishan Kishan",
+        "runs": 10,
+        "balls": 6
+      },
+      {
+        "name": "Suryakumar",
+        "data_name": "SA Yadav",
+        "runs": 18,
+        "balls": 16
+      },
+      {
+        "name": "Tilak",
+        "data_name": "Tilak Varma",
+        "runs": 27,
+        "balls": 15
+      }
+    ],
+    "striker_index": 5,
+    "partner_index": 1
+  },
+  "bowling_xi": [
+    "Shai",
+    "Roston",
+    "Shimron",
+    "Sherfane",
+    "Rovman",
+    "Jason",
+    "Romario",
+    "Matthew",
+    "Gudakesh",
+    "Akeal",
+    "Shamar"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 17,
+    "need_to_tie": 16,
+    "legal_balls": 12
+  },
+  "historical": {
+    "outcome": "win",
+    "detail": "India finished 199/5 in 19.2 overs and won by five wickets. Sanju finished unbeaten on 97.",
+    "rewrite_history": false,
+    "finish": {
+      "score": 199,
+      "wickets": 5,
+      "legal_balls": 116
+    }
+  },
+  "hud_team": "IND",
+  "remaining_bowlers": [
+    {
+      "over": 19,
+      "name": "Shamar",
+      "data_name": "S Joseph",
+      "full_name": "Shamar Joseph"
+    },
+    {
+      "over": 20,
+      "name": "Romario",
+      "data_name": "R Shepherd",
+      "full_name": "Romario Shepherd"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2025-26-1502138/india-vs-west-indies-52nd-match-super-eights-group-1-1512770/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2025-26-1502138/india-vs-west-indies-52nd-match-super-eights-group-1-1512770/ball-by-ball-commentary",
+    "data": "cricsheet:1512770"
+  }
+}
