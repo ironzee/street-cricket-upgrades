@@ -181,7 +181,17 @@ def check(path):
                 real_balls[dl["batter"]] = real_balls.get(dl["batter"], 0) + 1
             for w in dl.get("wickets", []):
                 dismissed.append(w["player_out"])
-    for ob in bc.get("out", []):
+    out_rows = bc.get("out", [])
+    out_data_names = [o.get("data_name", o["name"]) for o in out_rows]
+    if len(out_data_names) != len(dismissed) or set(out_data_names) != set(dismissed):
+        errs.append("dismissed batters must be present exactly once at the checkpoint")
+    if len(set(xi)) != len(xi):
+        errs.append("batting display names must be distinct for live-card scoring")
+    if 0 <= si < len(xi) and 0 <= pi < len(xi) and si != pi:
+        appeared = [o["name"] for o in out_rows] + [xi[si], xi[pi]]
+        if len(appeared) != len(set(appeared)) or set(xi[:max(si, pi) + 1]) != set(appeared):
+            errs.append("the batting order would skip or replay a player when the next wicket falls")
+    for ob in out_rows:
         dn = ob.get("data_name", ob["name"])
         if dn not in dismissed:
             errs.append(f"card says out but data does not: {ob['name']}")
