@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "chapters": [
+    {
+      "id": "us-tour",
+      "title": "U.S. Tour",
+      "kind": "map_chapter",
+      "levels": [
+        {
+          "id": "usa-pak-2024-dallas",
+          "stop": "Dallas, TX",
+          "title": "21 off 12 to shock Pakistan",
+          "difficulty": "normal",
+          "gates": []
+        }
+      ]
+    }
+  ]
+}

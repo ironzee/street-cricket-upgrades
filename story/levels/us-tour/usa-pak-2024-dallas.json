@@ -1,0 +1,51 @@
+{
+  "id": "usa-pak-2024-dallas",
+  "chapter": "us-tour",
+  "stop": {
+    "city": "Dallas, TX",
+    "venue": "Grand Prairie Stadium"
+  },
+  "match": {
+    "event": "ICC Men's T20 World Cup 2024",
+    "stage": "Group A, 11th match",
+    "date": "2024-06-06",
+    "teams": ["United States of America", "Pakistan"]
+  },
+  "title": "21 off 12 to shock Pakistan",
+  "start": {
+    "innings": 2,
+    "batting_team": "United States of America",
+    "bowling_team": "Pakistan",
+    "score": 139,
+    "wickets": 3,
+    "overs_completed": 18,
+    "target": 160,
+    "batters": [
+      {"name": "Aaron Jones", "data_name": "Aaron Jones", "runs": 26, "balls": 20, "on_strike": true},
+      {"name": "Nitish Kumar", "data_name": "NR Kumar", "runs": 5, "balls": 8, "on_strike": false}
+    ]
+  },
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 21,
+    "need_to_tie": 20,
+    "legal_balls": 12,
+    "tie_goes_to": "super_over_epilogue"
+  },
+  "historical": {
+    "outcome": "tied",
+    "detail": "USA finished 159/3 and tied. In the Super Over, USA made 18/1 and held Pakistan to 13/1. It was the USA's first T20 World Cup and one of the biggest upsets in the tournament's history.",
+    "rewrite_history": false
+  },
+  "epilogue": {
+    "type": "super_over",
+    "bat_first": "United States of America",
+    "historical_scores": {"United States of America": "18/1", "Pakistan": "13/1"}
+  },
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2024-1411166/united-states-of-america-vs-pakistan-11th-match-group-a-1415711/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2024-1411166/united-states-of-america-vs-pakistan-11th-match-group-a-1415711/ball-by-ball-commentary",
+    "data": "cricsheet:1415711"
+  },
+  "difficulty": "normal"
+}
