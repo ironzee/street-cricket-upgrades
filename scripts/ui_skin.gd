@@ -1919,16 +1919,14 @@ func build_lobby():
 	mk(st, v, Vector2(364, 128), Vector2(124, 120))
 	m.flow.overs_i = 2
 	over_pill = mk_pill(st, "3 OVERS", Vector2(372, 256), Vector2(108, 28), CREAM, 16, Color(0.35, 0.22, 0.05), Color(0.82, 0.62, 0.30))
-	wk_pill = mk_pill(st, "%d WICKETS" % m.flow.wkts, Vector2(372, 290), Vector2(108, 26), CREAM, 13, Color(0.35, 0.22, 0.05), Color(0.82, 0.62, 0.30))
+	wk_pill = mk_pill(st, m.flow.wicket_choice_text(), Vector2(372, 290), Vector2(108, 26), CREAM, 13, Color(0.35, 0.22, 0.05), Color(0.82, 0.62, 0.30))
 	var wc = Control.new()
 	wc.mouse_filter = Control.MOUSE_FILTER_STOP
 	mk(st, wc, Vector2(364, 286), Vector2(124, 34))
 	wc.gui_input.connect(func(e):
 		if ((e is InputEventMouseButton and e.pressed) or (e is InputEventScreenTouch and e.pressed)) and U.tap_ok("wk_pill", 300):
-			m.flow.wkts = m.flow.wkts % 5 + 1
-			m.sfx("tap", -12.0)
-			wk_pill.text = "%d WICKET%s" % [m.flow.wkts, "" if m.flow.wkts == 1 else "S"]
-			wk_pill.queue_redraw())
+			m.flow.set_wicket_limit(m.flow.wkts % m.flow.FULL_ORDER_WICKETS + 1)
+			m.sfx("tap", -12.0))
 	var oc = Control.new()
 	oc.mouse_filter = Control.MOUSE_FILTER_STOP
 	mk(st, oc, Vector2(364, 100), Vector2(124, 184))
@@ -1946,6 +1944,11 @@ func build_lobby():
 	p2.pressed.connect(func():
 		goto("")
 		m.flow._on_two_p())
+
+func refresh_wicket_choice() -> void:
+	if wk_pill:
+		wk_pill.text = m.flow.wicket_choice_text()
+		wk_pill.queue_redraw()
 
 class CheckMark extends Deco:
 	func _draw():

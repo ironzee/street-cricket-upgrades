@@ -24,8 +24,9 @@ var tip_lbl: Label
 var prac_lbl: Label
 
 const OVERS_CHOICES = [1, 2, 3, 5]
+const FULL_ORDER_WICKETS = 5
 var overs_i = 1
-var wkts = 5
+var wkts = FULL_ORDER_WICKETS
 var mode = "match"            # "match", "practice" or "two_p" (#174)
 var user_won_toss = false
 var user_bats_first = true
@@ -181,14 +182,22 @@ func _step_overs(d):
 	m.sfx("tap", -12.0)
 
 func _step_wkts(d):
-	wkts = clamp(wkts + d, 1, 5)
-	_refresh_setup()
+	set_wicket_limit(wkts + d)
 	m.sfx("tap", -12.0)
+
+func set_wicket_limit(limit: int) -> void:
+	wkts = clampi(limit, 1, FULL_ORDER_WICKETS)
+	_refresh_setup()
+	if m.ui and m.ui.has_method("refresh_wicket_choice"):
+		m.ui.refresh_wicket_choice()
+
+func wicket_choice_text() -> String:
+	return "6 BATTERS" if wkts == FULL_ORDER_WICKETS else "%d WICKET%s" % [wkts, "" if wkts == 1 else "S"]
 
 func _refresh_setup():
 	var o = OVERS_CHOICES[overs_i]
 	lbl_overs.text = "%d OVER%s" % [o, "" if o == 1 else "S"]
-	lbl_wkts.text = "%d WICKET%s" % [wkts, "" if wkts == 1 else "S"]
+	lbl_wkts.text = wicket_choice_text()
 
 func open_setup():
 	m.title_panel.visible = false
