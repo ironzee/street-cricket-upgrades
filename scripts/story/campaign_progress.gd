@@ -11,11 +11,17 @@ const _FALLBACK := [{"id": DALLAS, "campaign_level": 1, "stop": "Dallas, TX", "c
 var _route: Array[Dictionary] = []
 var _save := ConfigFile.new()
 var _save_path: String
+var _catalog: Dictionary = {}
+var _loaded := true
 
 func _init(manifest: Dictionary = {}, save_path := SAVE_PATH) -> void:
 	_save_path = save_path
-	_save.load(_save_path)
+	var load_status := _save.load(_save_path)
+	_loaded = load_status in [OK, ERR_FILE_NOT_FOUND] and (not FileAccess.file_exists(_save_path) or load_status == OK)
 	_route = _valid_route(manifest)
+	for item in manifest.get("shop_catalog", []):
+		if item is Dictionary and item.get("id") is String and not item.id.is_empty() and item.get("label") is String and item.get("kind") in ["bat", "ball", "kit"] and _units(item.get("price")) > 0:
+			_catalog[item.id] = {"id": item.id, "kind": item.kind, "label": item.label, "price": _units(item.price)}
 	if _route.is_empty():
 		_route.assign(_FALLBACK.duplicate(true))
 
@@ -97,17 +103,77 @@ func last_outcome(id: String) -> String:
 	var value: Variant = _save.get_value("outcomes", id, "")
 	return value if value is String and value in OUTCOMES else ""
 
+static func _units(value: Variant) -> int:
+	if (value is int or value is float) and value >= 1 and value <= 1000000000 and value == floor(value):
+		return int(value)
+	return 0
+
+func _commit(next: ConfigFile) -> bool:
+	if not _loaded:
+		return false
+	var temp := _save_path + ".pending"
+	if next.save(temp) != OK:
+		return false
+	if DirAccess.rename_absolute(temp, _save_path) != OK:
+		DirAccess.remove_absolute(temp)
+		return false
+	_save = next
+	return true
+
+func _copy_save() -> ConfigFile:
+	var copy := ConfigFile.new()
+	copy.parse(_save.encode_to_text())
+	return copy
+
+func coin_balance() -> int:
+	return _units(_save.get_value("coins", "balance", 0))
+
+func shop_catalog() -> Array:
+	return _catalog.values().duplicate(true)
+
+func owns_item(id: String) -> bool:
+	return _save.get_value("shop_owned", id, false) == true
+
+func equipped_item(kind: String) -> String:
+	var item: Variant = _save.get_value("shop_equipped", kind, "")
+	return item if item is String and owns_item(item) and _catalog.has(item) and _catalog[item].kind == kind else ""
+
+func purchase_item(id: String) -> String:
+	if not _catalog.has(id): return "unknown_item"
+	if owns_item(id): return "already_owned"
+	var price: int = _catalog[id].price
+	if coin_balance() < price: return "insufficient_funds"
+	var next := _copy_save()
+	next.set_value("coins", "balance", coin_balance() - price)
+	next.set_value("shop_owned", id, true)
+	return "ok" if _commit(next) else "save_failed"
+
+func equip_item(id: String) -> String:
+	if not _catalog.has(id): return "unknown_item"
+	if not owns_item(id): return "not_owned"
+	var next := _copy_save()
+	next.set_value("shop_equipped", _catalog[id].kind, id)
+	return "ok" if _commit(next) else "save_failed"
+
 func record_result(result: Dictionary) -> bool:
 	var id: Variant = result.get("scenario_id")
 	var outcome: Variant = result.get("outcome")
 	if not id is String or not outcome is String or not outcome in OUTCOMES or not is_unlocked(id):
 		return false
-	_save.set_value("outcomes", id, outcome)
-	# Dallas explicitly counts a tie as a clear. Other levels must opt in.
-	if outcome == "win" or (outcome == "tie" and (id == DALLAS or _route[_find(id)].get("tie_clears", false) == true)):
-		_save.set_value("passed", id, true)
-	if _save.save(_save_path) != OK:
+	var next := _copy_save()
+	next.set_value("outcomes", id, outcome)
+	var entry := _route[_find(id)]
+	if outcome == "win" or (outcome == "tie" and (id == DALLAS or entry.get("tie_clears", false) == true)):
+		if not is_cleared(id):
+			var amount := _units(entry.get("clear_coins"))
+			if amount > 0:
+				var sum := coin_balance() + amount
+				if sum > 1000000000: return false
+				next.set_value("coins", "balance", sum)
+		next.set_value("passed", id, true)
+	if not _commit(next):
 		push_warning("Story Play progress could not be saved to this device.")
+		return false
 	return true
 
 func _find(id: String) -> int:
