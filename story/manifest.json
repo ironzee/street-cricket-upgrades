@@ -1809,6 +1809,48 @@
           "reward_tier": "harder",
           "tie_clears": false,
           "prompt": "40 off 18 to win in regulation."
+        },
+        {
+          "id": "eng-ind-2026-mumbai-semi",
+          "stop": "Mumbai, India",
+          "title": "45 off 18 in Mumbai",
+          "matchup": "England vs India",
+          "venue": "Wankhede Stadium",
+          "event": "ICC Men’s T20 World Cup 2026",
+          "stage": "Semi-Final 2",
+          "year": 2026,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 94,
+          "gates": [
+            "zim-ban-2022-brisbane"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "45 off 18 to win in regulation."
+        },
+        {
+          "id": "sa-ind-2022-perth",
+          "stop": "Perth, Australia",
+          "title": "25 off 18 in Perth",
+          "matchup": "South Africa vs India",
+          "venue": "Perth Stadium",
+          "event": "ICC Men’s T20 World Cup 2022",
+          "stage": "Match 30, Super 12 Group 2",
+          "year": 2022,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 96,
+          "gates": [
+            "wi-nz-2003-gqeberha"
+          ],
+          "reward_tier": "standard",
+          "tie_clears": false,
+          "prompt": "25 off 18 to win in regulation."
         }
       ]
     },
@@ -2173,6 +2215,27 @@
           "reward_tier": "harder",
           "tie_clears": false,
           "prompt": "53 off 24 to win in regulation."
+        },
+        {
+          "id": "wi-nz-2003-gqeberha",
+          "stop": "Gqeberha, South Africa",
+          "title": "42 off 18 in Gqeberha",
+          "matchup": "West Indies vs New Zealand",
+          "venue": "St George's Park",
+          "event": "ICC Men’s Cricket World Cup 2003",
+          "stage": "Match 9, Group B",
+          "year": 2003,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 95,
+          "gates": [
+            "eng-ind-2026-mumbai-semi"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "42 off 18 to win in regulation."
         }
       ]
     }

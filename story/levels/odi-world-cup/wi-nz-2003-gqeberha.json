@@ -1,0 +1,178 @@
+{
+  "id": "wi-nz-2003-gqeberha",
+  "chapter": "odi-world-cup",
+  "stop": {
+    "city": "Gqeberha, South Africa",
+    "venue": "St George's Park"
+  },
+  "match": {
+    "event": "ICC Men’s Cricket World Cup 2003",
+    "stage": "Match 9, Group B",
+    "date": "2003-02-13",
+    "teams": [
+      "New Zealand",
+      "West Indies"
+    ]
+  },
+  "title": "42 off 18 in Gqeberha",
+  "start": {
+    "innings": 2,
+    "batting_team": "West Indies",
+    "bowling_team": "New Zealand",
+    "score": 200,
+    "wickets": 8,
+    "overs_completed": 47,
+    "target": 242,
+    "batters": [
+      {
+        "name": "Vasbert",
+        "data_name": "VC Drakes",
+        "runs": 3,
+        "balls": 8,
+        "on_strike": true
+      },
+      {
+        "name": "Nixon",
+        "data_name": "NAM McLean",
+        "runs": 5,
+        "balls": 7,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Chris",
+      "Wavell",
+      "Brian",
+      "Shivnarine",
+      "Carl",
+      "Ramnaresh",
+      "Ricardo",
+      "Ridley",
+      "Vasbert",
+      "Nixon",
+      "Mervyn"
+    ],
+    "xi_full": [
+      "CH Gayle",
+      "WW Hinds",
+      "BC Lara",
+      "S Chanderpaul",
+      "CL Hooper",
+      "RR Sarwan",
+      "RL Powell",
+      "RD Jacobs",
+      "VC Drakes",
+      "NAM McLean",
+      "M Dillon"
+    ],
+    "out": [
+      {
+        "name": "Chris",
+        "data_name": "CH Gayle",
+        "runs": 22,
+        "balls": 29
+      },
+      {
+        "name": "Brian",
+        "data_name": "BC Lara",
+        "runs": 2,
+        "balls": 4
+      },
+      {
+        "name": "Wavell",
+        "data_name": "WW Hinds",
+        "runs": 14,
+        "balls": 31
+      },
+      {
+        "name": "Carl",
+        "data_name": "CL Hooper",
+        "runs": 3,
+        "balls": 11
+      },
+      {
+        "name": "Shivnarine",
+        "data_name": "S Chanderpaul",
+        "runs": 2,
+        "balls": 7
+      },
+      {
+        "name": "Ricardo",
+        "data_name": "RL Powell",
+        "runs": 14,
+        "balls": 14
+      },
+      {
+        "name": "Ramnaresh",
+        "data_name": "RR Sarwan",
+        "runs": 75,
+        "balls": 98
+      },
+      {
+        "name": "Ridley",
+        "data_name": "RD Jacobs",
+        "runs": 50,
+        "balls": 73
+      }
+    ],
+    "striker_index": 8,
+    "partner_index": 9
+  },
+  "bowling_xi": [
+    "Stephen",
+    "Daniel",
+    "Nathan",
+    "Scott",
+    "Chris",
+    "Lou",
+    "Harris",
+    "Brendon",
+    "Andre",
+    "Jacob",
+    "Shane"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 42,
+    "need_to_tie": 41,
+    "legal_balls": 18
+  },
+  "historical": {
+    "outcome": "loss",
+    "detail": "West Indies were all out for 221 in 49.4 overs. New Zealand won by 20 runs.",
+    "rewrite_history": true,
+    "finish": {
+      "score": 221,
+      "wickets": 10,
+      "legal_balls": 298
+    }
+  },
+  "hud_team": "WI",
+  "remaining_bowlers": [
+    {
+      "over": 48,
+      "name": "Andre",
+      "data_name": "AR Adams",
+      "full_name": "Andre Adams"
+    },
+    {
+      "over": 49,
+      "name": "Shane",
+      "data_name": "SE Bond",
+      "full_name": "Shane Bond"
+    },
+    {
+      "over": 50,
+      "name": "Andre",
+      "data_name": "AR Adams",
+      "full_name": "Andre Adams"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-world-cup-2002-03-61124/new-zealand-vs-west-indies-9th-match-65242/full-scorecard",
+    "ball_by_ball": "https://downloads.cricinfo.com/link_to_database/ARCHIVE/WORLD_CUPS/WC2003/SCORECARDS/POOL-B/NZ_WI_WC2003_ODI9_13FEB2003_BBB-COMMS.html",
+    "data": "cricsheet:65242"
+  }
+}
