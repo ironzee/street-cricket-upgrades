@@ -12,6 +12,11 @@ const SAVE_PATH := Campaign.SAVE_PATH
 const GOLD := Color("ffc775")
 const CREAM := Color("fff0da")
 const SOFT := Color("a9c2c6")
+const MAP_RECT := Rect2(41, 125, 451, 284)
+const MAP_VIEW := Vector2(975, 615)
+const CHAPTER := "us-tour"
+# Compatibility for the original Dallas-only manifests (and the fallback route).
+const DALLAS_MAP := {"state": "TX", "state_name": "Texas", "pin": [479.34, 441.18], "prompt": "Last two overs"}
 const DARK := Color("111e2b")
 
 var _pin: Button
@@ -22,6 +27,15 @@ var _card: Control
 var _progress: Label
 var _campaign: RefCounted
 var _selected := false
+var _current := DALLAS
+var _levels := {}
+var _pins := {}
+var _pin_frames := {}
+var _kicker: Label
+var _city: Label
+var _matchup: Label
+var _event: Label
+var _venue: Label
 var _runtime_ready := false
 
 func _ready() -> void:
@@ -33,9 +47,16 @@ func _ready() -> void:
 func show_tour(runtime_ready: bool, result: Dictionary = {}) -> void:
 	_runtime_ready = runtime_ready
 	var scenario: Variant = result.get("scenario_id", "")
-	_campaign.record_result(result)
-	_select((scenario is String and scenario == DALLAS) or _selected)
-	_pin.grab_focus.call_deferred()
+	if _campaign.record_result(result) and _levels.has(scenario):
+		_current = scenario
+		_selected = true
+	_select(_current, _selected)
+	if _pins.has(_current):
+		_focus_current.call_deferred()
+
+func _focus_current() -> void:
+	if is_visible_in_tree() and _pins.has(_current):
+		_pins[_current].grab_focus()
 
 func _build() -> void:
 	_panel(Rect2(13, 12, 828, 450), Color("111e2b"), Color("3b5061"), 20)
@@ -51,49 +72,111 @@ func _build() -> void:
 	map.texture = MAP
 	map.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	map.stretch_mode = TextureRect.STRETCH_SCALE
-	_place(self, map, Rect2(41, 125, 451, 284))
-	var pin_center := Vector2(41.0 + 451.0 * 479.34 / 975.0, 125.0 + 284.0 * 441.18 / 615.0)
-	_panel(Rect2(pin_center - Vector2(36, 30), Vector2(72, 60)), Color("266b61"), Color("74b09b"), 21)
-	_pin = _button("01", Rect2(pin_center - Vector2(25, 23), Vector2(50, 46)), true)
-	_pin.name = "Dallas"
-	_pin.tooltip_text = "Dallas, Texas"
-	_pin.pressed.connect(func() -> void: _select(true, true))
-	_text("DALLAS", Rect2(pin_center + Vector2(42, -13), Vector2(91, 27)), 19, CREAM)
-	_progress = _text("01 / 01 STOP", Rect2(35, 429, 390, 19), 14, GOLD)
+	_place(self, map, MAP_RECT)
+	for level in _campaign.chapter_levels(CHAPTER):
+		var geo: Variant = level.get("map", DALLAS_MAP if level.id == DALLAS else {})
+		if not geo is Dictionary or not _valid_pin(geo.get("pin")):
+			continue
+		level["map"] = geo
+		_levels[level.id] = level
+		_add_marker(level)
+	_pin = _pins.get(DALLAS)
+	_progress = _text("", Rect2(35, 429, 765, 19), 14, GOLD)
 
 	_card = _panel(Rect2(520, 113, 301, 304), Color("213444"), Color("54717d"), 14)
-	_text("LEVEL %d / TEXAS" % _campaign.level_number(DALLAS), Rect2(20, 17, 257, 26), 15, GOLD, false, _card)
-	_text("Dallas", Rect2(19, 49, 253, 46), 34, CREAM, true, _card)
-	_text("USA vs Pakistan", Rect2(21, 109, 260, 30), 25, CREAM, false, _card)
-	_text("2024 T20 World Cup", Rect2(21, 146, 260, 23), 19, SOFT, false, _card)
-	_text("Grand Prairie Stadium", Rect2(21, 172, 260, 23), 18, SOFT, false, _card)
+	_kicker = _text("", Rect2(20, 17, 261, 26), 15, GOLD, false, _card)
+	_city = _text("", Rect2(19, 49, 261, 46), 34, CREAM, true, _card)
+	_matchup = _text("", Rect2(21, 102, 260, 42), 25, CREAM, false, _card)
+	_event = _text("", Rect2(21, 146, 260, 23), 19, SOFT, false, _card)
+	_venue = _text("", Rect2(21, 172, 260, 23), 18, SOFT, false, _card)
 	_status = _text("", Rect2(21, 214, 260, 24), 16, GOLD, false, _card)
+	for label in [_kicker, _city, _matchup, _event, _venue, _status]:
+		label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_action = _button("", Rect2(19, 244, 263, 46), true, _card)
 	_action.name = "ChallengeAction"
 	_action.pressed.connect(_on_action)
-	_back.focus_neighbor_right = _back.get_path_to(_pin)
-	_back.focus_neighbor_bottom = _back.get_path_to(_pin)
-	_pin.focus_neighbor_left = _pin.get_path_to(_back)
-	_pin.focus_neighbor_right = _pin.get_path_to(_action)
-	_action.focus_neighbor_left = _action.get_path_to(_pin)
-	_select(false)
+	_wire_marker_focus()
+	_select(_current, false)
 
-func _select(selected: bool, focus_action := false) -> void:
+func _valid_pin(value: Variant) -> bool:
+	if not value is Array or value.size() != 2:
+		return false
+	for n in value:
+		if not (n is int or n is float) or not is_finite(float(n)):
+			return false
+	return float(value[0]) >= 0 and float(value[0]) <= MAP_VIEW.x and float(value[1]) >= 0 and float(value[1]) <= MAP_VIEW.y
+
+func _add_marker(level: Dictionary) -> void:
+	var id: String = level.id
+	var xy: Array = level.map.pin
+	var center := MAP_RECT.position + MAP_RECT.size * Vector2(float(xy[0]), float(xy[1])) / MAP_VIEW
+	var city := _city_name(level)
+	_pin_frames[id] = _panel(Rect2(center - Vector2(34, 29), Vector2(68, 58)), Color("266b61"), Color("74b09b"), 20)
+	var pin := _button("%02d" % int(level.campaign_level), Rect2(center - Vector2(25, 23), Vector2(50, 46)), true)
+	pin.name = id
+	pin.tooltip_text = str(level.get("stop", city))
+	pin.pressed.connect(func() -> void: _select(id, true, true))
+	_pins[id] = pin
+	# Keep the eastern labels within the map panel rather than under the card.
+	var east := center.x > MAP_RECT.position.x + MAP_RECT.size.x * 0.68
+	var label := _text(city.to_upper(), Rect2(center + Vector2(-168 if east else 42, -13), Vector2(132, 27)), 16 if east else 19, CREAM)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if east else HORIZONTAL_ALIGNMENT_LEFT
+	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+
+func _wire_marker_focus() -> void:
+	var ordered: Array = _pins.values()
+	if ordered.is_empty():
+		return
+	_back.focus_neighbor_right = _back.get_path_to(ordered[0])
+	_back.focus_neighbor_bottom = _back.get_path_to(ordered[0])
+	for i in ordered.size():
+		var pin: Button = ordered[i]
+		var previous: Button = _back if i == 0 else ordered[i - 1]
+		var next: Button = _action if i == ordered.size() - 1 else ordered[i + 1]
+		pin.focus_neighbor_left = pin.get_path_to(previous)
+		pin.focus_neighbor_right = pin.get_path_to(next)
+
+func _city_name(level: Dictionary) -> String:
+	return str(level.get("stop", "")).get_slice(",", 0).strip_edges()
+
+func _select(id: String, selected: bool, focus_action := false) -> void:
+	if not _levels.has(id):
+		_action.disabled = true
+		_action.text = "Stop unavailable"
+		return
+	_current = id
 	_selected = selected
-	var level_number: int = _campaign.level_number(DALLAS)
-	_progress.text = "LEVEL %d  •  %s" % [level_number, "CLEARED" if _campaign.is_cleared(DALLAS) else "AVAILABLE"]
+	var level: Dictionary = _levels[id]
+	var city := _city_name(level)
+	var number := int(level.campaign_level)
+	var unlocked: bool = _campaign.is_unlocked(id)
+	for marker_id in _pins:
+		_pin_frames[marker_id].visible = marker_id == id
+		_pins[marker_id].modulate = Color.WHITE if _campaign.is_unlocked(marker_id) else Color(0.62, 0.70, 0.79)
+	_kicker.text = "LEVEL %d / %s" % [number, str(level.map.get("state_name", level.map.get("state", ""))).to_upper()]
+	_city.text = city
+	_matchup.text = str(level.get("matchup", "USA vs Pakistan" if id == DALLAS else ""))
+	_event.text = str(level.get("event", "2024 T20 World Cup" if id == DALLAS else ""))
+	_venue.text = str(level.get("venue", "Grand Prairie Stadium" if id == DALLAS else ""))
+	_progress.text = "LEVEL %d  •  %s" % [number, "CLEARED" if _campaign.is_cleared(id) else ("AVAILABLE" if unlocked else "LOCKED")]
 	var names := {"win": "Last result: Win", "tie": "Last result: Tie", "loss": "Last result: Loss"}
-	_status.text = names.get(_campaign.last_outcome(DALLAS), "Last two overs")
-	_action.disabled = selected and not _runtime_ready
-	_action.text = "Select Dallas" if not selected else ("Start chase" if _runtime_ready else "Chase not connected")
-	if focus_action and not _action.disabled:
-		_action.grab_focus()
+	_status.text = str(names.get(_campaign.last_outcome(id), level.map.get("prompt", ""))) if unlocked else "Clear Level %d to unlock" % (number - 1)
+	_action.disabled = not unlocked or (selected and not _runtime_ready)
+	_action.text = "Locked" if not unlocked else ("Select " + city if not selected else ("Start chase" if _runtime_ready else "Chase not connected"))
+	_action.focus_neighbor_left = _action.get_path_to(_pins[id])
+	if focus_action:
+		if not _action.disabled:
+			_action.grab_focus()
+		else:
+			_pins[id].grab_focus()
 
 func _on_action() -> void:
+	if not _campaign.is_unlocked(_current) or not _levels.has(_current):
+		return
 	if not _selected:
-		_select(true, true)
+		_select(_current, true, true)
 	elif _runtime_ready:
-		launch_requested.emit(DALLAS)
+		launch_requested.emit(_current)
 
 func _place(parent: Control, node: Control, rect: Rect2, decorative := true) -> void:
 	parent.add_child(node)

@@ -68,6 +68,13 @@ func route_length() -> int:
 func level_number(id: String) -> int:
 	return _find(id) + 1
 
+func chapter_levels(chapter_id: String) -> Array[Dictionary]:
+	var items: Array[Dictionary] = []
+	for level in _route:
+		if level.chapter_id == chapter_id:
+			items.append(level.duplicate(true))
+	return items
+
 func next_level() -> Dictionary:
 	for entry in _route:
 		if not is_cleared(entry.id):
