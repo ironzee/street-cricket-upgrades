@@ -14,6 +14,8 @@
 
 - Fargo, Wichita and Birmingham join Story Play (Levels 41–43). The U.S. Tour uses smaller number badges without shrinking their touch targets, so more of the states are visible.
 
+- Charleston, Baltimore and Dover join Story Play (Levels 44–46). Baltimore and Dover keep distinct city anchors, badges and index entries.
+
 ## batch-113 (final play and training)
 
 - #464 Win camera frames the squad coming together; a loss gets a quiet walk-off instead. Reduce Motion keeps the camera steady and skips movement.

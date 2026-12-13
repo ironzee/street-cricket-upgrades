@@ -1002,6 +1002,81 @@
           "presentation": {
             "time_of_day": "night"
           }
+        },
+        {
+          "id": "exhibition-wv-charleston",
+          "stop": "Charleston, WV",
+          "title": "41 off 36 in Charleston",
+          "gates": [
+            "exhibition-al-birmingham"
+          ],
+          "campaign_level": 44,
+          "reward_tier": "standard",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "WV",
+            "state_name": "West Virginia",
+            "pin": [
+              750.23,
+              293.96
+            ],
+            "prompt": "41 off 36 to win. Win to clear."
+          },
+          "matchup": "Gorgeglass Wrens vs Quartzfern Foxes",
+          "presentation": {
+            "time_of_day": "day"
+          }
+        },
+        {
+          "id": "exhibition-md-baltimore",
+          "stop": "Baltimore, MD",
+          "title": "26 off 18 in Baltimore",
+          "gates": [
+            "exhibition-wv-charleston"
+          ],
+          "campaign_level": 45,
+          "reward_tier": "harder",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "MD",
+            "state_name": "Maryland",
+            "pin": [
+              832.93,
+              257.23
+            ],
+            "prompt": "26 off 18 to win. Win to clear."
+          },
+          "matchup": "Harborcoil Cormorants vs Tideglass Martens",
+          "presentation": {
+            "time_of_day": "night"
+          }
+        },
+        {
+          "id": "exhibition-de-dover",
+          "stop": "Dover, DE",
+          "title": "16 off 12 in Dover",
+          "gates": [
+            "exhibition-md-baltimore"
+          ],
+          "campaign_level": 46,
+          "reward_tier": "standard",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "DE",
+            "state_name": "Delaware",
+            "pin": [
+              852.08,
+              256.25
+            ],
+            "prompt": "16 off 12 to win. Win to clear."
+          },
+          "matchup": "Reedwhorl Otters vs Glassbank Kestrels",
+          "presentation": {
+            "time_of_day": "golden"
+          }
         }
       ]
     },

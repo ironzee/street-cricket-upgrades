@@ -1,0 +1,84 @@
+{
+  "id": "exhibition-de-dover",
+  "title": "16 off 12 in Dover",
+  "exhibition": {
+    "home": "Reedwhorl Otters",
+    "away": "Glassbank Kestrels"
+  },
+  "hud_team": "RWO",
+  "start": {
+    "score": 161,
+    "wickets": 4,
+    "overs_completed": 18,
+    "target": 177,
+    "batters": [
+      {
+        "name": "Vezrilo",
+        "runs": 45,
+        "balls": 24,
+        "on_strike": true
+      },
+      {
+        "name": "Palquenix",
+        "runs": 12,
+        "balls": 12,
+        "on_strike": false
+      }
+    ]
+  },
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 16,
+    "need_to_tie": 15,
+    "legal_balls": 12
+  },
+  "batting_card": {
+    "xi": [
+      "Varnqel",
+      "Krezolin",
+      "Jolqavor",
+      "Nivark",
+      "Vezrilo",
+      "Palquenix",
+      "Tornavik",
+      "Mavqez",
+      "Zorlanek",
+      "Velqorin",
+      "Breazure"
+    ],
+    "out": [
+      {
+        "name": "Varnqel",
+        "runs": 21,
+        "balls": 17
+      },
+      {
+        "name": "Krezolin",
+        "runs": 34,
+        "balls": 22
+      },
+      {
+        "name": "Jolqavor",
+        "runs": 18,
+        "balls": 15
+      },
+      {
+        "name": "Nivark",
+        "runs": 24,
+        "balls": 18
+      }
+    ],
+    "striker_index": 4,
+    "partner_index": 5
+  },
+  "remaining_bowlers": [
+    {
+      "over": 19,
+      "name": "Ralvazen"
+    },
+    {
+      "over": 20,
+      "name": "Kordelix"
+    }
+  ]
+}

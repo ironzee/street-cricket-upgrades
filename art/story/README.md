@@ -62,3 +62,8 @@ Fargo [485.72, 118.54] (https://www.geonames.org/5059163/fargo.html),
 Wichita [474.24, 327.96] (https://www.geonames.org/4281730/wichita.html),
 and Birmingham [670.52, 415.25] (https://www.geonames.org/postal-codes/310599,
 city-linked GeoNames reference point) use the same atlas projection.
+
+Charleston [750.23, 293.96] (https://www.geonames.org/4801859/charleston.html),
+Baltimore [832.93, 257.23] (https://www.geonames.org/4347778/baltimore.html),
+and Dover [852.08, 256.25] (https://www.geonames.org/postal-codes/1025324,
+city-linked GeoNames reference point) use the same atlas projection.
