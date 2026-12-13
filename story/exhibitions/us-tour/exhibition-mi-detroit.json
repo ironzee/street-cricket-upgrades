@@ -1,0 +1,95 @@
+{
+  "id": "exhibition-mi-detroit",
+  "title": "8 off 6 in Detroit",
+  "exhibition": {
+    "home": "Gearlight Owlets",
+    "away": "Arcstrand Drakes"
+  },
+  "hud_team": "GOW",
+  "start": {
+    "score": 150,
+    "wickets": 7,
+    "overs_completed": 19,
+    "target": 158,
+    "batters": [
+      {
+        "name": "Senvik",
+        "runs": 35,
+        "balls": 20,
+        "on_strike": true
+      },
+      {
+        "name": "Vailrek",
+        "runs": 4,
+        "balls": 5,
+        "on_strike": false
+      }
+    ]
+  },
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 8,
+    "need_to_tie": 7,
+    "legal_balls": 6
+  },
+  "batting_card": {
+    "xi": [
+      "Irvon",
+      "Krelvex",
+      "Jozen",
+      "Ilmrek",
+      "Tarnov",
+      "Nolvix",
+      "Azvorn",
+      "Senvik",
+      "Vailrek",
+      "Drenzor",
+      "Jalmix"
+    ],
+    "out": [
+      {
+        "name": "Irvon",
+        "runs": 9,
+        "balls": 10
+      },
+      {
+        "name": "Krelvex",
+        "runs": 27,
+        "balls": 19
+      },
+      {
+        "name": "Jozen",
+        "runs": 16,
+        "balls": 13
+      },
+      {
+        "name": "Ilmrek",
+        "runs": 20,
+        "balls": 16
+      },
+      {
+        "name": "Tarnov",
+        "runs": 11,
+        "balls": 11
+      },
+      {
+        "name": "Nolvix",
+        "runs": 14,
+        "balls": 12
+      },
+      {
+        "name": "Azvorn",
+        "runs": 7,
+        "balls": 8
+      }
+    ],
+    "striker_index": 7,
+    "partner_index": 8
+  },
+  "remaining_bowlers": [
+    {
+      "over": 20,
+      "name": "Xavrek"
+    }
+  ]
+}

@@ -402,6 +402,81 @@
           "presentation": {
             "time_of_day": "sunset"
           }
+        },
+        {
+          "id": "exhibition-or-portland",
+          "stop": "Portland, OR",
+          "title": "36 off 30 in Portland",
+          "gates": [
+            "exhibition-la-new-orleans"
+          ],
+          "campaign_level": 20,
+          "reward_tier": "standard",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "OR",
+            "state_name": "Oregon",
+            "pin": [
+              79.48,
+              90.12
+            ],
+            "prompt": "36 off 30 to win. Win to clear."
+          },
+          "matchup": "Rainwheel Martens vs Mossglass Sparks",
+          "presentation": {
+            "time_of_day": "sunset"
+          }
+        },
+        {
+          "id": "exhibition-ut-salt-lake-city",
+          "stop": "Salt Lake City, UT",
+          "title": "20 off 12 in Salt Lake City",
+          "gates": [
+            "exhibition-or-portland"
+          ],
+          "campaign_level": 21,
+          "reward_tier": "harder",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "UT",
+            "state_name": "Utah",
+            "pin": [
+              228.5,
+              235.26
+            ],
+            "prompt": "20 off 12 to win. Win to clear."
+          },
+          "matchup": "Saltloom Vipers vs Sunstone Bells",
+          "presentation": {
+            "time_of_day": "day"
+          }
+        },
+        {
+          "id": "exhibition-mi-detroit",
+          "stop": "Detroit, MI",
+          "title": "8 off 6 in Detroit",
+          "gates": [
+            "exhibition-ut-salt-lake-city"
+          ],
+          "campaign_level": 22,
+          "reward_tier": "harder",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "MI",
+            "state_name": "Michigan",
+            "pin": [
+              713.2,
+              207.25
+            ],
+            "prompt": "8 off 6 to win. Win to clear."
+          },
+          "matchup": "Gearlight Owlets vs Arcstrand Drakes",
+          "presentation": {
+            "time_of_day": "night"
+          }
         }
       ]
     },

@@ -58,6 +58,7 @@ var _chapter := CHAPTER
 var _tabs := {}
 var _chapter_label: Label
 var _atlas: Control
+var _atlas_leaders: Control
 var _stage_panel: Panel
 var _stage_buttons := {}
 var _stage_states := {}
@@ -122,6 +123,8 @@ func _build() -> void:
 	map.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	map.stretch_mode = TextureRect.STRETCH_SCALE
 	_place(_atlas, map, MAP_RECT)
+	_atlas_leaders = Control.new()
+	_place(_atlas, _atlas_leaders, Rect2(0, 0, 854, 480))
 	for level in _campaign.chapter_levels(CHAPTER):
 		var geo: Variant = level.get("map", {})
 		if not level.get("historical") is bool or not geo is Dictionary or not _valid_pin(geo.get("pin")):
@@ -242,6 +245,9 @@ func _display_marker_center(level: Dictionary) -> Vector2:
 		"exhibition-ga-atlanta": return anchor + Vector2(-14, 0)
 		"lakr-seo-2024-morrisville": return anchor + Vector2(0, -9)
 		"exhibition-la-new-orleans": return anchor + Vector2(-8, 12)
+		"exhibition-or-portland": return anchor + Vector2(63, -19)
+		"exhibition-ut-salt-lake-city": return anchor + Vector2(-14, 12)
+		"exhibition-mi-detroit": return anchor + Vector2(5, -40)
 	return anchor
 
 func _add_pin_leader(center: Vector2, anchor: Vector2) -> void:
@@ -250,8 +256,8 @@ func _add_pin_leader(center: Vector2, anchor: Vector2) -> void:
 	line.default_color = Color("a9dfcc")
 	line.antialiased = true
 	line.points = PackedVector2Array([center, anchor])
-	_atlas.add_child(line)
-	_panel(Rect2(anchor - Vector2(3, 3), Vector2(6, 6)), Color("a9dfcc"), Color("132a36"), 3, _atlas)
+	_atlas_leaders.add_child(line)
+	_panel(Rect2(anchor - Vector2(3, 3), Vector2(6, 6)), Color("a9dfcc"), Color("132a36"), 3, _atlas_leaders)
 
 func _add_marker(group: Array) -> void:
 	var level: Dictionary = group[0]
@@ -283,7 +289,40 @@ func _add_marker(group: Array) -> void:
 		var count := _text(str(group.size()), Rect2(0, 0, extent, 22), 14, CREAM, false, badge)
 		count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
+# The densest atlas uses fitted captions; their leaders keep names associated with their numbered badges.
+const DENSE_ATLAS_CAPTIONS := {
+	"lakr-seo-2024-morrisville": [Vector2(388, 303), 16],
+	"wi-pak-2025-lauderhill": [Vector2(358, 339), 16],
+	"exhibition-ga-atlanta": [Vector2(313, 260), 16],
+	"ban-sa-2024-nassau": [Vector2(293, 129), 16],
+	"exhibition-mi-detroit": [Vector2(368, 209), 12],
+	"exhibition-mn-minneapolis": [Vector2(168, 179), 14],
+	"exhibition-il-chicago": [Vector2(228, 214), 18],
+	"exhibition-ma-boston": [Vector2(428, 174), 16],
+	"exhibition-mo-kansas-city": [Vector2(178, 359), 18],
+	"exhibition-ut-salt-lake-city": [Vector2(38, 344), 18],
+	"exhibition-az-phoenix": [Vector2(163, 279), 18],
+	"exhibition-co-denver": [Vector2(178, 204), 12],
+	"miny-tsk-2025-oakland": [Vector2(38, 279), 12],
+	"usa-pak-2024-dallas": [Vector2(168, 314), 18],
+	"exhibition-la-new-orleans": [Vector2(191, 384), 14],
+	"exhibition-id-boise": [Vector2(38, 194), 18],
+	"exhibition-wa-seattle": [Vector2(173, 144), 18],
+	"exhibition-or-portland": [Vector2(174, 119), 14],
+}
+
 func _layout_marker_labels() -> void:
+	if _venue_marker_ids.size() == DENSE_ATLAS_CAPTIONS.size() and _venue_marker_ids.all(func(id: String) -> bool: return DENSE_ATLAS_CAPTIONS.has(id)):
+		for id in _venue_marker_ids:
+			var entry: Array = DENSE_ATLAS_CAPTIONS[id]
+			var caption := _city_name(_levels[id]).to_upper()
+			var font_size: int = entry[1]
+			var width := ceilf(U.F_BODY.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x) + 3
+			var rect := Rect2(entry[0], Vector2(width, 20))
+			_add_label_leader(_display_marker_center(_levels[id]), rect)
+			var label := _text(caption, rect, font_size, CREAM, false, _atlas)
+			label.name = "CityLabel_" + id
+		return
 	# Reserve every touch target before fitting labels. Never move a city pin to make text fit.
 	var occupied: Array[Rect2] = []
 	for id in _venue_marker_ids:
@@ -343,7 +382,7 @@ func _add_label_leader(center: Vector2, rect: Rect2) -> void:
 	line.default_color = Color("739fa3")
 	line.antialiased = true
 	line.points = PackedVector2Array([center + delta * scale, anchor])
-	_atlas.add_child(line)
+	_atlas_leaders.add_child(line)
 
 func _marker_buttons() -> Array:
 	return _venue_marker_ids.map(func(id: String) -> Button: return _pins[id])

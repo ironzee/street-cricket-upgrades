@@ -1,0 +1,94 @@
+{
+  "id": "exhibition-ut-salt-lake-city",
+  "title": "20 off 12 in Salt Lake City",
+  "exhibition": {
+    "home": "Saltloom Vipers",
+    "away": "Sunstone Bells"
+  },
+  "hud_team": "VIP",
+  "start": {
+    "score": 138,
+    "wickets": 6,
+    "overs_completed": 18,
+    "target": 158,
+    "batters": [
+      {
+        "name": "Brovix",
+        "runs": 43,
+        "balls": 27,
+        "on_strike": true
+      },
+      {
+        "name": "Krelzin",
+        "runs": 6,
+        "balls": 7,
+        "on_strike": false
+      }
+    ]
+  },
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 20,
+    "need_to_tie": 19,
+    "legal_balls": 12
+  },
+  "batting_card": {
+    "xi": [
+      "Olzren",
+      "Tyverik",
+      "Nemvex",
+      "Draskel",
+      "Narlix",
+      "Zalvorn",
+      "Brovix",
+      "Krelzin",
+      "Selnor",
+      "Orveth",
+      "Avrel"
+    ],
+    "out": [
+      {
+        "name": "Olzren",
+        "runs": 11,
+        "balls": 12
+      },
+      {
+        "name": "Tyverik",
+        "runs": 22,
+        "balls": 18
+      },
+      {
+        "name": "Nemvex",
+        "runs": 14,
+        "balls": 11
+      },
+      {
+        "name": "Draskel",
+        "runs": 18,
+        "balls": 14
+      },
+      {
+        "name": "Narlix",
+        "runs": 10,
+        "balls": 10
+      },
+      {
+        "name": "Zalvorn",
+        "runs": 7,
+        "balls": 9
+      }
+    ],
+    "striker_index": 6,
+    "partner_index": 7
+  },
+  "remaining_bowlers": [
+    {
+      "over": 19,
+      "name": "Felvor"
+    },
+    {
+      "over": 20,
+      "name": "Marnix"
+    }
+  ]
+}

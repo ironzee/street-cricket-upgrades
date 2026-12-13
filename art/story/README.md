@@ -22,3 +22,8 @@ Phoenix [197.24, 399.76] (https://www.geonames.org/5308655/phoenix.html),
 Kansas City, Missouri [522.81, 295.69] (https://www.geonames.org/4393217/kansas-city.html),
 and New Orleans [614.31, 501.24] (https://www.geonames.org/4335045/new-orleans.html)
 use the same projection and city-only reference points.
+
+Portland, Oregon [79.48, 90.12] (https://www.geonames.org/5746545/portland.html),
+Salt Lake City [228.50, 235.26] (http://geonames.org/5780993/), and Detroit
+[713.20, 207.25] (https://www.geonames.org/4990729/detroit.html) use the same
+city-only references and atlas projection.
