@@ -57,3 +57,8 @@ Sioux Falls [486.10, 194.23] (https://www.geonames.org/5231851/sioux-falls.html)
 Nashville [665.00, 354.99] (https://www.geonames.org/4644585/nashville.html),
 and Greenville [748.38, 375.20] (https://www.geonames.org/4580543/greenville.html)
 use the same city-only references and atlas projection.
+
+Fargo [485.72, 118.54] (https://www.geonames.org/5059163/fargo.html),
+Wichita [474.24, 327.96] (https://www.geonames.org/4281730/wichita.html),
+and Birmingham [670.52, 415.25] (https://www.geonames.org/postal-codes/310599,
+city-linked GeoNames reference point) use the same atlas projection.

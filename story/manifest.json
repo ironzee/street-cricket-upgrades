@@ -927,6 +927,81 @@
           "presentation": {
             "time_of_day": "golden"
           }
+        },
+        {
+          "id": "exhibition-nd-fargo",
+          "stop": "Fargo, ND",
+          "title": "36 off 30 in Fargo",
+          "gates": [
+            "exhibition-sc-greenville"
+          ],
+          "campaign_level": 41,
+          "reward_tier": "standard",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "ND",
+            "state_name": "North Dakota",
+            "pin": [
+              485.72,
+              118.54
+            ],
+            "prompt": "36 off 30 to win. Win to clear."
+          },
+          "matchup": "Frostglass Ermines vs Wickerfin Terns",
+          "presentation": {
+            "time_of_day": "day"
+          }
+        },
+        {
+          "id": "exhibition-ks-wichita",
+          "stop": "Wichita, KS",
+          "title": "13 off 12 in Wichita",
+          "gates": [
+            "exhibition-nd-fargo"
+          ],
+          "campaign_level": 42,
+          "reward_tier": "harder",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "KS",
+            "state_name": "Kansas",
+            "pin": [
+              474.24,
+              327.96
+            ],
+            "prompt": "13 off 12 to win. Win to clear."
+          },
+          "matchup": "Windspindle Harriers vs Copperfen Salamanders",
+          "presentation": {
+            "time_of_day": "golden"
+          }
+        },
+        {
+          "id": "exhibition-al-birmingham",
+          "stop": "Birmingham, AL",
+          "title": "33 off 18 in Birmingham",
+          "gates": [
+            "exhibition-ks-wichita"
+          ],
+          "campaign_level": 43,
+          "reward_tier": "harder",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "AL",
+            "state_name": "Alabama",
+            "pin": [
+              670.52,
+              415.25
+            ],
+            "prompt": "33 off 18 to win. Win to clear."
+          },
+          "matchup": "Ironfern Kites vs Mossquartz Geckos",
+          "presentation": {
+            "time_of_day": "night"
+          }
         }
       ]
     },

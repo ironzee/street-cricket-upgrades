@@ -12,6 +12,8 @@
 
 - Sioux Falls, Nashville and Greenville join the U.S. Tour as fictional chases (Levels 38–40). Greenville needs eight from the last over and only a win advances the campaign.
 
+- Fargo, Wichita and Birmingham join Story Play (Levels 41–43). The U.S. Tour uses smaller number badges without shrinking their touch targets, so more of the states are visible.
+
 ## batch-113 (final play and training)
 
 - #464 Win camera frames the squad coming together; a loss gets a quiet walk-off instead. Reduce Motion keeps the camera steady and skips movement.

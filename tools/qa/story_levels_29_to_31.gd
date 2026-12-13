@@ -60,7 +60,7 @@ func check_locator(id: String) -> void:
 	var anchor: Vector2 = map._marker_center(map._levels[id].map.pin)
 	var hot: Rect2 = Rect2(pin.position, pin.size)
 	var shape: PackedVector2Array = map._city_link.points
-	ck(map._city_locator.is_visible_in_tree() and shape.size() == 2 and hot.has_point(shape[0]) and shape[1].is_equal_approx(anchor) and (map._city_dot.position + map._city_dot.size * 0.5).is_equal_approx(anchor), "Selected leader visibly connects original-size badge to the exact city anchor: " + id)
+	ck(map._city_locator.is_visible_in_tree() and shape.size() == 2 and hot.has_point(shape[0]) and shape[1].is_equal_approx(anchor) and (map._city_dot.position + map._city_dot.size * 0.5).is_equal_approx(anchor), "Selected leader visibly connects the badge to the exact city anchor: " + id)
 	ck(map._city_locator.mouse_filter == Control.MOUSE_FILTER_IGNORE and map._city_dot.mouse_filter == Control.MOUSE_FILTER_IGNORE and map._city_locator.get_index() > pin.get_index() and pin.modulate.a == 1.0, "Selected leader is a foreground decoration, not a touch target: " + id)
 
 func run() -> void:
@@ -89,8 +89,8 @@ func run() -> void:
 	ck(not map._city_locator.is_visible_in_tree(), "Locator cannot leak into the World Cup list")
 	map._tabs[TOUR].pressed.emit()
 	check_locator(MILWAUKEE)
-	map._pins["exhibition-il-chicago"].pressed.emit()
-	ck(not map._city_locator.visible and map._pins["exhibition-il-chicago"].modulate.a == 1.0, "Centered badge hides the old leader and restores opacity")
+	map._select("usa-pak-2024-dallas", true)
+	ck(not map._city_locator.visible and map._pins["usa-pak-2024-dallas"].modulate.a == 1.0, "Centered Dallas badge hides the old leader and restores opacity")
 	map._tour_index.pressed.emit()
 	ck(map.venue_chooser_is_open(), "Find a city opens the index")
 	for id in map._pins:

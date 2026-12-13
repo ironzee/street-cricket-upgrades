@@ -24,6 +24,8 @@ const LIGHTING_LABELS := {
 	"day": "Daylight", "golden": "Golden hour", "sunset": "Evening",
 	"dusk": "Dusk", "night": "Night",
 }
+const MARKER_TOUCH := Vector2(50, 46)
+const MARKER_BADGE := Vector2(28, 23)
 const DARK := Color("111e2b")
 const CITY_ANCHOR := Color("bfffe9")
 const LEADER_INK := Color("0d2530")
@@ -254,50 +256,54 @@ func _display_marker_center(level: Dictionary) -> Vector2:
 	# Where nearby touch targets overlap, move only the badge. Its leader
 	# ends at the exact city coordinate, not at the shifted hitbox.
 	match level.id:
-		"lakr-seo-2024-morrisville": return anchor + Vector2(42, -4)
+		"lakr-seo-2024-morrisville": return anchor + Vector2(52, -4)
 		"miny-tsk-2025-oakland": return anchor + Vector2(0, 33)
-		"ban-sa-2024-nassau": return anchor + Vector2(30, 8)
-		"exhibition-wa-seattle": return anchor + Vector2(0, -8)
-		"exhibition-id-boise": return anchor + Vector2(0, -13)
-		"exhibition-il-chicago": return anchor + Vector2(-13, 2)
-		"exhibition-ga-atlanta": return anchor + Vector2(-7, 14)
-		"exhibition-co-denver": return anchor + Vector2(2, 28)
-		"exhibition-mn-minneapolis": return anchor + Vector2(0, -61)
-		"exhibition-ma-boston": return anchor + Vector2(0, -17)
-		"exhibition-az-phoenix": return anchor + Vector2(0, 17)
-		"exhibition-mo-kansas-city": return anchor + Vector2(-30, 18)
-		"exhibition-la-new-orleans": return anchor + Vector2(0, 17)
-		"exhibition-or-portland": return anchor + Vector2(-9, 18)
-		"exhibition-ut-salt-lake-city": return anchor + Vector2(0, -1)
-		"exhibition-mi-detroit": return anchor + Vector2(35, -36)
-		"exhibition-nm-albuquerque": return anchor + Vector2(-30, -20)
-		"exhibition-pa-pittsburgh": return anchor + Vector2(28, -5)
-		"exhibition-ky-louisville": return anchor + Vector2(51, 13)
+		"ban-sa-2024-nassau": return anchor + Vector2(20, 8)
+		"exhibition-wa-seattle": return anchor + Vector2(-4, -9)
+		"exhibition-id-boise": return anchor + Vector2(14, -13)
+		"exhibition-il-chicago": return anchor + Vector2(-22, 2)
+		"exhibition-ga-atlanta": return anchor + Vector2(-7, 61)
+		"exhibition-co-denver": return anchor + Vector2(-42, 27)
+		"exhibition-mn-minneapolis": return anchor + Vector2(19, -61)
+		"exhibition-ma-boston": return anchor + Vector2(5, -18)
+		"exhibition-az-phoenix": return anchor + Vector2(-26, 17)
+		"exhibition-mo-kansas-city": return anchor + Vector2(-20, 18)
+		"exhibition-la-new-orleans": return anchor + Vector2(-11, 16)
+		"exhibition-or-portland": return anchor + Vector2(0, 18)
+		"exhibition-ut-salt-lake-city": return anchor + Vector2(0, -2)
+		"exhibition-mi-detroit": return anchor + Vector2(45, -36)
+		"exhibition-nm-albuquerque": return anchor + Vector2(-23, 27)
+		"exhibition-pa-pittsburgh": return anchor + Vector2(18, -5)
+		"exhibition-ky-louisville": return anchor + Vector2(61, 13)
 		"exhibition-mt-billings": return anchor + Vector2(22, 0)
 		"exhibition-ok-tulsa": return anchor + Vector2(-63, 58)
-		"exhibition-wi-milwaukee": return anchor + Vector2(22, -32)
+		"exhibition-wi-milwaukee": return anchor + Vector2(32, -32)
 		"exhibition-nv-reno": return anchor + Vector2(0, -1)
-		"exhibition-ia-des-moines": return anchor + Vector2(14, -50)
+		"exhibition-ia-des-moines": return anchor + Vector2(24, -50)
 		"exhibition-va-richmond": return anchor + Vector2(44, 63)
 		"exhibition-ar-little-rock": return anchor + Vector2(11, 19)
-		"exhibition-ne-omaha": return anchor + Vector2(0, -7)
-		"exhibition-in-indianapolis": return anchor + Vector2(-46, 29)
-		"exhibition-wy-cheyenne": return anchor + Vector2(0, -5)
-		"exhibition-oh-columbus": return anchor + Vector2(0, -13)
-		"exhibition-ms-jackson": return anchor + Vector2(-48, 44)
-		"exhibition-sd-sioux-falls": return anchor + Vector2(-13, -30)
-		"exhibition-tn-nashville": return anchor + Vector2(6, -10)
+		"exhibition-ne-omaha": return anchor + Vector2(-9, -6)
+		"exhibition-in-indianapolis": return anchor + Vector2(-36, 28)
+		"exhibition-wy-cheyenne": return anchor + Vector2(6, -5)
+		"exhibition-oh-columbus": return anchor + Vector2(-10, -13)
+		"exhibition-ms-jackson": return anchor + Vector2(-60, 44)
+		"exhibition-sd-sioux-falls": return anchor + Vector2(-6, -29)
+		"exhibition-tn-nashville": return anchor + Vector2(16, -10)
 		"exhibition-sc-greenville": return anchor + Vector2(29, 28)
+		"exhibition-al-birmingham": return anchor + Vector2(14, 10)
+		"exhibition-ks-wichita": return anchor + Vector2(-49, 3)
+		"exhibition-nd-fargo": return anchor + Vector2(-6, -41)
+		"wi-pak-2025-lauderhill": return anchor + Vector2(-5, 0)
 	return anchor
 
 func _add_pin_leader(center: Vector2, anchor: Vector2) -> void:
 	var line := Line2D.new()
-	line.width = 2.0
-	line.default_color = Color("a9dfcc")
+	line.width = 1.0
+	line.default_color = Color("638d8a")
 	line.antialiased = true
 	line.points = PackedVector2Array([center, anchor])
 	_atlas_leaders.add_child(line)
-	_panel(Rect2(anchor - Vector2(3, 3), Vector2(6, 6)), Color("a9dfcc"), Color("132a36"), 3, _atlas_leaders)
+	_panel(Rect2(anchor - Vector2(2, 2), Vector2(4, 4)), Color("638d8a"), Color("132a36"), 2, _atlas_leaders)
 
 func _build_city_locator() -> void:
 	# This decorative layer is above badges (a city can be under another badge),
@@ -327,11 +333,11 @@ func _show_city_locator(id: String) -> void:
 	var selected_pin: Button = _pins.get(id)
 	if _chapter != CHAPTER or selected_pin == null: return
 	var anchor := _marker_center(_levels[id].map.pin)
-	var bounds := Rect2(selected_pin.position, selected_pin.size)
+	var center := selected_pin.position + selected_pin.size * 0.5
+	var bounds := Rect2(center - MARKER_BADGE * 0.5, MARKER_BADGE)
 	# For tiny offsets, the badge already covers its anchor. Avoid putting the
 	# dot over its number. For other stops, start just inside the badge edge.
 	if bounds.grow(8).has_point(anchor): return
-	var center := bounds.get_center()
 	var delta := anchor - center
 	var scale := minf((bounds.size.x * 0.5 - 3) / maxf(absf(delta.x), 1.0),
 		(bounds.size.y * 0.5 - 3) / maxf(absf(delta.y), 1.0))
@@ -345,7 +351,7 @@ func _show_city_locator(id: String) -> void:
 	# only where the bright line or city dot crosses them.
 	for marker: Button in _marker_buttons():
 		if marker == selected_pin: continue
-		var hitbox := Rect2(marker.position, marker.size).grow(5)
+		var hitbox := Rect2(marker.position + (marker.size - MARKER_BADGE) * 0.5, MARKER_BADGE).grow(4)
 		var corners := [hitbox.position, Vector2(hitbox.end.x, hitbox.position.y), hitbox.end,
 			Vector2(hitbox.position.x, hitbox.end.y)]
 		var crossed := hitbox.grow(3).has_point(anchor)
@@ -364,11 +370,12 @@ func _add_marker(group: Array) -> void:
 	if center != anchor:
 		_add_pin_leader(center, anchor)
 	var city := _city_name(level)
-	var halo := Rect2(center - Vector2(34, 29), Vector2(68, 58))
+	var halo := Rect2(center - Vector2(17, 15), Vector2(34, 30))
 	# At the coast, crop the decorative halo at the map edge without moving the pin.
 	halo = halo.intersection(MAP_PANEL)
-	_pin_frames[id] = _panel(halo, Color("266b61"), Color("74b09b"), 20, _atlas)
-	var pin := _button("%02d" % int(level.campaign_level), Rect2(center - Vector2(25, 23), Vector2(50, 46)), true, _atlas)
+	_pin_frames[id] = _panel(halo, Color("266b61"), Color("74b09b"), 8, _atlas)
+	var pin := _button("%02d" % int(level.campaign_level), Rect2(center - MARKER_TOUCH * 0.5, MARKER_TOUCH), true, _atlas)
+	_style_marker(pin)
 	pin.name = id
 	pin.tooltip_text = str(level.get("stop", city))
 	_venue_marker_ids.append(id)
@@ -380,10 +387,25 @@ func _add_marker(group: Array) -> void:
 		var key := _venue_key(xy)
 		pin.tooltip_text = "%s • %d stops" % [city, group.size()]
 		pin.pressed.connect(_open_venue_chooser.bind(key))
-		var extent := 24.0 if group.size() < 100 else 31.0
-		var badge := _panel(Rect2(center + Vector2(15, -29), Vector2(extent, 22)), Color("174c51"), Color("a9dfcc"), 11, _atlas)
-		var count := _text(str(group.size()), Rect2(0, 0, extent, 22), 14, CREAM, false, badge)
+		var extent := 15.0 if group.size() < 100 else 21.0
+		var badge := _panel(Rect2(center + Vector2(10, -17), Vector2(extent, 15)), Color("174c51"), Color("a9dfcc"), 7, _atlas)
+		var count := _text(str(group.size()), Rect2(0, 0, extent, 15), 11, CREAM, false, badge)
 		count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+
+func _style_marker(pin: Button) -> void:
+	pin.add_theme_font_size_override("font_size", 16)
+	for state in ["normal", "hover", "pressed", "disabled", "focus"]:
+		var style := pin.get_theme_stylebox(state).duplicate() as StyleBoxFlat
+		var inset := (MARKER_TOUCH - MARKER_BADGE) * 0.5
+		if state == "focus":
+			inset -= Vector2(2, 2)
+		for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+			style.set_content_margin(side, 0.0)
+			style.set_expand_margin(side, -inset.x if side in [SIDE_LEFT, SIDE_RIGHT] else -inset.y)
+		for corner in [CORNER_TOP_LEFT, CORNER_TOP_RIGHT, CORNER_BOTTOM_RIGHT, CORNER_BOTTOM_LEFT]:
+			style.set_corner_radius(corner, 6)
+		pin.add_theme_stylebox_override(state, style)
+
 
 # The densest atlas uses fitted captions; their leaders keep names associated with their numbered badges.
 const DENSE_ATLAS_CAPTIONS := {
