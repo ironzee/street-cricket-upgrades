@@ -1746,6 +1746,9 @@ func build_story_map() -> void:
 	story_map.back_requested.connect(_story_back)
 	story_map.launch_requested.connect(func(id: String) -> void: story_launch.emit(id))
 
+func equipped_story_cosmetics() -> Dictionary:
+	return story_map._campaign.equipped_cosmetics() if story_map != null else {}
+
 func record_story_result(result: Dictionary) -> bool:
 	return story_map != null and story_map.record_story_result(result)
 

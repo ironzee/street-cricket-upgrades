@@ -24,6 +24,9 @@ func _init(manifest: Dictionary = {}, save_path := SAVE_PATH) -> void:
 	for item in manifest.get("shop_catalog", []):
 		if item is Dictionary and item.get("id") is String and not item.id.is_empty() and item.get("label") is String and item.get("kind") in ["bat", "ball", "kit"] and _units(item.get("price")) > 0:
 			_catalog[item.id] = {"id": item.id, "kind": item.kind, "label": item.label, "price": _units(item.price)}
+			var tint: Variant = item.get("tint")
+			if tint is String and tint.length() == 7 and tint.begins_with("#") and Color.html_is_valid(tint):
+				_catalog[item.id].tint = Color.html(tint)
 	if _route.is_empty():
 		_route.assign(_FALLBACK.duplicate(true))
 
@@ -142,6 +145,15 @@ func owns_item(id: String) -> bool:
 func equipped_item(kind: String) -> String:
 	var item: Variant = _save.get_value("shop_equipped", kind, "")
 	return item if item is String and owns_item(item) and _catalog.has(item) and _catalog[item].kind == kind else ""
+
+func equipped_cosmetics() -> Dictionary:
+	var look := {}
+	if not economy_enabled(): return look
+	for kind in ["bat", "ball", "kit"]:
+		var id := equipped_item(kind)
+		if not id.is_empty() and _catalog[id].has("tint"):
+			look[kind] = _catalog[id].tint
+	return look
 
 func purchase_item(id: String) -> String:
 	if not _economy_configured or not _catalog.has(id): return "unknown_item"

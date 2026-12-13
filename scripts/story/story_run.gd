@@ -12,6 +12,7 @@ extends Node
 # launch, and this node restores the defaults on exit as well.
 
 const MatchCard = preload("res://scripts/match_card.gd")
+const Cosmetics = preload("res://scripts/story/story_cosmetics.gd")
 const MANIFEST = "res://story/manifest.json"
 
 var m: Node = null
@@ -26,6 +27,7 @@ var last_result: Dictionary = {}
 var result_saved := false
 var _result_detail := ""
 var _result_unsaved := ""
+var cosmetics := Cosmetics.new()
 
 var layer: CanvasLayer
 var shade: ColorRect
@@ -222,6 +224,8 @@ func _play() -> void:
 	m.ambient_cycle = false
 	m.set_time_of_day(entry.get("presentation", {}).get("time_of_day", "sunset"))
 	m.begin_innings()
+	cosmetics.apply(m, ui.equipped_story_cosmetics() if ui != null and ui.has_method("equipped_story_cosmetics") else {})
+	m.ball_look()
 	m.trial_pending = false  # no first-time tutorial inside a historical chase
 	var st: Dictionary = level.start
 	m.runs = int(st.score)
@@ -296,6 +300,7 @@ func abort() -> void:
 
 
 func _restore_rules() -> void:
+	cosmetics.restore()
 	m.flow.chasing = false
 	m.flow.chase_target = 0
 	m.force_calm_weather = false

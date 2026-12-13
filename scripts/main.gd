@@ -3547,7 +3547,10 @@ func ball_look():
 	if cb_ball:
 		ball.material_override = mat(Color(1.0, 0.95, 0.10), true, false)
 	else:
-		ball.material_override = mat(COL.ball.darkened(ball_scuff), false, false)
+		var tint: Color = COL.ball
+		if story != null and story.cosmetics.ball_color is Color:
+			tint = story.cosmetics.ball_color
+		ball.material_override = mat(tint.darkened(ball_scuff), false, false)
 
 func set_cb_ball(on: bool):
 	cb_ball = on
