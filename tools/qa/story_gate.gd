@@ -22,7 +22,7 @@ func ok(name: String, cond: bool) -> void:
 
 
 func shot(name: String) -> void:
-	if shot_taken.has(name):
+	if DisplayServer.get_name() == "headless" or shot_taken.has(name):
 		return
 	shot_taken[name] = true
 	await process_frame
@@ -130,8 +130,8 @@ func go() -> void:
 	await process_frame
 	await process_frame
 	ok("abort on lobby route", not story.is_active())
-	ok("rules restored after abort", m.TOTAL_WICKETS == 5 and m.TOTAL_BALLS == 12 and not m.flow.chasing and m.flow.chase_target == 0)
-	ok("abort writes no result", story.last_result.get("scenario_id") == "usa-pak-2024-dallas")  # unchanged from the earlier settled result; abort itself wrote nothing
+	ok("rules restored after abort", m.TOTAL_WICKETS == exp_wkts and m.TOTAL_BALLS == exp_balls and not m.flow.chasing and m.flow.chase_target == 0)
+	ok("abort writes no result", story.last_result.is_empty())
 	# and a normal match afterwards is clean
 	m.flow.force_defaults(true)
 	m.flow.launch_match()

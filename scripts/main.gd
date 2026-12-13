@@ -2702,7 +2702,7 @@ func begin_innings():
 	if daily_on:
 		apply_daily()
 	meta.apply_volumes()
-	if season_label != "":
+	if season_label != "" and not force_calm_weather:
 		show_callout("SEASON: " + season_label, COL.teal)
 	venue_i = (venue_i + 1) % VENUES.size()  # #161
 	apply_venue()
@@ -3895,7 +3895,8 @@ func end_ball(r: int, wicket: bool, note: String):
 				personal_mark = mark
 				break
 		var charged := extra + (r if run_extra in ["", "W"] else 0)
-		match_card.record_bowl(match_card.ordered_bowler(balls-int(legal)), charged, legal, wicket and not run_out)
+		var bowler_index: int = story.bowler_index(balls-int(legal)) if story and story.is_active() else match_card.ordered_bowler(balls-int(legal))
+		match_card.record_bowl(bowler_index, charged, legal, wicket and not run_out)
 		if rule.wide: match_card.extras.W += extra
 		if rule.no_ball: match_card.extras.NB += extra
 		if run_extra in ["B","LB","W"]: match_card.extras[run_extra] += r
@@ -3921,7 +3922,8 @@ func end_ball(r: int, wicket: bool, note: String):
 	if qa_log: print("  -> %s (+%d, wk=%s) score %d/%d %s" % [note, r, str(wicket), runs, wickets, over_text(balls)])
 	update_score_hud()
 	flow.on_ball_end(r, wicket)
-	meta.on_ball(bat_runs, wicket)
+	if not story or not story.is_active():
+		meta.on_ball(bat_runs, wicket)
 	state = BETWEEN
 	between_t = 0.0
 	if waiting_for_guard and flow.innings_done():

@@ -55,12 +55,20 @@ func run() -> void:
 	root.add_child(m)
 	m.fast = true
 	m.meta.stats.matches = 1
-	m.meta.trial_ball = false
+	m.meta.pick_rules(1, false)
+	m.ball_kind = 2
+	m.daily_on = true
+	m.walls_on = true
 	await process_frame
 	m.ui.story_entry.pressed.emit()
 	check(m.ui.cur_screen == "story_map", "Title Story Play opens map")
 	check(await open_and_play(), "Dallas map enters intro and Play accepts")
 	check(m.runs == 139 and m.wickets == 3 and m.balls == 108 and m.TOTAL_WICKETS == 10 and m.flow.chase_target == 160, "Dallas real state loaded")
+	check(m.story.active_participants() == {"striker":"Aaron", "partner":"Nitish", "bowler":"Mohammad"}, "Verified opening identities shown by first name")
+	m.balls = 114
+	check(m.story.active_participants().bowler == "Haris", "Haris assigned to twentieth over")
+	m.balls = 108
+	check(m.meta.rules_preset == 2 and m.meta.retire_limit == 0 and m.meta.bounce_rule == 0 and not m.meta.trial_ball and not m.trial_pending and m.ball_kind == 0 and not m.daily_on and not m.walls_on, "House and Daily settings neutralized")
 	m._on_pause()
 	check(await press(m.pause_panel, ["MENU", "MAP", "BACK TO MAP", "RETURN TO MAP", "Return to map"]), "Pause shows exit action")
 	check(m.ui.cur_screen == "story_map" and not m.story.active and not m.flow.chasing and m.TOTAL_WICKETS == 5, "Pause exit restores Story map and standard limits")
@@ -81,11 +89,14 @@ func run() -> void:
 	else:
 		m.flow.super_over = false
 		m.story._return({})
+	check(m.meta.rules_preset == 1 and m.meta.retire_limit == 25 and m.meta.bounce_rule == 1 and m.meta.trial_ball and m.ball_kind == 2 and m.daily_on and m.walls_on, "Original settings restored after retry and result return")
 	check(await open_and_play(), "Can replay Dallas")
 	await final_ball(159, 1)
 	check(m.story.last_result.get("outcome") == "win", "Actual final legal ball reaching target wins")
 	check(await press(m.story.btn_row, ["MAP", "Map", "BACK TO MAP", "Return to map"]), "Win Map action returns")
-	m.flow._apply_limits()
+	m.flow.force_defaults(true)
+	m.flow.launch_match()
+	check(m.runs == 0 and m.wickets == 0 and m.match_card.names.size() == 6, "Normal small-sided match starts clean")
 	check(not m.story.active and not m.flow.chasing and m.TOTAL_WICKETS == m.flow.wkts + int(m.meta.last_man_allowed()), "Normal limits re-apply after story")
 	print("DALLAS END TO END: ", "PASS" if failures == 0 else "%d FAILURES" % failures)
 	quit(failures)

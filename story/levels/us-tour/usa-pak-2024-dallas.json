@@ -108,7 +108,7 @@
     "need_to_win": 21,
     "need_to_tie": 20,
     "legal_balls": 12,
-    "tie_goes_to": "super_over_epilogue"
+    "tie_goes_to": "historical_summary"
   },
   "historical": {
     "outcome": "tied",
@@ -146,12 +146,12 @@
   "remaining_bowlers": [
     {
       "over": 19,
-      "name": "Amir",
+      "name": "Mohammad",
       "data_name": "Mohammad Amir"
     },
     {
       "over": 20,
-      "name": "Rauf",
+      "name": "Haris",
       "data_name": "Haris Rauf"
     }
   ]

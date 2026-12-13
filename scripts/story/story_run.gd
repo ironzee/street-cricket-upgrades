@@ -44,8 +44,6 @@ func setup(main_node: Node) -> void:
 	layer.add_child(shade)
 	panel = PanelContainer.new()
 	panel.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	panel.position = Vector2(187, 40)
-	panel.size = Vector2(480, 396)
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(0.98, 0.94, 0.84, 0.98)
 	sb.set_corner_radius_all(14)
@@ -57,6 +55,8 @@ func setup(main_node: Node) -> void:
 	sb.content_margin_bottom = 10
 	panel.add_theme_stylebox_override("panel", sb)
 	layer.add_child(panel)
+	m.get_viewport().size_changed.connect(_layout_card)
+	_layout_card()
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 7)
 	panel.add_child(vb)
@@ -70,16 +70,27 @@ func setup(main_node: Node) -> void:
 	card_sub.add_theme_color_override("font_color", Color(0.30, 0.25, 0.35))
 	card_sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	vb.add_child(card_sub)
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.custom_minimum_size.y = 96
+	vb.add_child(scroll)
 	card_body = Label.new()
 	card_body.add_theme_font_size_override("font_size", 14)
 	card_body.add_theme_color_override("font_color", Color(0.15, 0.08, 0.20))
 	card_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	card_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	vb.add_child(card_body)
+	card_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(card_body)
 	btn_row = HBoxContainer.new()
 	btn_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	btn_row.add_theme_constant_override("separation", 16)
 	vb.add_child(btn_row)
+
+
+func _layout_card() -> void:
+	var vp := m.get_viewport().get_visible_rect().size
+	panel.size = Vector2(minf(500.0, vp.x - 24.0), minf(320.0, vp.y - 24.0))
+	panel.position = (vp - panel.size) * 0.5
 
 
 func hook(ui_node: Node) -> void:
@@ -91,7 +102,7 @@ func hook(ui_node: Node) -> void:
 func _mk_btn(text: String, col: Color, cb: Callable) -> Button:
 	var b := Button.new()
 	b.text = text
-	b.custom_minimum_size = Vector2(180, 40)
+	b.custom_minimum_size = Vector2(118, 44)
 	b.add_theme_font_size_override("font_size", 18)
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = col
@@ -112,6 +123,7 @@ func _hide_card() -> void:
 
 func _clear_buttons() -> void:
 	for c in btn_row.get_children():
+		btn_row.remove_child(c)
 		c.queue_free()
 
 
@@ -144,14 +156,13 @@ func start(scenario_id: String) -> bool:
 
 func _show_intro() -> void:
 	var st: Dictionary = level.start
-	var wk_left: int = level.batting_card.xi.size() - 1 - st.wickets
+	var wk_left: int = level.batting_card.xi.size() - 1 - int(st.wickets)
 	card_title.text = level.get("title", level.id)
 	card_sub.text = "%s, %s  -  %s  -  %s, %s" % [
 		level.stop.venue, level.stop.city, level.match.date, level.match.event, level.match.stage]
-	card_body.text = "%s are %d/%d after %d overs, chasing %d.\nNeed %d off %d balls with %d wickets in hand.\n\n%s\n\nWin or tie to clear this stop." % [
-		st.batting_team, st.score, st.wickets, st.overs_completed, st.target,
-		level.rules.need_to_win, level.rules.legal_balls, wk_left,
-		level.historical.get("detail", "")]
+	card_body.text = "USA %d/%d after %d overs. Target: %d.\n%d off %d to win, %d to tie. %d wickets in hand.\n\nAaron on strike, Nitish at the other end.\nWin or tie to clear. Played on the Rooftop XI set." % [
+		st.score, st.wickets, st.overs_completed, st.target,
+		level.rules.need_to_win, level.rules.legal_balls, level.rules.need_to_tie, wk_left]
 	_clear_buttons()
 	btn_row.add_child(_mk_btn("PLAY", Color(0.85, 0.50, 0.12), _play))
 	btn_row.add_child(_mk_btn("BACK", Color(0.45, 0.45, 0.50), func(): _return({})))
@@ -162,35 +173,46 @@ func _play() -> void:
 	_hide_card()
 	m.flow.mode = "match"
 	m.flow.force_defaults(true)
-	m.TOTAL_BALLS = 120
-	m.TOTAL_WICKETS = 10
 	# historical mode: neutral home roof, no venue-rotation banner, calm weather
-	m.venue_i = m.VENUES.size() - 1  # rotates to "home" inside begin_innings
-	m.skyline_i = 0                  # rotates to 1 (default) inside begin_innings
-	m.force_calm_weather = true
 	# historical sessions run on standard rules and a leather ball; the
 	# player's league/daily settings are snapshotted and restored on exit
-	snapshot = {
-		"retire_limit": m.meta.retire_limit,
-		"bounce_rule": m.meta.bounce_rule,
-		"ball_kind": m.ball_kind,
-		"daily_on": m.daily_on,
-	}
+	if snapshot.is_empty():
+		snapshot = {
+			"retire_limit": m.meta.retire_limit, "bounce_rule": m.meta.bounce_rule,
+			"rules_preset": m.meta.rules_preset, "trial_ball": m.meta.trial_ball,
+			"ball_kind": m.ball_kind, "daily_on": m.daily_on, "rain_on": m.rain_on,
+			"venue_i": m.venue_i, "skyline_i": m.skyline_i, "walls_on": m.walls_on,
+			"balls": m.TOTAL_BALLS, "wickets": m.TOTAL_WICKETS,
+			"super_over": m.flow.super_over,
+		}
+	m.TOTAL_BALLS = int(level.start.overs_completed) * 6 + int(level.rules.legal_balls)
+	m.TOTAL_WICKETS = level.batting_card.xi.size() - 1
+	m.venue_i = m.VENUES.size() - 1
+	m.skyline_i = 0
+	m.force_calm_weather = true
+	m.walls_on = false
+	m.rain_on = false
+	if m.wet_shine: m.wet_shine.visible = false
+	m.meta.rules_preset = 2  # no wall bonuses; uses existing Laws-ish LBW
 	m.meta.retire_limit = 0
 	m.meta.bounce_rule = 0
+	m.meta.trial_ball = false
+	m.flow.super_over = false
 	m.daily_on = false
-	m.ball_kind = 0  # leather, real cricket
+	m.ball_kind = 0
+	active = true
 	m.begin_innings()
 	m.trial_pending = false  # no first-time tutorial inside a historical chase
 	var st: Dictionary = level.start
-	m.runs = st.score
-	m.wickets = st.wickets
-	m.balls = st.overs_completed * 6
+	m.runs = int(st.score)
+	m.wickets = int(st.wickets)
+	m.balls = int(st.overs_completed) * 6
 	m.flow.chasing = true
-	m.flow.chase_target = st.target
+	m.flow.chase_target = int(st.target)
 	# real 11-name batting card: historical wickets-in-hand stay exact
 	var bc: Dictionary = level.batting_card
-	m.match_card = MatchCard.new(bc.xi, level.bowling_xi)
+	var bowlers: Array = level.remaining_bowlers.map(func(row): return row.name)
+	m.match_card = MatchCard.new(bc.xi, bowlers)
 	var card = m.match_card
 	card.striker = bc.striker_index
 	card.partner = bc.partner_index
@@ -212,8 +234,7 @@ func _play() -> void:
 			card.bat[i].b = cb.balls
 	m.update_score_hud()
 	m.flow.update_target_hud()
-	m.show_callout("%s - %s - %s" % [level.stop.venue.to_upper(), level.stop.city.to_upper(), level.match.date], m.COL.gold)
-	active = true
+	last_result = {}
 	settled = false
 	settle_t = -1.0
 	print("[story] level %s: %d/%d after %d.0, target %d" % [
@@ -222,6 +243,18 @@ func _play() -> void:
 
 func is_active() -> bool:
 	return active
+
+
+func bowler_index(legal_before: int) -> int:
+	return clampi(floori(legal_before / 6.0) - int(level.start.overs_completed), 0, level.remaining_bowlers.size() - 1)
+
+
+func active_participants() -> Dictionary:
+	if not active or not m.match_card:
+		return {}
+	var card = m.match_card
+	return {"striker": card.names[card.striker], "partner": card.names[card.partner],
+		"bowler": level.remaining_bowlers[bowler_index(int(m.balls))].name}
 
 
 func abort() -> void:
@@ -239,12 +272,20 @@ func abort() -> void:
 
 
 func _restore_rules() -> void:
-	m.TOTAL_WICKETS = 5
-	m.TOTAL_BALLS = 12
 	m.flow.chasing = false
 	m.flow.chase_target = 0
 	m.force_calm_weather = false
 	if not snapshot.is_empty():
+		m.TOTAL_BALLS = snapshot.balls
+		m.TOTAL_WICKETS = snapshot.wickets
+		m.meta.rules_preset = snapshot.rules_preset
+		m.meta.trial_ball = snapshot.trial_ball
+		m.flow.super_over = snapshot.super_over
+		m.venue_i = snapshot.venue_i
+		m.skyline_i = snapshot.skyline_i
+		m.walls_on = snapshot.walls_on
+		m.rain_on = snapshot.rain_on
+		if m.wet_shine: m.wet_shine.visible = m.rain_on
 		m.meta.retire_limit = snapshot.retire_limit
 		m.meta.bounce_rule = snapshot.bounce_rule
 		m.daily_on = snapshot.daily_on
@@ -279,7 +320,7 @@ func _settle() -> void:
 	elif m.runs == st.target - 1:
 		outcome = "tie"
 	last_result = {"scenario_id": level.id, "outcome": outcome}
-	card_title.text = {"win": "HISTORY MATCHED", "tie": "TIED - JUST LIKE THE REAL GAME", "loss": "FELL SHORT"}[outcome]
+	card_title.text = {"win": "TARGET CHASED", "tie": "TIED - JUST LIKE THE REAL GAME", "loss": "FELL SHORT"}[outcome]
 	card_sub.text = level.get("title", level.id)
 	var you := "Your alternate ending: %d/%d off %s" % [m.runs, m.wickets, m.over_text(m.balls)]
 	var real: String = level.historical.get("detail", "")
