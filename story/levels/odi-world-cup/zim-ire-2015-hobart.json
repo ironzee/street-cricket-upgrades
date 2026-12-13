@@ -1,0 +1,172 @@
+{
+  "id": "zim-ire-2015-hobart",
+  "chapter": "odi-world-cup",
+  "stop": {
+    "city": "Hobart, Australia",
+    "venue": "Bellerive Oval"
+  },
+  "match": {
+    "event": "ICC Men’s Cricket World Cup 2015",
+    "stage": "Match 30, Pool B",
+    "date": "2015-03-07",
+    "teams": [
+      "Ireland",
+      "Zimbabwe"
+    ]
+  },
+  "title": "26 off 12 in Hobart",
+  "start": {
+    "innings": 2,
+    "batting_team": "Zimbabwe",
+    "bowling_team": "Ireland",
+    "score": 306,
+    "wickets": 8,
+    "overs_completed": 48,
+    "target": 332,
+    "batters": [
+      {
+        "name": "Regis",
+        "data_name": "RW Chakabva",
+        "runs": 16,
+        "balls": 14,
+        "on_strike": true
+      },
+      {
+        "name": "Tawanda",
+        "data_name": "T Mupariwa",
+        "runs": 0,
+        "balls": 1,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Chamu",
+      "Sikandar",
+      "Solomon",
+      "Hamilton",
+      "Brendan",
+      "Sean",
+      "Craig",
+      "Regis",
+      "Tinashe",
+      "Tawanda",
+      "Tendai"
+    ],
+    "xi_full": [
+      "CJ Chibhabha",
+      "Sikandar Raza",
+      "SF Mire",
+      "H Masakadza",
+      "BRM Taylor",
+      "SC Williams",
+      "CR Ervine",
+      "RW Chakabva",
+      "T Panyangara",
+      "T Mupariwa",
+      "TL Chatara"
+    ],
+    "out": [
+      {
+        "name": "Sikandar",
+        "data_name": "Sikandar Raza",
+        "runs": 12,
+        "balls": 19
+      },
+      {
+        "name": "Chamu",
+        "data_name": "CJ Chibhabha",
+        "runs": 18,
+        "balls": 32
+      },
+      {
+        "name": "Hamilton",
+        "data_name": "H Masakadza",
+        "runs": 5,
+        "balls": 7
+      },
+      {
+        "name": "Solomon",
+        "data_name": "SF Mire",
+        "runs": 11,
+        "balls": 21
+      },
+      {
+        "name": "Brendan",
+        "data_name": "BRM Taylor",
+        "runs": 121,
+        "balls": 90
+      },
+      {
+        "name": "Craig",
+        "data_name": "CR Ervine",
+        "runs": 11,
+        "balls": 16
+      },
+      {
+        "name": "Sean",
+        "data_name": "SC Williams",
+        "runs": 96,
+        "balls": 83
+      },
+      {
+        "name": "Tinashe",
+        "data_name": "T Panyangara",
+        "runs": 5,
+        "balls": 5
+      }
+    ],
+    "striker_index": 7,
+    "partner_index": 9
+  },
+  "bowling_xi": [
+    "William",
+    "Paul",
+    "Ed",
+    "Andrew",
+    "Kevin",
+    "Gary",
+    "John",
+    "Niall",
+    "George",
+    "Alex",
+    "Andy"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 26,
+    "need_to_tie": 25,
+    "legal_balls": 12
+  },
+  "historical": {
+    "outcome": "loss",
+    "detail": "Zimbabwe were all out for 326 in 49.3 overs. Ireland won by five runs.",
+    "rewrite_history": true,
+    "finish": {
+      "score": 326,
+      "wickets": 10,
+      "legal_balls": 297
+    }
+  },
+  "hud_team": "ZIM",
+  "remaining_bowlers": [
+    {
+      "over": 49,
+      "name": "Kevin",
+      "data_name": "KJ O'Brien",
+      "full_name": "Kevin O'Brien"
+    },
+    {
+      "over": 50,
+      "name": "Alex",
+      "data_name": "AR Cusack",
+      "full_name": "Alex Cusack"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-cricket-world-cup-2014-15-509587/ireland-vs-zimbabwe-30th-match-pool-b-656457/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-cricket-world-cup-2014-15-509587/ireland-vs-zimbabwe-30th-match-pool-b-656457/ball-by-ball-commentary",
+    "data": "cricsheet:656457"
+  }
+}

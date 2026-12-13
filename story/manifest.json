@@ -1473,6 +1473,48 @@
           "reward_tier": "standard",
           "tie_clears": false,
           "prompt": "11 off 6 to win in regulation."
+        },
+        {
+          "id": "usa-sa-2024-north-sound",
+          "stop": "North Sound, Antigua and Barbuda",
+          "title": "28 off 12 in North Sound",
+          "matchup": "USA vs South Africa",
+          "venue": "Sir Vivian Richards Stadium",
+          "event": "ICC Men’s T20 World Cup 2024",
+          "stage": "Match 41, Super Eights Group 2",
+          "year": 2024,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 70,
+          "gates": [
+            "aus-eng-2003-gqeberha"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "28 off 12 to win in regulation."
+        },
+        {
+          "id": "sa-sl-2021-sharjah",
+          "stop": "Sharjah, United Arab Emirates",
+          "title": "31 off 18 in Sharjah",
+          "matchup": "South Africa vs Sri Lanka",
+          "venue": "Sharjah Cricket Stadium",
+          "event": "ICC Men’s T20 World Cup 2021",
+          "stage": "Match 25, Super 12 Group 1",
+          "year": 2021,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 72,
+          "gates": [
+            "zim-ire-2015-hobart"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "31 off 18 to win in regulation."
         }
       ]
     },
@@ -1669,6 +1711,27 @@
           "reward_tier": "standard",
           "tie_clears": false,
           "prompt": "14 off 12 to win in regulation."
+        },
+        {
+          "id": "zim-ire-2015-hobart",
+          "stop": "Hobart, Australia",
+          "title": "26 off 12 in Hobart",
+          "matchup": "Zimbabwe vs Ireland",
+          "venue": "Bellerive Oval",
+          "event": "ICC Men’s Cricket World Cup 2015",
+          "stage": "Match 30, Pool B",
+          "year": 2015,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 71,
+          "gates": [
+            "usa-sa-2024-north-sound"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "26 off 12 to win in regulation."
         }
       ]
     }
