@@ -46,6 +46,9 @@ func go() -> void:
 
 	story = m.story
 	ok("runtime bootstrapped", story != null)
+	# integration branches: when the map's launch signal exists, the runtime must be connected
+	if m.ui != null and m.ui.has_signal("story_launch"):
+		ok("launch signal connected", m.ui.story_launch.is_connected(story.start))
 	ok("launch rejected for unknown scenario", not await story.start("no-such-level"))
 
 	var accepted: bool = story.start("usa-pak-2024-dallas")
