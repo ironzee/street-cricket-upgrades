@@ -1,0 +1,100 @@
+{
+  "id": "exhibition-in-indianapolis",
+  "title": "10 off 6 in Indianapolis",
+  "exhibition": {
+    "home": "Axlelight Stoats",
+    "away": "Copperwake Swifts"
+  },
+  "hud_team": "ALS",
+  "start": {
+    "score": 166,
+    "wickets": 8,
+    "overs_completed": 19,
+    "target": 176,
+    "batters": [
+      {
+        "name": "Vyrnol",
+        "runs": 18,
+        "balls": 9,
+        "on_strike": true
+      },
+      {
+        "name": "Demvaxi",
+        "runs": 6,
+        "balls": 2,
+        "on_strike": false
+      }
+    ]
+  },
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 10,
+    "need_to_tie": 9,
+    "legal_balls": 6
+  },
+  "batting_card": {
+    "xi": [
+      "Valqerin",
+      "Sevralo",
+      "Dranzeth",
+      "Yolvane",
+      "Krelvoth",
+      "Osqirin",
+      "Elzavon",
+      "Thravek",
+      "Vyrnol",
+      "Demvaxi",
+      "Zorqen"
+    ],
+    "out": [
+      {
+        "name": "Valqerin",
+        "runs": 27,
+        "balls": 17
+      },
+      {
+        "name": "Sevralo",
+        "runs": 33,
+        "balls": 20
+      },
+      {
+        "name": "Dranzeth",
+        "runs": 16,
+        "balls": 13
+      },
+      {
+        "name": "Yolvane",
+        "runs": 20,
+        "balls": 15
+      },
+      {
+        "name": "Krelvoth",
+        "runs": 11,
+        "balls": 8
+      },
+      {
+        "name": "Osqirin",
+        "runs": 15,
+        "balls": 13
+      },
+      {
+        "name": "Elzavon",
+        "runs": 9,
+        "balls": 10
+      },
+      {
+        "name": "Thravek",
+        "runs": 6,
+        "balls": 7
+      }
+    ],
+    "striker_index": 8,
+    "partner_index": 9
+  },
+  "remaining_bowlers": [
+    {
+      "over": 20,
+      "name": "Ozravel"
+    }
+  ]
+}

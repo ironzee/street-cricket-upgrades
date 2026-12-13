@@ -6,6 +6,7 @@ const DATA := [
 	["exhibition-mn-minneapolis", [541.87,160.95],154,8,114,164,"dusk","Hexren","Davric","Belnix",195,"Frostglass Owls vs Northlight Moths","OWL"],
 	["exhibition-ma-boston", [908.67,167.13],135,6,108,151,"golden","Lorzun","Maevik","Kavrel",200,"Harbor Ciphers vs Copper Terns","CIP"],
 ]
+const OFFSETS_AT_34 := [Vector2(-12, 0), Vector2(-10, -17), Vector2(0, -21)]
 var m: Node
 var map: Control
 var failures := 0
@@ -58,13 +59,20 @@ func run() -> void:
 		ck((is_instance_valid(map._tour_index) or map._atlas.has_node("CityLabel_" + id)), "Every city caption has room without covering another pin: " + id)
 		var button: Button = map._pins[id]
 		var hitbox := Rect2(button.position, button.size)
-		ck(not targets.any(func(other: Rect2) -> bool: return hitbox.intersects(other)), "Pin touch target is independently reachable: " + id)
+		ck(hitbox.size.is_equal_approx(Vector2(50, 46)) and not targets.any(func(other: Rect2) -> bool: return hitbox.intersects(other)), "Full-size pin touch target is independently reachable: " + id)
 		targets.append(hitbox)
 	for i in DATA.size():
 		var d: Array = DATA[i]
 		var id: String = d[0]
 		map._pins[id].pressed.emit()
-		ck(map._current == id and map._action.disabled and campaign.level_number(id) == i + 14 and map._levels[id].map.pin == d[1] and map._pins[id].position + Vector2(25,23) == map._marker_center(d[1]) + ([Vector2.ZERO,Vector2(0,-19),Vector2(0,-58)][i]), "Locked preview and verified city-only position: " + id)
+		ck(map._current == id and map._action.disabled and campaign.level_number(id) == i + 14 and map._levels[id].map.pin == d[1], "Locked preview preserves the exact sourced city anchor: " + id)
+		var button: Button = map._pins[id]
+		var hitbox := Rect2(button.position, button.size)
+		var anchor: Vector2 = map._marker_center(d[1])
+		ck(hitbox.get_center().is_equal_approx(map._display_marker_center(map._levels[id])) and map.MAP_PANEL.encloses(hitbox), "Badge matches current placement and remains within map bounds: " + id)
+		# Pin down the authored layout for this tour size, without freezing it for later layouts.
+		if campaign.route_length() == 34:
+			ck(hitbox.get_center().is_equal_approx(anchor + OFFSETS_AT_34[i]) and hitbox.has_point(anchor), "34-level layout keeps the actual city beneath the correct badge: " + id)
 		ck(map._event.text == "Fictional exhibition" and map._venue.text.is_empty() and map._matchup.text == d[11], "Fictional card has no venue claim: " + id)
 	for i in range(1,13):
 		var next: Dictionary = campaign.next_level()

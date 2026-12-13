@@ -6,6 +6,8 @@
 
 - Reno, Des Moines and Richmond join the U.S. Tour as fictional chases (Levels 29–31). When a selected badge sits away from its city, the map traces the link to the actual city location without moving or shrinking the buttons.
 
+- Little Rock, Omaha and Indianapolis join the U.S. Tour as fictional chases (Levels 32–34). Atlas badge positions are adjusted to keep every existing touch target at full size.
+
 ## batch-113 (final play and training)
 
 - #464 Win camera frames the squad coming together; a loss gets a quiet walk-off instead. Reduce Motion keeps the camera steady and skips movement.

@@ -42,3 +42,8 @@ Reno [89.48, 234.58] (https://www.geonames.org/5511077/reno.html),
 Des Moines [538.28, 238.13] (https://www.geonames.org/4853828/des-moines.html),
 and Richmond [826.18, 299.19] (https://www.geonames.org/4781708/richmond.html)
 use the same city-only references and atlas projection.
+
+Little Rock [566.61, 394.24] (https://www.geonames.org/4119403/little-rock.html),
+Omaha [499.03, 246.51] (https://www.geonames.org/5074472/omaha.html),
+and Indianapolis [667.78, 271.76] (https://www.geonames.org/4259418/indianapolis.html)
+use the same city-only references and atlas projection.

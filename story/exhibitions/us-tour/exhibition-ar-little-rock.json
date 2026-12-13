@@ -1,0 +1,96 @@
+{
+  "id": "exhibition-ar-little-rock",
+  "title": "37 off 30 in Little Rock",
+  "exhibition": {
+    "home": "Quartzloom Coyotes",
+    "away": "Flintwake Geckos"
+  },
+  "hud_team": "QLC",
+  "start": {
+    "score": 102,
+    "wickets": 4,
+    "overs_completed": 15,
+    "target": 139,
+    "batters": [
+      {
+        "name": "Orvaxil",
+        "runs": 21,
+        "balls": 17,
+        "on_strike": true
+      },
+      {
+        "name": "Semvyr",
+        "runs": 7,
+        "balls": 5,
+        "on_strike": false
+      }
+    ]
+  },
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 37,
+    "need_to_tie": 36,
+    "legal_balls": 30
+  },
+  "batting_card": {
+    "xi": [
+      "Velsaro",
+      "Kramveth",
+      "Nivqel",
+      "Durzavo",
+      "Orvaxil",
+      "Semvyr",
+      "Lethqor",
+      "Dravzin",
+      "Voxarel",
+      "Tazmiri",
+      "Nevorik"
+    ],
+    "out": [
+      {
+        "name": "Velsaro",
+        "runs": 18,
+        "balls": 18
+      },
+      {
+        "name": "Kramveth",
+        "runs": 24,
+        "balls": 21
+      },
+      {
+        "name": "Nivqel",
+        "runs": 17,
+        "balls": 16
+      },
+      {
+        "name": "Durzavo",
+        "runs": 11,
+        "balls": 13
+      }
+    ],
+    "striker_index": 4,
+    "partner_index": 5
+  },
+  "remaining_bowlers": [
+    {
+      "over": 16,
+      "name": "Quenlax"
+    },
+    {
+      "over": 17,
+      "name": "Yrvelor"
+    },
+    {
+      "over": 18,
+      "name": "Tormez"
+    },
+    {
+      "over": 19,
+      "name": "Alvethor"
+    },
+    {
+      "over": 20,
+      "name": "Oskuren"
+    }
+  ]
+}

@@ -116,7 +116,10 @@ func run() -> void:
 		var d: Array = DATA[i]
 		var id: String = d[0]
 		map._pins[id].pressed.emit()
-		check_locator(id)
+		if not Rect2(map._pins[id].position, map._pins[id].size).grow(8).has_point(map._marker_center(map._levels[id].map.pin)):
+			check_locator(id)
+		else:
+			ck(not map._city_locator.visible, "A near-anchor badge needs no separate leader: " + id)
 		ck(map._current == id and not map._action.disabled and campaign.level_number(id) == i + 29 and map._levels[id].map.pin == d[1] and campaign.first_clear_coins(id) == d[10], "Ordered city, sourced pin and payout: " + id)
 		ck(map._event.text == "Fictional exhibition" and map._venue.text.is_empty() and map._matchup.text == d[11] and d[13] in map._lighting.text, "Fictional card and lighting: " + id)
 		await shot("story-exhibition-%d-card-844" % (i + 29))
