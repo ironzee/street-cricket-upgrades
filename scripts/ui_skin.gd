@@ -1746,10 +1746,13 @@ func build_story_map() -> void:
 	story_map.back_requested.connect(_story_back)
 	story_map.launch_requested.connect(func(id: String) -> void: story_launch.emit(id))
 
-func open_story_map(result: Dictionary = {}) -> void:
+func record_story_result(result: Dictionary) -> bool:
+	return story_map != null and story_map.record_story_result(result)
+
+func open_story_map(result: Dictionary = {}, already_settled := false) -> void:
 	m.state = m.FLOWMENU
 	goto("story_map")
-	story_map.show_tour(not story_launch.get_connections().is_empty(), result)
+	story_map.show_tour(not story_launch.get_connections().is_empty(), result, already_settled)
 
 func _story_back() -> void:
 	m.state = m.TITLE
@@ -1759,7 +1762,10 @@ func _story_back() -> void:
 func _unhandled_key_input(event: InputEvent) -> void:
 	if cur_screen == "story_map" and event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
 		get_viewport().set_input_as_handled()
-		_story_back()
+		if story_map.shop_is_open():
+			story_map.close_shop()
+		else:
+			_story_back()
 
 func refresh_rules():
 	if not m.meta or not rules_button: return

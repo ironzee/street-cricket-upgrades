@@ -6,6 +6,7 @@ signal launch_requested(scenario_id: String)
 
 const U = preload("res://scripts/ui_util.gd")
 const Campaign = preload("res://scripts/story/campaign_progress.gd")
+const Shop = preload("res://scripts/story/story_shop.gd")
 const MAP = preload("res://art/story/us_lower48.svg")
 const DALLAS := Campaign.DALLAS
 const SAVE_PATH := Campaign.SAVE_PATH
@@ -44,6 +45,9 @@ var _matchup: Label
 var _event: Label
 var _venue: Label
 var _lighting: Label
+var _shop_button: Button
+var _shop: Control
+var _map_focus_modes := {}
 var _runtime_ready := false
 
 func _ready() -> void:
@@ -52,10 +56,15 @@ func _ready() -> void:
 	_campaign = Campaign.open_default()
 	_build()
 
-func show_tour(runtime_ready: bool, result: Dictionary = {}) -> void:
+func record_story_result(result: Dictionary) -> bool:
+	return _campaign != null and _campaign.record_result(result)
+
+func show_tour(runtime_ready: bool, result: Dictionary = {}, already_settled := false) -> void:
 	_runtime_ready = runtime_ready
 	var scenario: Variant = result.get("scenario_id", "")
-	if _campaign.record_result(result) and _levels.has(scenario):
+	var been_recorded := already_settled or record_story_result(result)
+	_refresh_shop_button()
+	if been_recorded and _levels.has(scenario):
 		_current = scenario
 		_selected = true
 	_select(_current, _selected)
@@ -63,7 +72,7 @@ func show_tour(runtime_ready: bool, result: Dictionary = {}) -> void:
 		_focus_current.call_deferred()
 
 func _focus_current() -> void:
-	if is_visible_in_tree() and _pins.has(_current):
+	if is_visible_in_tree() and not shop_is_open() and _pins.has(_current):
 		_pins[_current].grab_focus()
 
 func _build() -> void:
@@ -105,6 +114,13 @@ func _build() -> void:
 	_action = _button("", Rect2(19, 244, 263, 46), true, _card)
 	_action.name = "ChallengeAction"
 	_action.pressed.connect(_on_action)
+	_shop_button = _button("Shop", Rect2(460, 29, 207, 45), false)
+	_shop_button.pressed.connect(_open_shop)
+	_shop = Shop.new()
+	add_child(_shop)
+	_shop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_shop.close_requested.connect(close_shop)
+	_refresh_shop_button()
 	_wire_marker_focus()
 	_select(_current, false)
 
@@ -127,6 +143,36 @@ func _credit_link(caption: String, url: String, rect: Rect2) -> void:
 	for key in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 		link.add_theme_color_override(key, CREAM)
 	_place(self, link, rect, false)
+
+func _refresh_shop_button() -> void:
+	if _shop_button == null: return
+	var catalog: Variant = _campaign.shop_catalog() if _campaign.has_method("shop_catalog") else []
+	var enabled: bool = _campaign.economy_enabled() if _campaign.has_method("economy_enabled") else false
+	_shop_button.visible = enabled and catalog is Array and not catalog.is_empty()
+	if _shop_button.visible:
+		_shop_button.text = "Shop  •  %d coins" % int(_campaign.coin_balance())
+
+func _open_shop() -> void:
+	if not _shop_button.visible or shop_is_open(): return
+	_map_focus_modes.clear()
+	var controls := [_back, _action, _shop_button] + _pins.values()
+	for button in controls:
+		_map_focus_modes[button] = button.focus_mode
+		button.focus_mode = Control.FOCUS_NONE
+	_shop.open(_campaign)
+
+func shop_is_open() -> bool:
+	return _shop != null and _shop.visible
+
+func close_shop() -> void:
+	if not shop_is_open(): return
+	if _shop.cancel_confirmation(): return
+	_shop.hide()
+	for button in _map_focus_modes:
+		button.focus_mode = _map_focus_modes[button]
+	_map_focus_modes.clear()
+	_refresh_shop_button()
+	_shop_button.grab_focus()
 
 func _valid_pin(value: Variant) -> bool:
 	if not value is Array or value.size() != 2:
