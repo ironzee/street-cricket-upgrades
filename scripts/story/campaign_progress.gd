@@ -104,6 +104,16 @@ func chapter_levels(chapter_id: String) -> Array[Dictionary]:
 			items.append(level.duplicate(true))
 	return items
 
+func chapter_progress(chapter_id: String) -> Dictionary:
+	var cleared := 0
+	var total := 0
+	for level in _route:
+		if level.chapter_id != chapter_id:
+			continue
+		total += 1
+		cleared += int(_save.get_value("passed", level.id, false) == true)
+	return {"cleared": cleared, "total": total}
+
 func next_level() -> Dictionary:
 	for entry in _route:
 		if not is_cleared(entry.id):

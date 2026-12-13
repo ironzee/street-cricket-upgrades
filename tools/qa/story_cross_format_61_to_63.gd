@@ -71,7 +71,7 @@ func run() -> void:
 	m.ui.story_entry.pressed.emit()
 	map = m.ui.story_map
 	campaign = map._campaign
-	ck(campaign.route_length() == 63 and campaign.level_number(MUMBAI) == 61 and campaign.level_number(BIRMINGHAM) == 62 and campaign.level_number(BRIDGETOWN) == 63, "Mumbai, Birmingham and Bridgetown extend the saved route without renumbering")
+	ck(campaign.route_length() >= 63 and campaign.level_number(MUMBAI) == 61 and campaign.level_number(BIRMINGHAM) == 62 and campaign.level_number(BRIDGETOWN) == 63, "Mumbai, Birmingham and Bridgetown extend the saved route without renumbering")
 	ck(map._tabs.keys() == [TOUR, T20, ODI], "The existing U.S. Tour, T20 and ODI tabs stay in place")
 	select_level(T20, MUMBAI)
 	ck(map._current == MUMBAI and map._action.disabled and "LEVEL 61" in map._kicker.text, "Mumbai has a locked T20 preview before Level 60")

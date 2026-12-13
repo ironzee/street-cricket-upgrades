@@ -1410,6 +1410,48 @@
           "reward_tier": "standard",
           "tie_clears": false,
           "prompt": "8 off 6 to win in regulation."
+        },
+        {
+          "id": "aus-sa-2021-abu-dhabi",
+          "stop": "Abu Dhabi, United Arab Emirates",
+          "title": "25 off 18 in Abu Dhabi",
+          "matchup": "Australia vs South Africa",
+          "venue": "Sheikh Zayed Stadium",
+          "event": "ICC Men’s T20 World Cup 2021",
+          "stage": "Match 13, Super 12 Group 1",
+          "year": 2021,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 64,
+          "gates": [
+            "eng-wi-2007-bridgetown"
+          ],
+          "reward_tier": "standard",
+          "tie_clears": false,
+          "prompt": "25 off 18 to win in regulation."
+        },
+        {
+          "id": "nam-uae-2022-geelong",
+          "stop": "Geelong, Australia",
+          "title": "36 off 18 in Geelong",
+          "matchup": "Namibia vs United Arab Emirates",
+          "venue": "GMHBA Stadium",
+          "event": "ICC Men’s T20 World Cup 2022",
+          "stage": "Match 10, First Round Group A",
+          "year": 2022,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 66,
+          "gates": [
+            "nz-aus-2023-dharamsala"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "36 off 18 to win in regulation."
         }
       ]
     },
@@ -1543,6 +1585,27 @@
           "reward_tier": "harder",
           "tie_clears": false,
           "prompt": "4 off 6 to win in regulation."
+        },
+        {
+          "id": "nz-aus-2023-dharamsala",
+          "stop": "Dharamsala, India",
+          "title": "43 off 18 in Dharamsala",
+          "matchup": "New Zealand vs Australia",
+          "venue": "Himachal Pradesh Cricket Association Stadium",
+          "event": "ICC Men’s Cricket World Cup 2023",
+          "stage": "Match 27",
+          "year": 2023,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 65,
+          "gates": [
+            "aus-sa-2021-abu-dhabi"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "43 off 18 to win in regulation."
         }
       ]
     }
