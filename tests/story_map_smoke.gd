@@ -18,6 +18,10 @@ func _run() -> void:
 	var ui = scene.ui
 	var map = ui.story_map
 	var expected := "usa-pak-2024-dallas"
+	# This is a map component test. Detach a real runtime, if present, so we can
+	# exercise the unconnected state and emit into a test-only listener.
+	for connection in ui.story_launch.get_connections():
+		ui.story_launch.disconnect(connection.callable)
 	_check(ui.cur_screen == "title", "Title is still the initial route")
 	ui.story_entry.pressed.emit()
 	_check(ui.cur_screen == "story_map", "Title control opens Story Play")

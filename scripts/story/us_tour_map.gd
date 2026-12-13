@@ -5,12 +5,10 @@ signal back_requested
 signal launch_requested(scenario_id: String)
 
 const U = preload("res://scripts/ui_util.gd")
+const Campaign = preload("res://scripts/story/campaign_progress.gd")
 const MAP = preload("res://art/story/us_lower48.svg")
-const DALLAS := "usa-pak-2024-dallas"
-const SAVE_PATH := "user://story_play_v1.cfg"
-const SECTION := "outcomes"
-const PASSED := "passed"
-const OUTCOMES := ["win", "tie", "loss"]
+const DALLAS := Campaign.DALLAS
+const SAVE_PATH := Campaign.SAVE_PATH
 const GOLD := Color("ffc775")
 const CREAM := Color("fff0da")
 const SOFT := Color("a9c2c6")
@@ -22,26 +20,20 @@ var _action: Button
 var _status: Label
 var _card: Control
 var _progress: Label
-var _save := ConfigFile.new()
+var _campaign: RefCounted
 var _selected := false
 var _runtime_ready := false
 
 func _ready() -> void:
 	U.load_fonts()
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_save.load(SAVE_PATH) # Absent/damaged saves simply start with no progress.
+	_campaign = Campaign.open_default()
 	_build()
 
 func show_tour(runtime_ready: bool, result: Dictionary = {}) -> void:
 	_runtime_ready = runtime_ready
 	var scenario: Variant = result.get("scenario_id", "")
-	var outcome: Variant = result.get("outcome", "")
-	if scenario is String and scenario == DALLAS and outcome is String and outcome in OUTCOMES:
-		_save.set_value(SECTION, DALLAS, outcome)
-		if outcome == "win" or outcome == "tie":
-			_save.set_value(PASSED, DALLAS, true)
-		if _save.save(SAVE_PATH) != OK:
-			push_warning("Story Play progress could not be saved to this device.")
+	_campaign.record_result(result)
 	_select((scenario is String and scenario == DALLAS) or _selected)
 	_pin.grab_focus.call_deferred()
 
@@ -70,7 +62,7 @@ func _build() -> void:
 	_progress = _text("01 / 01 STOP", Rect2(35, 429, 390, 19), 14, GOLD)
 
 	_card = _panel(Rect2(520, 113, 301, 304), Color("213444"), Color("54717d"), 14)
-	_text("01  /  TEXAS", Rect2(20, 17, 257, 26), 15, GOLD, false, _card)
+	_text("LEVEL %d / TEXAS" % _campaign.level_number(DALLAS), Rect2(20, 17, 257, 26), 15, GOLD, false, _card)
 	_text("Dallas", Rect2(19, 49, 253, 46), 34, CREAM, true, _card)
 	_text("USA vs Pakistan", Rect2(21, 109, 260, 30), 25, CREAM, false, _card)
 	_text("2024 T20 World Cup", Rect2(21, 146, 260, 23), 19, SOFT, false, _card)
@@ -88,10 +80,10 @@ func _build() -> void:
 
 func _select(selected: bool, focus_action := false) -> void:
 	_selected = selected
-	_progress.text = "01 / 01 STOP  •  CLEARED" if _save.get_value(PASSED, DALLAS, false) == true else "01 / 01 STOP"
-	var last: Variant = _save.get_value(SECTION, DALLAS, "")
+	var level_number: int = _campaign.level_number(DALLAS)
+	_progress.text = "LEVEL %d  •  %s" % [level_number, "CLEARED" if _campaign.is_cleared(DALLAS) else "AVAILABLE"]
 	var names := {"win": "Last result: Win", "tie": "Last result: Tie", "loss": "Last result: Loss"}
-	_status.text = names.get(last, "Last two overs") if last is String else "Last two overs"
+	_status.text = names.get(_campaign.last_outcome(DALLAS), "Last two overs")
 	_action.disabled = selected and not _runtime_ready
 	_action.text = "Select Dallas" if not selected else ("Start chase" if _runtime_ready else "Chase not connected")
 	if focus_action and not _action.disabled:
