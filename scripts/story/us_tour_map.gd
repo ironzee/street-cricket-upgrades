@@ -135,6 +135,7 @@ func _build() -> void:
 		_venue_groups[key].append(level)
 	for group in _venue_groups.values():
 		_add_marker(group)
+	_layout_marker_labels()
 	_pin = _pins.get(DALLAS)
 	_build_stage_list()
 	_progress = _text("", Rect2(35, 429, 235, 19), 14, GOLD)
@@ -257,11 +258,63 @@ func _add_marker(group: Array) -> void:
 		var badge := _panel(Rect2(center + Vector2(15, -29), Vector2(extent, 22)), Color("174c51"), Color("a9dfcc"), 11, _atlas)
 		var count := _text(str(group.size()), Rect2(0, 0, extent, 22), 14, CREAM, false, badge)
 		count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	# Keep the eastern labels within the map panel rather than under the card.
-	var east := center.x > MAP_RECT.position.x + MAP_RECT.size.x * 0.68
-	var label := _text(city.to_upper(), Rect2(center + Vector2(-168 if east else 42, -13), Vector2(132, 27)), 16 if east else 19, CREAM, false, _atlas)
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if east else HORIZONTAL_ALIGNMENT_LEFT
-	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+
+func _layout_marker_labels() -> void:
+	# Reserve every touch target before fitting labels. Never move a city pin to make text fit.
+	var occupied: Array[Rect2] = []
+	for id in _venue_marker_ids:
+		var pin: Button = _pins[id]
+		occupied.append(Rect2(pin.position, pin.size).grow(5))
+		if _venue_groups[_venue_key(_levels[id].map.pin)].size() > 1:
+			occupied.append(Rect2(pin.position + Vector2(38, -8), Vector2(33, 26)))
+	var bounds := MAP_PANEL.grow(-6)
+	for id in _venue_marker_ids:
+		var level: Dictionary = _levels[id]
+		var center := _marker_center(level.map.pin)
+		var caption := _city_name(level).to_upper()
+		var east := center.x > MAP_RECT.position.x + MAP_RECT.size.x * 0.68
+		var placed := false
+		for font_size in [16 if east else 18, 14, 12]:
+			var w := ceilf(U.F_BODY.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x) + 3
+			var right := Vector2(34, -12)
+			var left := Vector2(-34 - w, -12)
+			var candidates := [left, right] if east else [right, left]
+			# Try short offsets above/below before diagonal positions in dense regions.
+			for y in [-52, 29]:
+				for dx in [0.0, 14.0, -14.0, 28.0, -28.0, 42.0, -42.0]:
+					candidates.append(Vector2(-w / 2 + dx, y))
+			for dy in [-27.0, 7.0, -42.0, 22.0]:
+				candidates.append(Vector2(left.x, dy))
+				candidates.append(Vector2(right.x, dy))
+			for offset in candidates:
+				var rect := Rect2(center + offset, Vector2(w, 22))
+				if not bounds.encloses(rect): continue
+				var collides := false
+				for reserved in occupied:
+					if reserved.intersects(rect):
+						collides = true
+						break
+				if collides: continue
+				if offset.y != -12:
+					_add_label_leader(center, rect)
+				var label := _text(caption, rect, font_size, CREAM, false, _atlas)
+				label.name = "CityLabel_" + id
+				occupied.append(rect.grow(3))
+				placed = true
+				break
+			if placed: break
+
+func _add_label_leader(center: Vector2, rect: Rect2) -> void:
+	var anchor := center.clamp(rect.position + Vector2(1, 1), rect.end - Vector2(1, 1))
+	var delta := anchor - center
+	var scale := minf(28.0 / maxf(absf(delta.x), 1.0), 25.0 / maxf(absf(delta.y), 1.0))
+	if scale >= 1.0: return
+	var line := Line2D.new()
+	line.width = 1.25
+	line.default_color = Color("739fa3")
+	line.antialiased = true
+	line.points = PackedVector2Array([center + delta * scale, anchor])
+	_atlas.add_child(line)
 
 func _marker_buttons() -> Array:
 	return _venue_marker_ids.map(func(id: String) -> Button: return _pins[id])

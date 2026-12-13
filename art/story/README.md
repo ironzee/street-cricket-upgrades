@@ -7,3 +7,9 @@ https://www.geonames.org/5809844/seattle.html), not an event venue. Albers USA
 with scale 1300 and translate [487.5, 305] projects it to [97.63, 46.32].
 Events at the exact same location share one coordinate, including both
 Grand Prairie Stadium fixtures. Pick the individual chase from that pin.
+
+The Boise, Chicago and Atlanta exhibition pins use city reference points,
+not match venues. The same atlas projection gives Boise [170.09, 157.69]
+(https://www.geonames.org/5586437/boise.html), Chicago [637.94, 226.78]
+(https://www.geonames.org/4887398/chicago.html), and Atlanta [714.97, 405.12]
+(https://www.geonames.org/4180439/atlanta.html).

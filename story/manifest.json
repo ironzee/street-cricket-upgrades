@@ -177,6 +177,81 @@
           },
           "matchup": "Sound Lanterns vs Cloud Kestrels",
           "presentation": {"time_of_day": "day"}
+        },
+        {
+          "id": "exhibition-id-boise",
+          "stop": "Boise, ID",
+          "title": "23 off 18 in Boise",
+          "gates": [
+            "wi-eng-2016-kolkata-final"
+          ],
+          "campaign_level": 11,
+          "reward_tier": "standard",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "ID",
+            "state_name": "Idaho",
+            "pin": [
+              170.09,
+              157.69
+            ],
+            "prompt": "23 off 18 to win. Win to clear."
+          },
+          "matchup": "Foothill Comets vs Cinder Swifts",
+          "presentation": {
+            "time_of_day": "golden"
+          }
+        },
+        {
+          "id": "exhibition-il-chicago",
+          "stop": "Chicago, IL",
+          "title": "12 off 6 in Chicago",
+          "gates": [
+            "exhibition-id-boise"
+          ],
+          "campaign_level": 12,
+          "reward_tier": "harder",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "IL",
+            "state_name": "Illinois",
+            "pin": [
+              637.94,
+              226.78
+            ],
+            "prompt": "12 off 6 to win. Win to clear."
+          },
+          "matchup": "Lakefront Foundry vs Prism Foxes",
+          "presentation": {
+            "time_of_day": "night"
+          }
+        },
+        {
+          "id": "exhibition-ga-atlanta",
+          "stop": "Atlanta, GA",
+          "title": "17 off 12 in Atlanta",
+          "gates": [
+            "exhibition-il-chicago"
+          ],
+          "campaign_level": 13,
+          "reward_tier": "harder",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "GA",
+            "state_name": "Georgia",
+            "pin": [
+              714.97,
+              405.12
+            ],
+            "prompt": "17 off 12 to win. Win to clear."
+          },
+          "matchup": "Peachline Arrows vs Ember Cranes",
+          "presentation": {
+            "time_of_day": "sunset"
+          }
         }
       ]
     },

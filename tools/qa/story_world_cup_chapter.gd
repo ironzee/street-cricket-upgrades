@@ -51,7 +51,7 @@ func run() -> void:
 	map = m.ui.story_map
 	var campaign = map._campaign
 	var visual := "--visual-only" in OS.get_cmdline_user_args()
-	ck(map._tabs.keys() == [TOUR, T20] and map._atlas.visible and map._pins.size() == 7, "Both tabs appear and U.S. Tour keeps the seven stops")
+	ck(map._tabs.keys() == [TOUR, T20] and map._atlas.visible and map._pins.keys().slice(0, 7) == ["usa-pak-2024-dallas", "lakr-seo-2024-morrisville", "miny-tsk-2025-oakland", "ban-sa-2024-nassau", "wi-pak-2025-lauderhill", "wf-miny-2025-grand-prairie-final", SEATTLE], "Both tabs appear and U.S. Tour keeps the seven stops")
 	await shot("story-t20-tour-tab-844")
 	map._tabs[T20].pressed.emit()
 	ck(not map._atlas.visible and map._stage_panel.visible and map._stage_buttons.keys() == IDS, "Atlas is U.S.-only and the list contains ordered Levels 08–10")

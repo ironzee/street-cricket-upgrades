@@ -52,7 +52,7 @@ func run() -> void:
 	map = m.ui.story_map
 	var campaign = map._campaign
 	var visual_only := "--visual-only" in OS.get_cmdline_user_args()
-	check(map._pins.size() == 7 and map._marker_buttons().size() == 6 and map._pins[FINAL] == map._pins[DALLAS], "Seven stops, six markers; the two Dallas fixtures share one pin")
+	check(map._pins.keys().slice(5, 7) == [FINAL, SEATTLE] and map._pins[FINAL] == map._pins[DALLAS], "Original stop order holds and the two Dallas fixtures share one pin")
 	check(map._pins[DALLAS].position + Vector2(25, 23) == map._marker_center([479.34, 441.18]), "The shared pin remains on Grand Prairie Stadium")
 	check(not campaign.is_unlocked(SEATTLE) and campaign.first_clear_coins(FINAL) == 157 and campaign.first_clear_coins(SEATTLE) == 159, "Seattle is gated after the final and rewards rise 147, 157, 159")
 	map._pin.pressed.emit()

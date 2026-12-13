@@ -1,0 +1,94 @@
+{
+  "id": "exhibition-ga-atlanta",
+  "title": "17 off 12 in Atlanta",
+  "exhibition": {
+    "home": "Peachline Arrows",
+    "away": "Ember Cranes"
+  },
+  "hud_team": "ARR",
+  "start": {
+    "score": 139,
+    "wickets": 6,
+    "overs_completed": 18,
+    "target": 156,
+    "batters": [
+      {
+        "name": "Bavrik",
+        "runs": 25,
+        "balls": 21,
+        "on_strike": true
+      },
+      {
+        "name": "Temzel",
+        "runs": 8,
+        "balls": 8,
+        "on_strike": false
+      }
+    ]
+  },
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 17,
+    "need_to_tie": 16,
+    "legal_balls": 12
+  },
+  "batting_card": {
+    "xi": [
+      "Nezzar",
+      "Fayrel",
+      "Vorlin",
+      "Tazvik",
+      "Lervan",
+      "Yorzel",
+      "Bavrik",
+      "Temzel",
+      "Ildren",
+      "Norzal",
+      "Rezzin"
+    ],
+    "out": [
+      {
+        "name": "Nezzar",
+        "runs": 17,
+        "balls": 14
+      },
+      {
+        "name": "Fayrel",
+        "runs": 17,
+        "balls": 13
+      },
+      {
+        "name": "Vorlin",
+        "runs": 17,
+        "balls": 13
+      },
+      {
+        "name": "Tazvik",
+        "runs": 17,
+        "balls": 13
+      },
+      {
+        "name": "Lervan",
+        "runs": 17,
+        "balls": 13
+      },
+      {
+        "name": "Yorzel",
+        "runs": 16,
+        "balls": 13
+      }
+    ],
+    "striker_index": 6,
+    "partner_index": 7
+  },
+  "remaining_bowlers": [
+    {
+      "over": 19,
+      "name": "Jorvix"
+    },
+    {
+      "over": 20,
+      "name": "Calvren"
+    }
+  ]
+}
