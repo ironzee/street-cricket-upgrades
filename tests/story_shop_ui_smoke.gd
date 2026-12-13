@@ -28,7 +28,7 @@ func run() -> void:
 	root.add_child(map)
 	map.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	map.show_tour(true)
-	check(not map._shop_button.visible, "Unauthored production shop is hidden")
+	check(map._shop_button.visible and "0 coins" in map._shop_button.text, "Authored production shop starts at zero on a fresh save")
 	var factory := {"economy_enabled": true, "version": 1, "chapters": [{"id": "us-tour", "levels": [{"id": DALLAS, "campaign_level": 1, "clear_coins": 18}]}], "shop_catalog": [
 		{"id": "fixture-bat", "label": "Test bat", "kind": "bat", "price": 11},
 		{"id": "fixture-ball", "label": "Test ball", "kind": "ball", "price": 19},

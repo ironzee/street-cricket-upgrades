@@ -64,6 +64,8 @@ func show_tour(runtime_ready: bool, result: Dictionary = {}, already_settled := 
 	_runtime_ready = runtime_ready
 	var scenario: Variant = result.get("scenario_id", "")
 	var been_recorded := already_settled or record_story_result(result)
+	if result.is_empty():
+		_campaign.apply_legacy_dallas_credit()
 	_refresh_shop_button()
 	if been_recorded and _levels.has(scenario):
 		_current = scenario

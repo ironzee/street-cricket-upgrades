@@ -28,7 +28,8 @@
           "event": "2024 T20 World Cup",
           "presentation": {
             "time_of_day": "day"
-          }
+          },
+          "clear_coins": 100
         },
         {
           "id": "lakr-seo-2024-morrisville",
@@ -53,7 +54,8 @@
           "event": "2024 Major League Cricket",
           "presentation": {
             "time_of_day": "sunset"
-          }
+          },
+          "clear_coins": 120
         },
         {
           "id": "miny-tsk-2025-oakland",
@@ -78,9 +80,64 @@
           "event": "2025 Major League Cricket",
           "presentation": {
             "time_of_day": "night"
-          }
+          },
+          "clear_coins": 140
         }
       ]
+    }
+  ],
+  "economy_enabled": true,
+  "coin_progression": {
+    "from_level": 4,
+    "steps": {
+      "standard": 2,
+      "harder": 5,
+      "final": 10
+    }
+  },
+  "retroactive_dallas_clear": true,
+  "shop_catalog": [
+    {
+      "id": "coppergrain",
+      "kind": "bat",
+      "label": "Coppergrain",
+      "price": 100,
+      "tint": "#BC642A"
+    },
+    {
+      "id": "violet-blade",
+      "kind": "bat",
+      "label": "Violet Blade",
+      "price": 160,
+      "tint": "#804AD2"
+    },
+    {
+      "id": "chalk-white",
+      "kind": "ball",
+      "label": "Chalk White",
+      "price": 60,
+      "tint": "#F2EFE0"
+    },
+    {
+      "id": "ember-orange",
+      "kind": "ball",
+      "label": "Ember Orange",
+      "price": 90,
+      "tint": "#F16021"
+    },
+    {
+      "id": "rooftop-teal",
+      "kind": "kit",
+      "label": "Rooftop Teal",
+      "price": 120,
+      "tint": "#249B9D"
+    },
+    {
+      "id": "midnight-trim",
+      "kind": "kit",
+      "label": "Midnight Trim",
+      "price": 180,
+      "tint": "#303B79"
     }
   ]
 }

@@ -14,12 +14,21 @@ var _save_path: String
 var _catalog: Dictionary = {}
 var _loaded := true
 var _economy_configured := false
+var _credit_legacy_dallas := false
+var _reward_steps: Dictionary = {}
+var _reward_from := 0
+var _clear_rewards: Dictionary = {}
 
 func _init(manifest: Dictionary = {}, save_path := SAVE_PATH) -> void:
 	_save_path = save_path
 	var load_status := _save.load(_save_path)
 	_loaded = load_status in [OK, ERR_FILE_NOT_FOUND] and (not FileAccess.file_exists(_save_path) or load_status == OK)
 	_economy_configured = manifest.get("economy_enabled", false) == true
+	_credit_legacy_dallas = manifest.get("retroactive_dallas_clear", false) == true
+	var progression: Variant = manifest.get("coin_progression", {})
+	if progression is Dictionary and progression.get("steps") is Dictionary:
+		_reward_from = _level_number(progression.get("from_level"))
+		_reward_steps = progression.steps
 	_route = _valid_route(manifest)
 	for item in manifest.get("shop_catalog", []):
 		if item is Dictionary and item.get("id") is String and not item.id.is_empty() and item.get("label") is String and item.get("kind") in ["bat", "ball", "kit"] and _units(item.get("price")) > 0:
@@ -29,6 +38,15 @@ func _init(manifest: Dictionary = {}, save_path := SAVE_PATH) -> void:
 				_catalog[item.id].tint = Color.html(tint)
 	if _route.is_empty():
 		_route.assign(_FALLBACK.duplicate(true))
+	var previous := 0
+	for level in _route:
+		var coins := _units(level.get("clear_coins"))
+		if _reward_from > 0 and level.campaign_level >= _reward_from:
+			var add := _units(_reward_steps.get(level.get("reward_tier", "standard")))
+			coins = _units(previous + add) if previous > 0 and add > 0 else 0
+		_clear_rewards[level.id] = coins
+		previous = coins
+	apply_legacy_dallas_credit()
 
 static func open_default() -> RefCounted:
 	var parsed: Variant = null
@@ -136,6 +154,22 @@ func coin_balance() -> int:
 func economy_enabled() -> bool:
 	return _loaded and _economy_configured and not _catalog.is_empty()
 
+func first_clear_coins(id: String) -> int:
+	return int(_clear_rewards.get(id, 0))
+
+func apply_legacy_dallas_credit() -> bool:
+	if not economy_enabled() or not _credit_legacy_dallas or not is_cleared(DALLAS):
+		return true
+	if _save.get_value("coin_clear_paid", DALLAS, false) == true:
+		return true
+	var amount := first_clear_coins(DALLAS)
+	var total := _units(coin_balance() + amount)
+	if amount <= 0 or total <= 0: return false
+	var next := _copy_save()
+	next.set_value("coins", "balance", total)
+	next.set_value("coin_clear_paid", DALLAS, true)
+	return _commit(next)
+
 func shop_catalog() -> Array:
 	return _catalog.values().duplicate(true)
 
@@ -184,11 +218,12 @@ func record_result(result: Dictionary) -> bool:
 	var entry := _route[_find(id)]
 	if outcome == "win" or (outcome == "tie" and (id == DALLAS or entry.get("tie_clears", false) == true)):
 		if not is_cleared(id):
-			var amount := _units(entry.get("clear_coins")) if economy_enabled() else 0
+			var amount := first_clear_coins(id) if economy_enabled() else 0
 			if amount > 0:
 				var sum := coin_balance() + amount
 				if sum > 1000000000: return false
 				next.set_value("coins", "balance", sum)
+				next.set_value("coin_clear_paid", id, true)
 		next.set_value("passed", id, true)
 	if not _commit(next):
 		push_warning("Story Play progress could not be saved to this device.")
