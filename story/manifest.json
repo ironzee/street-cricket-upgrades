@@ -82,6 +82,32 @@
             "time_of_day": "night"
           },
           "clear_coins": 140
+        },
+        {
+          "id": "ban-sa-2024-nassau",
+          "stop": "Nassau County, NY",
+          "title": "18 off 12 in Nassau County",
+          "gates": [
+            "miny-tsk-2025-oakland"
+          ],
+          "campaign_level": 4,
+          "reward_tier": "standard",
+          "tie_clears": false,
+          "map": {
+            "state": "NY",
+            "state_name": "New York",
+            "pin": [
+              876.77,
+              213.66
+            ],
+            "prompt": "18 off 12 to win. Win to clear."
+          },
+          "matchup": "Bangladesh vs South Africa",
+          "venue": "Nassau County International Cricket Stadium",
+          "event": "2024 T20 World Cup",
+          "presentation": {
+            "time_of_day": "golden"
+          }
         }
       ]
     }

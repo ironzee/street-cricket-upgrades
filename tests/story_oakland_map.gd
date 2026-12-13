@@ -46,7 +46,7 @@ func run() -> void:
 		quit(1)
 		return
 	m.ui.story_entry.pressed.emit()
-	check(map._pins.keys() == [FIRST, SECOND, THIRD], "Three authored markers appear in order")
+	check(map._pins.keys().slice(0, 3) == [FIRST, SECOND, THIRD], "The first three campaign markers appear in order")
 	await select_pin(THIRD)
 	check(map._action.disabled and "Clear Level 2" in map._status.text, "Oakland starts locked")
 	check(map._kicker.text == "LEVEL 3 / CALIFORNIA" and map._city.text == "Oakland" and map._matchup.text == "New York vs Texas" and map._venue.text == "Oakland Coliseum" and map._lighting.text == "Rooftop lighting: Night", "Authored Oakland identity and night label")
