@@ -1,0 +1,166 @@
+{
+  "id": "sa-ned-2022-adelaide",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Adelaide, Australia",
+    "venue": "Adelaide Oval"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2022",
+    "stage": "Match 40, Group 2",
+    "date": "2022-11-06",
+    "teams": [
+      "Netherlands",
+      "South Africa"
+    ]
+  },
+  "title": "41 off 18 in Adelaide",
+  "start": {
+    "innings": 2,
+    "batting_team": "South Africa",
+    "bowling_team": "Netherlands",
+    "score": 118,
+    "wickets": 6,
+    "overs_completed": 17,
+    "target": 159,
+    "batters": [
+      {
+        "name": "Heinrich",
+        "data_name": "H Klaasen",
+        "runs": 20,
+        "balls": 16,
+        "on_strike": true
+      },
+      {
+        "name": "Keshav",
+        "data_name": "KA Maharaj",
+        "runs": 2,
+        "balls": 4,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Quinton",
+      "Temba",
+      "Rilee",
+      "Aiden",
+      "David",
+      "Heinrich",
+      "Wayne",
+      "Keshav",
+      "Kagiso",
+      "Anrich",
+      "Lungi"
+    ],
+    "xi_full": [
+      "Q de Kock",
+      "T Bavuma",
+      "RR Rossouw",
+      "AK Markram",
+      "DA Miller",
+      "H Klaasen",
+      "WD Parnell",
+      "KA Maharaj",
+      "K Rabada",
+      "A Nortje",
+      "L Ngidi"
+    ],
+    "out": [
+      {
+        "name": "Quinton",
+        "data_name": "Q de Kock",
+        "runs": 13,
+        "balls": 12
+      },
+      {
+        "name": "Temba",
+        "data_name": "T Bavuma",
+        "runs": 20,
+        "balls": 20
+      },
+      {
+        "name": "Rilee",
+        "data_name": "RR Rossouw",
+        "runs": 25,
+        "balls": 19
+      },
+      {
+        "name": "Aiden",
+        "data_name": "AK Markram",
+        "runs": 17,
+        "balls": 13
+      },
+      {
+        "name": "David",
+        "data_name": "DA Miller",
+        "runs": 17,
+        "balls": 16
+      },
+      {
+        "name": "Wayne",
+        "data_name": "WD Parnell",
+        "runs": 0,
+        "balls": 2
+      }
+    ],
+    "striker_index": 5,
+    "partner_index": 7
+  },
+  "bowling_xi": [
+    "Stephan",
+    "Max",
+    "Tom",
+    "Colin",
+    "Bas",
+    "Scott",
+    "Roelof",
+    "Logan",
+    "Fred",
+    "Paul",
+    "Brandon"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 41,
+    "need_to_tie": 40,
+    "legal_balls": 18
+  },
+  "historical": {
+    "outcome": "loss",
+    "detail": "South Africa finished 145/8 in 20 overs. Netherlands won by 13 runs.",
+    "rewrite_history": true,
+    "finish": {
+      "score": 145,
+      "wickets": 8,
+      "legal_balls": 120
+    }
+  },
+  "hud_team": "SA",
+  "remaining_bowlers": [
+    {
+      "over": 18,
+      "name": "Bas",
+      "data_name": "BFW de Leede",
+      "full_name": "Bas de Leede"
+    },
+    {
+      "over": 19,
+      "name": "Logan",
+      "data_name": "LV van Beek",
+      "full_name": "Logan van Beek"
+    },
+    {
+      "over": 20,
+      "name": "Bas",
+      "data_name": "BFW de Leede",
+      "full_name": "Bas de Leede"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2022-23-1298134/netherlands-vs-south-africa-40th-match-group-2-1298174/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2022-23-1298134/netherlands-vs-south-africa-40th-match-group-2-1298174/ball-by-ball-commentary",
+    "data": "cricsheet:1298174"
+  }
+}

@@ -1725,6 +1725,48 @@
           "reward_tier": "harder",
           "tie_clears": false,
           "prompt": "39 off 18 to win in regulation."
+        },
+        {
+          "id": "pak-ned-2026-colombo-ssc",
+          "stop": "Colombo, Sri Lanka",
+          "title": "33 off 18 in Colombo",
+          "matchup": "Pakistan vs Netherlands",
+          "venue": "Sinhalese Sports Club Ground",
+          "event": "ICC Men’s T20 World Cup 2026",
+          "stage": "Match 1, Group A",
+          "year": 2026,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 88,
+          "gates": [
+            "ind-aus-2016-mohali"
+          ],
+          "reward_tier": "standard",
+          "tie_clears": false,
+          "prompt": "33 off 18 to win in regulation."
+        },
+        {
+          "id": "sa-ned-2022-adelaide",
+          "stop": "Adelaide, Australia",
+          "title": "41 off 18 in Adelaide",
+          "matchup": "South Africa vs Netherlands",
+          "venue": "Adelaide Oval",
+          "event": "ICC Men’s T20 World Cup 2022",
+          "stage": "Match 40, Group 2",
+          "year": 2022,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 90,
+          "gates": [
+            "sl-pak-2011-colombo-premadasa"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "41 off 18 to win in regulation."
         }
       ]
     },
@@ -2047,6 +2089,27 @@
           "reward_tier": "harder",
           "tie_clears": false,
           "prompt": "29 off 18 to win in regulation."
+        },
+        {
+          "id": "sl-pak-2011-colombo-premadasa",
+          "stop": "Colombo, Sri Lanka",
+          "title": "46 off 24 in Colombo",
+          "matchup": "Sri Lanka vs Pakistan",
+          "venue": "R Premadasa Stadium",
+          "event": "ICC Men’s Cricket World Cup 2011",
+          "stage": "Match 10, Group A",
+          "year": 2011,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 89,
+          "gates": [
+            "pak-ned-2026-colombo-ssc"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "46 off 24 to win in regulation."
         }
       ]
     }
