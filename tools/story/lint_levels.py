@@ -15,7 +15,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 LEVELS = os.path.join(ROOT, "story", "levels")
 RAW = os.path.join(ROOT, "story", "data", "raw")
 
-REQUIRED_TOP = ["id", "chapter", "stop", "match", "title", "start", "rules", "historical", "sources"]
+REQUIRED_TOP = ["id", "chapter", "stop", "match", "title", "start", "rules", "historical", "sources", "remaining_bowlers"]
 REQUIRED_START = ["innings", "batting_team", "score", "wickets", "overs_completed", "target", "batters"]
 REQUIRED_RULES = ["mode", "need_to_win", "need_to_tie", "legal_balls"]
 REQUIRED_SOURCES = ["scorecard", "ball_by_ball", "data"]
@@ -77,8 +77,46 @@ def check(path):
         return errs
 
     st = lvl["start"]
-    total, wkts, bat_runs, bat_balls, crease = state_at_over(
-        json.load(open(raw_path)), st["innings"], st["overs_completed"])
+    with open(raw_path) as src:
+        raw = json.load(src)
+    inn = raw["innings"][st["innings"] - 1]
+    info = raw["info"]
+    completed = st["overs_completed"]
+    total, wkts, bat_runs, bat_balls, _ = state_at_over(raw, st["innings"], completed)
+    next_overs = [o for o in inn["overs"] if o["over"] >= completed and o["deliveries"]]
+    if not next_overs or next_overs[0]["over"] != completed:
+        return errs + ["no recorded next delivery at this checkpoint"]
+    first = next_overs[0]["deliveries"][0]
+    expected_roles = {True: first["batter"], False: first["non_striker"]}
+    actual_roles = {b.get("on_strike"): b.get("data_name") for b in st["batters"]}
+    if len(st["batters"]) != 2 or expected_roles != actual_roles:
+        errs.append("opening striker or partner differs from the first recorded delivery")
+    crease = expected_roles.values()
+    target_record = inn.get("target", {})
+    legal_used = sum(legal(d) for o in inn["overs"] if o["over"] < completed for d in o["deliveries"])
+    legal_per_over = info["balls_per_over"]
+    if legal_used != completed * legal_per_over:
+        errs.append("checkpoint does not follow the expected number of completed legal balls")
+    if st["target"] != target_record.get("runs"):
+        errs.append("target differs from the delivery record")
+    if lvl["rules"]["legal_balls"] != target_record.get("overs", info.get("overs", 0)) * legal_per_over - legal_used:
+        errs.append("legal balls remaining differ from the delivery record")
+    if st["batting_team"] != inn["team"] or st.get("bowling_team") not in set(info["teams"]) - {inn["team"]}:
+        errs.append("batting or bowling team differs from the delivery record")
+    if lvl["match"]["date"] not in info["dates"] or set(lvl["match"]["teams"]) != set(info["teams"]):
+        errs.append("event date or teams differ from the delivery record")
+    if lvl["stop"]["venue"] not in info.get("venue", "") or lvl["stop"]["city"].split(",")[0] != info.get("city"):
+        errs.append("historical venue or city differs from the delivery record")
+    expected_bowlers = {o["over"] + 1: {d["bowler"] for d in o["deliveries"]} for o in next_overs}
+    supplied = {r["over"]: r["data_name"] for r in lvl["remaining_bowlers"]}
+    if len(supplied) != len(lvl["remaining_bowlers"]) or any(expected_bowlers.get(k) != {v} for k, v in supplied.items()) or set(supplied) != set(expected_bowlers):
+        errs.append("over-by-over bowler assignments differ from the delivery record")
+    if any(r["name"] != r["data_name"].split()[0] for r in lvl["remaining_bowlers"]):
+        errs.append("bowler display must be the verified first name")
+    winner = info["outcome"].get("winner")
+    regulation = "tied" if info["outcome"].get("result") == "tie" else "win" if winner == inn["team"] else "loss" if winner else None
+    if regulation != hist.get("outcome"):
+        errs.append("historical regulation outcome differs from the delivery record")
     if total != st["score"]:
         errs.append(f"score drift: level says {st['score']}, data says {total}")
     if wkts != st["wickets"]:
@@ -115,6 +153,8 @@ def check(path):
     else:
         crease_names = {xi[si], xi[pi]}
         level_names = {b["name"] for b in st["batters"]}
+        if not any(b["name"] == xi[si] and b.get("on_strike") is True for b in st["batters"]):
+            errs.append("batting card starts the wrong player on strike")
         if crease_names != level_names:
             errs.append(f"crease mismatch: card {sorted(crease_names)} vs start.batters {sorted(level_names)}")
     # Z's display rule: player-facing names are single tokens (first/short
@@ -125,8 +165,6 @@ def check(path):
         if len(str(nm).split()) != 1:
             errs.append(f"display name must be a single token: {nm!r}")
     # out batters' figures must match the raw record
-    raw = json.load(open(raw_path))
-    inn = raw["innings"][st["innings"] - 1]
     real_runs, real_balls, dismissed = {}, {}, []
     for ov in inn["overs"]:
         if ov["over"] >= st["overs_completed"]:
