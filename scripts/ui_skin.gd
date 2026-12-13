@@ -1,5 +1,11 @@
 extends Control
 
+signal story_launch(scenario_id: String)
+
+const StoryMap = preload("res://scripts/story/us_tour_map.gd")
+var story_map: Control
+var story_entry: StoryTitleBtn
+
 const BUILD_TAG := "batch-113"
 const Chars = preload("res://scripts/chars.gd")
 const TITLE_TIPS := [
@@ -413,6 +419,24 @@ class Btn extends Control:
 		U.ctext(self, U.F_HEAD, text, Rect2(startx + ix, 0, tw + 6, h), fsize, tcol, Color(0, 0, 0, 0.35) if kind != "cream" else Color(0, 0, 0, 0), 3 if kind != "cream" else 0)
 
 # round buttons: back, gear, pause
+class StoryTitleBtn extends Btn:
+	func _init() -> void:
+		focus_mode = Control.FOCUS_ALL
+		focus_entered.connect(queue_redraw)
+		focus_exited.connect(queue_redraw)
+	func _gui_input(event: InputEvent) -> void:
+		if event.is_action_pressed("ui_accept", false):
+			accept_event()
+			pressed.emit()
+			return
+		super._gui_input(event)
+	func _draw() -> void:
+		super._draw()
+		if has_focus():
+			var ring = U.sbox(Color.TRANSPARENT, CREAM, 25, 2)
+			ring.draw_center = false
+			draw_style_box(ring, Rect2(-4, -4, size.x + 8, size.y + 8))
+
 class RoundBtn extends Btn:
 	func _draw():
 		var c = size * 0.5
@@ -1181,6 +1205,7 @@ func setup(main_node: Node, root: Control):
 			use_art = true
 	build_hud()
 	build_title()
+	build_story_map()
 	build_trainer_picker()
 	build_lobby()
 	build_finding()
@@ -1705,6 +1730,29 @@ func goto(nm: String):
 	if nm != "":
 		m.state = m.FLOWMENU if m.state == 0 else m.state
 
+func build_story_map() -> void:
+	var stage := new_screen("story_map", Color(0.05, 0.09, 0.15, 0.78))
+	story_map = StoryMap.new()
+	stage.add_child(story_map)
+	story_map.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	story_map.back_requested.connect(_story_back)
+	story_map.launch_requested.connect(func(id: String) -> void: story_launch.emit(id))
+
+func open_story_map(result: Dictionary = {}) -> void:
+	m.state = m.FLOWMENU
+	goto("story_map")
+	story_map.show_tour(not story_launch.get_connections().is_empty(), result)
+
+func _story_back() -> void:
+	m.state = m.TITLE
+	goto("title")
+	story_entry.grab_focus.call_deferred()
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if cur_screen == "story_map" and event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
+		get_viewport().set_input_as_handled()
+		_story_back()
+
 func refresh_rules():
 	if not m.meta or not rules_button: return
 	var n: int = m.meta.rules_preset
@@ -1751,6 +1799,12 @@ func build_title():
 	sub.rays = false
 	var play = mk_btn(st, "TAP TO PLAY", "orange", "bat", Vector2(287, 330), Vector2(280, 66), 28)
 	play.pressed.connect(func(): goto("lobby"))
+	story_entry = StoryTitleBtn.new()
+	story_entry.name = "StoryPlay"
+	story_entry.text = "STORY PLAY"
+	story_entry.fsize = 23
+	mk(st, story_entry, Vector2(600, 282), Vector2(240, 48))
+	story_entry.pressed.connect(func(): open_story_map())
 	var prac = mk_btn(st, "PRACTICE", "teal", "bat", Vector2(327, 410), Vector2(200, 46), 18)
 	var tb = mk_btn(st, "TOURNAMENT", "teal_d", "", Vector2(14, 288), Vector2(200, 34), 14)  # #165
 	tb.pressed.connect(func():
