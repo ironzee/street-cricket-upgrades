@@ -15,6 +15,10 @@ const SOFT := Color("a9c2c6")
 const MAP_RECT := Rect2(41, 125, 451, 284)
 const MAP_VIEW := Vector2(975, 615)
 const CHAPTER := "us-tour"
+const LIGHTING_LABELS := {
+	"day": "Daylight", "golden": "Golden hour", "sunset": "Evening",
+	"dusk": "Dusk", "night": "Night",
+}
 # Compatibility for the original Dallas-only manifests (and the fallback route).
 const DALLAS_MAP := {"state": "TX", "state_name": "Texas", "pin": [479.34, 441.18], "prompt": "Last two overs"}
 const DARK := Color("111e2b")
@@ -36,6 +40,7 @@ var _city: Label
 var _matchup: Label
 var _event: Label
 var _venue: Label
+var _lighting: Label
 var _runtime_ready := false
 
 func _ready() -> void:
@@ -89,8 +94,9 @@ func _build() -> void:
 	_matchup = _text("", Rect2(21, 102, 260, 42), 25, CREAM, false, _card)
 	_event = _text("", Rect2(21, 146, 260, 23), 19, SOFT, false, _card)
 	_venue = _text("", Rect2(21, 172, 260, 23), 18, SOFT, false, _card)
+	_lighting = _text("", Rect2(21, 196, 260, 17), 14, SOFT, false, _card)
 	_status = _text("", Rect2(21, 214, 260, 24), 16, GOLD, false, _card)
-	for label in [_kicker, _city, _matchup, _event, _venue, _status]:
+	for label in [_kicker, _city, _matchup, _event, _venue, _lighting, _status]:
 		label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_action = _button("", Rect2(19, 244, 263, 46), true, _card)
 	_action.name = "ChallengeAction"
@@ -158,6 +164,10 @@ func _select(id: String, selected: bool, focus_action := false) -> void:
 	_matchup.text = str(level.get("matchup", "USA vs Pakistan" if id == DALLAS else ""))
 	_event.text = str(level.get("event", "2024 T20 World Cup" if id == DALLAS else ""))
 	_venue.text = str(level.get("venue", "Grand Prairie Stadium" if id == DALLAS else ""))
+	var presentation: Variant = level.get("presentation", {})
+	var look: String = LIGHTING_LABELS.get(presentation.get("time_of_day", ""), "") if presentation is Dictionary else ""
+	_lighting.visible = not look.is_empty()
+	_lighting.text = "Rooftop lighting: " + look if _lighting.visible else ""
 	_progress.text = "LEVEL %d  •  %s" % [number, "CLEARED" if _campaign.is_cleared(id) else ("AVAILABLE" if unlocked else "LOCKED")]
 	var names := {"win": "Last result: Win", "tie": "Last result: Tie", "loss": "Last result: Loss"}
 	_status.text = str(names.get(_campaign.last_outcome(id), level.map.get("prompt", ""))) if unlocked else "Clear Level %d to unlock" % (number - 1)
