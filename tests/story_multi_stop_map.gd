@@ -32,8 +32,8 @@ func run() -> void:
 		return
 	var tour := MapUI.new()
 	root.add_child(tour)
-	if tour._pins.keys() != [LEVEL_ONE, LEVEL_TWO]:
-		check(false, "Exactly two ordered canonical markers exist (not ship-ready without authored pins)")
+	if tour._pins.keys().slice(0, 2) != [LEVEL_ONE, LEVEL_TWO]:
+		check(false, "The first two ordered canonical markers exist (not ship-ready without authored pins)")
 		quit(1)
 		return
 	var launches: Array[String] = []

@@ -12,6 +12,7 @@ const SAVE_PATH := Campaign.SAVE_PATH
 const GOLD := Color("ffc775")
 const CREAM := Color("fff0da")
 const SOFT := Color("a9c2c6")
+const MAP_PANEL := Rect2(32, 113, 470, 304)
 const MAP_RECT := Rect2(41, 125, 451, 284)
 const MAP_VIEW := Vector2(975, 615)
 const CHAPTER := "us-tour"
@@ -72,7 +73,7 @@ func _build() -> void:
 	_back.name = "Back"
 	_back.pressed.connect(func() -> void: back_requested.emit())
 
-	_panel(Rect2(32, 113, 470, 304), Color("132a36"), Color("365564"), 14)
+	_panel(MAP_PANEL, Color("132a36"), Color("365564"), 14)
 	var map := TextureRect.new()
 	map.texture = MAP
 	map.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -117,7 +118,10 @@ func _add_marker(level: Dictionary) -> void:
 	var xy: Array = level.map.pin
 	var center := MAP_RECT.position + MAP_RECT.size * Vector2(float(xy[0]), float(xy[1])) / MAP_VIEW
 	var city := _city_name(level)
-	_pin_frames[id] = _panel(Rect2(center - Vector2(34, 29), Vector2(68, 58)), Color("266b61"), Color("74b09b"), 20)
+	var halo := Rect2(center - Vector2(34, 29), Vector2(68, 58))
+	# At the coast, crop the decorative halo at the map edge without moving the pin.
+	halo = halo.intersection(MAP_PANEL)
+	_pin_frames[id] = _panel(halo, Color("266b61"), Color("74b09b"), 20)
 	var pin := _button("%02d" % int(level.campaign_level), Rect2(center - Vector2(25, 23), Vector2(50, 46)), true)
 	pin.name = id
 	pin.tooltip_text = str(level.get("stop", city))

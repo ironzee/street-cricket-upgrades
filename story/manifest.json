@@ -54,6 +54,31 @@
           "presentation": {
             "time_of_day": "sunset"
           }
+        },
+        {
+          "id": "miny-tsk-2025-oakland",
+          "stop": "Oakland, CA",
+          "title": "9 off 6 in Oakland",
+          "gates": [
+            "lakr-seo-2024-morrisville"
+          ],
+          "campaign_level": 3,
+          "tie_clears": false,
+          "map": {
+            "state": "CA",
+            "state_name": "California",
+            "pin": [
+              38.44,
+              263.01
+            ],
+            "prompt": "9 off 6 to win, 2 wickets in hand."
+          },
+          "matchup": "New York vs Texas",
+          "venue": "Oakland Coliseum",
+          "event": "2025 Major League Cricket",
+          "presentation": {
+            "time_of_day": "night"
+          }
         }
       ]
     }
