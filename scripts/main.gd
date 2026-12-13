@@ -319,6 +319,7 @@ var title_panel: Control
 var ui_root: Control = null
 var ui = null  # ui-mockup: UI skin module (scripts/ui_skin.gd)
 var story = null  # Story Play runtime (scripts/story/story_run.gd), Batch 2 seam
+var force_calm_weather := false  # story sessions pin neutral weather; normal matches never set this
 var result_panel: Control
 var result_title: Label
 var result_lines: Label
@@ -2690,7 +2691,7 @@ func begin_innings():
 	ph.wx_grip = 1.0
 	ph.wx_swing = 1.0
 	ph.wx_turn = 1.0
-	weather_name = ["DEW", "WIND", "DRY", "CALM"][rng.randi_range(0, 3)]
+	weather_name = "CALM" if force_calm_weather else ["DEW", "WIND", "DRY", "CALM"][rng.randi_range(0, 3)]
 	match weather_name:
 		"DEW": ph.wx_grip = 0.9
 		"WIND": ph.wx_swing = 1.7
@@ -4578,6 +4579,14 @@ func finish_super_over_result():
 		get_tree().quit()
 
 func finish_user_chase():
+	if story and story.is_active():
+		# Story Play: regulation win/tie/loss settles in the story runtime.
+		# No standard Super Over, no career stats, no fictional-team result card
+		# (a historical tie clears the level; the outro says what really happened).
+		state = RESULT
+		chase_ticker.visible = false
+		print("[story] regulation finish: %d/%d chasing %d" % [runs, wickets, flow.chase_target])
+		return
 	var win = runs >= flow.chase_target
 	if not win and runs == flow.chase_target - 1:
 		flow.start_super_over()

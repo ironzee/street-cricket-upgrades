@@ -11,7 +11,8 @@
           "stop": "Dallas, TX",
           "title": "21 off 12 to shock Pakistan",
           "difficulty": "normal",
-          "gates": []
+          "gates": [],
+          "campaign_level": 1
         }
       ]
     }

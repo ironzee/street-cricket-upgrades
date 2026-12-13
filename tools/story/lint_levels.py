@@ -117,6 +117,13 @@ def check(path):
         level_names = {b["name"] for b in st["batters"]}
         if crease_names != level_names:
             errs.append(f"crease mismatch: card {sorted(crease_names)} vs start.batters {sorted(level_names)}")
+    # Z's display rule: player-facing names are single tokens (first/short
+    # name); full identity lives only in data_name / xi_full for verification.
+    # First-name display is a style choice, not legal clearance.
+    disp = list(xi) + list(lvl.get("bowling_xi", [])) + [b["name"] for b in st["batters"]] + [o["name"] for o in bc.get("out", [])]
+    for nm in disp:
+        if len(str(nm).split()) != 1:
+            errs.append(f"display name must be a single token: {nm!r}")
     # out batters' figures must match the raw record
     raw = json.load(open(raw_path))
     inn = raw["innings"][st["innings"] - 1]
@@ -141,12 +148,39 @@ def check(path):
     return errs
 
 
+def check_manifest():
+    """Campaign numbering: one canonical ordered path, unique stable ints."""
+    errs = []
+    mp = os.path.join(ROOT, "story", "manifest.json")
+    man = json.load(open(mp))
+    seen = {}
+    for chap in man.get("chapters", []):
+        for lvl in chap.get("levels", []):
+            cl = lvl.get("campaign_level")
+            if not isinstance(cl, int) or cl < 1:
+                errs.append(f"{lvl.get('id')}: campaign_level must be a positive int")
+                continue
+            if cl in seen:
+                errs.append(f"campaign_level {cl} used by both {seen[cl]} and {lvl.get('id')}")
+            seen[cl] = lvl.get("id")
+            lp = os.path.join(LEVELS, chap.get("id", ""), str(lvl.get("id")) + ".json")
+            if not os.path.exists(lp):
+                errs.append(f"manifest entry has no level file: {lp}")
+    return errs
+
+
 def main():
     files = sorted(glob.glob(os.path.join(LEVELS, "**", "*.json"), recursive=True))
     if not files:
         print("no levels found")
         return 1
     bad = 0
+    merrs = check_manifest()
+    for e in merrs:
+        print(f"FAIL story/manifest.json: {e}")
+        bad += 1
+    if not merrs:
+        print("PASS story/manifest.json (campaign numbering)")
     for f in files:
         errs = check(f)
         rel = os.path.relpath(f, ROOT)
