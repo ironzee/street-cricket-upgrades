@@ -48,6 +48,7 @@ var _lighting: Label
 var _shop_button: Button
 var _shop: Control
 var _map_focus_modes := {}
+var _credit_links: Array[LinkButton] = []
 var _runtime_ready := false
 
 func _ready() -> void:
@@ -143,6 +144,7 @@ func _credit_link(caption: String, url: String, rect: Rect2) -> void:
 	for key in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 		link.add_theme_color_override(key, CREAM)
 	_place(self, link, rect, false)
+	_credit_links.append(link)
 
 func _refresh_shop_button() -> void:
 	if _shop_button == null: return
@@ -155,7 +157,7 @@ func _refresh_shop_button() -> void:
 func _open_shop() -> void:
 	if not _shop_button.visible or shop_is_open(): return
 	_map_focus_modes.clear()
-	var controls := [_back, _action, _shop_button] + _pins.values()
+	var controls := [_back, _action, _shop_button] + _pins.values() + _credit_links
 	for button in controls:
 		_map_focus_modes[button] = button.focus_mode
 		button.focus_mode = Control.FOCUS_NONE

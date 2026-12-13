@@ -48,6 +48,7 @@ func run() -> void:
 	map._shop_button.pressed.emit()
 	var shop: Control = map._shop
 	check(shop.visible and not map._back.has_focus() and "18" in shop._balance.text, "Shop isolates focus and shows accurate balance")
+	check(map._credit_links.size() == 2 and map._credit_links.all(func(link): return link.focus_mode == Control.FOCUS_NONE), "Attribution links cannot take focus through the shop modal")
 	check(shop._rows.get_child(1).get_child(1).disabled, "Unaffordable item cannot be bought")
 	check("Jersey" in shop._rows.get_child(2).get_child(0).text, "Kit is labeled Jersey")
 	await shot("story-shop-synthetic-list")
@@ -64,6 +65,7 @@ func run() -> void:
 	check(campaign.equipped_item("bat") == "fixture-bat" and "Equipped" in shop._rows.get_child(0).get_child(0).text, "Equip updates ownership UI without a second debit")
 	map.close_shop()
 	check(not shop.visible and "7 coins" in map._shop_button.text and map._shop_button.has_focus(), "Back restores map focus and balance")
+	check(map._credit_links.all(func(link): return link.focus_mode != Control.FOCUS_NONE), "Closing shop restores attribution link focus")
 	var reopened := Campaign.new(factory, SAVE)
 	check(reopened.coin_balance() == 7 and reopened.equipped_item("bat") == "fixture-bat", "Reload keeps synthetic purchase and equip")
 	print("STORY SHOP UI: ", "PASS" if failures == 0 else "%d FAILURES" % failures)
