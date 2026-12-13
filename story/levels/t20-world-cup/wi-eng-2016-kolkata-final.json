@@ -1,0 +1,154 @@
+{
+  "id": "wi-eng-2016-kolkata-final",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Kolkata, India",
+    "venue": "Eden Gardens"
+  },
+  "match": {
+    "event": "World Twenty20 2016",
+    "stage": "Final",
+    "date": "2016-04-03",
+    "teams": [
+      "England",
+      "West Indies"
+    ]
+  },
+  "title": "19 off 6 in Kolkata",
+  "start": {
+    "innings": 2,
+    "batting_team": "West Indies",
+    "bowling_team": "England",
+    "score": 137,
+    "wickets": 6,
+    "overs_completed": 19,
+    "target": 156,
+    "batters": [
+      {
+        "name": "Carlos",
+        "data_name": "CR Brathwaite",
+        "runs": 10,
+        "balls": 6,
+        "on_strike": true
+      },
+      {
+        "name": "Marlon",
+        "data_name": "MN Samuels",
+        "runs": 85,
+        "balls": 66,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Johnson",
+      "Chris",
+      "Marlon",
+      "Lendl",
+      "Dwayne",
+      "Andre",
+      "Darren",
+      "Carlos",
+      "Denesh",
+      "Samuel",
+      "Sulieman"
+    ],
+    "xi_full": [
+      "Johnson Charles",
+      "Chris Gayle",
+      "Marlon Samuels",
+      "Lendl Simmons",
+      "Dwayne Bravo",
+      "Andre Russell",
+      "Darren Sammy",
+      "Carlos Brathwaite",
+      "Denesh Ramdin",
+      "Samuel Badree",
+      "Sulieman Benn"
+    ],
+    "out": [
+      {
+        "name": "Johnson",
+        "data_name": "J Charles",
+        "runs": 1,
+        "balls": 7
+      },
+      {
+        "name": "Chris",
+        "data_name": "CH Gayle",
+        "runs": 4,
+        "balls": 2
+      },
+      {
+        "name": "Lendl",
+        "data_name": "LMP Simmons",
+        "runs": 0,
+        "balls": 1
+      },
+      {
+        "name": "Dwayne",
+        "data_name": "DJ Bravo",
+        "runs": 25,
+        "balls": 27
+      },
+      {
+        "name": "Andre",
+        "data_name": "AD Russell",
+        "runs": 1,
+        "balls": 3
+      },
+      {
+        "name": "Darren",
+        "data_name": "DJG Sammy",
+        "runs": 2,
+        "balls": 2
+      }
+    ],
+    "striker_index": 7,
+    "partner_index": 2
+  },
+  "bowling_xi": [
+    "Jason",
+    "Alex",
+    "Joe",
+    "Eoin",
+    "Jos",
+    "Ben",
+    "Moeen",
+    "Chris",
+    "David",
+    "Liam",
+    "Adil"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 19,
+    "need_to_tie": 18,
+    "legal_balls": 6
+  },
+  "historical": {
+    "outcome": "win",
+    "detail": "West Indies reached 161/6 in 19.4 overs. Carlos hit four consecutive sixes in the final over to win the title by four wickets.",
+    "rewrite_history": false,
+    "finish": {
+      "score": 161,
+      "wickets": 6,
+      "legal_balls": 118
+    }
+  },
+  "hud_team": "WI",
+  "remaining_bowlers": [
+    {
+      "over": 20,
+      "name": "Ben",
+      "data_name": "BA Stokes",
+      "full_name": "Ben Stokes"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/world-t20-2015-16-901359/england-vs-west-indies-final-951373/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/world-t20-2015-16-901359/england-vs-west-indies-final-951373/ball-by-ball-commentary",
+    "data": "cricsheet:951373"
+  }
+}

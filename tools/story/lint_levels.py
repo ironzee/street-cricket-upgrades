@@ -133,10 +133,10 @@ def check(path):
         if dn not in crease:
             errs.append(f"batter not at crease in data: {dn} (display: {b['name']})")
             continue
-        if bat_runs[dn] != b["runs"] or bat_balls.get(dn, 0) != b["balls"]:
+        if bat_runs.get(dn, 0) != b["runs"] or bat_balls.get(dn, 0) != b["balls"]:
             errs.append(
                 f"batter figures drift: {b['name']} level says {b['runs']}({b['balls']}), "
-                f"data says {bat_runs[dn]}({bat_balls.get(dn, 0)})")
+                f"data says {bat_runs.get(dn, 0)}({bat_balls.get(dn, 0)})")
     # rules must agree with the data
     target = st["target"]
     if target - st["score"] != lvl["rules"]["need_to_win"]:

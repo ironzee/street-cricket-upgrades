@@ -179,6 +179,76 @@
           "presentation": {"time_of_day": "day"}
         }
       ]
+    },
+    {
+      "id": "t20-world-cup",
+      "title": "T20 World Cup",
+      "kind": "stage_list",
+      "levels": [
+        {
+          "id": "nep-sa-2024-kingstown",
+          "stop": "Kingstown, St. Vincent and the Grenadines",
+          "title": "8 off 6 in Kingstown",
+          "matchup": "Nepal vs South Africa",
+          "venue": "Arnos Vale Ground",
+          "event": "2024 T20 World Cup",
+          "stage": "Match 31, Group D",
+          "year": 2024,
+          "presentation": {
+            "time_of_day": "dusk"
+          },
+          "historical": true,
+          "campaign_level": 8,
+          "gates": [
+            "exhibition-wa-seattle"
+          ],
+          "reward_tier": "standard",
+          "tie_clears": false,
+          "prompt": "8 off 6 to win. Win to clear."
+        },
+        {
+          "id": "sa-ind-2024-bridgetown-final",
+          "stop": "Bridgetown, Barbados",
+          "title": "16 off 6 in Bridgetown",
+          "matchup": "South Africa vs India",
+          "venue": "Kensington Oval",
+          "event": "2024 T20 World Cup",
+          "stage": "Final",
+          "year": 2024,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 9,
+          "gates": [
+            "nep-sa-2024-kingstown"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "16 off 6 to win. Win to clear."
+        },
+        {
+          "id": "wi-eng-2016-kolkata-final",
+          "stop": "Kolkata, India",
+          "title": "19 off 6 in Kolkata",
+          "matchup": "West Indies vs England",
+          "venue": "Eden Gardens",
+          "event": "2016 World Twenty20",
+          "stage": "Final",
+          "year": 2016,
+          "presentation": {
+            "time_of_day": "golden"
+          },
+          "historical": true,
+          "campaign_level": 10,
+          "gates": [
+            "sa-ind-2024-bridgetown-final"
+          ],
+          "reward_tier": "final",
+          "tie_clears": false,
+          "prompt": "19 off 6 to win. Win to clear."
+        }
+      ]
     }
   ],
   "economy_enabled": true,

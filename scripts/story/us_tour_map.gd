@@ -17,6 +17,7 @@ const MAP_PANEL := Rect2(32, 113, 470, 304)
 const MAP_RECT := Rect2(41, 125, 451, 284)
 const MAP_VIEW := Vector2(975, 615)
 const CHAPTER := "us-tour"
+const T20 := "t20-world-cup"
 const CRICSHEET_SOURCE := "https://cricsheet.org/licensing/"
 const CRICSHEET_LICENSE := "https://opendatacommons.org/licenses/by/1-0/"
 const LIGHTING_LABELS := {
@@ -53,6 +54,15 @@ var _shop: Control
 var _map_focus_modes := {}
 var _credit_links: Array[LinkButton] = []
 var _runtime_ready := false
+var _chapter := CHAPTER
+var _tabs := {}
+var _chapter_label: Label
+var _atlas: Control
+var _stage_panel: Panel
+var _stage_buttons := {}
+var _stage_states := {}
+var _remembered := {}
+var _highlight := ButtonGroup.new()
 
 func _ready() -> void:
 	U.load_fonts()
@@ -72,31 +82,46 @@ func show_tour(runtime_ready: bool, result: Dictionary = {}, already_settled := 
 		_campaign.apply_legacy_dallas_credit()
 	_refresh_shop_button()
 	if been_recorded and _levels.has(scenario):
-		_current = scenario
-		_selected = true
-	_select(_current, _selected)
-	if _pins.has(_current):
-		_focus_current.call_deferred()
+		_set_chapter(_levels[scenario].chapter_id, scenario, true)
+	else:
+		_select(_current, _selected)
+	_focus_current.call_deferred()
 
 func _focus_current() -> void:
-	if is_visible_in_tree() and not shop_is_open() and not venue_chooser_is_open() and _pins.has(_current):
-		_pins[_current].grab_focus()
+	if not is_visible_in_tree() or shop_is_open() or venue_chooser_is_open(): return
+	var control: Button = _stop_button(_current)
+	if control != null and control.is_visible_in_tree():
+		control.grab_focus()
+	else:
+		_tabs[_chapter].grab_focus()
 
 func _build() -> void:
 	_panel(Rect2(13, 12, 828, 450), Color("111e2b"), Color("3b5061"), 20)
 	_text("ROOFTOP XI / STORY PLAY", Rect2(134, 24, 466, 20), 15, GOLD)
-	_text("U.S. Tour", Rect2(132, 49, 478, 52), 42, CREAM, true)
-	_text("CHAPTER 01", Rect2(693, 30, 117, 27), 16, SOFT)
+	_chapter_label = _text("", Rect2(693, 30, 117, 27), 16, SOFT)
+	var tabs := ButtonGroup.new()
+	for data in [[CHAPTER, "U.S. Tour", 132, 105], [T20, "T20 World Cup", 245, 180]]:
+		var id: String = data[0]
+		var tab := _button(data[1], Rect2(data[2], 51, data[3], 45), false)
+		tab.name = "USTourTab" if id == CHAPTER else "T20WorldCupTab"
+		tab.toggle_mode = true
+		tab.button_group = tabs
+		tab.add_theme_stylebox_override("pressed", U.sbox(Color("41656a"), Color("9dc4ad"), 10, 2))
+		tab.pressed.connect(_open_chapter.bind(id))
+		_tabs[id] = tab
 	_back = _button("Back", Rect2(32, 27, 82, 46), false)
 	_back.name = "Back"
 	_back.pressed.connect(func() -> void: back_requested.emit())
 
-	_panel(MAP_PANEL, Color("132a36"), Color("365564"), 14)
+	_atlas = Control.new()
+	_atlas.name = "TourAtlas"
+	_place(self, _atlas, Rect2(0, 0, 854, 480))
+	_panel(MAP_PANEL, Color("132a36"), Color("365564"), 14, _atlas)
 	var map := TextureRect.new()
 	map.texture = MAP
 	map.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	map.stretch_mode = TextureRect.STRETCH_SCALE
-	_place(self, map, MAP_RECT)
+	_place(_atlas, map, MAP_RECT)
 	for level in _campaign.chapter_levels(CHAPTER):
 		var geo: Variant = level.get("map", {})
 		if not level.get("historical") is bool or not geo is Dictionary or not _valid_pin(geo.get("pin")):
@@ -111,6 +136,7 @@ func _build() -> void:
 	for group in _venue_groups.values():
 		_add_marker(group)
 	_pin = _pins.get(DALLAS)
+	_build_stage_list()
 	_progress = _text("", Rect2(35, 429, 235, 19), 14, GOLD)
 	_build_credits()
 
@@ -137,8 +163,7 @@ func _build() -> void:
 	_shop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_shop.close_requested.connect(close_shop)
 	_refresh_shop_button()
-	_wire_marker_focus()
-	_select(_current, false)
+	_set_chapter(CHAPTER, DALLAS)
 
 func _build_credits() -> void:
 	# Dedicate the map footer to visible ODC attribution; no gameplay action opens a link.
@@ -215,8 +240,8 @@ func _add_marker(group: Array) -> void:
 	var halo := Rect2(center - Vector2(34, 29), Vector2(68, 58))
 	# At the coast, crop the decorative halo at the map edge without moving the pin.
 	halo = halo.intersection(MAP_PANEL)
-	_pin_frames[id] = _panel(halo, Color("266b61"), Color("74b09b"), 20)
-	var pin := _button("%02d" % int(level.campaign_level), Rect2(center - Vector2(25, 23), Vector2(50, 46)), true)
+	_pin_frames[id] = _panel(halo, Color("266b61"), Color("74b09b"), 20, _atlas)
+	var pin := _button("%02d" % int(level.campaign_level), Rect2(center - Vector2(25, 23), Vector2(50, 46)), true, _atlas)
 	pin.name = id
 	pin.tooltip_text = str(level.get("stop", city))
 	_venue_marker_ids.append(id)
@@ -229,12 +254,12 @@ func _add_marker(group: Array) -> void:
 		pin.tooltip_text = "%s • %d stops" % [city, group.size()]
 		pin.pressed.connect(_open_venue_chooser.bind(key))
 		var extent := 24.0 if group.size() < 100 else 31.0
-		var badge := _panel(Rect2(center + Vector2(15, -29), Vector2(extent, 22)), Color("174c51"), Color("a9dfcc"), 11)
+		var badge := _panel(Rect2(center + Vector2(15, -29), Vector2(extent, 22)), Color("174c51"), Color("a9dfcc"), 11, _atlas)
 		var count := _text(str(group.size()), Rect2(0, 0, extent, 22), 14, CREAM, false, badge)
 		count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	# Keep the eastern labels within the map panel rather than under the card.
 	var east := center.x > MAP_RECT.position.x + MAP_RECT.size.x * 0.68
-	var label := _text(city.to_upper(), Rect2(center + Vector2(-168 if east else 42, -13), Vector2(132, 27)), 16 if east else 19, CREAM)
+	var label := _text(city.to_upper(), Rect2(center + Vector2(-168 if east else 42, -13), Vector2(132, 27)), 16 if east else 19, CREAM, false, _atlas)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if east else HORIZONTAL_ALIGNMENT_LEFT
 	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 
@@ -242,7 +267,7 @@ func _marker_buttons() -> Array:
 	return _venue_marker_ids.map(func(id: String) -> Button: return _pins[id])
 
 func _navigation_controls() -> Array:
-	return [_back, _action, _shop_button] + _marker_buttons() + _credit_links
+	return [_back, _action, _shop_button] + _tabs.values() + _marker_buttons() + _stage_buttons.values() + _credit_links
 
 func venue_chooser_is_open() -> bool:
 	return is_instance_valid(_chooser)
@@ -348,29 +373,108 @@ func _look(level: Dictionary) -> String:
 	var presentation: Variant = level.get("presentation", {})
 	return LIGHTING_LABELS.get(presentation.get("time_of_day", ""), "") if presentation is Dictionary else ""
 
+func _build_stage_list() -> void:
+	_stage_panel = _panel(MAP_PANEL, Color("132a36"), Color("365564"), 14)
+	_stage_panel.name = "WorldCupStages"
+	_text("GREATEST FINISHES", Rect2(16, 9, 425, 28), 22, CREAM, true, _stage_panel)
+	_text("Verified matches from different tournaments, not one bracket.", Rect2(16, 37, 437, 23), 16, SOFT, false, _stage_panel)
+	var scroll := ScrollContainer.new()
+	scroll.name = "StageScroll"
+	scroll.follow_focus = true
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_place(_stage_panel, scroll, Rect2(15, 70, 440, 218), false)
+	var rows := VBoxContainer.new()
+	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rows.add_theme_constant_override("separation", 7)
+	scroll.add_child(rows)
+	for level in _campaign.chapter_levels(T20):
+		if not _valid_stage(level): continue
+		var id: String = level.id
+		_levels[id] = level
+		var row := _button("", Rect2(), false, rows)
+		row.name = id
+		row.custom_minimum_size.y = 65
+		row.toggle_mode = true
+		row.button_group = _highlight
+		row.add_theme_stylebox_override("pressed", U.sbox(Color("254c50"), Color("a9dfcc"), 10, 2))
+		row.pressed.connect(_select.bind(id, true))
+		_stage_buttons[id] = row
+		row.tooltip_text = "%s, %s · %s %d" % [level.venue, level.stop, level.stage, int(level.year)]
+		_text("%02d" % int(level.campaign_level), Rect2(11, 5, 40, 53), 22, GOLD, true, row)
+		var match_label := _text(level.matchup, Rect2(58, 4, 256, 26), 19, CREAM, true, row)
+		match_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		_fit_card_line(match_label, 19, 15)
+		var venue_label := _text(level.venue, Rect2(58, 28, 248, 18), 15, SOFT, false, row)
+		venue_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		_text("%s  •  %d" % [level.stage, int(level.year)], Rect2(58, 46, 250, 15), 13, SOFT, false, row)
+		_text("Verified match", Rect2(316, 8, 103, 21), 13, GOLD, false, row)
+		_stage_states[id] = _text("", Rect2(316, 32, 103, 20), 14, SOFT, false, row)
+	if _stage_buttons.is_empty():
+		var label := _text("No verified challenges available yet.", Rect2(15, 84, 420, 35), 18, SOFT, false, _stage_panel)
+		label.name = "EmptyStageList"
+
+func _valid_stage(level: Dictionary) -> bool:
+	if level.get("historical") != true or not level.get("historical") is bool:
+		return false
+	for field in ["matchup", "venue", "stage", "stop", "event", "prompt"]:
+		if not level.get(field) is String or level[field].strip_edges().is_empty(): return false
+	var year: Variant = level.get("year")
+	return (year is int or year is float) and year == floor(year) and year >= 1000 and year <= 9999
+
+func _stop_button(id: String) -> Button:
+	return _pins.get(id) if _chapter == CHAPTER else _stage_buttons.get(id)
+
+func _open_chapter(id: String) -> void:
+	if not shop_is_open() and not venue_chooser_is_open():
+		_set_chapter(id)
+
+func _set_chapter(id: String, requested := "", activated := false) -> void:
+	if not _tabs.has(id): return
+	if not _current.is_empty(): _remembered[_chapter] = [_current, _selected]
+	_chapter = id
+	var is_tour := id == CHAPTER
+	_atlas.visible = is_tour
+	_stage_panel.visible = not is_tour
+	for tab_id in _tabs:
+		_tabs[tab_id].set_pressed_no_signal(tab_id == id)
+	_chapter_label.text = "CHAPTER 01" if is_tour else "CHAPTER 02"
+	var buttons: Dictionary = _pins if is_tour else _stage_buttons
+	var fallback: String = "" if buttons.is_empty() else buttons.keys()[0]
+	var saved: Array = _remembered.get(id, [fallback, not is_tour])
+	var next: String = requested if buttons.has(requested) else saved[0]
+	_wire_marker_focus()
+	_select(next if buttons.has(next) else fallback, activated if buttons.has(requested) else saved[1])
+
 func _wire_marker_focus() -> void:
-	var ordered := _marker_buttons()
-	if ordered.is_empty():
-		return
-	_back.focus_neighbor_right = _back.get_path_to(ordered[0])
-	_back.focus_neighbor_bottom = _back.get_path_to(ordered[0])
+	var ordered: Array = _marker_buttons() if _chapter == CHAPTER else _stage_buttons.values()
+	var first: Button = ordered[0] if not ordered.is_empty() else _tabs[_chapter]
+	_back.focus_neighbor_right = _back.get_path_to(_tabs[CHAPTER])
+	_back.focus_neighbor_bottom = _back.get_path_to(first)
+	for tab in _tabs.values():
+		tab.focus_neighbor_bottom = tab.get_path_to(first)
 	for i in ordered.size():
 		var pin: Button = ordered[i]
-		var previous: Button = _back if i == 0 else ordered[i - 1]
+		var previous: Button = _tabs[_chapter] if i == 0 else ordered[i - 1]
 		var next: Button = _action if i == ordered.size() - 1 else ordered[i + 1]
-		pin.focus_neighbor_left = pin.get_path_to(previous)
-		pin.focus_neighbor_right = pin.get_path_to(next)
+		if _chapter == CHAPTER:
+			pin.focus_neighbor_left = pin.get_path_to(previous)
+			pin.focus_neighbor_right = pin.get_path_to(next)
+		else:
+			pin.focus_neighbor_top = pin.get_path_to(previous)
+			if i < ordered.size() - 1:
+				pin.focus_neighbor_bottom = pin.get_path_to(next)
+			pin.focus_neighbor_right = pin.get_path_to(_action)
 
 func _city_name(level: Dictionary) -> String:
 	return str(level.get("stop", "")).get_slice(",", 0).strip_edges()
 
 func _select(id: String, selected: bool, focus_action := false) -> void:
-	if not _levels.has(id):
+	_card.visible = _levels.has(id)
+	if not _card.visible:
+		_current = ""
+		_selected = false
+		_progress.text = ""
 		_action.disabled = true
-		_action.text = "Stop unavailable"
-		_status.text = "No valid stop selected"
-		if not _marker_buttons().is_empty():
-			_marker_buttons()[0].grab_focus()
 		return
 	_current = id
 	_selected = selected
@@ -389,12 +493,20 @@ func _select(id: String, selected: bool, focus_action := false) -> void:
 				any_unlocked = true
 				break
 		marker.text = "%02d" % int(badge_level.campaign_level)
-		_pin_frames[marker_id].visible = marker == _pins[id]
+		_pin_frames[marker_id].visible = marker == _pins.get(id)
 		marker.modulate = Color.WHITE if any_unlocked else Color(0.62, 0.70, 0.79)
-	_kicker.text = "LEVEL %d / %s" % [number, str(level.map.get("state_name", level.map.get("state", ""))).to_upper()]
+	var is_tour: bool = level.chapter_id == CHAPTER
+	var geo: Dictionary = level.get("map", {}) if is_tour else {}
+	for stage_id in _stage_states:
+		_stage_states[stage_id].text = _stop_status(stage_id)
+	if not is_tour:
+		for stage_id in _stage_buttons:
+			_stage_buttons[stage_id].set_pressed_no_signal(stage_id == id)
+	var region := str(geo.get("state_name", geo.get("state", ""))).to_upper() if is_tour else "VERIFIED MATCH"
+	_kicker.text = "LEVEL %d / %s" % [number, region]
 	_city.text = city
 	_matchup.text = str(level.get("matchup", ""))
-	_event.text = str(level.get("event", "")) if level.historical else "Fictional exhibition"
+	_event.text = (str(level.get("event", "")) if level.historical else "Fictional exhibition") if is_tour else "%s  •  %d" % [level.stage, int(level.year)]
 	_event.add_theme_color_override("font_color", SOFT if level.historical else GOLD)
 	_venue.text = str(level.get("venue", "")) if level.historical else ""
 	_fit_card_line(_city, 34, 24)
@@ -412,15 +524,17 @@ func _select(id: String, selected: bool, focus_action := false) -> void:
 	_lighting.text = "Rooftop lighting: " + look if _lighting.visible else ""
 	_progress.text = "LEVEL %d  •  %s" % [number, "CLEARED" if _campaign.is_cleared(id) else ("AVAILABLE" if unlocked else "LOCKED")]
 	var names := {"win": "Last result: Win", "tie": "Last result: Tie", "loss": "Last result: Loss"}
-	_status.text = str(names.get(_campaign.last_outcome(id), level.map.get("prompt", ""))) if unlocked else "Clear Level %d to unlock" % (number - 1)
+	var prompt: String = str(geo.get("prompt", "")) if is_tour else level.prompt
+	_status.text = str(names.get(_campaign.last_outcome(id), prompt)) if unlocked else "Clear Level %d to unlock" % (number - 1)
 	_action.disabled = not unlocked or (selected and not _runtime_ready)
 	_action.text = "Locked" if not unlocked else ("Select " + city if not selected else ("Start chase" if _runtime_ready else "Chase not connected"))
-	_action.focus_neighbor_left = _action.get_path_to(_pins[id])
+	var selector := _stop_button(id)
+	_action.focus_neighbor_left = _action.get_path_to(selector)
 	if focus_action:
 		if not _action.disabled:
 			_action.grab_focus()
 		else:
-			_pins[id].grab_focus()
+			selector.grab_focus()
 
 func _fit_card_line(label: Label, preferred: int, minimum: int) -> void:
 	var font := label.get_theme_font("font")
@@ -444,10 +558,10 @@ func _place(parent: Control, node: Control, rect: Rect2, decorative := true) -> 
 	if decorative:
 		node.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
-func _panel(rect: Rect2, fill: Color, border: Color, radius: int) -> Panel:
+func _panel(rect: Rect2, fill: Color, border: Color, radius: int, parent: Control = self) -> Panel:
 	var p := Panel.new()
 	p.add_theme_stylebox_override("panel", U.sbox(fill, border, radius, 1))
-	_place(self, p, rect)
+	_place(parent, p, rect)
 	return p
 
 func _text(text: String, rect: Rect2, font_size: int, color: Color, display := false, parent: Control = self) -> Label:
