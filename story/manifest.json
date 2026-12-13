@@ -1851,6 +1851,48 @@
           "reward_tier": "standard",
           "tie_clears": false,
           "prompt": "25 off 18 to win in regulation."
+        },
+        {
+          "id": "uae-can-2026-delhi",
+          "stop": "Delhi, India",
+          "title": "39 off 18 in Delhi",
+          "matchup": "United Arab Emirates vs Canada",
+          "venue": "Arun Jaitley Stadium",
+          "event": "ICC Men’s T20 World Cup 2026",
+          "stage": "Match 20, Group D",
+          "year": 2026,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 97,
+          "gates": [
+            "sa-ind-2022-perth"
+          ],
+          "reward_tier": "standard",
+          "tie_clears": false,
+          "prompt": "39 off 18 to win in regulation."
+        },
+        {
+          "id": "nep-eng-2026-mumbai",
+          "stop": "Mumbai, India",
+          "title": "46 off 18 in Mumbai",
+          "matchup": "Nepal vs England",
+          "venue": "Wankhede Stadium",
+          "event": "ICC Men’s T20 World Cup 2026",
+          "stage": "Match 5, Group C",
+          "year": 2026,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 99,
+          "gates": [
+            "aus-sa-2019-manchester"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "46 off 18 to win in regulation."
         }
       ]
     },
@@ -2232,6 +2274,27 @@
           "campaign_level": 95,
           "gates": [
             "eng-ind-2026-mumbai-semi"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "42 off 18 to win in regulation."
+        },
+        {
+          "id": "aus-sa-2019-manchester",
+          "stop": "Manchester, England",
+          "title": "42 off 18 in Manchester",
+          "matchup": "Australia vs South Africa",
+          "venue": "Old Trafford",
+          "event": "ICC Men’s Cricket World Cup 2019",
+          "stage": "Match 45",
+          "year": 2019,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 98,
+          "gates": [
+            "uae-can-2026-delhi"
           ],
           "reward_tier": "harder",
           "tie_clears": false,

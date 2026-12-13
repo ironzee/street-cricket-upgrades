@@ -1,0 +1,172 @@
+{
+  "id": "aus-sa-2019-manchester",
+  "chapter": "odi-world-cup",
+  "stop": {
+    "city": "Manchester, England",
+    "venue": "Old Trafford"
+  },
+  "match": {
+    "event": "ICC Men’s Cricket World Cup 2019",
+    "stage": "Match 45",
+    "date": "2019-07-06",
+    "teams": [
+      "Australia",
+      "South Africa"
+    ]
+  },
+  "title": "42 off 18 in Manchester",
+  "start": {
+    "innings": 2,
+    "batting_team": "Australia",
+    "bowling_team": "South Africa",
+    "score": 284,
+    "wickets": 7,
+    "overs_completed": 47,
+    "target": 326,
+    "batters": [
+      {
+        "name": "Usman",
+        "data_name": "UT Khawaja",
+        "runs": 12,
+        "balls": 10,
+        "on_strike": true
+      },
+      {
+        "name": "Mitchell",
+        "data_name": "MA Starc",
+        "runs": 5,
+        "balls": 7,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "David",
+      "Aaron",
+      "Usman",
+      "Steve",
+      "Marcus",
+      "Glenn",
+      "Alex",
+      "Pat",
+      "Mitchell",
+      "Jason",
+      "Nathan"
+    ],
+    "xi_full": [
+      "DA Warner",
+      "AJ Finch",
+      "UT Khawaja",
+      "SPD Smith",
+      "MP Stoinis",
+      "GJ Maxwell",
+      "AT Carey",
+      "PJ Cummins",
+      "MA Starc",
+      "JP Behrendorff",
+      "NM Lyon"
+    ],
+    "out": [
+      {
+        "name": "Aaron",
+        "data_name": "AJ Finch",
+        "runs": 3,
+        "balls": 4
+      },
+      {
+        "name": "Steve",
+        "data_name": "SPD Smith",
+        "runs": 7,
+        "balls": 6
+      },
+      {
+        "name": "Marcus",
+        "data_name": "MP Stoinis",
+        "runs": 22,
+        "balls": 34
+      },
+      {
+        "name": "Glenn",
+        "data_name": "GJ Maxwell",
+        "runs": 12,
+        "balls": 20
+      },
+      {
+        "name": "David",
+        "data_name": "DA Warner",
+        "runs": 122,
+        "balls": 117
+      },
+      {
+        "name": "Pat",
+        "data_name": "PJ Cummins",
+        "runs": 9,
+        "balls": 15
+      },
+      {
+        "name": "Alex",
+        "data_name": "AT Carey",
+        "runs": 85,
+        "balls": 69
+      }
+    ],
+    "striker_index": 2,
+    "partner_index": 8
+  },
+  "bowling_xi": [
+    "Aiden",
+    "Quinton",
+    "Faf",
+    "Rassie",
+    "JP",
+    "Dwaine",
+    "Andile",
+    "Chris",
+    "Kagiso",
+    "Imran",
+    "Tabraiz"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 42,
+    "need_to_tie": 41,
+    "legal_balls": 18
+  },
+  "historical": {
+    "outcome": "loss",
+    "detail": "Australia were all out for 315 in 49.5 overs. South Africa won by 10 runs.",
+    "rewrite_history": true,
+    "finish": {
+      "score": 315,
+      "wickets": 10,
+      "legal_balls": 299
+    }
+  },
+  "hud_team": "AUS",
+  "remaining_bowlers": [
+    {
+      "over": 48,
+      "name": "Chris",
+      "data_name": "CH Morris",
+      "full_name": "Chris Morris"
+    },
+    {
+      "over": 49,
+      "name": "Kagiso",
+      "data_name": "K Rabada",
+      "full_name": "Kagiso Rabada"
+    },
+    {
+      "over": 50,
+      "name": "Andile",
+      "data_name": "AL Phehlukwayo",
+      "full_name": "Andile Phehlukwayo"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-cricket-world-cup-2019-1144415/australia-vs-south-africa-45th-match-1144527/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-cricket-world-cup-2019-1144415/australia-vs-south-africa-45th-match-1144527/ball-by-ball-commentary",
+    "data": "cricsheet:1144527"
+  }
+}
