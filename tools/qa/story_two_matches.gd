@@ -11,9 +11,19 @@ func check(ok: bool, text: String) -> void:
 	failures += int(not ok)
 
 func play(id: String) -> void:
-	check(m.story.start(id), "Loads " + id)
+	if m.ui.cur_screen != "story_map":
+		m.ui.open_story_map()
+	var map = m.ui.story_map
+	map._pins[id].pressed.emit()
+	check(not map._action.disabled, "Map enables " + id)
+	map._action.pressed.emit()
+	if not m.story.layer.visible or m.story.level.get("id") != id:
+		check(false, "Map did not launch " + id)
+		quit(1)
+		return
 	m.story.btn_row.get_child(0).pressed.emit()
 	await process_frame
+
 
 func final_ball(score: int, added: int) -> void:
 	m.balls = 119
