@@ -5,12 +5,6 @@ const DALLAS := "usa-pak-2024-dallas"
 const SAVE := "user://synthetic_story_shop_ui.cfg"
 var failures := 0
 
-# Fixture-only adapter keeps this gate usable with the initial transaction patch.
-class EnabledFixture extends Campaign:
-	var enabled := true
-	func economy_enabled() -> bool:
-		return enabled
-
 func _initialize() -> void:
 	run.call_deferred()
 
@@ -35,17 +29,18 @@ func run() -> void:
 	map.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	map.show_tour(true)
 	check(not map._shop_button.visible, "Unauthored production shop is hidden")
-	var factory := {"version": 1, "chapters": [{"id": "us-tour", "levels": [{"id": DALLAS, "campaign_level": 1, "clear_coins": 18}]}], "shop_catalog": [
+	var factory := {"economy_enabled": true, "version": 1, "chapters": [{"id": "us-tour", "levels": [{"id": DALLAS, "campaign_level": 1, "clear_coins": 18}]}], "shop_catalog": [
 		{"id": "fixture-bat", "label": "Test bat", "kind": "bat", "price": 11},
 		{"id": "fixture-ball", "label": "Test ball", "kind": "ball", "price": 19},
 		{"id": "fixture-kit", "label": "Test jersey", "kind": "kit", "price": 8},
 	]}
-	var campaign := EnabledFixture.new(factory, SAVE)
-	map._campaign = campaign
-	campaign.enabled = false
+	var off := factory.duplicate(true)
+	off.economy_enabled = false
+	map._campaign = Campaign.new(off, SAVE)
 	map.show_tour(true)
 	check(not map._shop_button.visible, "Disabled economy hides even a nonempty catalog")
-	campaign.enabled = true
+	var campaign := Campaign.new(factory, SAVE)
+	map._campaign = campaign
 	check(map.record_story_result({"scenario_id": DALLAS, "outcome": "tie"}), "Single shared bridge accepts a first-clear settlement")
 	map.show_tour(true, {"scenario_id": DALLAS, "outcome": "loss"}, true)
 	check(campaign.last_outcome(DALLAS) == "tie" and campaign.coin_balance() == 18, "Refresh-only navigation cannot write or award again")
