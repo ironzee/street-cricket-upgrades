@@ -918,12 +918,18 @@ func _select(id: String, selected: bool, focus_action := false) -> void:
 	_reward.text = "First clear: +%d coins" % reward if _reward.visible else ""
 	_kicker.size.x = 132 if _reward.visible else 261
 	_fit_card_line(_kicker, 15, 10)
-	_city.text = city
+	# Keep a tournament stop's full location visible when it fits the title.
+	# The list and intro retain the full location even when the card needs the city alone.
+	var full_stop := str(level.get("stop", city))
+	var city_font := _city.get_theme_font("font")
+	var show_full_stop := not is_tour and city_font.get_string_size(full_stop, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x <= _city.size.x
+	_city.text = full_stop if show_full_stop else city
+	_city.tooltip_text = full_stop
 	_matchup.text = str(level.get("matchup", ""))
 	_event.text = (str(level.get("event", "")) if level.historical else "Fictional exhibition") if is_tour else ("%s  •  %d ODI" % [level.stage, int(level.year)] if _chapter == ODI else "%s  •  %d" % [level.stage, int(level.year)])
 	_event.add_theme_color_override("font_color", SOFT if level.historical else GOLD)
 	_venue.text = str(level.get("venue", "")) if level.historical else ""
-	_fit_card_line(_city, 34, 24)
+	_fit_card_line(_city, 34, 20 if show_full_stop else 24)
 	# Fictional team names may need a second line. Keep the type label below both lines.
 	_matchup.size.y = 46.0 if level.historical else 54.0
 	_event.position.y = 141.0 if level.historical else 154.0

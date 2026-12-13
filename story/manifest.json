@@ -1641,6 +1641,48 @@
           "reward_tier": "harder",
           "tie_clears": false,
           "prompt": "30 off 18 to win in regulation."
+        },
+        {
+          "id": "aus-sco-2024-gros-islet",
+          "stop": "Gros Islet, Saint Lucia",
+          "title": "36 off 24 in Gros Islet",
+          "matchup": "Australia vs Scotland",
+          "venue": "Daren Sammy National Cricket Stadium",
+          "event": "ICC Men’s T20 World Cup 2024",
+          "stage": "Match 35, Group B",
+          "year": 2024,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 82,
+          "gates": [
+            "aus-ind-2007-durban-semi"
+          ],
+          "reward_tier": "standard",
+          "tie_clears": false,
+          "prompt": "36 off 24 to win in regulation."
+        },
+        {
+          "id": "nep-ban-2024-kingstown",
+          "stop": "Kingstown, St. Vincent and the Grenadines",
+          "title": "29 off 18 in Kingstown",
+          "matchup": "Nepal vs Bangladesh",
+          "venue": "Arnos Vale Ground",
+          "event": "ICC Men’s T20 World Cup 2024",
+          "stage": "Match 37, Group D",
+          "year": 2024,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 84,
+          "gates": [
+            "wi-sl-2019-chester-le-street"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "29 off 18 to win in regulation."
         }
       ]
     },
@@ -1921,6 +1963,27 @@
           "reward_tier": "harder",
           "tie_clears": false,
           "prompt": "51 off 18 to win in regulation."
+        },
+        {
+          "id": "wi-sl-2019-chester-le-street",
+          "stop": "Chester-le-Street, England",
+          "title": "31 off 18 in Chester-le-Street",
+          "matchup": "West Indies vs Sri Lanka",
+          "venue": "Riverside Ground",
+          "event": "ICC Men’s Cricket World Cup 2019",
+          "stage": "Match 39",
+          "year": 2019,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 83,
+          "gates": [
+            "aus-sco-2024-gros-islet"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "31 off 18 to win in regulation."
         }
       ]
     }

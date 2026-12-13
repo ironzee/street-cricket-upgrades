@@ -34,6 +34,21 @@ RAW_CITY_EXCEPTIONS = {
 }
 
 
+# This ground has two spellings in the sources. Keep the raw record intact.
+def venue_matches(level, info, source_ref):
+    display = level["stop"]["venue"]
+    raw = info.get("venue", "")
+    if display in raw:
+        return True
+    return (
+        source_ref == "cricsheet:1415735"
+        and display == "Daren Sammy National Cricket Stadium"
+        and raw == "Darren Sammy National Cricket Stadium, Gros Islet, St Lucia"
+        and info.get("city") == "Gros Islet"
+        and level["sources"].get("venue_location") == "https://www.icc-cricket.com/tournaments/t20cricketworldcup/fans/venues/daren-sammy-cricket-ground"
+    )
+
+
 def city_matches(level, info, source_ref):
     expected = level["stop"]["city"].split(",")[0]
     raw_city = info.get("city")
@@ -144,7 +159,7 @@ def check(path):
         errs.append("batting or bowling team differs from the delivery record")
     if lvl["match"]["date"] not in info["dates"] or set(lvl["match"]["teams"]) != set(info["teams"]):
         errs.append("event date or teams differ from the delivery record")
-    if lvl["stop"]["venue"] not in info.get("venue", "") or not city_matches(lvl, info, ref):
+    if not venue_matches(lvl, info, ref) or not city_matches(lvl, info, ref):
         errs.append("historical venue or city differs from the delivery record")
     expected_bowlers = {o["over"] + 1: {d["bowler"] for d in o["deliveries"]} for o in next_overs}
     supplied = {r["over"]: r["data_name"] for r in lvl["remaining_bowlers"]}

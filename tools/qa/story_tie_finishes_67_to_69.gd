@@ -87,9 +87,9 @@ func run() -> void:
 	ck(map._tabs.keys() == [TOUR, T20, ODI] and campaign.route_length() >= 69, "Three chapters and the extended route remain available")
 	ck(campaign.level_number(IRELAND) == 55 and campaign.level_number(BANGALORE) == 67 and campaign.level_number(PERTH) == 68 and campaign.level_number(GQ) == 69, "New matches append without renumbering the earlier Bangalore match")
 	select_level(ODI, IRELAND)
-	ck(map._city.text == "Bangalore" and map._matchup.text == "Ireland vs England", "Original Bangalore has its own match label")
+	ck(map._city.text == "Bangalore, India" and map._matchup.text == "Ireland vs England", "Original Bangalore has its own match label")
 	select_level(ODI, BANGALORE)
-	ck(map._city.text == "Bangalore" and map._matchup.text == "England vs India" and map._action.disabled, "New Bangalore has a different match label and stays locked")
+	ck(map._city.text == "Bangalore, India" and map._matchup.text == "England vs India" and map._action.disabled, "New Bangalore has a different match label and stays locked")
 	for id in [PERTH, GQ]:
 		select_level(T20 if id == PERTH else ODI, id)
 		ck(map._action.disabled and map._current == id, "Locked fixture preview: " + id)
