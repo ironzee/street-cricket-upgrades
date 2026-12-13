@@ -1,0 +1,154 @@
+{
+  "id": "pak-zim-2022-perth",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Perth, Australia",
+    "venue": "Perth Stadium"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2022",
+    "stage": "Match 24, Super 12 Group 2",
+    "date": "2022-10-27",
+    "teams": [
+      "Zimbabwe",
+      "Pakistan"
+    ]
+  },
+  "title": "11 off 6 in Perth",
+  "start": {
+    "innings": 2,
+    "batting_team": "Pakistan",
+    "bowling_team": "Zimbabwe",
+    "score": 120,
+    "wickets": 6,
+    "overs_completed": 19,
+    "target": 131,
+    "batters": [
+      {
+        "name": "Nawaz",
+        "data_name": "Mohammad Nawaz",
+        "runs": 19,
+        "balls": 15,
+        "on_strike": true
+      },
+      {
+        "name": "Wasim",
+        "data_name": "Mohammad Wasim",
+        "runs": 7,
+        "balls": 11,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Rizwan",
+      "Babar",
+      "Shan",
+      "Iftikhar",
+      "Shadab",
+      "Haider",
+      "Nawaz",
+      "Wasim",
+      "Shaheen",
+      "Haris",
+      "Naseem"
+    ],
+    "xi_full": [
+      "Mohammad Rizwan",
+      "Babar Azam",
+      "Shan Masood",
+      "Iftikhar Ahmed",
+      "Shadab Khan",
+      "Haider Ali",
+      "Mohammad Nawaz",
+      "Mohammad Wasim",
+      "Shaheen Shah Afridi",
+      "Haris Rauf",
+      "Naseem Shah"
+    ],
+    "out": [
+      {
+        "name": "Babar",
+        "data_name": "Babar Azam",
+        "runs": 4,
+        "balls": 9
+      },
+      {
+        "name": "Rizwan",
+        "data_name": "Mohammad Rizwan",
+        "runs": 14,
+        "balls": 16
+      },
+      {
+        "name": "Iftikhar",
+        "data_name": "Iftikhar Ahmed",
+        "runs": 5,
+        "balls": 10
+      },
+      {
+        "name": "Shadab",
+        "data_name": "Shadab Khan",
+        "runs": 17,
+        "balls": 14
+      },
+      {
+        "name": "Haider",
+        "data_name": "Haider Ali",
+        "runs": 0,
+        "balls": 1
+      },
+      {
+        "name": "Shan",
+        "data_name": "Shan Masood",
+        "runs": 44,
+        "balls": 38
+      }
+    ],
+    "striker_index": 6,
+    "partner_index": 7
+  },
+  "bowling_xi": [
+    "Wessly",
+    "Craig",
+    "Milton",
+    "Sean",
+    "Sikandar",
+    "Regis",
+    "Ryan",
+    "Luke",
+    "Brad",
+    "Richard",
+    "Blessing"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 11,
+    "need_to_tie": 10,
+    "legal_balls": 6
+  },
+  "historical": {
+    "outcome": "loss",
+    "detail": "Pakistan finished 129/8 in 20 overs. Zimbabwe won by one run.",
+    "rewrite_history": true,
+    "finish": {
+      "score": 129,
+      "wickets": 8,
+      "legal_balls": 120
+    }
+  },
+  "hud_team": "PAK",
+  "remaining_bowlers": [
+    {
+      "over": 20,
+      "name": "Brad",
+      "data_name": "B Evans",
+      "full_name": "Brad Evans"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2022-23-1298134/pakistan-vs-zimbabwe-24th-match-group-2-1298158/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2022-23-1298134/pakistan-vs-zimbabwe-24th-match-group-2-1298158/ball-by-ball-commentary",
+    "data": "cricsheet:1298158"
+  }
+}

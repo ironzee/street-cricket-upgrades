@@ -60,6 +60,7 @@ var _chooser: Control
 var _chooser_key := ""
 var _chooser_focus := {}
 var _kicker: Label
+var _reward: Label
 var _city: Label
 var _matchup: Label
 var _event: Label
@@ -223,6 +224,9 @@ func _build() -> void:
 
 	_card = _panel(Rect2(520, 113, 301, 304), Color("213444"), Color("54717d"), 14)
 	_kicker = _text("", Rect2(20, 17, 261, 26), 15, GOLD, false, _card)
+	_reward = _text("", Rect2(153, 17, 128, 26), 13, CREAM, false, _card)
+	_reward.name = "FirstClearReward"
+	_reward.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_city = _text("", Rect2(19, 49, 261, 46), 34, CREAM, true, _card)
 	_matchup = _text("", Rect2(21, 99, 260, 46), 25, CREAM, false, _card)
 	_event = _text("", Rect2(21, 141, 260, 23), 19, SOFT, false, _card)
@@ -773,19 +777,28 @@ func _build_stage_list(chapter_id: String) -> void:
 		row.pressed.connect(_select.bind(id, true))
 		buttons[id] = row
 		if chapter_id == T20: _stage_buttons[id] = row
-		row.tooltip_text = "%s, %s · %s %d" % [level.venue, level.stop, level.stage, int(level.year)]
+		row.tooltip_text = "%s\n%s, %s · %s %d" % [level.matchup, level.venue, level.stop, level.stage, int(level.year)]
 		_text("%02d" % int(level.campaign_level), Rect2(11, 5, 40, 53), 22, GOLD, true, row)
-		var match_label := _text(level.matchup, Rect2(58, 4, 256, 26), 19, CREAM, true, row)
-		match_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		var match_label := _stage_line(row, "Matchup", level.matchup, Rect2(58, 4, 248, 26), 19, CREAM, true)
 		_fit_card_line(match_label, 19, 15)
-		var venue_label := _text(level.venue, Rect2(58, 28, 248, 18), 15, SOFT, false, row)
-		venue_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		_text("%s  •  %d" % [level.stage, int(level.year)], Rect2(58, 46, 250, 15), 13, SOFT, false, row)
+		_stage_line(row, "Venue", level.venue, Rect2(58, 28, 248, 18), 15, SOFT)
+		_stage_line(row, "Round", "%s  •  %d" % [level.stage, int(level.year)], Rect2(58, 46, 248, 15), 13, SOFT)
 		_text("Verified match", Rect2(316, 8, 103, 21), 13, GOLD, false, row)
 		_stage_states[id] = _text("", Rect2(316, 32, 103, 20), 14, SOFT, false, row)
 	if buttons.is_empty():
 		var label := _text("No verified challenges available yet.", Rect2(15, 84, 420, 35), 18, SOFT, false, panel)
 		label.name = "EmptyStageList"
+
+func _stage_line(parent: Control, node_name: String, value: String, rect: Rect2, font_size: int, color: Color, display := false) -> Label:
+	# Apply overrun before assigning the text. Otherwise Label can expand to
+	# its untrimmed minimum width and keep that width beside the badging.
+	var label := _text("", rect, font_size, color, display, parent)
+	label.name = node_name
+	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	label.text = value
+	label.size.x = rect.size.x
+	return label
+
 
 func _valid_stage(level: Dictionary) -> bool:
 	if level.get("historical") != true or not level.get("historical") is bool:
@@ -856,6 +869,7 @@ func _select(id: String, selected: bool, focus_action := false) -> void:
 	if not _card.visible:
 		_current = ""
 		_selected = false
+		_reward.hide()
 		_progress.text = ""
 		_action.disabled = true
 		_city_locator.hide()
@@ -899,6 +913,11 @@ func _select(id: String, selected: bool, focus_action := false) -> void:
 			_cup_rows[_chapter][stage_id].set_pressed_no_signal(stage_id == id)
 	var region := str(geo.get("state_name", geo.get("state", ""))).to_upper() if is_tour else ("VERIFIED ODI" if _chapter == ODI else "VERIFIED MATCH")
 	_kicker.text = "LEVEL %d / %s" % [number, region]
+	var reward: int = _campaign.first_clear_coins(id) if unlocked and not _campaign.is_cleared(id) and _campaign.economy_enabled() else 0
+	_reward.visible = reward > 0
+	_reward.text = "First clear: +%d coins" % reward if _reward.visible else ""
+	_kicker.size.x = 132 if _reward.visible else 261
+	_fit_card_line(_kicker, 15, 10)
 	_city.text = city
 	_matchup.text = str(level.get("matchup", ""))
 	_event.text = (str(level.get("event", "")) if level.historical else "Fictional exhibition") if is_tour else ("%s  •  %d ODI" % [level.stage, int(level.year)] if _chapter == ODI else "%s  •  %d" % [level.stage, int(level.year)])

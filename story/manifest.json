@@ -1452,6 +1452,27 @@
           "reward_tier": "harder",
           "tie_clears": false,
           "prompt": "36 off 18 to win in regulation."
+        },
+        {
+          "id": "pak-zim-2022-perth",
+          "stop": "Perth, Australia",
+          "title": "11 off 6 in Perth",
+          "matchup": "Pakistan vs Zimbabwe",
+          "venue": "Perth Stadium",
+          "event": "ICC Men’s T20 World Cup 2022",
+          "stage": "Match 24, Super 12 Group 2",
+          "year": 2022,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 68,
+          "gates": [
+            "eng-ind-2011-bangalore"
+          ],
+          "reward_tier": "standard",
+          "tie_clears": false,
+          "prompt": "11 off 6 to win in regulation."
         }
       ]
     },
@@ -1606,6 +1627,48 @@
           "reward_tier": "harder",
           "tie_clears": false,
           "prompt": "43 off 18 to win in regulation."
+        },
+        {
+          "id": "eng-ind-2011-bangalore",
+          "stop": "Bangalore, India",
+          "title": "14 off 6 in Bangalore",
+          "matchup": "England vs India",
+          "venue": "M Chinnaswamy Stadium",
+          "event": "ICC Men’s Cricket World Cup 2011",
+          "stage": "Match 11, Group B",
+          "year": 2011,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 67,
+          "gates": [
+            "nam-uae-2022-geelong"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "14 off 6 to win in regulation."
+        },
+        {
+          "id": "aus-eng-2003-gqeberha",
+          "stop": "Gqeberha, South Africa",
+          "title": "14 off 12 in Gqeberha",
+          "matchup": "Australia vs England",
+          "venue": "St George's Park",
+          "event": "ICC Men’s Cricket World Cup 2003",
+          "stage": "Match 37, Group A",
+          "year": 2003,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 69,
+          "gates": [
+            "pak-zim-2022-perth"
+          ],
+          "reward_tier": "standard",
+          "tie_clears": false,
+          "prompt": "14 off 12 to win in regulation."
         }
       ]
     }
