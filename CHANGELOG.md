@@ -1,5 +1,9 @@
 # Changelog (upgrade #231)
 
+## Story Play numbered path (staged)
+
+- Dallas is Level 1 of the U.S. Tour. A single scenario manifest orders verified levels across chapters; progress still reads the original Story Play save. This changes no rewards.
+
 ## batch-113 (final play and training)
 
 - #464 Win camera frames the squad coming together; a loss gets a quiet walk-off instead. Reduce Motion keeps the camera steady and skips movement.
