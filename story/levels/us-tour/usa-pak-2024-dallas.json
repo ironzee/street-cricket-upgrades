@@ -9,7 +9,10 @@
     "event": "ICC Men's T20 World Cup 2024",
     "stage": "Group A, 11th match",
     "date": "2024-06-06",
-    "teams": ["United States of America", "Pakistan"]
+    "teams": [
+      "United States of America",
+      "Pakistan"
+    ]
   },
   "title": "21 off 12 to shock Pakistan",
   "start": {
@@ -21,21 +24,85 @@
     "overs_completed": 18,
     "target": 160,
     "batters": [
-      {"name": "Aaron Jones", "data_name": "Aaron Jones", "runs": 26, "balls": 20, "on_strike": true},
-      {"name": "Nitish Kumar", "data_name": "NR Kumar", "runs": 5, "balls": 8, "on_strike": false}
+      {
+        "name": "Aaron",
+        "data_name": "Aaron Jones",
+        "runs": 26,
+        "balls": 20,
+        "on_strike": true
+      },
+      {
+        "name": "Nitish",
+        "data_name": "NR Kumar",
+        "runs": 5,
+        "balls": 8,
+        "on_strike": false
+      }
     ]
   },
   "batting_card": {
-    "xi": ["Steven Taylor", "Monank Patel", "Andries Gous", "Aaron Jones", "Nitish Kumar", "Corey Anderson", "Harmeet Singh", "Jasdeep Singh", "Nosthush Kenjige", "Saurabh Netravalkar", "Ali Khan"],
+    "xi": [
+      "Steven",
+      "Monank",
+      "Andries",
+      "Aaron",
+      "Nitish",
+      "Corey",
+      "Harmeet",
+      "Jasdeep",
+      "Nosthush",
+      "Saurabh",
+      "Ali"
+    ],
     "out": [
-      {"name": "Steven Taylor", "data_name": "SR Taylor", "runs": 12, "balls": 16},
-      {"name": "Monank Patel", "data_name": "MD Patel", "runs": 50, "balls": 38},
-      {"name": "Andries Gous", "data_name": "AGS Gous", "runs": 35, "balls": 26}
+      {
+        "name": "Steven",
+        "data_name": "SR Taylor",
+        "runs": 12,
+        "balls": 16
+      },
+      {
+        "name": "Monank",
+        "data_name": "MD Patel",
+        "runs": 50,
+        "balls": 38
+      },
+      {
+        "name": "Andries",
+        "data_name": "AGS Gous",
+        "runs": 35,
+        "balls": 26
+      }
     ],
     "striker_index": 3,
-    "partner_index": 4
+    "partner_index": 4,
+    "xi_full": [
+      "Steven Taylor",
+      "Monank Patel",
+      "Andries Gous",
+      "Aaron Jones",
+      "Nitish Kumar",
+      "Corey Anderson",
+      "Harmeet Singh",
+      "Jasdeep Singh",
+      "Nosthush Kenjige",
+      "Saurabh Netravalkar",
+      "Ali Khan"
+    ]
   },
-  "bowling_xi": ["Mohammad Rizwan", "Babar Azam", "Usman Khan", "Fakhar Zaman", "Shadab Khan", "Azam Khan", "Iftikhar Ahmed", "Shaheen Afridi", "Haris Rauf", "Naseem Shah", "Mohammad Amir"],
+  "bowling_xi": [
+    "Rizwan",
+    "Babar",
+    "Usman",
+    "Fakhar",
+    "Shadab",
+    "Azam",
+    "Iftikhar",
+    "Shaheen",
+    "Haris",
+    "Naseem",
+    "Amir"
+  ],
   "rules": {
     "mode": "chase",
     "need_to_win": 21,
@@ -51,12 +118,41 @@
   "epilogue": {
     "type": "super_over",
     "bat_first": "United States of America",
-    "historical_scores": {"United States of America": "18/1", "Pakistan": "13/1"}
+    "historical_scores": {
+      "United States of America": "18/1",
+      "Pakistan": "13/1"
+    }
   },
   "sources": {
     "scorecard": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2024-1411166/united-states-of-america-vs-pakistan-11th-match-group-a-1415711/full-scorecard",
     "ball_by_ball": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2024-1411166/united-states-of-america-vs-pakistan-11th-match-group-a-1415711/ball-by-ball-commentary",
     "data": "cricsheet:1415711"
   },
-  "difficulty": "normal"
+  "difficulty": "normal",
+  "hud_team": "USA",
+  "bowling_xi_full": [
+    "Mohammad Rizwan",
+    "Babar Azam",
+    "Usman Khan",
+    "Fakhar Zaman",
+    "Shadab Khan",
+    "Azam Khan",
+    "Iftikhar Ahmed",
+    "Shaheen Afridi",
+    "Haris Rauf",
+    "Naseem Shah",
+    "Mohammad Amir"
+  ],
+  "remaining_bowlers": [
+    {
+      "over": 19,
+      "name": "Amir",
+      "data_name": "Mohammad Amir"
+    },
+    {
+      "over": 20,
+      "name": "Rauf",
+      "data_name": "Haris Rauf"
+    }
+  ]
 }

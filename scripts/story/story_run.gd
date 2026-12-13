@@ -17,6 +17,7 @@ const MANIFEST = "res://story/manifest.json"
 var m: Node = null
 var ui: Node = null
 var level: Dictionary = {}
+var snapshot := {}
 var active := false
 var settled := false
 var settle_t := -1.0
@@ -43,34 +44,34 @@ func setup(main_node: Node) -> void:
 	layer.add_child(shade)
 	panel = PanelContainer.new()
 	panel.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	panel.position = Vector2(187, 56)
-	panel.size = Vector2(480, 380)
+	panel.position = Vector2(187, 40)
+	panel.size = Vector2(480, 396)
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(0.98, 0.94, 0.84, 0.98)
 	sb.set_corner_radius_all(14)
 	sb.border_color = Color(0.13, 0.62, 0.60)
 	sb.set_border_width_all(3)
-	sb.content_margin_left = 22
-	sb.content_margin_right = 22
-	sb.content_margin_top = 16
-	sb.content_margin_bottom = 16
+	sb.content_margin_left = 20
+	sb.content_margin_right = 20
+	sb.content_margin_top = 10
+	sb.content_margin_bottom = 10
 	panel.add_theme_stylebox_override("panel", sb)
 	layer.add_child(panel)
 	var vb := VBoxContainer.new()
-	vb.add_theme_constant_override("separation", 10)
+	vb.add_theme_constant_override("separation", 7)
 	panel.add_child(vb)
 	card_title = Label.new()
-	card_title.add_theme_font_size_override("font_size", 26)
+	card_title.add_theme_font_size_override("font_size", 22)
 	card_title.add_theme_color_override("font_color", Color(0.10, 0.35, 0.33))
 	card_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	vb.add_child(card_title)
 	card_sub = Label.new()
-	card_sub.add_theme_font_size_override("font_size", 14)
+	card_sub.add_theme_font_size_override("font_size", 13)
 	card_sub.add_theme_color_override("font_color", Color(0.30, 0.25, 0.35))
 	card_sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	vb.add_child(card_sub)
 	card_body = Label.new()
-	card_body.add_theme_font_size_override("font_size", 16)
+	card_body.add_theme_font_size_override("font_size", 14)
 	card_body.add_theme_color_override("font_color", Color(0.15, 0.08, 0.20))
 	card_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	card_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -90,8 +91,8 @@ func hook(ui_node: Node) -> void:
 func _mk_btn(text: String, col: Color, cb: Callable) -> Button:
 	var b := Button.new()
 	b.text = text
-	b.custom_minimum_size = Vector2(180, 44)
-	b.add_theme_font_size_override("font_size", 20)
+	b.custom_minimum_size = Vector2(180, 40)
+	b.add_theme_font_size_override("font_size", 18)
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = col
 	sb.set_corner_radius_all(10)
@@ -163,7 +164,24 @@ func _play() -> void:
 	m.flow.force_defaults(true)
 	m.TOTAL_BALLS = 120
 	m.TOTAL_WICKETS = 10
+	# historical mode: neutral home roof, no venue-rotation banner, calm weather
+	m.venue_i = m.VENUES.size() - 1  # rotates to "home" inside begin_innings
+	m.skyline_i = 0                  # rotates to 1 (default) inside begin_innings
+	m.force_calm_weather = true
+	# historical sessions run on standard rules and a leather ball; the
+	# player's league/daily settings are snapshotted and restored on exit
+	snapshot = {
+		"retire_limit": m.meta.retire_limit,
+		"bounce_rule": m.meta.bounce_rule,
+		"ball_kind": m.ball_kind,
+		"daily_on": m.daily_on,
+	}
+	m.meta.retire_limit = 0
+	m.meta.bounce_rule = 0
+	m.daily_on = false
+	m.ball_kind = 0  # leather, real cricket
 	m.begin_innings()
+	m.trial_pending = false  # no first-time tutorial inside a historical chase
 	var st: Dictionary = level.start
 	m.runs = st.score
 	m.wickets = st.wickets
@@ -194,6 +212,7 @@ func _play() -> void:
 			card.bat[i].b = cb.balls
 	m.update_score_hud()
 	m.flow.update_target_hud()
+	m.show_callout("%s - %s - %s" % [level.stop.venue.to_upper(), level.stop.city.to_upper(), level.match.date], m.COL.gold)
 	active = true
 	settled = false
 	settle_t = -1.0
@@ -201,8 +220,47 @@ func _play() -> void:
 		level.id, m.runs, m.wickets, st.overs_completed, m.flow.chase_target])
 
 
+func is_active() -> bool:
+	return active
+
+
+func abort() -> void:
+	# public API for the UI owner (pause MENU and friends): leave a story
+	# session without a result. Restores normal rules, writes nothing, and
+	# does NOT call open_story_map - the caller decides where to go next.
+	if not active:
+		return
+	print("[story] session aborted without result")
+	_restore_rules()
+	active = false
+	settled = false
+	level = {}
+	_hide_card()
+
+
+func _restore_rules() -> void:
+	m.TOTAL_WICKETS = 5
+	m.TOTAL_BALLS = 12
+	m.flow.chasing = false
+	m.flow.chase_target = 0
+	m.force_calm_weather = false
+	if not snapshot.is_empty():
+		m.meta.retire_limit = snapshot.retire_limit
+		m.meta.bounce_rule = snapshot.bounce_rule
+		m.daily_on = snapshot.daily_on
+		m.ball_kind = snapshot.ball_kind
+		m.ball_look()
+		snapshot = {}
+
+
 func _process(delta: float) -> void:
+	if active and ui != null and "s_team" in ui and ui.s_team != null:
+		ui.s_team.text = level.get("hud_team", "USA")  # historical team, not the cosmetic kit badge
 	if not active or settled:
+		return
+	# backstop: any route back to the lobby/title leaves the story session
+	if m.state == m.FLOWMENU or m.state == m.TITLE:
+		abort()
 		return
 	if m.state == m.RESULT:
 		if settle_t < 0.0:
@@ -223,7 +281,7 @@ func _settle() -> void:
 	last_result = {"scenario_id": level.id, "outcome": outcome}
 	card_title.text = {"win": "HISTORY MATCHED", "tie": "TIED - JUST LIKE THE REAL GAME", "loss": "FELL SHORT"}[outcome]
 	card_sub.text = level.get("title", level.id)
-	var you := "You: %d/%d off %s" % [m.runs, m.wickets, m.over_text(m.balls)]
+	var you := "Your alternate ending: %d/%d off %s" % [m.runs, m.wickets, m.over_text(m.balls)]
 	var real: String = level.historical.get("detail", "")
 	var note := ""
 	match outcome:
@@ -235,7 +293,7 @@ func _settle() -> void:
 			note = "Exactly the real result. Level cleared."
 		"loss":
 			note = "The target survived. Retry to change it."
-	card_body.text = "%s\n%s\n\n%s\n\n%s" % [you, note, real, "Real history: " + level.historical.get("outcome", "?")]
+	card_body.text = "%s\n%s\n\nWhat really happened: %s\n\nReal result: %s (your play is an alternate ending, not the real ball-by-ball)" % [you, note, real, level.historical.get("outcome", "?")]
 	_clear_buttons()
 	btn_row.add_child(_mk_btn("RETRY", Color(0.45, 0.45, 0.50), _retry))
 	btn_row.add_child(_mk_btn("MAP", Color(0.13, 0.62, 0.60), func(): _return(last_result)))
@@ -254,9 +312,7 @@ func _return(result: Dictionary) -> void:
 	level = {}
 	# defensive restore; flow._apply_limits() also resets these on every
 	# normal launch, so regular matches are never affected
-	m.TOTAL_WICKETS = 5
-	m.TOTAL_BALLS = 12
-	m.flow.chasing = false
+	_restore_rules()
 	if ui != null and ui.has_method("open_story_map"):
 		ui.open_story_map(result)
 	else:
