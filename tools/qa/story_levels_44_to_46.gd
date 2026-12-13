@@ -95,14 +95,16 @@ func run() -> void:
 	var campaign = map._campaign
 	var visual := "--visual-only" in OS.get_cmdline_user_args()
 	ck(campaign.route_length() >= 46 and map._pins.keys().slice(40,43) == [DATA[0][0],DATA[1][0],DATA[2][0]] and map._stage_buttons.size() == 3, "One route adds Charleston, Baltimore and Dover alongside the older levels")
-	var targets: Array[Rect2] = []
+	var targets := {}
 	for id in map._venue_marker_ids:
 		var pin: Button = map._pins[id]
+		var layer := pin.get_parent()
+		if not targets.has(layer): targets[layer] = []
 		var hitbox := Rect2(pin.position, pin.size)
 		var plate := pin.get_theme_stylebox("normal") as StyleBoxFlat
 		var plate_size := pin.size + Vector2(plate.get_expand_margin(SIDE_LEFT) + plate.get_expand_margin(SIDE_RIGHT), plate.get_expand_margin(SIDE_TOP) + plate.get_expand_margin(SIDE_BOTTOM))
-		ck(plate_size.is_equal_approx(Vector2(28, 23)) and hitbox.size.is_equal_approx(Vector2(50, 46)) and not targets.any(func(other: Rect2) -> bool: return hitbox.intersects(other)), "Compact plate with full-size independent touch target: " + id)
-		targets.append(hitbox)
+		ck(plate_size.is_equal_approx(Vector2(28, 23)) and hitbox.size.is_equal_approx(Vector2(50, 46)) and not targets[layer].any(func(other: Rect2) -> bool: return hitbox.intersects(other)), "Compact plate with full-size independent touch target: " + id)
+		targets[layer].append(hitbox)
 	for i in range(1,3):
 		var id: String = DATA[i][0]
 		await tap_outer_target(map._pins[id], 5.0 if i == 1 else 45.0)

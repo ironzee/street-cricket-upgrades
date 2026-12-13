@@ -80,12 +80,14 @@ func run() -> void:
 	var campaign = map._campaign
 	var visual := "--visual-only" in OS.get_cmdline_user_args()
 	ck(campaign.route_length() >= 40 and map._pins.keys().slice(34,37) == [DATA[0][0],DATA[1][0],DATA[2][0]] and map._stage_buttons.size() == 3, "One route adds Sioux Falls, Nashville and Greenville alongside the older levels")
-	var targets: Array[Rect2] = []
+	var targets := {}
 	for id in map._venue_marker_ids:
 		var pin: Button = map._pins[id]
+		var layer := pin.get_parent()
+		if not targets.has(layer): targets[layer] = []
 		var hitbox := Rect2(pin.position, pin.size)
-		ck(hitbox.size.is_equal_approx(Vector2(50, 46)) and not targets.any(func(other: Rect2) -> bool: return hitbox.intersects(other)), "Full-size, independently reachable badge: " + id)
-		targets.append(hitbox)
+		ck(hitbox.size.is_equal_approx(Vector2(50, 46)) and not targets[layer].any(func(other: Rect2) -> bool: return hitbox.intersects(other)), "Full-size, independently reachable badge: " + id)
+		targets[layer].append(hitbox)
 	for id in ["exhibition-ok-tulsa", "exhibition-wi-milwaukee"]:
 		map._pins[id].pressed.emit()
 		var path: PackedVector2Array = map._city_link.points

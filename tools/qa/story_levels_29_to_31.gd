@@ -61,7 +61,7 @@ func check_locator(id: String) -> void:
 	var hot: Rect2 = Rect2(pin.position, pin.size)
 	var shape: PackedVector2Array = map._city_link.points
 	ck(map._city_locator.is_visible_in_tree() and shape.size() == 2 and hot.has_point(shape[0]) and shape[1].is_equal_approx(anchor) and (map._city_dot.position + map._city_dot.size * 0.5).is_equal_approx(anchor), "Selected leader visibly connects the badge to the exact city anchor: " + id)
-	ck(map._city_locator.mouse_filter == Control.MOUSE_FILTER_IGNORE and map._city_dot.mouse_filter == Control.MOUSE_FILTER_IGNORE and map._city_locator.get_index() > pin.get_index() and pin.modulate.a == 1.0, "Selected leader is a foreground decoration, not a touch target: " + id)
+	ck(map._city_locator.mouse_filter == Control.MOUSE_FILTER_IGNORE and map._city_dot.mouse_filter == Control.MOUSE_FILTER_IGNORE and map._city_locator.get_index() > pin.get_parent().get_index() and pin.modulate.a == 1.0, "Selected leader is a foreground decoration, not a touch target: " + id)
 
 func run() -> void:
 	m = load("res://scenes/main.tscn").instantiate()
@@ -74,12 +74,14 @@ func run() -> void:
 	var campaign = map._campaign
 	var visual := "--visual-only" in OS.get_cmdline_user_args()
 	ck(campaign.route_length() >= 31 and map._pins.keys().slice(25,28) == [DATA[0][0],DATA[1][0],DATA[2][0]] and map._stage_buttons.size() == 3, "One route keeps Reno through Richmond in order, alongside three World Cup stages")
-	var targets: Array[Rect2] = []
+	var targets := {}
 	for id in map._venue_marker_ids:
 		var pin: Button = map._pins[id]
+		var layer := pin.get_parent()
+		if not targets.has(layer): targets[layer] = []
 		var hitbox := Rect2(pin.position, pin.size)
-		ck(hitbox.size.is_equal_approx(Vector2(50, 46)) and not targets.any(func(other: Rect2) -> bool: return hitbox.intersects(other)), "Full-size, independently reachable badge: " + id + " " + str(hitbox))
-		targets.append(hitbox)
+		ck(hitbox.size.is_equal_approx(Vector2(50, 46)) and not targets[layer].any(func(other: Rect2) -> bool: return hitbox.intersects(other)), "Full-size, independently reachable badge: " + id + " " + str(hitbox))
+		targets[layer].append(hitbox)
 	for id in [TULSA, MILWAUKEE]:
 		map._pins[id].pressed.emit()
 		check_locator(id)

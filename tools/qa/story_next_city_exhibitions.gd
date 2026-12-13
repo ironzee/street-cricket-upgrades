@@ -54,19 +54,23 @@ func run() -> void:
 	var campaign = map._campaign
 	var visual := "--visual-only" in OS.get_cmdline_user_args()
 	ck(campaign.route_length() >= 16 and map._pins.keys().slice(10,13) == [DATA[0][0],DATA[1][0],DATA[2][0]] and map._stage_buttons.size() == 3, "One interleaved route: Denver through Boston remain in order plus three World Cup stages")
-	var targets: Array[Rect2] = []
+	var targets := {}
 	for id in map._venue_marker_ids:
 		ck((is_instance_valid(map._tour_index) or map._atlas.has_node("CityLabel_" + id)), "Every city caption has room without covering another pin: " + id)
 		var button: Button = map._pins[id]
+		var layer := button.get_parent()
+		if not targets.has(layer): targets[layer] = []
 		var hitbox := Rect2(button.position, button.size)
-		ck(hitbox.size.is_equal_approx(Vector2(50, 46)) and not targets.any(func(other: Rect2) -> bool: return hitbox.intersects(other)), "Full-size pin touch target is independently reachable: " + id)
-		targets.append(hitbox)
+		ck(hitbox.size.is_equal_approx(Vector2(50, 46)) and not targets[layer].any(func(other: Rect2) -> bool: return hitbox.intersects(other)), "Full-size pin touch target is independently reachable: " + id)
+		targets[layer].append(hitbox)
 	for i in DATA.size():
 		var d: Array = DATA[i]
 		var id: String = d[0]
 		map._pins[id].pressed.emit()
 		ck(map._current == id and map._action.disabled and campaign.level_number(id) == i + 14 and map._levels[id].map.pin == d[1], "Locked preview preserves the exact sourced city anchor: " + id)
 		var button: Button = map._pins[id]
+		var layer := button.get_parent()
+		if not targets.has(layer): targets[layer] = []
 		var hitbox := Rect2(button.position, button.size)
 		var anchor: Vector2 = map._marker_center(d[1])
 		ck(hitbox.get_center().is_equal_approx(map._display_marker_center(map._levels[id])) and map.MAP_PANEL.encloses(hitbox), "Badge matches current placement and remains within map bounds: " + id)

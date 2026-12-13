@@ -16,6 +16,8 @@
 
 - Charleston, Baltimore and Dover join Story Play (Levels 44–46). Baltimore and Dover keep distinct city anchors, badges and index entries.
 
+- Newark, Providence and Burlington join Story Play (Levels 47–49). The Northeast view adds room for separate tap areas without increasing the size of the number badges.
+
 ## batch-113 (final play and training)
 
 - #464 Win camera frames the squad coming together; a loss gets a quiet walk-off instead. Reduce Motion keeps the camera steady and skips movement.

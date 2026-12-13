@@ -67,3 +67,11 @@ Charleston [750.23, 293.96] (https://www.geonames.org/4801859/charleston.html),
 Baltimore [832.93, 257.23] (https://www.geonames.org/4347778/baltimore.html),
 and Dover [852.08, 256.25] (https://www.geonames.org/postal-codes/1025324,
 city-linked GeoNames reference point) use the same atlas projection.
+
+Newark [866.84, 215.88] (https://www.geonames.org/5101798/newark.html),
+Providence [906.11, 180.44] (https://www.geonames.org/5224151/providence.html),
+and Burlington [862.48, 129.14] (https://www.geonames.org/5234372/burlington.html)
+use the same projection. The Northeast view zooms the existing Census/US Atlas
+state geometry without shifting the city coordinates. A numbered marker may sit
+outside its state when needed for a separate touch area; the selected line points
+to the city instead. State colors identify the local set, not live coverage.

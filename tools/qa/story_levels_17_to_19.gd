@@ -53,13 +53,15 @@ func run() -> void:
 	var campaign = map._campaign
 	var visual := "--visual-only" in OS.get_cmdline_user_args()
 	ck(campaign.route_length() >= 19 and map._pins.keys().slice(13,16) == [DATA[0][0],DATA[1][0],DATA[2][0]] and map._stage_buttons.size() == 3, "One interleaved route: Phoenix through New Orleans remain in order plus three World Cup stages")
-	var targets: Array[Rect2] = []
+	var targets := {}
 	for id in map._venue_marker_ids:
 		ck((is_instance_valid(map._tour_index) or map._atlas.has_node("CityLabel_" + id)), "Every city caption has room without covering another pin: " + id)
 		var button: Button = map._pins[id]
+		var layer := button.get_parent()
+		if not targets.has(layer): targets[layer] = []
 		var hitbox := Rect2(button.position, button.size)
-		ck(not targets.any(func(other: Rect2) -> bool: return hitbox.intersects(other)), "Pin touch target is independently reachable: " + id)
-		targets.append(hitbox)
+		ck(not targets[layer].any(func(other: Rect2) -> bool: return hitbox.intersects(other)), "Pin touch target is independently reachable: " + id)
+		targets[layer].append(hitbox)
 	for i in DATA.size():
 		var d: Array = DATA[i]
 		var id: String = d[0]

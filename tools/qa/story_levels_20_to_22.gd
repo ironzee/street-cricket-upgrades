@@ -54,19 +54,21 @@ func run() -> void:
 	var campaign = map._campaign
 	var visual := "--visual-only" in OS.get_cmdline_user_args()
 	ck(campaign.route_length() >= 22 and map._pins.keys().slice(16,19) == [DATA[0][0],DATA[1][0],DATA[2][0]] and map._stage_buttons.size() == 3, "One interleaved route: Portland through Detroit remain in order plus three World Cup stages")
-	var targets: Array[Rect2] = []
+	var targets := {}
 	var captions: Array[Rect2] = []
 	for id in map._venue_marker_ids:
 		ck((is_instance_valid(map._tour_index) or map._atlas.has_node("CityLabel_" + id)), "Every city caption has room without covering another pin: " + id)
 		var label: Label = map._atlas.get_node_or_null("CityLabel_" + id)
 		if label: captions.append(Rect2(label.position, label.size))
 		var button: Button = map._pins[id]
+		var layer := button.get_parent()
+		if not targets.has(layer): targets[layer] = []
 		var hitbox := Rect2(button.position, button.size)
-		ck(not targets.any(func(other: Rect2) -> bool: return hitbox.intersects(other)), "Pin touch target is independently reachable: " + id)
-		targets.append(hitbox)
+		ck(not targets[layer].any(func(other: Rect2) -> bool: return hitbox.intersects(other)), "Pin touch target is independently reachable: " + id)
+		targets[layer].append(hitbox)
 	for i in captions.size():
 		var rect := captions[i]
-		ck(not targets.any(func(other: Rect2) -> bool: return rect.intersects(other)) and not captions.slice(0,i).any(func(other: Rect2) -> bool: return rect.intersects(other)), "Atlas caption %d does not overlap captions or badges" % i)
+		ck(not targets.get(map._overview, []).any(func(other: Rect2) -> bool: return rect.intersects(other)) and not captions.slice(0,i).any(func(other: Rect2) -> bool: return rect.intersects(other)), "Atlas caption %d does not overlap captions or badges" % i)
 	for i in DATA.size():
 		var d: Array = DATA[i]
 		var id: String = d[0]

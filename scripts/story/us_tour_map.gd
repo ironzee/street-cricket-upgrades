@@ -8,6 +8,10 @@ const U = preload("res://scripts/ui_util.gd")
 const Campaign = preload("res://scripts/story/campaign_progress.gd")
 const Shop = preload("res://scripts/story/story_shop.gd")
 const MAP = preload("res://art/story/us_lower48.svg")
+const NORTHEAST_MAP = preload("res://art/story/us_northeast.svg")
+const NE_STATES := ["NJ", "RI", "VT", "CT", "NH", "ME"]
+const NE_BOUNDS := Rect2(719, 42, 245, 299)
+const NE_RECT := Rect2(165, 133, 205, 250)
 const DALLAS := Campaign.DALLAS
 const SAVE_PATH := Campaign.SAVE_PATH
 const GOLD := Color("ffc775")
@@ -63,6 +67,13 @@ var _tabs := {}
 var _chapter_label: Label
 var _atlas: Control
 var _atlas_leaders: Control
+var _overview: Control
+var _northeast: Control
+var _northeast_leaders: Control
+var _region_toggle: Button
+var _region_key := "overview"
+var _overview_stop := DALLAS
+var _northeast_stop := ""
 var _city_locator: Control
 var _city_link_edge: Line2D
 var _city_link: Line2D
@@ -127,13 +138,18 @@ func _build() -> void:
 	_atlas.name = "TourAtlas"
 	_place(self, _atlas, Rect2(0, 0, 854, 480))
 	_panel(MAP_PANEL, Color("132a36"), Color("365564"), 14, _atlas)
-	var map := TextureRect.new()
-	map.texture = MAP
-	map.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	map.stretch_mode = TextureRect.STRETCH_SCALE
-	_place(_atlas, map, MAP_RECT)
+	_overview = Control.new()
+	_place(_atlas, _overview, Rect2(0, 0, 854, 480))
+	_atlas_texture(MAP, MAP_RECT, _overview)
 	_atlas_leaders = Control.new()
-	_place(_atlas, _atlas_leaders, Rect2(0, 0, 854, 480))
+	_place(_overview, _atlas_leaders, Rect2(0, 0, 854, 480))
+	_northeast = Control.new()
+	_place(_atlas, _northeast, Rect2(0, 0, 854, 480))
+	_atlas_texture(NORTHEAST_MAP, NE_RECT, _northeast)
+	_text("NORTHEAST", Rect2(49, 125, 135, 28), 17, GOLD, false, _northeast)
+	_northeast_leaders = Control.new()
+	_place(_northeast, _northeast_leaders, Rect2(0, 0, 854, 480))
+	_northeast.hide()
 	for level in _campaign.chapter_levels(CHAPTER):
 		var geo: Variant = level.get("map", {})
 		if not level.get("historical") is bool or not geo is Dictionary or not _valid_pin(geo.get("pin")):
@@ -147,6 +163,13 @@ func _build() -> void:
 		_venue_groups[key].append(level)
 	for group in _venue_groups.values():
 		_add_marker(group)
+		if _northeast_stop.is_empty() and _is_northeast(group[0]):
+			_northeast_stop = group[0].id
+	if not _northeast_stop.is_empty():
+		_region_toggle = _button("Northeast map", Rect2(437, 75, 157, 44), false)
+		_region_toggle.name = "NortheastMapToggle"
+		_region_toggle.add_theme_font_size_override("font_size", 16)
+		_region_toggle.pressed.connect(_toggle_region)
 	if _venue_marker_ids.size() <= DENSE_ATLAS_CAPTIONS.size():
 		_layout_marker_labels()
 	else:
@@ -236,6 +259,34 @@ func close_shop() -> void:
 	_refresh_shop_button()
 	_shop_button.grab_focus()
 
+func _atlas_texture(texture: Texture2D, rect: Rect2, parent: Control) -> void:
+	var art := TextureRect.new()
+	art.texture = texture
+	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	art.stretch_mode = TextureRect.STRETCH_SCALE
+	_place(parent, art, rect)
+
+func _is_northeast(level: Dictionary) -> bool:
+	return level.get("chapter_id", "") == CHAPTER and level.get("map", {}).get("state", "") in NE_STATES
+
+func _set_region(northeast: bool) -> void:
+	_region_key = "northeast" if northeast else "overview"
+	_overview.visible = not northeast
+	_northeast.visible = northeast
+	if is_instance_valid(_region_toggle):
+		_region_toggle.text = "U.S. overview" if northeast else "Northeast map"
+	_wire_marker_focus()
+
+func _toggle_region() -> void:
+	if shop_is_open() or venue_chooser_is_open(): return
+	var id := _northeast_stop if _region_key == "overview" else _overview_stop
+	if not id.is_empty(): _select(id, true)
+
+func _level_anchor(level: Dictionary) -> Vector2:
+	if not _is_northeast(level): return _marker_center(level.map.pin)
+	var point := Vector2(float(level.map.pin[0]), float(level.map.pin[1]))
+	return NE_RECT.position + NE_RECT.size * (point - NE_BOUNDS.position) / NE_BOUNDS.size
+
 func _valid_pin(value: Variant) -> bool:
 	if not value is Array or value.size() != 2:
 		return false
@@ -252,7 +303,15 @@ func _marker_center(xy: Array) -> Vector2:
 	return MAP_RECT.position + MAP_RECT.size * Vector2(float(xy[0]), float(xy[1])) / MAP_VIEW
 
 func _display_marker_center(level: Dictionary) -> Vector2:
-	var anchor := _marker_center(level.map.pin)
+	var anchor := _level_anchor(level)
+	if _is_northeast(level):
+		match level.map.state:
+			"NJ": return Vector2(256, 309)
+			"RI": return Vector2(359, 264)
+			"VT": return Vector2(250, 185)
+			"CT": return Vector2(303, 252)
+			"NH": return Vector2(334, 204)
+			"ME": return Vector2(390, 160)
 	# Where nearby touch targets overlap, move only the badge. Its leader
 	# ends at the exact city coordinate, not at the shifted hitbox.
 	match level.id:
@@ -299,14 +358,14 @@ func _display_marker_center(level: Dictionary) -> Vector2:
 		"exhibition-wv-charleston": return anchor + Vector2(28, -16)
 	return anchor
 
-func _add_pin_leader(center: Vector2, anchor: Vector2) -> void:
+func _add_pin_leader(center: Vector2, anchor: Vector2, layer: Control) -> void:
 	var line := Line2D.new()
 	line.width = 1.0
 	line.default_color = Color("638d8a")
 	line.antialiased = true
 	line.points = PackedVector2Array([center, anchor])
-	_atlas_leaders.add_child(line)
-	_panel(Rect2(anchor - Vector2(2, 2), Vector2(4, 4)), Color("638d8a"), Color("132a36"), 2, _atlas_leaders)
+	layer.add_child(line)
+	_panel(Rect2(anchor - Vector2(2, 2), Vector2(4, 4)), Color("638d8a"), Color("132a36"), 2, layer)
 
 func _build_city_locator() -> void:
 	# This decorative layer is above badges (a city can be under another badge),
@@ -335,7 +394,7 @@ func _show_city_locator(id: String) -> void:
 	_city_locator.hide()
 	var selected_pin: Button = _pins.get(id)
 	if _chapter != CHAPTER or selected_pin == null: return
-	var anchor := _marker_center(_levels[id].map.pin)
+	var anchor := _level_anchor(_levels[id])
 	var center := selected_pin.position + selected_pin.size * 0.5
 	var bounds := Rect2(center - MARKER_BADGE * 0.5, MARKER_BADGE)
 	# For tiny offsets, the badge already covers its anchor. Avoid putting the
@@ -353,7 +412,7 @@ func _show_city_locator(id: String) -> void:
 	# Keep the selected number at full contrast. De-emphasize nearby numbers
 	# only where the bright line or city dot crosses them.
 	for marker: Button in _marker_buttons():
-		if marker == selected_pin: continue
+		if marker == selected_pin or not marker.is_visible_in_tree(): continue
 		var hitbox := Rect2(marker.position + (marker.size - MARKER_BADGE) * 0.5, MARKER_BADGE).grow(4)
 		var corners := [hitbox.position, Vector2(hitbox.end.x, hitbox.position.y), hitbox.end,
 			Vector2(hitbox.position.x, hitbox.end.y)]
@@ -368,16 +427,18 @@ func _add_marker(group: Array) -> void:
 	var level: Dictionary = group[0]
 	var id: String = level.id
 	var xy: Array = level.map.pin
-	var anchor := _marker_center(xy)
+	var regional := _is_northeast(level)
+	var layer := _northeast if regional else _overview
+	var anchor := _level_anchor(level)
 	var center := _display_marker_center(level)
 	if center != anchor:
-		_add_pin_leader(center, anchor)
+		_add_pin_leader(center, anchor, _northeast_leaders if regional else _atlas_leaders)
 	var city := _city_name(level)
 	var halo := Rect2(center - Vector2(17, 15), Vector2(34, 30))
 	# At the coast, crop the decorative halo at the map edge without moving the pin.
 	halo = halo.intersection(MAP_PANEL)
-	_pin_frames[id] = _panel(halo, Color("266b61"), Color("74b09b"), 8, _atlas)
-	var pin := _button("%02d" % int(level.campaign_level), Rect2(center - MARKER_TOUCH * 0.5, MARKER_TOUCH), true, _atlas)
+	_pin_frames[id] = _panel(halo, Color("266b61"), Color("74b09b"), 8, layer)
+	var pin := _button("%02d" % int(level.campaign_level), Rect2(center - MARKER_TOUCH * 0.5, MARKER_TOUCH), true, layer)
 	_style_marker(pin)
 	pin.name = id
 	pin.tooltip_text = str(level.get("stop", city))
@@ -391,7 +452,7 @@ func _add_marker(group: Array) -> void:
 		pin.tooltip_text = "%s • %d stops" % [city, group.size()]
 		pin.pressed.connect(_open_venue_chooser.bind(key))
 		var extent := 15.0 if group.size() < 100 else 21.0
-		var badge := _panel(Rect2(center + Vector2(10, -17), Vector2(extent, 15)), Color("174c51"), Color("a9dfcc"), 7, _atlas)
+		var badge := _panel(Rect2(center + Vector2(10, -17), Vector2(extent, 15)), Color("174c51"), Color("a9dfcc"), 7, layer)
 		var count := _text(str(group.size()), Rect2(0, 0, extent, 15), 11, CREAM, false, badge)
 		count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
@@ -509,7 +570,7 @@ func _marker_buttons() -> Array:
 	return _venue_marker_ids.map(func(id: String) -> Button: return _pins[id])
 
 func _navigation_controls() -> Array:
-	return [_back, _action, _shop_button] + _tabs.values() + _marker_buttons() + _stage_buttons.values() + _credit_links + ([_tour_index] if is_instance_valid(_tour_index) else [])
+	return [_back, _action, _shop_button] + _tabs.values() + _marker_buttons() + _stage_buttons.values() + _credit_links + ([_tour_index] if is_instance_valid(_tour_index) else []) + ([_region_toggle] if is_instance_valid(_region_toggle) else [])
 
 func venue_chooser_is_open() -> bool:
 	return is_instance_valid(_chooser)
@@ -684,6 +745,7 @@ func _set_chapter(id: String, requested := "", activated := false) -> void:
 	var is_tour := id == CHAPTER
 	_atlas.visible = is_tour
 	if is_instance_valid(_tour_index): _tour_index.visible = is_tour
+	if is_instance_valid(_region_toggle): _region_toggle.visible = is_tour
 	_stage_panel.visible = not is_tour
 	for tab_id in _tabs:
 		_tabs[tab_id].set_pressed_no_signal(tab_id == id)
@@ -696,7 +758,8 @@ func _set_chapter(id: String, requested := "", activated := false) -> void:
 	_select(next if buttons.has(next) else fallback, activated if buttons.has(requested) else saved[1])
 
 func _wire_marker_focus() -> void:
-	var ordered: Array = _marker_buttons() if _chapter == CHAPTER else _stage_buttons.values()
+	var ordered: Array = _marker_buttons().filter(func(pin: Button) -> bool: return pin.is_visible_in_tree()) if _chapter == CHAPTER else _stage_buttons.values()
+	if _chapter == CHAPTER and is_instance_valid(_region_toggle): ordered.push_front(_region_toggle)
 	var first: Button = ordered[0] if not ordered.is_empty() else _tabs[_chapter]
 	_back.focus_neighbor_right = _back.get_path_to(_tabs[CHAPTER])
 	_back.focus_neighbor_bottom = _back.get_path_to(first)
@@ -733,6 +796,11 @@ func _select(id: String, selected: bool, focus_action := false) -> void:
 	_current = id
 	_selected = selected
 	var level: Dictionary = _levels[id]
+	if _chapter == CHAPTER:
+		var northeast := _is_northeast(level)
+		if northeast: _northeast_stop = id
+		else: _overview_stop = id
+		_set_region(northeast)
 	var city := _city_name(level)
 	var number := int(level.campaign_level)
 	var unlocked: bool = _campaign.is_unlocked(id)

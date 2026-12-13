@@ -1077,6 +1077,81 @@
           "presentation": {
             "time_of_day": "golden"
           }
+        },
+        {
+          "id": "exhibition-nj-newark",
+          "stop": "Newark, NJ",
+          "title": "28 off 24 in Newark",
+          "gates": [
+            "exhibition-de-dover"
+          ],
+          "campaign_level": 47,
+          "reward_tier": "standard",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "NJ",
+            "state_name": "New Jersey",
+            "pin": [
+              866.84,
+              215.88
+            ],
+            "prompt": "28 off 24 to win. Win to clear."
+          },
+          "matchup": "Cinderfern Ibex vs Bronzewake Crows",
+          "presentation": {
+            "time_of_day": "night"
+          }
+        },
+        {
+          "id": "exhibition-ri-providence",
+          "stop": "Providence, RI",
+          "title": "21 off 12 in Providence",
+          "gates": [
+            "exhibition-nj-newark"
+          ],
+          "campaign_level": 48,
+          "reward_tier": "harder",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "RI",
+            "state_name": "Rhode Island",
+            "pin": [
+              906.11,
+              180.44
+            ],
+            "prompt": "21 off 12 to win. Win to clear."
+          },
+          "matchup": "Breakwater Rails vs Slateberry Stoats",
+          "presentation": {
+            "time_of_day": "golden"
+          }
+        },
+        {
+          "id": "exhibition-vt-burlington",
+          "stop": "Burlington, VT",
+          "title": "20 off 18 in Burlington",
+          "gates": [
+            "exhibition-ri-providence"
+          ],
+          "campaign_level": 49,
+          "reward_tier": "standard",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "VT",
+            "state_name": "Vermont",
+            "pin": [
+              862.48,
+              129.14
+            ],
+            "prompt": "20 off 18 to win. Win to clear."
+          },
+          "matchup": "Maplequartz Pikas vs Ridgetide Herons",
+          "presentation": {
+            "time_of_day": "day"
+          }
         }
       ]
     },
