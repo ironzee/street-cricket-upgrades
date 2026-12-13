@@ -2623,7 +2623,11 @@ func sync_scoreboard(show_hud: bool):
 	var b: int = (m.bowl.r_balls if active_bowl else m.ai_balls) if opp else m.balls
 	var target: int = (m.bowl.target if active_bowl else m.target) if opp else (fl.chase_target if fl.chasing else 0)
 	var left: int = maxi(0,m.TOTAL_BALLS-b)
-	var key := [r,w,b,target,left,show_hud,opp,team_kind(),m.partnership_runs]
+	var historical := ""
+	if m.story != null and m.story.is_active():
+		historical = str(m.story.level.get("hud_team", ""))
+	var display_team: String = historical if not historical.is_empty() else ("MON" if opp else TEAMS.get(team_kind(),TEAMS.sun)[0])
+	var key := [r,w,b,target,left,show_hud,opp,team_kind(),m.partnership_runs,display_team]
 	if key == score_key: return
 	if not score_key.is_empty():
 		if r>score_key[0]: score_pop = 1.0
@@ -2633,7 +2637,7 @@ func sync_scoreboard(show_hud: bool):
 	var prefer_proxy := preview != "" and not opp
 	s_score.text = m.hud_score.text if prefer_proxy else "%d/%d" % [r,w]
 	set_hud_pill(s_ov,m.hud_target.text.to_upper() if prefer_proxy else "%d.%d OV" % [floori(b/6.0),b%6])
-	s_team.text = "MON" if opp else TEAMS.get(team_kind(),TEAMS.sun)[0]
+	s_team.text = display_team
 	s_target.visible = target > 0
 	if target > 0: set_hud_pill(s_target,"TARGET %d" % target)
 	need_lbl.visible = target > 0 and show_hud

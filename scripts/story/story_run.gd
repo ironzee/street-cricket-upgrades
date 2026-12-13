@@ -251,6 +251,8 @@ func _play() -> void:
 			card.bat[i].b = cb.balls
 	m.update_score_hud()
 	m.flow.update_target_hud()
+	if ui != null and ui.has_method("sync_scoreboard"):
+		ui.sync_scoreboard(true)
 	last_result = {}
 	settled = false
 	settle_t = -1.0
@@ -315,8 +317,6 @@ func _restore_rules() -> void:
 
 
 func _process(delta: float) -> void:
-	if active and ui != null and "s_team" in ui and ui.s_team != null:
-		ui.s_team.text = level.get("hud_team", "")  # historical team, not the cosmetic kit badge
 	if not active or settled:
 		return
 	# backstop: any route back to the lobby/title leaves the story session

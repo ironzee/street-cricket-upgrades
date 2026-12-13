@@ -60,7 +60,7 @@ func run() -> void:
 	m.story.btn_row.get_child(0).pressed.emit()
 	await process_frame
 	check(m.runs == 177 and m.wickets == 8 and m.balls == 114 and m.flow.chase_target == 186 and m.TOTAL_WICKETS == 10, "177/8 at 19 overs, need 9 off 6, two wickets in hand")
-	check(m.story.active_participants() == {"striker": "Tajinder", "partner": "Naveen", "bowler": "Daryl"} and m.ui.s_team.text == "NY", "Only the three current historical players use the short display contract")
+	check(m.story.active_participants() == {"striker": "Tajinder", "partner": "Naveen", "bowler": "Daryl"} and m.ui.s_team.text == "NY", "Three current players and NY HUD: " + str(m.story.active_participants()) + " / " + m.ui.s_team.text)
 	var batting = m.match_card
 	check(batting.bat[batting.striker].r == 10 and batting.bat[batting.striker].b == 7 and batting.bat[batting.partner].r == 1 and batting.bat[batting.partner].b == 1 and batting.next_index == 10, "Real on-crease figures and only one remaining batter")
 	check(m.tod_name == "night" and not m.ambient_cycle, "Night palette holds through the chase")
