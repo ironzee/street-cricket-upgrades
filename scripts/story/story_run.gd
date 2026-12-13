@@ -206,9 +206,10 @@ func _show_intro() -> void:
 	var striker: String = level.batting_card.xi[int(level.batting_card.striker_index)]
 	var partner: String = level.batting_card.xi[int(level.batting_card.partner_index)]
 	var clear_text := "Win or tie to clear." if _tie_clears() else "Win to clear."
-	card_body.text = "%s %d/%d after %d overs. Target: %d.\n%d off %d to win, %d to tie. %d wickets in hand.\n\n%s on strike, %s at the other end.\n%s Played on the Rooftop XI set." % [
+	var wickets_text := "1 wicket in hand" if wk_left == 1 else "%d wickets in hand" % wk_left
+	card_body.text = "%s %d/%d after %d overs. Target: %d.\n%d off %d to win, %d to tie. %s.\n\n%s on strike, %s at the other end.\n%s Played on the Rooftop XI set." % [
 		level.hud_team, st.score, st.wickets, st.overs_completed, st.target,
-		level.rules.need_to_win, level.rules.legal_balls, level.rules.need_to_tie, wk_left,
+		level.rules.need_to_win, level.rules.legal_balls, level.rules.need_to_tie, wickets_text,
 		striker, partner, clear_text]
 	_clear_buttons()
 	btn_row.add_child(_mk_btn("PLAY", Color(0.85, 0.50, 0.12), _play))

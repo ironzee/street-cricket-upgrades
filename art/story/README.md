@@ -18,3 +18,7 @@ Additional exhibition pins use these GeoNames city reference points:
 Denver [342.94, 273.89] (https://www.geonames.org/5419384/denver.html),
 Minneapolis [541.87, 160.95] (https://www.geonames.org/5037649/minneapolis.html),
 and Boston [908.67, 167.13] (https://www.geonames.org/4930956/boston.html).
+Phoenix [197.24, 399.76] (https://www.geonames.org/5308655/phoenix.html),
+Kansas City, Missouri [522.81, 295.69] (https://www.geonames.org/4393217/kansas-city.html),
+and New Orleans [614.31, 501.24] (https://www.geonames.org/4335045/new-orleans.html)
+use the same projection and city-only reference points.

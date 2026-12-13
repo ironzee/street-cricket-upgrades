@@ -240,6 +240,8 @@ func _display_marker_center(level: Dictionary) -> Vector2:
 		"exhibition-ma-boston": return anchor + Vector2(0, -58)
 		"exhibition-mn-minneapolis": return anchor + Vector2(0, -19)
 		"exhibition-ga-atlanta": return anchor + Vector2(-14, 0)
+		"lakr-seo-2024-morrisville": return anchor + Vector2(0, -9)
+		"exhibition-la-new-orleans": return anchor + Vector2(-8, 12)
 	return anchor
 
 func _add_pin_leader(center: Vector2, anchor: Vector2) -> void:
@@ -286,11 +288,16 @@ func _layout_marker_labels() -> void:
 	var occupied: Array[Rect2] = []
 	for id in _venue_marker_ids:
 		var pin: Button = _pins[id]
-		occupied.append(Rect2(pin.position, pin.size).grow(5))
+		occupied.append(Rect2(pin.position, pin.size).grow(3))
 		if _venue_groups[_venue_key(_levels[id].map.pin)].size() > 1:
 			occupied.append(Rect2(pin.position + Vector2(38, -8), Vector2(33, 26)))
 	var bounds := MAP_PANEL.grow(-6)
+	# Fit the least flexible coast and central-cluster captions before their neighbors.
+	var label_order := ["lakr-seo-2024-morrisville", "wi-pak-2025-lauderhill", "exhibition-il-chicago", "exhibition-ga-atlanta", "exhibition-mo-kansas-city"]
 	for id in _venue_marker_ids:
+		if id not in label_order: label_order.append(id)
+	for id in label_order:
+		if id not in _venue_marker_ids: continue
 		var level: Dictionary = _levels[id]
 		var center := _display_marker_center(level)
 		var caption := _city_name(level).to_upper()
@@ -302,10 +309,10 @@ func _layout_marker_labels() -> void:
 			var left := Vector2(-34 - w, -12)
 			var candidates := [left, right] if east else [right, left]
 			# Try short offsets above/below before diagonal positions in dense regions.
-			for y in [-52, 29]:
-				for dx in [0.0, 14.0, -14.0, 28.0, -28.0, 42.0, -42.0, -56.0, -70.0]:
+			for y in [-52, 29, -63, 39, -74, 49, -83, 59, 69, 79, -93]:
+				for dx in [0.0, 14.0, -14.0, 28.0, -28.0, 42.0, -42.0, 56.0, -56.0, 70.0, -70.0]:
 					candidates.append(Vector2(-w / 2 + dx, y))
-			for dy in [-27.0, 7.0, -42.0, 22.0]:
+			for dy in [-27.0, 7.0, -42.0, 22.0, 34.0, -56.0, 47.0, -68.0]:
 				candidates.append(Vector2(left.x, dy))
 				candidates.append(Vector2(right.x, dy))
 			for offset in candidates:

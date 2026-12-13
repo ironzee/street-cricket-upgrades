@@ -1,0 +1,105 @@
+{
+  "id": "exhibition-mo-kansas-city",
+  "title": "7 off 6 in Kansas City",
+  "exhibition": {
+    "home": "Crosswind Weavers",
+    "away": "Indigo Sails"
+  },
+  "hud_team": "WEV",
+  "start": {
+    "score": 171,
+    "wickets": 9,
+    "overs_completed": 19,
+    "target": 178,
+    "batters": [
+      {
+        "name": "Urvex",
+        "runs": 16,
+        "balls": 8,
+        "on_strike": true
+      },
+      {
+        "name": "Sovrik",
+        "runs": 1,
+        "balls": 2,
+        "on_strike": false
+      }
+    ]
+  },
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 7,
+    "need_to_tie": 6,
+    "legal_balls": 6
+  },
+  "batting_card": {
+    "xi": [
+      "Navrex",
+      "Zilvek",
+      "Pralven",
+      "Kosvik",
+      "Yarven",
+      "Brinzek",
+      "Jorvik",
+      "Ovren",
+      "Talmex",
+      "Urvex",
+      "Sovrik"
+    ],
+    "out": [
+      {
+        "name": "Navrex",
+        "runs": 8,
+        "balls": 9
+      },
+      {
+        "name": "Zilvek",
+        "runs": 35,
+        "balls": 18
+      },
+      {
+        "name": "Pralven",
+        "runs": 22,
+        "balls": 16
+      },
+      {
+        "name": "Kosvik",
+        "runs": 19,
+        "balls": 13
+      },
+      {
+        "name": "Yarven",
+        "runs": 26,
+        "balls": 17
+      },
+      {
+        "name": "Brinzek",
+        "runs": 9,
+        "balls": 8
+      },
+      {
+        "name": "Jorvik",
+        "runs": 12,
+        "balls": 9
+      },
+      {
+        "name": "Ovren",
+        "runs": 10,
+        "balls": 8
+      },
+      {
+        "name": "Talmex",
+        "runs": 7,
+        "balls": 6
+      }
+    ],
+    "striker_index": 9,
+    "partner_index": 10
+  },
+  "remaining_bowlers": [
+    {
+      "over": 20,
+      "name": "Selvor"
+    }
+  ]
+}

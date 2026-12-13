@@ -1,0 +1,89 @@
+{
+  "id": "exhibition-la-new-orleans",
+  "title": "15 off 12 in New Orleans",
+  "exhibition": {
+    "home": "Riverglass Herons",
+    "away": "Lantern Tides"
+  },
+  "hud_team": "HER",
+  "start": {
+    "score": 150,
+    "wickets": 5,
+    "overs_completed": 18,
+    "target": 165,
+    "batters": [
+      {
+        "name": "Venrik",
+        "runs": 29,
+        "balls": 18,
+        "on_strike": true
+      },
+      {
+        "name": "Zarnel",
+        "runs": 4,
+        "balls": 5,
+        "on_strike": false
+      }
+    ]
+  },
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 15,
+    "need_to_tie": 14,
+    "legal_balls": 12
+  },
+  "batting_card": {
+    "xi": [
+      "Renvok",
+      "Haelrix",
+      "Valnek",
+      "Sorvix",
+      "Jaylorn",
+      "Venrik",
+      "Zarnel",
+      "Druvix",
+      "Ferzon",
+      "Quavik",
+      "Irelzo"
+    ],
+    "out": [
+      {
+        "name": "Renvok",
+        "runs": 17,
+        "balls": 13
+      },
+      {
+        "name": "Haelrix",
+        "runs": 37,
+        "balls": 24
+      },
+      {
+        "name": "Valnek",
+        "runs": 30,
+        "balls": 20
+      },
+      {
+        "name": "Sorvix",
+        "runs": 21,
+        "balls": 18
+      },
+      {
+        "name": "Jaylorn",
+        "runs": 7,
+        "balls": 10
+      }
+    ],
+    "striker_index": 5,
+    "partner_index": 6
+  },
+  "remaining_bowlers": [
+    {
+      "over": 19,
+      "name": "Varnex"
+    },
+    {
+      "over": 20,
+      "name": "Melvrix"
+    }
+  ]
+}

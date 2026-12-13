@@ -327,6 +327,81 @@
           "presentation": {
             "time_of_day": "golden"
           }
+        },
+        {
+          "id": "exhibition-az-phoenix",
+          "stop": "Phoenix, AZ",
+          "title": "30 off 24 in Phoenix",
+          "gates": [
+            "exhibition-ma-boston"
+          ],
+          "campaign_level": 17,
+          "reward_tier": "standard",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "AZ",
+            "state_name": "Arizona",
+            "pin": [
+              197.24,
+              399.76
+            ],
+            "prompt": "30 off 24 to win. Win to clear."
+          },
+          "matchup": "Sunspoke Rooks vs Cobalt Skimmers",
+          "presentation": {
+            "time_of_day": "day"
+          }
+        },
+        {
+          "id": "exhibition-mo-kansas-city",
+          "stop": "Kansas City, MO",
+          "title": "7 off 6 in Kansas City",
+          "gates": [
+            "exhibition-az-phoenix"
+          ],
+          "campaign_level": 18,
+          "reward_tier": "harder",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "MO",
+            "state_name": "Missouri",
+            "pin": [
+              522.81,
+              295.69
+            ],
+            "prompt": "7 off 6. Last wicket."
+          },
+          "matchup": "Crosswind Weavers vs Indigo Sails",
+          "presentation": {
+            "time_of_day": "night"
+          }
+        },
+        {
+          "id": "exhibition-la-new-orleans",
+          "stop": "New Orleans, LA",
+          "title": "15 off 12 in New Orleans",
+          "gates": [
+            "exhibition-mo-kansas-city"
+          ],
+          "campaign_level": 19,
+          "reward_tier": "standard",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "LA",
+            "state_name": "Louisiana",
+            "pin": [
+              614.31,
+              501.24
+            ],
+            "prompt": "15 off 12 to win. Win to clear."
+          },
+          "matchup": "Riverglass Herons vs Lantern Tides",
+          "presentation": {
+            "time_of_day": "sunset"
+          }
         }
       ]
     },
