@@ -13,11 +13,13 @@ var _save := ConfigFile.new()
 var _save_path: String
 var _catalog: Dictionary = {}
 var _loaded := true
+var _economy_configured := false
 
 func _init(manifest: Dictionary = {}, save_path := SAVE_PATH) -> void:
 	_save_path = save_path
 	var load_status := _save.load(_save_path)
 	_loaded = load_status in [OK, ERR_FILE_NOT_FOUND] and (not FileAccess.file_exists(_save_path) or load_status == OK)
+	_economy_configured = manifest.get("economy_enabled", false) == true
 	_route = _valid_route(manifest)
 	for item in manifest.get("shop_catalog", []):
 		if item is Dictionary and item.get("id") is String and not item.id.is_empty() and item.get("label") is String and item.get("kind") in ["bat", "ball", "kit"] and _units(item.get("price")) > 0:
@@ -128,6 +130,9 @@ func _copy_save() -> ConfigFile:
 func coin_balance() -> int:
 	return _units(_save.get_value("coins", "balance", 0))
 
+func economy_enabled() -> bool:
+	return _loaded and _economy_configured and not _catalog.is_empty()
+
 func shop_catalog() -> Array:
 	return _catalog.values().duplicate(true)
 
@@ -139,7 +144,8 @@ func equipped_item(kind: String) -> String:
 	return item if item is String and owns_item(item) and _catalog.has(item) and _catalog[item].kind == kind else ""
 
 func purchase_item(id: String) -> String:
-	if not _catalog.has(id): return "unknown_item"
+	if not _economy_configured or not _catalog.has(id): return "unknown_item"
+	if not _loaded: return "save_failed"
 	if owns_item(id): return "already_owned"
 	var price: int = _catalog[id].price
 	if coin_balance() < price: return "insufficient_funds"
@@ -149,7 +155,8 @@ func purchase_item(id: String) -> String:
 	return "ok" if _commit(next) else "save_failed"
 
 func equip_item(id: String) -> String:
-	if not _catalog.has(id): return "unknown_item"
+	if not _economy_configured or not _catalog.has(id): return "unknown_item"
+	if not _loaded: return "save_failed"
 	if not owns_item(id): return "not_owned"
 	var next := _copy_save()
 	next.set_value("shop_equipped", _catalog[id].kind, id)
@@ -165,7 +172,7 @@ func record_result(result: Dictionary) -> bool:
 	var entry := _route[_find(id)]
 	if outcome == "win" or (outcome == "tie" and (id == DALLAS or entry.get("tie_clears", false) == true)):
 		if not is_cleared(id):
-			var amount := _units(entry.get("clear_coins"))
+			var amount := _units(entry.get("clear_coins")) if economy_enabled() else 0
 			if amount > 0:
 				var sum := coin_balance() + amount
 				if sum > 1000000000: return false

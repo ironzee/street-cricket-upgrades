@@ -17,7 +17,7 @@ func settle(c: RefCounted, id: String, outcome: String) -> bool:
 	return c.record_result({"scenario_id": id, "outcome": outcome})
 
 func run() -> void:
-	var manifest := {"version": 1, "chapters": [{"id": "us-tour", "levels": [
+	var manifest := {"economy_enabled": true, "version": 1, "chapters": [{"id": "us-tour", "levels": [
 		{"id": DALLAS, "campaign_level": 1, "tie_clears": true, "clear_coins": 30},
 		{"id": NC, "campaign_level": 2, "tie_clears": false, "clear_coins": 25},
 	]}], "shop_catalog": [
@@ -27,7 +27,13 @@ func run() -> void:
 		{"id": "invalid", "kind": "kit", "label": "Invalid", "price": -1},
 	]}
 	DirAccess.remove_absolute(SAVE)
+	var disabled := manifest.duplicate(true)
+	disabled.economy_enabled = false
+	var off = Campaign.new(disabled, "user://qa_story_coins_off.cfg")
+	ck(not off.economy_enabled() and off.purchase_item("test-bat") == "unknown_item", "Disabled economy rejects purchases with an authored catalog")
+	ck(settle(off, DALLAS, "tie") and off.coin_balance() == 0, "Disabled economy still records progress without coins")
 	var c = Campaign.new(manifest, SAVE)
+	ck(c.economy_enabled() and not Campaign.open_default().economy_enabled(), "Only the authored fixture enables the shop")
 	ck(c.coin_balance() == 0 and c.shop_catalog().size() == 3, "Fresh wallet and validated catalog")
 	var leaked: Array = c.shop_catalog()
 	leaked[0].price = 1

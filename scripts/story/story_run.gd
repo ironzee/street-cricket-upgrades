@@ -23,6 +23,9 @@ var active := false
 var settled := false
 var settle_t := -1.0
 var last_result: Dictionary = {}
+var result_saved := false
+var _result_detail := ""
+var _result_unsaved := ""
 
 var layer: CanvasLayer
 var shade: ColorRect
@@ -254,6 +257,7 @@ func _play() -> void:
 	if ui != null and ui.has_method("sync_scoreboard"):
 		ui.sync_scoreboard(true)
 	last_result = {}
+	result_saved = false
 	settled = false
 	settle_t = -1.0
 	print("[story] level %s: %d/%d after %d.0, target %d" % [
@@ -346,11 +350,25 @@ func _settle() -> void:
 	var real: String = level.historical.get("detail", "")
 	var passed := outcome == "win" or (outcome == "tie" and _tie_clears())
 	var note := "Level cleared." if passed else "Win the chase to clear this level."
-	card_body.text = "%s\n%s\n\nWhat really happened: %s" % [you, note, real]
-	_clear_buttons()
-	btn_row.add_child(_mk_btn("RETRY", Color(0.45, 0.45, 0.50), _retry))
-	btn_row.add_child(_mk_btn("MAP", Color(0.13, 0.62, 0.60), func(): _return(last_result)))
+	_result_detail = "%s\n%s\n\nWhat really happened: %s" % [you, note, real]
+	_result_unsaved = "%s\nResult not saved. Retry saving to keep your progress.\n\nWhat really happened: %s" % [you, real]
+	_save_result()
 	_show_card()
+
+
+func _save_result() -> void:
+	if result_saved or last_result.is_empty():
+		return
+	result_saved = ui != null and ui.has_method("record_story_result") and ui.record_story_result(last_result)
+	_clear_buttons()
+	if result_saved:
+		card_body.text = _result_detail
+		btn_row.add_child(_mk_btn("RETRY", Color(0.45, 0.45, 0.50), _retry))
+		btn_row.add_child(_mk_btn("MAP", Color(0.13, 0.62, 0.60), func(): _return(last_result)))
+	else:
+		card_body.text = _result_unsaved
+		btn_row.add_child(_mk_btn("RETRY SAVE", Color(0.13, 0.62, 0.60), _save_result))
+		btn_row.add_child(_mk_btn("LEAVE UNSAVED", Color(0.45, 0.45, 0.50), func(): _return(last_result)))
 
 
 func _retry() -> void:
@@ -368,6 +386,9 @@ func _return(result: Dictionary) -> void:
 	# normal launch, so regular matches are never affected
 	_restore_rules()
 	if ui != null and ui.has_method("open_story_map"):
-		ui.open_story_map(result)
+		if result.is_empty():
+			ui.open_story_map()
+		else:
+			ui.open_story_map(result, true)
 	else:
 		print("[story] map seam not present; result: " + str(result))
