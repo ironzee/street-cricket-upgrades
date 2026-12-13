@@ -1,0 +1,154 @@
+{
+  "id": "aus-ind-2007-durban-semi",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Durban, South Africa",
+    "venue": "Kingsmead"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2007",
+    "stage": "Semi-Final 2",
+    "date": "2007-09-22",
+    "teams": [
+      "Australia",
+      "India"
+    ]
+  },
+  "title": "30 off 18 in Durban",
+  "start": {
+    "innings": 2,
+    "batting_team": "Australia",
+    "bowling_team": "India",
+    "score": 159,
+    "wickets": 4,
+    "overs_completed": 17,
+    "target": 189,
+    "batters": [
+      {
+        "name": "Michael",
+        "data_name": "MJ Clarke",
+        "runs": 3,
+        "balls": 2,
+        "on_strike": true
+      },
+      {
+        "name": "Mike",
+        "data_name": "MEK Hussey",
+        "runs": 11,
+        "balls": 5,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Adam",
+      "Matthew",
+      "Bradley",
+      "Andrew",
+      "Mike",
+      "Michael",
+      "Brad",
+      "Brett",
+      "Mitchell",
+      "Nathan",
+      "Stuart"
+    ],
+    "xi_full": [
+      "AC Gilchrist",
+      "ML Hayden",
+      "BJ Hodge",
+      "A Symonds",
+      "MEK Hussey",
+      "MJ Clarke",
+      "BJ Haddin",
+      "B Lee",
+      "MG Johnson",
+      "NW Bracken",
+      "SR Clark"
+    ],
+    "out": [
+      {
+        "name": "Adam",
+        "data_name": "AC Gilchrist",
+        "runs": 22,
+        "balls": 13
+      },
+      {
+        "name": "Bradley",
+        "data_name": "BJ Hodge",
+        "runs": 11,
+        "balls": 10
+      },
+      {
+        "name": "Matthew",
+        "data_name": "ML Hayden",
+        "runs": 62,
+        "balls": 46
+      },
+      {
+        "name": "Andrew",
+        "data_name": "A Symonds",
+        "runs": 43,
+        "balls": 26
+      }
+    ],
+    "striker_index": 5,
+    "partner_index": 4
+  },
+  "bowling_xi": [
+    "Gautam",
+    "Virender",
+    "Robin",
+    "Yuvraj",
+    "Dhoni",
+    "Rohit",
+    "Irfan",
+    "Harbhajan",
+    "Joginder",
+    "Sreesanth",
+    "RP"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 30,
+    "need_to_tie": 29,
+    "legal_balls": 18
+  },
+  "historical": {
+    "outcome": "loss",
+    "detail": "Australia finished 173/7 in 20 overs. India won by 15 runs.",
+    "rewrite_history": true,
+    "finish": {
+      "score": 173,
+      "wickets": 7,
+      "legal_balls": 120
+    }
+  },
+  "hud_team": "AUS",
+  "remaining_bowlers": [
+    {
+      "over": 18,
+      "name": "Harbhajan",
+      "data_name": "Harbhajan Singh",
+      "full_name": "Harbhajan Singh"
+    },
+    {
+      "over": 19,
+      "name": "RP",
+      "data_name": "RP Singh",
+      "full_name": "RP Singh"
+    },
+    {
+      "over": 20,
+      "name": "Joginder",
+      "data_name": "Joginder Sharma",
+      "full_name": "Joginder Sharma"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-world-twenty20-2007-08-286109/australia-vs-india-2nd-semi-final-287878/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-world-twenty20-2007-08-286109/australia-vs-india-2nd-semi-final-287878/ball-by-ball-commentary",
+    "data": "cricsheet:287878"
+  }
+}

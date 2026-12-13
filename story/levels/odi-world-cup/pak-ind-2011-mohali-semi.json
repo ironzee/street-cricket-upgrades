@@ -1,0 +1,184 @@
+{
+  "id": "pak-ind-2011-mohali-semi",
+  "chapter": "odi-world-cup",
+  "stop": {
+    "city": "Chandigarh, India",
+    "venue": "Punjab Cricket Association Stadium, Mohali"
+  },
+  "match": {
+    "event": "ICC Men’s Cricket World Cup 2011",
+    "stage": "Semi-Final 2",
+    "date": "2011-03-30",
+    "teams": [
+      "India",
+      "Pakistan"
+    ]
+  },
+  "title": "51 off 18 in Mohali",
+  "start": {
+    "innings": 2,
+    "batting_team": "Pakistan",
+    "bowling_team": "India",
+    "score": 210,
+    "wickets": 9,
+    "overs_completed": 47,
+    "target": 261,
+    "batters": [
+      {
+        "name": "Misbah",
+        "data_name": "Misbah-ul-Haq",
+        "runs": 40,
+        "balls": 60,
+        "on_strike": true
+      },
+      {
+        "name": "Saeed",
+        "data_name": "Saeed Ajmal",
+        "runs": 1,
+        "balls": 4,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Kamran",
+      "Hafeez",
+      "Asad",
+      "Younis",
+      "Misbah",
+      "Umar",
+      "Razzaq",
+      "Shahid",
+      "Wahab",
+      "Gul",
+      "Saeed"
+    ],
+    "xi_full": [
+      "Kamran Akmal",
+      "Mohammad Hafeez",
+      "Asad Shafiq",
+      "Younis Khan",
+      "Misbah-ul-Haq",
+      "Umar Akmal",
+      "Abdul Razzaq",
+      "Shahid Afridi",
+      "Wahab Riaz",
+      "Umar Gul",
+      "Saeed Ajmal"
+    ],
+    "out": [
+      {
+        "name": "Kamran",
+        "data_name": "Kamran Akmal",
+        "runs": 19,
+        "balls": 21
+      },
+      {
+        "name": "Hafeez",
+        "data_name": "Mohammad Hafeez",
+        "runs": 43,
+        "balls": 59
+      },
+      {
+        "name": "Asad",
+        "data_name": "Asad Shafiq",
+        "runs": 30,
+        "balls": 39
+      },
+      {
+        "name": "Younis",
+        "data_name": "Younis Khan",
+        "runs": 13,
+        "balls": 32
+      },
+      {
+        "name": "Umar",
+        "data_name": "Umar Akmal",
+        "runs": 29,
+        "balls": 24
+      },
+      {
+        "name": "Razzaq",
+        "data_name": "Abdul Razzaq",
+        "runs": 3,
+        "balls": 9
+      },
+      {
+        "name": "Shahid",
+        "data_name": "Shahid Afridi",
+        "runs": 19,
+        "balls": 17
+      },
+      {
+        "name": "Wahab",
+        "data_name": "Wahab Riaz",
+        "runs": 8,
+        "balls": 14
+      },
+      {
+        "name": "Gul",
+        "data_name": "Umar Gul",
+        "runs": 2,
+        "balls": 3
+      }
+    ],
+    "striker_index": 4,
+    "partner_index": 10
+  },
+  "bowling_xi": [
+    "Virender",
+    "Sachin",
+    "Gautam",
+    "Virat",
+    "Yuvraj",
+    "Dhoni",
+    "Suresh",
+    "Harbhajan",
+    "Zaheer",
+    "Ashish",
+    "Munaf"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 51,
+    "need_to_tie": 50,
+    "legal_balls": 18
+  },
+  "historical": {
+    "outcome": "loss",
+    "detail": "Pakistan were all out for 231 in 49.5 overs. India won by 29 runs.",
+    "rewrite_history": true,
+    "finish": {
+      "score": 231,
+      "wickets": 10,
+      "legal_balls": 299
+    }
+  },
+  "hud_team": "PAK",
+  "remaining_bowlers": [
+    {
+      "over": 48,
+      "name": "Zaheer",
+      "data_name": "Z Khan",
+      "full_name": "Zaheer Khan"
+    },
+    {
+      "over": 49,
+      "name": "Munaf",
+      "data_name": "MM Patel",
+      "full_name": "Munaf Patel"
+    },
+    {
+      "over": 50,
+      "name": "Zaheer",
+      "data_name": "Z Khan",
+      "full_name": "Zaheer Khan"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-cricket-world-cup-2010-11-381449/india-vs-pakistan-2nd-semi-final-433605/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-cricket-world-cup-2010-11-381449/india-vs-pakistan-2nd-semi-final-433605/ball-by-ball-commentary",
+    "data": "cricsheet:433605"
+  }
+}

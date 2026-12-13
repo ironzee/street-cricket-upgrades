@@ -1599,6 +1599,48 @@
           "reward_tier": "standard",
           "tie_clears": false,
           "prompt": "17 off 12 to win in regulation."
+        },
+        {
+          "id": "pak-nz-2022-sydney-semi",
+          "stop": "Sydney, Australia",
+          "title": "21 off 18 in Sydney",
+          "matchup": "Pakistan vs New Zealand",
+          "venue": "Sydney Cricket Ground",
+          "event": "ICC Men’s T20 World Cup 2022",
+          "stage": "Semi-Final 1",
+          "year": 2022,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 79,
+          "gates": [
+            "ind-wi-2026-kolkata"
+          ],
+          "reward_tier": "standard",
+          "tie_clears": false,
+          "prompt": "21 off 18 to win in regulation."
+        },
+        {
+          "id": "aus-ind-2007-durban-semi",
+          "stop": "Durban, South Africa",
+          "title": "30 off 18 in Durban",
+          "matchup": "Australia vs India",
+          "venue": "Kingsmead",
+          "event": "ICC Men’s T20 World Cup 2007",
+          "stage": "Semi-Final 2",
+          "year": 2007,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 81,
+          "gates": [
+            "pak-ind-2011-mohali-semi"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "30 off 18 to win in regulation."
         }
       ]
     },
@@ -1858,6 +1900,27 @@
           "reward_tier": "harder",
           "tie_clears": false,
           "prompt": "34 off 18 to win in regulation."
+        },
+        {
+          "id": "pak-ind-2011-mohali-semi",
+          "stop": "Chandigarh, India",
+          "title": "51 off 18 in Mohali",
+          "matchup": "Pakistan vs India",
+          "venue": "Punjab Cricket Association Stadium, Mohali",
+          "event": "ICC Men’s Cricket World Cup 2011",
+          "stage": "Semi-Final 2",
+          "year": 2011,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 80,
+          "gates": [
+            "pak-nz-2022-sydney-semi"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "51 off 18 to win in regulation."
         }
       ]
     }
