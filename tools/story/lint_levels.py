@@ -41,7 +41,7 @@ def venue_matches(level, info, source_ref):
     if display in raw:
         return True
     return (
-        source_ref == "cricsheet:1415735"
+        source_ref in {"cricsheet:1415735", "cricsheet:1415745"}
         and display == "Daren Sammy National Cricket Stadium"
         and raw == "Darren Sammy National Cricket Stadium, Gros Islet, St Lucia"
         and info.get("city") == "Gros Islet"

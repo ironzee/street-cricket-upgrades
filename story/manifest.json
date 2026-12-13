@@ -1683,6 +1683,48 @@
           "reward_tier": "harder",
           "tie_clears": false,
           "prompt": "29 off 18 to win in regulation."
+        },
+        {
+          "id": "eng-sa-2024-gros-islet",
+          "stop": "Gros Islet, Saint Lucia",
+          "title": "46 off 24 in Gros Islet",
+          "matchup": "England vs South Africa",
+          "venue": "Daren Sammy National Cricket Stadium",
+          "event": "ICC Men’s T20 World Cup 2024",
+          "stage": "Match 45, Super Eights Group 2",
+          "year": 2024,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 85,
+          "gates": [
+            "nep-ban-2024-kingstown"
+          ],
+          "reward_tier": "standard",
+          "tie_clears": false,
+          "prompt": "46 off 24 to win in regulation."
+        },
+        {
+          "id": "ind-aus-2016-mohali",
+          "stop": "Chandigarh, India",
+          "title": "39 off 18 in Mohali",
+          "matchup": "India vs Australia",
+          "venue": "Punjab Cricket Association IS Bindra Stadium, Mohali",
+          "event": "ICC Men’s T20 World Cup 2016",
+          "stage": "Match 31, Super 10 Group 2",
+          "year": 2016,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 87,
+          "gates": [
+            "wi-sl-2003-cape-town"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "39 off 18 to win in regulation."
         }
       ]
     },
@@ -1984,6 +2026,27 @@
           "reward_tier": "harder",
           "tie_clears": false,
           "prompt": "31 off 18 to win in regulation."
+        },
+        {
+          "id": "wi-sl-2003-cape-town",
+          "stop": "Cape Town, South Africa",
+          "title": "29 off 18 in Cape Town",
+          "matchup": "West Indies vs Sri Lanka",
+          "venue": "Newlands",
+          "event": "ICC Men’s Cricket World Cup 2003",
+          "stage": "Match 34, Group B",
+          "year": 2003,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 86,
+          "gates": [
+            "eng-sa-2024-gros-islet"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "29 off 18 to win in regulation."
         }
       ]
     }

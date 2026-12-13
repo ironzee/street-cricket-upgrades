@@ -1,0 +1,161 @@
+{
+  "id": "eng-sa-2024-gros-islet",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Gros Islet, Saint Lucia",
+    "venue": "Daren Sammy National Cricket Stadium"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2024",
+    "stage": "Match 45, Super Eights Group 2",
+    "date": "2024-06-21",
+    "teams": [
+      "South Africa",
+      "England"
+    ]
+  },
+  "title": "46 off 24 in Gros Islet",
+  "start": {
+    "innings": 2,
+    "batting_team": "England",
+    "bowling_team": "South Africa",
+    "score": 118,
+    "wickets": 4,
+    "overs_completed": 16,
+    "target": 164,
+    "batters": [
+      {
+        "name": "Liam",
+        "data_name": "LS Livingstone",
+        "runs": 16,
+        "balls": 10,
+        "on_strike": true
+      },
+      {
+        "name": "Harry",
+        "data_name": "HC Brook",
+        "runs": 43,
+        "balls": 29,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Phil",
+      "Jos",
+      "Jonny",
+      "Moeen",
+      "Harry",
+      "Liam",
+      "Sam",
+      "Jofra",
+      "Adil",
+      "Mark",
+      "Reece"
+    ],
+    "xi_full": [
+      "PD Salt",
+      "JC Buttler",
+      "JM Bairstow",
+      "MM Ali",
+      "HC Brook",
+      "LS Livingstone",
+      "SM Curran",
+      "JC Archer",
+      "AU Rashid",
+      "MA Wood",
+      "RJW Topley"
+    ],
+    "out": [
+      {
+        "name": "Phil",
+        "data_name": "PD Salt",
+        "runs": 11,
+        "balls": 8
+      },
+      {
+        "name": "Jonny",
+        "data_name": "JM Bairstow",
+        "runs": 16,
+        "balls": 20
+      },
+      {
+        "name": "Jos",
+        "data_name": "JC Buttler",
+        "runs": 17,
+        "balls": 19
+      },
+      {
+        "name": "Moeen",
+        "data_name": "MM Ali",
+        "runs": 9,
+        "balls": 10
+      }
+    ],
+    "striker_index": 5,
+    "partner_index": 4
+  },
+  "bowling_xi": [
+    "Reeza",
+    "Quinton",
+    "Heinrich",
+    "David",
+    "Aiden",
+    "Tristan",
+    "Marco",
+    "Keshav",
+    "Kagiso",
+    "Anrich",
+    "Ottneil"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 46,
+    "need_to_tie": 45,
+    "legal_balls": 24
+  },
+  "historical": {
+    "outcome": "loss",
+    "detail": "England finished 156/6 in 20 overs. South Africa won by seven runs.",
+    "rewrite_history": true,
+    "finish": {
+      "score": 156,
+      "wickets": 6,
+      "legal_balls": 120
+    }
+  },
+  "hud_team": "ENG",
+  "remaining_bowlers": [
+    {
+      "over": 17,
+      "name": "Ottneil",
+      "data_name": "OEG Baartman",
+      "full_name": "Ottneil Baartman"
+    },
+    {
+      "over": 18,
+      "name": "Kagiso",
+      "data_name": "K Rabada",
+      "full_name": "Kagiso Rabada"
+    },
+    {
+      "over": 19,
+      "name": "Marco",
+      "data_name": "M Jansen",
+      "full_name": "Marco Jansen"
+    },
+    {
+      "over": 20,
+      "name": "Anrich",
+      "data_name": "A Nortje",
+      "full_name": "Anrich Nortje"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2024-1411166/england-vs-south-africa-45th-match-super-eights-group-2-1415745/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2024-1411166/england-vs-south-africa-45th-match-super-eights-group-2-1415745/ball-by-ball-commentary",
+    "data": "cricsheet:1415745",
+    "venue_location": "https://www.icc-cricket.com/tournaments/t20cricketworldcup/fans/venues/daren-sammy-cricket-ground"
+  }
+}
