@@ -1,0 +1,160 @@
+{
+  "id": "wi-pak-2025-lauderhill",
+  "chapter": "us-tour",
+  "stop": {
+    "city": "Lauderhill, FL",
+    "venue": "Central Broward Regional Park Stadium"
+  },
+  "match": {
+    "event": "West Indies vs Pakistan T20I Series 2025",
+    "stage": "2nd T20I",
+    "date": "2025-08-02",
+    "teams": [
+      "Pakistan",
+      "West Indies"
+    ]
+  },
+  "title": "8 off 6 in Lauderhill",
+  "start": {
+    "innings": 2,
+    "batting_team": "West Indies",
+    "bowling_team": "Pakistan",
+    "score": 126,
+    "wickets": 7,
+    "overs_completed": 19,
+    "target": 134,
+    "batters": [
+      {
+        "name": "Jason",
+        "data_name": "JO Holder",
+        "runs": 10,
+        "balls": 6,
+        "on_strike": true
+      },
+      {
+        "name": "Romario",
+        "data_name": "R Shepherd",
+        "runs": 15,
+        "balls": 9,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Alick",
+      "Jewel",
+      "Shai",
+      "Sherfane",
+      "Roston",
+      "Gudakesh",
+      "Keacy",
+      "Jason",
+      "Romario",
+      "Shamar",
+      "Akeal"
+    ],
+    "xi_full": [
+      "Alick Athanaze",
+      "Jewel Andrew",
+      "Shai Hope",
+      "Sherfane Rutherford",
+      "Roston Chase",
+      "Gudakesh Motie",
+      "Keacy Carty",
+      "Jason Holder",
+      "Romario Shepherd",
+      "Shamar Joseph",
+      "Akeal Hosein"
+    ],
+    "out": [
+      {
+        "name": "Alick",
+        "data_name": "A Athanaze",
+        "runs": 2,
+        "balls": 4
+      },
+      {
+        "name": "Jewel",
+        "data_name": "J Andrew",
+        "runs": 12,
+        "balls": 10
+      },
+      {
+        "name": "Sherfane",
+        "data_name": "SE Rutherford",
+        "runs": 9,
+        "balls": 11
+      },
+      {
+        "name": "Shai",
+        "data_name": "SD Hope",
+        "runs": 21,
+        "balls": 30
+      },
+      {
+        "name": "Roston",
+        "data_name": "RL Chase",
+        "runs": 16,
+        "balls": 19
+      },
+      {
+        "name": "Gudakesh",
+        "data_name": "G Motie",
+        "runs": 28,
+        "balls": 20
+      },
+      {
+        "name": "Keacy",
+        "data_name": "KU Carty",
+        "runs": 3,
+        "balls": 5
+      }
+    ],
+    "striker_index": 7,
+    "partner_index": 8
+  },
+  "bowling_xi": [
+    "Saim",
+    "Sahibzada",
+    "Fakhar",
+    "Haris",
+    "Salman",
+    "Hassan",
+    "Nawaz",
+    "Faheem",
+    "Hasan",
+    "Shaheen",
+    "Sufiyan"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 8,
+    "need_to_tie": 7,
+    "legal_balls": 6
+  },
+  "historical": {
+    "outcome": "win",
+    "detail": "West Indies reached 135/8 with a boundary off the final legal delivery, winning by two wickets.",
+    "rewrite_history": false,
+    "finish": {
+      "score": 135,
+      "wickets": 8,
+      "legal_balls": 120
+    }
+  },
+  "hud_team": "WI",
+  "remaining_bowlers": [
+    {
+      "over": 20,
+      "name": "Shaheen",
+      "data_name": "Shaheen Shah Afridi",
+      "full_name": "Shaheen Shah Afridi"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/pakistan-tour-of-west-indies-2025-1472507/pakistan-vs-west-indies-2nd-t20i-1472526/full-scorecard",
+    "ball_by_ball": "https://www.espn.com/cricket/series/23149/commentary/1472526/pakistan-vs-west-indies-2nd-t20i-23149",
+    "data": "cricsheet:1472526"
+  }
+}
