@@ -1935,6 +1935,48 @@
           "reward_tier": "harder",
           "tie_clears": false,
           "prompt": "34 off 18 to win in regulation."
+        },
+        {
+          "id": "wi-sa-2016-nagpur",
+          "stop": "Nagpur, India",
+          "title": "23 off 18 in Nagpur",
+          "matchup": "West Indies vs South Africa",
+          "venue": "Vidarbha Cricket Association Stadium",
+          "event": "ICC Men’s T20 World Cup 2016",
+          "stage": "Match 27, Super 10 Group 1",
+          "year": 2016,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 103,
+          "gates": [
+            "sl-eng-2016-delhi"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "23 off 18 to win in regulation."
+        },
+        {
+          "id": "aus-pak-2021-dubai-semi",
+          "stop": "Dubai, UAE",
+          "title": "37 off 18 in Dubai",
+          "matchup": "Australia vs Pakistan",
+          "venue": "Dubai International Cricket Stadium",
+          "event": "ICC Men’s T20 World Cup 2021",
+          "stage": "Semi-Final 2",
+          "year": 2021,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 105,
+          "gates": [
+            "zim-pak-2015-brisbane"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "37 off 18 to win in regulation."
         }
       ]
     },
@@ -2362,6 +2404,27 @@
           "reward_tier": "harder",
           "tie_clears": false,
           "prompt": "44 off 18 to win in regulation."
+        },
+        {
+          "id": "zim-pak-2015-brisbane",
+          "stop": "Brisbane, Australia",
+          "title": "34 off 18 in Brisbane",
+          "matchup": "Zimbabwe vs Pakistan",
+          "venue": "Brisbane Cricket Ground",
+          "event": "ICC Men’s Cricket World Cup 2015",
+          "stage": "Match 23, Pool B",
+          "year": 2015,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 104,
+          "gates": [
+            "wi-sa-2016-nagpur"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "34 off 18 to win in regulation."
         }
       ]
     }
