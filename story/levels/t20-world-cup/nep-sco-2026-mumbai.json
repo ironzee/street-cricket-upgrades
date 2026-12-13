@@ -1,0 +1,148 @@
+{
+  "id": "nep-sco-2026-mumbai",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Mumbai, India",
+    "venue": "Wankhede Stadium"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2026",
+    "stage": "Match 33, Group C",
+    "date": "2026-02-17",
+    "teams": [
+      "Scotland",
+      "Nepal"
+    ]
+  },
+  "title": "28 off 18 in Mumbai",
+  "start": {
+    "innings": 2,
+    "batting_team": "Nepal",
+    "bowling_team": "Scotland",
+    "score": 143,
+    "wickets": 3,
+    "overs_completed": 17,
+    "target": 171,
+    "batters": [
+      {
+        "name": "Gulsan",
+        "data_name": "Gulsan Jha",
+        "runs": 11,
+        "balls": 9,
+        "on_strike": true
+      },
+      {
+        "name": "Dipendra",
+        "data_name": "DS Airee",
+        "runs": 35,
+        "balls": 17,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Bhurtel",
+      "Aasif",
+      "Rohit",
+      "Dipendra",
+      "Gulsan",
+      "Aarif",
+      "Lokesh",
+      "Sundeep",
+      "Sompal",
+      "Nandan",
+      "Sandeep"
+    ],
+    "xi_full": [
+      "K Bhurtel",
+      "Aasif Sheikh",
+      "RK Paudel",
+      "DS Airee",
+      "Gulsan Jha",
+      "Aarif Sheikh",
+      "Lokesh Bam",
+      "S Jora",
+      "Sompal Kami",
+      "NK Yadav",
+      "S Lamichhane"
+    ],
+    "out": [
+      {
+        "name": "Bhurtel",
+        "data_name": "K Bhurtel",
+        "runs": 43,
+        "balls": 35
+      },
+      {
+        "name": "Aasif",
+        "data_name": "Aasif Sheikh",
+        "runs": 33,
+        "balls": 27
+      },
+      {
+        "name": "Rohit",
+        "data_name": "RK Paudel",
+        "runs": 16,
+        "balls": 14
+      }
+    ],
+    "striker_index": 4,
+    "partner_index": 3
+  },
+  "bowling_xi": [
+    "George",
+    "Michael",
+    "Brandon",
+    "Richie",
+    "Tom",
+    "Matthew",
+    "Leask",
+    "Mark",
+    "Oliver",
+    "Brad",
+    "Bradley"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 28,
+    "need_to_tie": 27,
+    "legal_balls": 18
+  },
+  "historical": {
+    "outcome": "win",
+    "detail": "Nepal finished 171/3 in 19.2 overs and won by seven wickets. Dipendra finished unbeaten on 50.",
+    "rewrite_history": false,
+    "finish": {
+      "score": 171,
+      "wickets": 3,
+      "legal_balls": 116
+    }
+  },
+  "hud_team": "NEP",
+  "remaining_bowlers": [
+    {
+      "over": 18,
+      "name": "Brad",
+      "data_name": "BTJ Wheal",
+      "full_name": "Brad Wheal"
+    },
+    {
+      "over": 19,
+      "name": "Bradley",
+      "data_name": "BJ Currie",
+      "full_name": "Bradley Currie"
+    },
+    {
+      "over": 20,
+      "name": "Brad",
+      "data_name": "BTJ Wheal",
+      "full_name": "Brad Wheal"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2025-26-1502138/nepal-vs-scotland-33rd-match-group-c-1512751/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2025-26-1502138/nepal-vs-scotland-33rd-match-group-c-1512751/ball-by-ball-commentary",
+    "data": "cricsheet:1512751"
+  }
+}

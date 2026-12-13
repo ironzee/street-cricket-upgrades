@@ -1767,6 +1767,48 @@
           "reward_tier": "harder",
           "tie_clears": false,
           "prompt": "41 off 18 to win in regulation."
+        },
+        {
+          "id": "nep-sco-2026-mumbai",
+          "stop": "Mumbai, India",
+          "title": "28 off 18 in Mumbai",
+          "matchup": "Nepal vs Scotland",
+          "venue": "Wankhede Stadium",
+          "event": "ICC Men’s T20 World Cup 2026",
+          "stage": "Match 33, Group C",
+          "year": 2026,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 91,
+          "gates": [
+            "sa-ned-2022-adelaide"
+          ],
+          "reward_tier": "standard",
+          "tie_clears": false,
+          "prompt": "28 off 18 to win in regulation."
+        },
+        {
+          "id": "zim-ban-2022-brisbane",
+          "stop": "Brisbane, Australia",
+          "title": "40 off 18 in Brisbane",
+          "matchup": "Zimbabwe vs Bangladesh",
+          "venue": "Brisbane Cricket Ground",
+          "event": "ICC Men’s T20 World Cup 2022",
+          "stage": "Match 28, Super 12 Group 2",
+          "year": 2022,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 93,
+          "gates": [
+            "eng-pak-2019-nottingham"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "40 off 18 to win in regulation."
         }
       ]
     },
@@ -2110,6 +2152,27 @@
           "reward_tier": "harder",
           "tie_clears": false,
           "prompt": "46 off 24 to win in regulation."
+        },
+        {
+          "id": "eng-pak-2019-nottingham",
+          "stop": "Nottingham, England",
+          "title": "53 off 24 in Nottingham",
+          "matchup": "England vs Pakistan",
+          "venue": "Trent Bridge",
+          "event": "ICC Men’s Cricket World Cup 2019",
+          "stage": "Match 6",
+          "year": 2019,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 92,
+          "gates": [
+            "nep-sco-2026-mumbai"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "53 off 24 to win in regulation."
         }
       ]
     }
