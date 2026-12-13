@@ -13,3 +13,8 @@ not match venues. The same atlas projection gives Boise [170.09, 157.69]
 (https://www.geonames.org/5586437/boise.html), Chicago [637.94, 226.78]
 (https://www.geonames.org/4887398/chicago.html), and Atlanta [714.97, 405.12]
 (https://www.geonames.org/4180439/atlanta.html).
+
+Additional exhibition pins use these GeoNames city reference points:
+Denver [342.94, 273.89] (https://www.geonames.org/5419384/denver.html),
+Minneapolis [541.87, 160.95] (https://www.geonames.org/5037649/minneapolis.html),
+and Boston [908.67, 167.13] (https://www.geonames.org/4930956/boston.html).

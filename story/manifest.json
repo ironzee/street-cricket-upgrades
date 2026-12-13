@@ -252,6 +252,81 @@
           "presentation": {
             "time_of_day": "sunset"
           }
+        },
+        {
+          "id": "exhibition-co-denver",
+          "stop": "Denver, CO",
+          "title": "19 off 18 in Denver",
+          "gates": [
+            "exhibition-ga-atlanta"
+          ],
+          "campaign_level": 14,
+          "reward_tier": "standard",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "CO",
+            "state_name": "Colorado",
+            "pin": [
+              342.94,
+              273.89
+            ],
+            "prompt": "19 off 18 to win. Win to clear."
+          },
+          "matchup": "Ridgeline Kites vs Quartz Jackals",
+          "presentation": {
+            "time_of_day": "day"
+          }
+        },
+        {
+          "id": "exhibition-mn-minneapolis",
+          "stop": "Minneapolis, MN",
+          "title": "10 off 6 in Minneapolis",
+          "gates": [
+            "exhibition-co-denver"
+          ],
+          "campaign_level": 15,
+          "reward_tier": "harder",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "MN",
+            "state_name": "Minnesota",
+            "pin": [
+              541.87,
+              160.95
+            ],
+            "prompt": "10 off 6 to win. Win to clear."
+          },
+          "matchup": "Frostglass Owls vs Northlight Moths",
+          "presentation": {
+            "time_of_day": "dusk"
+          }
+        },
+        {
+          "id": "exhibition-ma-boston",
+          "stop": "Boston, MA",
+          "title": "16 off 12 in Boston",
+          "gates": [
+            "exhibition-mn-minneapolis"
+          ],
+          "campaign_level": 16,
+          "reward_tier": "harder",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "MA",
+            "state_name": "Massachusetts",
+            "pin": [
+              908.67,
+              167.13
+            ],
+            "prompt": "16 off 12 to win. Win to clear."
+          },
+          "matchup": "Harbor Ciphers vs Copper Terns",
+          "presentation": {
+            "time_of_day": "golden"
+          }
         }
       ]
     },

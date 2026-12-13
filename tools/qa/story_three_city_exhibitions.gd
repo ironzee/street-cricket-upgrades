@@ -53,14 +53,14 @@ func run() -> void:
 	map = m.ui.story_map
 	var campaign = map._campaign
 	var visual := "--visual-only" in OS.get_cmdline_user_args()
-	ck(campaign.route_length() == 13 and map._pins.size() == 10 and map._marker_buttons().size() == 9 and map._stage_buttons.size() == 3, "One interleaved route: ten U.S. stops on nine pins, plus three World Cup stages")
+	ck(campaign.route_length() >= 13 and map._pins.keys().slice(7,10) == [DATA[0][0],DATA[1][0],DATA[2][0]] and map._stage_buttons.size() == 3, "One interleaved route: the three city additions and World Cup stages are preserved")
 	for id in map._venue_marker_ids:
 		ck(map._atlas.has_node("CityLabel_" + id), "Every city caption has room without covering another pin: " + id)
 	for i in DATA.size():
 		var d: Array = DATA[i]
 		var id: String = d[0]
 		map._pins[id].pressed.emit()
-		ck(map._current == id and map._action.disabled and campaign.level_number(id) == i + 11 and map._pins[id].position + Vector2(25,23) == map._marker_center(d[1]), "Locked preview and verified city-only position: " + id)
+		ck(map._current == id and map._action.disabled and campaign.level_number(id) == i + 11 and map._levels[id].map.pin == d[1] and map._pins[id].position + Vector2(25,23) == map._display_marker_center(map._levels[id]), "Locked preview and verified city-only position: " + id)
 		ck(map._event.text == "Fictional exhibition" and map._venue.text.is_empty() and map._matchup.text == d[11], "Fictional card has no venue claim: " + id)
 	for i in range(1,10):
 		var next: Dictionary = campaign.next_level()

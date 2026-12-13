@@ -232,11 +232,33 @@ func _venue_key(xy: Array) -> String:
 func _marker_center(xy: Array) -> Vector2:
 	return MAP_RECT.position + MAP_RECT.size * Vector2(float(xy[0]), float(xy[1])) / MAP_VIEW
 
+func _display_marker_center(level: Dictionary) -> Vector2:
+	var anchor := _marker_center(level.map.pin)
+	# Where nearby touch targets overlap, move only the badge. Its leader
+	# ends at the exact city coordinate, not at the shifted hitbox.
+	match level.id:
+		"exhibition-ma-boston": return anchor + Vector2(0, -58)
+		"exhibition-mn-minneapolis": return anchor + Vector2(0, -19)
+		"exhibition-ga-atlanta": return anchor + Vector2(-14, 0)
+	return anchor
+
+func _add_pin_leader(center: Vector2, anchor: Vector2) -> void:
+	var line := Line2D.new()
+	line.width = 2.0
+	line.default_color = Color("a9dfcc")
+	line.antialiased = true
+	line.points = PackedVector2Array([center, anchor])
+	_atlas.add_child(line)
+	_panel(Rect2(anchor - Vector2(3, 3), Vector2(6, 6)), Color("a9dfcc"), Color("132a36"), 3, _atlas)
+
 func _add_marker(group: Array) -> void:
 	var level: Dictionary = group[0]
 	var id: String = level.id
 	var xy: Array = level.map.pin
-	var center := _marker_center(xy)
+	var anchor := _marker_center(xy)
+	var center := _display_marker_center(level)
+	if center != anchor:
+		_add_pin_leader(center, anchor)
 	var city := _city_name(level)
 	var halo := Rect2(center - Vector2(34, 29), Vector2(68, 58))
 	# At the coast, crop the decorative halo at the map edge without moving the pin.
@@ -270,7 +292,7 @@ func _layout_marker_labels() -> void:
 	var bounds := MAP_PANEL.grow(-6)
 	for id in _venue_marker_ids:
 		var level: Dictionary = _levels[id]
-		var center := _marker_center(level.map.pin)
+		var center := _display_marker_center(level)
 		var caption := _city_name(level).to_upper()
 		var east := center.x > MAP_RECT.position.x + MAP_RECT.size.x * 0.68
 		var placed := false
@@ -281,7 +303,7 @@ func _layout_marker_labels() -> void:
 			var candidates := [left, right] if east else [right, left]
 			# Try short offsets above/below before diagonal positions in dense regions.
 			for y in [-52, 29]:
-				for dx in [0.0, 14.0, -14.0, 28.0, -28.0, 42.0, -42.0]:
+				for dx in [0.0, 14.0, -14.0, 28.0, -28.0, 42.0, -42.0, -56.0, -70.0]:
 					candidates.append(Vector2(-w / 2 + dx, y))
 			for dy in [-27.0, 7.0, -42.0, 22.0]:
 				candidates.append(Vector2(left.x, dy))
