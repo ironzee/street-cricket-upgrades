@@ -1,0 +1,87 @@
+{
+  "id": "exhibition-sd-sioux-falls",
+  "title": "27 off 24 in Sioux Falls",
+  "exhibition": {
+    "home": "Prairiecoil Lynxes",
+    "away": "Flintbar Swallows"
+  },
+  "hud_team": "PCL",
+  "start": {
+    "score": 132,
+    "wickets": 3,
+    "overs_completed": 16,
+    "target": 159,
+    "batters": [
+      {
+        "name": "Thazrek",
+        "runs": 41,
+        "balls": 29,
+        "on_strike": true
+      },
+      {
+        "name": "Sarvelix",
+        "runs": 7,
+        "balls": 8,
+        "on_strike": false
+      }
+    ]
+  },
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 27,
+    "need_to_tie": 26,
+    "legal_balls": 24
+  },
+  "batting_card": {
+    "xi": [
+      "Xorvian",
+      "Malqeri",
+      "Orynvek",
+      "Thazrek",
+      "Sarvelix",
+      "Delmoran",
+      "Vyrkelon",
+      "Zavlori",
+      "Elnavik",
+      "Bramqev",
+      "Osvyren"
+    ],
+    "out": [
+      {
+        "name": "Xorvian",
+        "runs": 18,
+        "balls": 16
+      },
+      {
+        "name": "Malqeri",
+        "runs": 37,
+        "balls": 27
+      },
+      {
+        "name": "Orynvek",
+        "runs": 23,
+        "balls": 16
+      }
+    ],
+    "striker_index": 3,
+    "partner_index": 4
+  },
+  "remaining_bowlers": [
+    {
+      "over": 17,
+      "name": "Irvexor"
+    },
+    {
+      "over": 18,
+      "name": "Krylosh"
+    },
+    {
+      "over": 19,
+      "name": "Vorzalek"
+    },
+    {
+      "over": 20,
+      "name": "Zeltavin"
+    }
+  ]
+}

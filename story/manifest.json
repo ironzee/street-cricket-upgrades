@@ -852,6 +852,81 @@
           "presentation": {
             "time_of_day": "golden"
           }
+        },
+        {
+          "id": "exhibition-sd-sioux-falls",
+          "stop": "Sioux Falls, SD",
+          "title": "27 off 24 in Sioux Falls",
+          "gates": [
+            "exhibition-ms-jackson"
+          ],
+          "campaign_level": 38,
+          "reward_tier": "standard",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "SD",
+            "state_name": "South Dakota",
+            "pin": [
+              486.1,
+              194.23
+            ],
+            "prompt": "27 off 24 to win. Win to clear."
+          },
+          "matchup": "Prairiecoil Lynxes vs Flintbar Swallows",
+          "presentation": {
+            "time_of_day": "day"
+          }
+        },
+        {
+          "id": "exhibition-tn-nashville",
+          "stop": "Nashville, TN",
+          "title": "22 off 12 in Nashville",
+          "gates": [
+            "exhibition-sd-sioux-falls"
+          ],
+          "campaign_level": 39,
+          "reward_tier": "harder",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "TN",
+            "state_name": "Tennessee",
+            "pin": [
+              665.0,
+              354.99
+            ],
+            "prompt": "22 off 12 to win. Win to clear."
+          },
+          "matchup": "Chordglass Buntings vs Velvet Mantas",
+          "presentation": {
+            "time_of_day": "night"
+          }
+        },
+        {
+          "id": "exhibition-sc-greenville",
+          "stop": "Greenville, SC",
+          "title": "8 off 6 in Greenville",
+          "gates": [
+            "exhibition-tn-nashville"
+          ],
+          "campaign_level": 40,
+          "reward_tier": "standard",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "SC",
+            "state_name": "South Carolina",
+            "pin": [
+              748.38,
+              375.2
+            ],
+            "prompt": "8 off 6 to win. Win to clear."
+          },
+          "matchup": "Meridian Newts vs Bramblewheel Hawks",
+          "presentation": {
+            "time_of_day": "golden"
+          }
         }
       ]
     },

@@ -1,0 +1,85 @@
+{
+  "id": "exhibition-sc-greenville",
+  "title": "8 off 6 in Greenville",
+  "exhibition": {
+    "home": "Meridian Newts",
+    "away": "Bramblewheel Hawks"
+  },
+  "hud_team": "MDN",
+  "start": {
+    "score": 149,
+    "wickets": 5,
+    "overs_completed": 19,
+    "target": 157,
+    "batters": [
+      {
+        "name": "Velnqor",
+        "runs": 45,
+        "balls": 31,
+        "on_strike": true
+      },
+      {
+        "name": "Jelryx",
+        "runs": 8,
+        "balls": 7,
+        "on_strike": false
+      }
+    ]
+  },
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 8,
+    "need_to_tie": 7,
+    "legal_balls": 6
+  },
+  "batting_card": {
+    "xi": [
+      "Grevaxon",
+      "Olmarin",
+      "Zalvenor",
+      "Kervazar",
+      "Dazorin",
+      "Velnqor",
+      "Jelryx",
+      "Osqavel",
+      "Palzorn",
+      "Kravion",
+      "Yelzaro"
+    ],
+    "out": [
+      {
+        "name": "Grevaxon",
+        "runs": 13,
+        "balls": 12
+      },
+      {
+        "name": "Olmarin",
+        "runs": 29,
+        "balls": 21
+      },
+      {
+        "name": "Zalvenor",
+        "runs": 17,
+        "balls": 14
+      },
+      {
+        "name": "Kervazar",
+        "runs": 22,
+        "balls": 18
+      },
+      {
+        "name": "Dazorin",
+        "runs": 10,
+        "balls": 11
+      }
+    ],
+    "striker_index": 5,
+    "partner_index": 6
+  },
+  "remaining_bowlers": [
+    {
+      "over": 20,
+      "name": "Zovirel"
+    }
+  ]
+}

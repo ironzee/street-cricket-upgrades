@@ -10,6 +10,8 @@
 
 - Cheyenne, Columbus and Jackson join the U.S. Tour as fictional chases (Levels 35–37), including a one-boundary finish in Jackson that can also bring up a century.
 
+- Sioux Falls, Nashville and Greenville join the U.S. Tour as fictional chases (Levels 38–40). Greenville needs eight from the last over and only a win advances the campaign.
+
 ## batch-113 (final play and training)
 
 - #464 Win camera frames the squad coming together; a loss gets a quiet walk-off instead. Reduce Motion keeps the camera steady and skips movement.

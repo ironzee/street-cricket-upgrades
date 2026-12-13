@@ -52,3 +52,8 @@ Cheyenne [348.74, 242.24] (https://www.geonames.org/5821086/cheyenne.html),
 Columbus [721.37, 260.85] (https://www.geonames.org/4509177/columbus.html),
 and Jackson [608.89, 448.11] (https://www.geonames.org/4431410/jackson.html)
 use the same city-only references and atlas projection.
+
+Sioux Falls [486.10, 194.23] (https://www.geonames.org/5231851/sioux-falls.html),
+Nashville [665.00, 354.99] (https://www.geonames.org/4644585/nashville.html),
+and Greenville [748.38, 375.20] (https://www.geonames.org/4580543/greenville.html)
+use the same city-only references and atlas projection.

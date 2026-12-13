@@ -1,0 +1,94 @@
+{
+  "id": "exhibition-tn-nashville",
+  "title": "22 off 12 in Nashville",
+  "exhibition": {
+    "home": "Chordglass Buntings",
+    "away": "Velvet Mantas"
+  },
+  "hud_team": "CGB",
+  "start": {
+    "score": 151,
+    "wickets": 6,
+    "overs_completed": 18,
+    "target": 173,
+    "batters": [
+      {
+        "name": "Rhezalor",
+        "runs": 38,
+        "balls": 24,
+        "on_strike": true
+      },
+      {
+        "name": "Venzakir",
+        "runs": 7,
+        "balls": 6,
+        "on_strike": false
+      }
+    ]
+  },
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 22,
+    "need_to_tie": 21,
+    "legal_balls": 12
+  },
+  "batting_card": {
+    "xi": [
+      "Quavroth",
+      "Sylvarek",
+      "Norqalo",
+      "Elyrven",
+      "Prazavin",
+      "Kalvorin",
+      "Rhezalor",
+      "Venzakir",
+      "Pryzelon",
+      "Maelzor",
+      "Tavirek"
+    ],
+    "out": [
+      {
+        "name": "Quavroth",
+        "runs": 12,
+        "balls": 9
+      },
+      {
+        "name": "Sylvarek",
+        "runs": 25,
+        "balls": 19
+      },
+      {
+        "name": "Norqalo",
+        "runs": 28,
+        "balls": 17
+      },
+      {
+        "name": "Elyrven",
+        "runs": 17,
+        "balls": 14
+      },
+      {
+        "name": "Prazavin",
+        "runs": 10,
+        "balls": 10
+      },
+      {
+        "name": "Kalvorin",
+        "runs": 8,
+        "balls": 9
+      }
+    ],
+    "striker_index": 6,
+    "partner_index": 7
+  },
+  "remaining_bowlers": [
+    {
+      "over": 19,
+      "name": "Xalvori"
+    },
+    {
+      "over": 20,
+      "name": "Nethqaro"
+    }
+  ]
+}
