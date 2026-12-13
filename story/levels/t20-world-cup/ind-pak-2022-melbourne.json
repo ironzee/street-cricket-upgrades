@@ -1,0 +1,148 @@
+{
+  "id": "ind-pak-2022-melbourne",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Melbourne, Australia",
+    "venue": "Melbourne Cricket Ground"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2022",
+    "stage": "Match 16, Super 12 Group 2",
+    "date": "2022-10-23",
+    "teams": [
+      "Pakistan",
+      "India"
+    ]
+  },
+  "title": "31 off 12 in Melbourne",
+  "start": {
+    "innings": 2,
+    "batting_team": "India",
+    "bowling_team": "Pakistan",
+    "score": 129,
+    "wickets": 4,
+    "overs_completed": 18,
+    "target": 160,
+    "batters": [
+      {
+        "name": "Hardik",
+        "data_name": "HH Pandya",
+        "runs": 38,
+        "balls": 33,
+        "on_strike": true
+      },
+      {
+        "name": "Virat",
+        "data_name": "V Kohli",
+        "runs": 61,
+        "balls": 47,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "KL",
+      "Rohit",
+      "Virat",
+      "Suryakumar",
+      "Axar",
+      "Hardik",
+      "Dinesh",
+      "Ravichandran",
+      "Shami",
+      "Bhuvneshwar",
+      "Arshdeep"
+    ],
+    "xi_full": [
+      "KL Rahul",
+      "RG Sharma",
+      "V Kohli",
+      "SA Yadav",
+      "AR Patel",
+      "HH Pandya",
+      "KD Karthik",
+      "R Ashwin",
+      "Mohammed Shami",
+      "B Kumar",
+      "Arshdeep Singh"
+    ],
+    "out": [
+      {
+        "name": "KL",
+        "data_name": "KL Rahul",
+        "runs": 4,
+        "balls": 8
+      },
+      {
+        "name": "Rohit",
+        "data_name": "RG Sharma",
+        "runs": 4,
+        "balls": 7
+      },
+      {
+        "name": "Suryakumar",
+        "data_name": "SA Yadav",
+        "runs": 15,
+        "balls": 10
+      },
+      {
+        "name": "Axar",
+        "data_name": "AR Patel",
+        "runs": 2,
+        "balls": 3
+      }
+    ],
+    "striker_index": 5,
+    "partner_index": 2
+  },
+  "bowling_xi": [
+    "Rizwan",
+    "Babar",
+    "Shan",
+    "Iftikhar",
+    "Shadab",
+    "Haider",
+    "Mohammad",
+    "Asif",
+    "Shaheen",
+    "Haris",
+    "Naseem"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 31,
+    "need_to_tie": 30,
+    "legal_balls": 12
+  },
+  "historical": {
+    "outcome": "win",
+    "detail": "India finished 160/6 in 20 overs and won by four wickets on the last legal ball.",
+    "rewrite_history": false,
+    "finish": {
+      "score": 160,
+      "wickets": 6,
+      "legal_balls": 120
+    }
+  },
+  "hud_team": "IND",
+  "remaining_bowlers": [
+    {
+      "over": 19,
+      "name": "Haris",
+      "data_name": "Haris Rauf",
+      "full_name": "Haris Rauf"
+    },
+    {
+      "over": 20,
+      "name": "Mohammad",
+      "data_name": "Mohammad Nawaz",
+      "full_name": "Mohammad Nawaz"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2022-23-1298134/india-vs-pakistan-16th-match-group-2-1298150/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2022-23-1298134/india-vs-pakistan-16th-match-group-2-1298150/ball-by-ball-commentary",
+    "data": "cricsheet:1298150"
+  }
+}

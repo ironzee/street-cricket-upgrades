@@ -1515,6 +1515,48 @@
           "reward_tier": "harder",
           "tie_clears": false,
           "prompt": "31 off 18 to win in regulation."
+        },
+        {
+          "id": "oma-ire-2016-dharamsala",
+          "stop": "Dharamsala, India",
+          "title": "18 off 12 in Dharamsala",
+          "matchup": "Oman vs Ireland",
+          "venue": "Himachal Pradesh Cricket Association Stadium",
+          "event": "ICC Men’s T20 World Cup 2016",
+          "stage": "Match 4, First Round Group A",
+          "year": 2016,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 73,
+          "gates": [
+            "sa-sl-2021-sharjah"
+          ],
+          "reward_tier": "standard",
+          "tie_clears": false,
+          "prompt": "18 off 12 to win in regulation."
+        },
+        {
+          "id": "ind-pak-2022-melbourne",
+          "stop": "Melbourne, Australia",
+          "title": "31 off 12 in Melbourne",
+          "matchup": "India vs Pakistan",
+          "venue": "Melbourne Cricket Ground",
+          "event": "ICC Men’s T20 World Cup 2022",
+          "stage": "Match 16, Super 12 Group 2",
+          "year": 2022,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 75,
+          "gates": [
+            "ire-uae-2015-brisbane"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "31 off 12 to win in regulation."
         }
       ]
     },
@@ -1732,6 +1774,27 @@
           "reward_tier": "harder",
           "tie_clears": false,
           "prompt": "26 off 12 to win in regulation."
+        },
+        {
+          "id": "ire-uae-2015-brisbane",
+          "stop": "Brisbane, Australia",
+          "title": "20 off 18 in Brisbane",
+          "matchup": "Ireland vs United Arab Emirates",
+          "venue": "Brisbane Cricket Ground",
+          "event": "ICC Men’s Cricket World Cup 2015",
+          "stage": "Match 16, Pool B",
+          "year": 2015,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 74,
+          "gates": [
+            "oma-ire-2016-dharamsala"
+          ],
+          "reward_tier": "standard",
+          "tie_clears": false,
+          "prompt": "20 off 18 to win in regulation."
         }
       ]
     }
