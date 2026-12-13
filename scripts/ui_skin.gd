@@ -5,6 +5,7 @@ signal story_launch(scenario_id: String)
 const StoryMap = preload("res://scripts/story/us_tour_map.gd")
 var story_map: Control
 var story_entry: StoryTitleBtn
+var story_pause_exit: Btn
 
 const BUILD_TAG := "batch-113"
 const Chars = preload("res://scripts/chars.gd")
@@ -2368,13 +2369,8 @@ func build_result_pause():
 	m.pause_overs.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var pr = mk_btn(st2, "RESUME", "orange", "", Vector2(237, 180), Vector2(200, 46), 22)
 	pr.pressed.connect(func(): m._on_pause())
-	var prs = mk_btn(st2, "MENU", "teal", "", Vector2(457, 180), Vector2(200, 46), 22)
-	prs.pressed.connect(func():
-		m.pause_panel.visible = false
-		m.state = m.prev_state
-		m.sfx("tap", -10.0)
-		m.flow.hide_hud()
-		m.flow.open_setup())
+	story_pause_exit = mk_btn(st2, "MENU", "teal", "", Vector2(457, 180), Vector2(200, 46), 22)
+	story_pause_exit.pressed.connect(_exit_pause_menu)
 	sens_btn = mk_btn(st2, "SENS: NORMAL", "teal_d", "", Vector2(237, 240), Vector2(200, 46), 20)
 	sens_btn.pressed.connect(func(): cycle_sens())
 	lefty_btn = mk_btn(st2, "LEFTY: OFF", "teal_d", "", Vector2(457, 240), Vector2(200, 46), 20)
@@ -2413,6 +2409,28 @@ func build_result_pause():
 	m.pause_panel = ps
 	_build_glossary(ps)
 	build_match_card_overlay()
+
+func _story_session() -> Node:
+	if m == null or not "story" in m:
+		return null
+	var runtime: Node = m.story
+	if runtime != null and runtime.has_method("is_active") and runtime.has_method("abort") and runtime.is_active():
+		return runtime
+	return null
+
+func _exit_pause_menu() -> void:
+	m.pause_panel.visible = false
+	m.sfx("tap", -10.0)
+	var runtime := _story_session()
+	if runtime != null:
+		# Abort first: temporarily forced chase/rules never leak to a normal lobby.
+		runtime.abort()
+		m.flow.hide_hud()
+		open_story_map()
+		return
+	m.state = m.prev_state
+	m.flow.hide_hud()
+	m.flow.open_setup()
 
 func build_match_card_overlay():
 	card_overlay = Control.new()
@@ -2603,6 +2621,11 @@ func _process(delta):
 		return
 	if share_gold != null:
 		share_gold.visible = m.result_panel != null and m.result_panel.visible and m.tod_name in ["golden", "sunset"]  # #190
+	if story_pause_exit and m.pause_panel.visible:
+		var pause_label := "MAP" if _story_session() != null else "MENU"
+		if story_pause_exit.text != pause_label:
+			story_pause_exit.text = pause_label
+			story_pause_exit.queue_redraw()
 	var fl = m.flow
 	# take over the old flow panels: they stay as logic only, the skin draws the screens
 	if fl.panel_setup.visible:
