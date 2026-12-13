@@ -16,6 +16,8 @@ const MAP_PANEL := Rect2(32, 113, 470, 304)
 const MAP_RECT := Rect2(41, 125, 451, 284)
 const MAP_VIEW := Vector2(975, 615)
 const CHAPTER := "us-tour"
+const CRICSHEET_SOURCE := "https://cricsheet.org/licensing/"
+const CRICSHEET_LICENSE := "https://opendatacommons.org/licenses/by/1-0/"
 const LIGHTING_LABELS := {
 	"day": "Daylight", "golden": "Golden hour", "sunset": "Evening",
 	"dusk": "Dusk", "night": "Night",
@@ -87,7 +89,8 @@ func _build() -> void:
 		_levels[level.id] = level
 		_add_marker(level)
 	_pin = _pins.get(DALLAS)
-	_progress = _text("", Rect2(35, 429, 765, 19), 14, GOLD)
+	_progress = _text("", Rect2(35, 429, 235, 19), 14, GOLD)
+	_build_credits()
 
 	_card = _panel(Rect2(520, 113, 301, 304), Color("213444"), Color("54717d"), 14)
 	_kicker = _text("", Rect2(20, 17, 261, 26), 15, GOLD, false, _card)
@@ -104,6 +107,26 @@ func _build() -> void:
 	_action.pressed.connect(_on_action)
 	_wire_marker_focus()
 	_select(_current, false)
+
+func _build_credits() -> void:
+	# Dedicate the map footer to visible ODC attribution; no gameplay action opens a link.
+	var lead := _text("Contains match data from", Rect2(289, 423, 146, 30), 13, SOFT)
+	lead.name = "MatchDataAttribution"
+	_credit_link("Cricsheet", CRICSHEET_SOURCE, Rect2(436, 429, 72, 26))
+	_text("under the", Rect2(497, 423, 56, 30), 13, SOFT)
+	_credit_link("ODC Attribution License 1.0", CRICSHEET_LICENSE, Rect2(556, 429, 248, 26))
+
+func _credit_link(caption: String, url: String, rect: Rect2) -> void:
+	var link := LinkButton.new()
+	link.text = caption
+	link.uri = url
+	link.tooltip_text = url
+	link.underline = LinkButton.UNDERLINE_MODE_ALWAYS
+	link.add_theme_font_override("font", U.F_BODY)
+	link.add_theme_font_size_override("font_size", 14)
+	for key in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		link.add_theme_color_override(key, CREAM)
+	_place(self, link, rect, false)
 
 func _valid_pin(value: Variant) -> bool:
 	if not value is Array or value.size() != 2:
