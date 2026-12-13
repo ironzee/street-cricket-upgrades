@@ -21,7 +21,10 @@ def legal(dl):
 
 def state_at_over(data, innings_no, over_no):
     inn = data["innings"][innings_no - 1]
-    target = inn.get("target", {}).get("runs")
+    target_record = inn.get("target", {})
+    target = target_record.get("runs")
+    scheduled_overs = target_record.get("overs", data["info"].get("overs"))
+    balls_per_over = data["info"]["balls_per_over"]
     total = 0
     wkts = 0
     balls = 0
@@ -53,7 +56,8 @@ def state_at_over(data, innings_no, over_no):
         "overs_completed": over_no,
         "target": target,
         "need_to_win": (target - total) if target else None,
-        "balls_left": (len(inn["overs"]) * 6 - balls) if not target else None,
+        "scheduled_overs": scheduled_overs,
+        "balls_left": scheduled_overs * balls_per_over - balls if scheduled_overs is not None else None,
         "next_strike": on_strike,
         "batters_at_crease": sorted(last_batters),
         "batter_figures": {b: {"runs": bat_runs[b], "balls": bat_balls.get(b, 0)} for b in sorted(last_batters)},
@@ -71,8 +75,8 @@ def main():
     print(json.dumps(st, indent=2))
     if st["target"] and st["need_to_win"] is not None:
         print(f"# {st['team']} {st['score']}/{st['wickets']} after {a.over}.0 overs, "
-              f"need {st['need_to_win']} off {120 - st['legal_balls']} legal balls "
-              f"(20-over innings)", file=sys.stderr)
+              f"need {st['need_to_win']} off {st['balls_left']} legal balls "
+              f"({st['scheduled_overs']}-over innings)", file=sys.stderr)
 
 
 if __name__ == "__main__":

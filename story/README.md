@@ -53,3 +53,14 @@ bowler role per remaining over. Do not set an actual venue, date, source,
 league result or historical finish. The map and intro label the stop
 "Fictional exhibition," and its result only describes the player's finish.
 The city/state is a location on the tour, not a real match venue claim.
+
+## ODI World Cup finishes
+
+The separate ODI chapter is an ordered challenge list, not a recreation of one
+bracket. New levels follow the current global route; existing numbers do not
+change. A full ODI chase runs to 300 legal balls unless the target is reached or
+the batting side is all out. Cite the bowler of every remaining over. Do not
+project a recorded bowler into an unrecorded over after an early historical
+finish. The player's regulation result is saved independently of the official
+outcome. Any historical tiebreak belongs in the source-backed notes, not in a
+generic Super Over launched from this chapter.

@@ -28,6 +28,7 @@ const MAP_RECT := Rect2(41, 125, 451, 284)
 const MAP_VIEW := Vector2(975, 615)
 const CHAPTER := "us-tour"
 const T20 := "t20-world-cup"
+const ODI := "odi-world-cup"
 const CRICSHEET_SOURCE := "https://cricsheet.org/licensing/"
 const CRICSHEET_LICENSE := "https://opendatacommons.org/licenses/by/1-0/"
 const LIGHTING_LABELS := {
@@ -90,6 +91,8 @@ var _city_link: Line2D
 var _city_dot: Panel
 var _tour_index: Button
 var _stage_panel: Panel
+var _cup_panels := {}
+var _cup_rows := {}
 var _stage_buttons := {}
 var _stage_states := {}
 var _remembered := {}
@@ -131,10 +134,14 @@ func _build() -> void:
 	_text("ROOFTOP XI / STORY PLAY", Rect2(134, 24, 466, 20), 15, GOLD)
 	_chapter_label = _text("", Rect2(693, 30, 117, 27), 16, SOFT)
 	var tabs := ButtonGroup.new()
-	for data in [[CHAPTER, "U.S. Tour", 132, 105], [T20, "T20 World Cup", 245, 180]]:
+	var chapters := [[CHAPTER, "U.S. Tour", 132, 105], [T20, "T20 World Cup", 245, 180]]
+	if _campaign.chapter_levels(ODI).any(_valid_stage):
+		chapters = [[CHAPTER, "U.S. Tour", 132, 95], [T20, "T20 World Cup", 234, 138], [ODI, "ODI World Cup", 380, 141]]
+	for data in chapters:
 		var id: String = data[0]
 		var tab := _button(data[1], Rect2(data[2], 51, data[3], 45), false)
-		tab.name = "USTourTab" if id == CHAPTER else "T20WorldCupTab"
+		tab.name = {CHAPTER: "USTourTab", T20: "T20WorldCupTab", ODI: "ODIWorldCupTab"}[id]
+		if chapters.size() == 3: tab.add_theme_font_size_override("font_size", 16)
 		tab.toggle_mode = true
 		tab.button_group = tabs
 		tab.add_theme_stylebox_override("pressed", U.sbox(Color("41656a"), Color("9dc4ad"), 10, 2))
@@ -190,14 +197,14 @@ func _build() -> void:
 		if _offshore_stop.is_empty() and _is_offshore(group[0]):
 			_offshore_stop = group[0].id
 	if not _northeast_stop.is_empty():
-		_region_toggle = _button("Northeast map", Rect2(413, 75, 132, 44), false)
+		_region_toggle = _button(("Northeast" if _tabs.has(ODI) else "Northeast map"), Rect2(527, 75, 78, 44) if _tabs.has(ODI) else Rect2(413, 75, 132, 44), false)
 		_region_toggle.name = "NortheastMapToggle"
-		_region_toggle.add_theme_font_size_override("font_size", 16)
+		_region_toggle.add_theme_font_size_override("font_size", 12 if _tabs.has(ODI) else 16)
 		_region_toggle.pressed.connect(_toggle_region)
 	if not _offshore_stop.is_empty():
-		_offshore_toggle = _button("Alaska / Hawaii", Rect2(550, 75, 133, 44), false)
+		_offshore_toggle = _button(("AK / HI" if _tabs.has(ODI) else "Alaska / Hawaii"), Rect2(609, 75, 77, 44) if _tabs.has(ODI) else Rect2(550, 75, 133, 44), false)
 		_offshore_toggle.name = "AlaskaHawaiiMapToggle"
-		_offshore_toggle.add_theme_font_size_override("font_size", 15)
+		_offshore_toggle.add_theme_font_size_override("font_size", 12 if _tabs.has(ODI) else 15)
 		_offshore_toggle.pressed.connect(_toggle_offshore)
 	if _venue_marker_ids.size() <= DENSE_ATLAS_CAPTIONS.size():
 		_layout_marker_labels()
@@ -208,7 +215,8 @@ func _build() -> void:
 		_tour_index.pressed.connect(_open_venue_chooser.bind(""))
 	_build_city_locator()
 	_pin = _pins.get(DALLAS)
-	_build_stage_list()
+	_build_stage_list(T20)
+	if _tabs.has(ODI): _build_stage_list(ODI)
 	_progress = _text("", Rect2(35, 429, 235, 19), 14, GOLD)
 	_build_credits()
 
@@ -228,7 +236,8 @@ func _build() -> void:
 	_action = _button("", Rect2(19, 244, 263, 46), true, _card)
 	_action.name = "ChallengeAction"
 	_action.pressed.connect(_on_action)
-	_shop_button = _button("Shop", Rect2(460, 29, 207, 45), false)
+	_shop_button = _button("Shop", (Rect2(536, 26, 147, 43) if _tabs.has(ODI) else Rect2(460, 29, 207, 45)), false)
+	if _tabs.has(ODI): _shop_button.add_theme_font_size_override("font_size", 16)
 	_shop_button.pressed.connect(_open_shop)
 	_shop = Shop.new()
 	add_child(_shop)
@@ -307,9 +316,9 @@ func _set_region(region: String) -> void:
 	_northeast.visible = region == "northeast"
 	_offshore.visible = region == "offshore"
 	if is_instance_valid(_region_toggle):
-		_region_toggle.text = "U.S. overview" if region == "northeast" else "Northeast map"
+		_region_toggle.text = ("U.S. map" if _tabs.has(ODI) else "U.S. overview") if region == "northeast" else ("Northeast" if _tabs.has(ODI) else "Northeast map")
 	if is_instance_valid(_offshore_toggle):
-		_offshore_toggle.text = "U.S. overview" if region == "offshore" else "Alaska / Hawaii"
+		_offshore_toggle.text = ("U.S. map" if _tabs.has(ODI) else "U.S. overview") if region == "offshore" else ("AK / HI" if _tabs.has(ODI) else "Alaska / Hawaii")
 	_wire_marker_focus()
 
 func _toggle_region() -> void:
@@ -619,7 +628,7 @@ func _marker_buttons() -> Array:
 	return _venue_marker_ids.map(func(id: String) -> Button: return _pins[id])
 
 func _navigation_controls() -> Array:
-	return [_back, _action, _shop_button] + _tabs.values() + _marker_buttons() + _stage_buttons.values() + _credit_links + ([_tour_index] if is_instance_valid(_tour_index) else []) + ([_region_toggle] if is_instance_valid(_region_toggle) else []) + ([_offshore_toggle] if is_instance_valid(_offshore_toggle) else [])
+	return [_back, _action, _shop_button] + _tabs.values() + _marker_buttons() + _stage_buttons.values() + _cup_rows.get(ODI, {}).values() + _credit_links + ([_tour_index] if is_instance_valid(_tour_index) else []) + ([_region_toggle] if is_instance_valid(_region_toggle) else []) + ([_offshore_toggle] if is_instance_valid(_offshore_toggle) else [])
 
 func venue_chooser_is_open() -> bool:
 	return is_instance_valid(_chooser)
@@ -732,21 +741,25 @@ func _look(level: Dictionary) -> String:
 	var presentation: Variant = level.get("presentation", {})
 	return LIGHTING_LABELS.get(presentation.get("time_of_day", ""), "") if presentation is Dictionary else ""
 
-func _build_stage_list() -> void:
-	_stage_panel = _panel(MAP_PANEL, Color("132a36"), Color("365564"), 14)
-	_stage_panel.name = "WorldCupStages"
-	_text("GREATEST FINISHES", Rect2(16, 9, 425, 28), 22, CREAM, true, _stage_panel)
-	_text("Verified matches from different tournaments, not one bracket.", Rect2(16, 37, 437, 23), 16, SOFT, false, _stage_panel)
+func _build_stage_list(chapter_id: String) -> void:
+	var panel := _panel(MAP_PANEL, Color("132a36"), Color("365564"), 14)
+	panel.name = "WorldCupStages" if chapter_id == T20 else "ODIWorldCupStages"
+	_cup_panels[chapter_id] = panel
+	var buttons := {}
+	_cup_rows[chapter_id] = buttons
+	if chapter_id == T20: _stage_panel = panel
+	_text("GREATEST FINISHES" if chapter_id == T20 else "ODI WORLD CUP FINISHES", Rect2(16, 9, 425, 28), 22, CREAM, true, panel)
+	_text("Verified matches from different tournaments, not one bracket.", Rect2(16, 37, 437, 23), 16, SOFT, false, panel)
 	var scroll := ScrollContainer.new()
 	scroll.name = "StageScroll"
 	scroll.follow_focus = true
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_place(_stage_panel, scroll, Rect2(15, 70, 440, 218), false)
+	_place(panel, scroll, Rect2(15, 70, 440, 218), false)
 	var rows := VBoxContainer.new()
 	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rows.add_theme_constant_override("separation", 7)
 	scroll.add_child(rows)
-	for level in _campaign.chapter_levels(T20):
+	for level in _campaign.chapter_levels(chapter_id):
 		if not _valid_stage(level): continue
 		var id: String = level.id
 		_levels[id] = level
@@ -757,7 +770,8 @@ func _build_stage_list() -> void:
 		row.button_group = _highlight
 		row.add_theme_stylebox_override("pressed", U.sbox(Color("254c50"), Color("a9dfcc"), 10, 2))
 		row.pressed.connect(_select.bind(id, true))
-		_stage_buttons[id] = row
+		buttons[id] = row
+		if chapter_id == T20: _stage_buttons[id] = row
 		row.tooltip_text = "%s, %s · %s %d" % [level.venue, level.stop, level.stage, int(level.year)]
 		_text("%02d" % int(level.campaign_level), Rect2(11, 5, 40, 53), 22, GOLD, true, row)
 		var match_label := _text(level.matchup, Rect2(58, 4, 256, 26), 19, CREAM, true, row)
@@ -768,8 +782,8 @@ func _build_stage_list() -> void:
 		_text("%s  •  %d" % [level.stage, int(level.year)], Rect2(58, 46, 250, 15), 13, SOFT, false, row)
 		_text("Verified match", Rect2(316, 8, 103, 21), 13, GOLD, false, row)
 		_stage_states[id] = _text("", Rect2(316, 32, 103, 20), 14, SOFT, false, row)
-	if _stage_buttons.is_empty():
-		var label := _text("No verified challenges available yet.", Rect2(15, 84, 420, 35), 18, SOFT, false, _stage_panel)
+	if buttons.is_empty():
+		var label := _text("No verified challenges available yet.", Rect2(15, 84, 420, 35), 18, SOFT, false, panel)
 		label.name = "EmptyStageList"
 
 func _valid_stage(level: Dictionary) -> bool:
@@ -781,7 +795,7 @@ func _valid_stage(level: Dictionary) -> bool:
 	return (year is int or year is float) and year == floor(year) and year >= 1000 and year <= 9999
 
 func _stop_button(id: String) -> Button:
-	return _pins.get(id) if _chapter == CHAPTER else _stage_buttons.get(id)
+	return _pins.get(id) if _chapter == CHAPTER else _cup_rows.get(_chapter, {}).get(id)
 
 func _open_chapter(id: String) -> void:
 	if not shop_is_open() and not venue_chooser_is_open():
@@ -796,11 +810,12 @@ func _set_chapter(id: String, requested := "", activated := false) -> void:
 	if is_instance_valid(_tour_index): _tour_index.visible = is_tour
 	if is_instance_valid(_region_toggle): _region_toggle.visible = is_tour
 	if is_instance_valid(_offshore_toggle): _offshore_toggle.visible = is_tour
-	_stage_panel.visible = not is_tour
+	for chapter_id in _cup_panels:
+		_cup_panels[chapter_id].visible = chapter_id == id
 	for tab_id in _tabs:
 		_tabs[tab_id].set_pressed_no_signal(tab_id == id)
-	_chapter_label.text = "CHAPTER 01" if is_tour else "CHAPTER 02"
-	var buttons: Dictionary = _pins if is_tour else _stage_buttons
+	_chapter_label.text = {CHAPTER: "CHAPTER 01", T20: "CHAPTER 02", ODI: "CHAPTER 03"}[id]
+	var buttons: Dictionary = _pins if is_tour else _cup_rows.get(id, {})
 	var fallback: String = "" if buttons.is_empty() else buttons.keys()[0]
 	var saved: Array = _remembered.get(id, [fallback, not is_tour])
 	var next: String = requested if buttons.has(requested) else saved[0]
@@ -808,7 +823,7 @@ func _set_chapter(id: String, requested := "", activated := false) -> void:
 	_select(next if buttons.has(next) else fallback, activated if buttons.has(requested) else saved[1])
 
 func _wire_marker_focus() -> void:
-	var ordered: Array = _marker_buttons().filter(func(pin: Button) -> bool: return pin.is_visible_in_tree()) if _chapter == CHAPTER else _stage_buttons.values()
+	var ordered: Array = _marker_buttons().filter(func(pin: Button) -> bool: return pin.is_visible_in_tree()) if _chapter == CHAPTER else _cup_rows.get(_chapter, {}).values()
 	if _chapter == CHAPTER and is_instance_valid(_offshore_toggle): ordered.push_front(_offshore_toggle)
 	if _chapter == CHAPTER and is_instance_valid(_region_toggle): ordered.push_front(_region_toggle)
 	var first: Button = ordered[0] if not ordered.is_empty() else _tabs[_chapter]
@@ -879,13 +894,13 @@ func _select(id: String, selected: bool, focus_action := false) -> void:
 	for stage_id in _stage_states:
 		_stage_states[stage_id].text = _stop_status(stage_id)
 	if not is_tour:
-		for stage_id in _stage_buttons:
-			_stage_buttons[stage_id].set_pressed_no_signal(stage_id == id)
-	var region := str(geo.get("state_name", geo.get("state", ""))).to_upper() if is_tour else "VERIFIED MATCH"
+		for stage_id in _cup_rows.get(_chapter, {}):
+			_cup_rows[_chapter][stage_id].set_pressed_no_signal(stage_id == id)
+	var region := str(geo.get("state_name", geo.get("state", ""))).to_upper() if is_tour else ("VERIFIED ODI" if _chapter == ODI else "VERIFIED MATCH")
 	_kicker.text = "LEVEL %d / %s" % [number, region]
 	_city.text = city
 	_matchup.text = str(level.get("matchup", ""))
-	_event.text = (str(level.get("event", "")) if level.historical else "Fictional exhibition") if is_tour else "%s  •  %d" % [level.stage, int(level.year)]
+	_event.text = (str(level.get("event", "")) if level.historical else "Fictional exhibition") if is_tour else ("%s  •  %d ODI" % [level.stage, int(level.year)] if _chapter == ODI else "%s  •  %d" % [level.stage, int(level.year)])
 	_event.add_theme_color_override("font_color", SOFT if level.historical else GOLD)
 	_venue.text = str(level.get("venue", "")) if level.historical else ""
 	_fit_card_line(_city, 34, 24)

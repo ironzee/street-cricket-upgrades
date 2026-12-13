@@ -1349,6 +1349,76 @@
           "prompt": "19 off 6 to win. Win to clear."
         }
       ]
+    },
+    {
+      "id": "odi-world-cup",
+      "title": "ODI World Cup",
+      "kind": "stage_list",
+      "levels": [
+        {
+          "id": "ire-eng-2011-bangalore",
+          "stop": "Bangalore, India",
+          "title": "3 off 6 in Bangalore",
+          "matchup": "Ireland vs England",
+          "venue": "M Chinnaswamy Stadium",
+          "event": "ICC Men’s Cricket World Cup 2011",
+          "stage": "Match 15, Group B",
+          "year": 2011,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 55,
+          "gates": [
+            "exhibition-hi-honolulu"
+          ],
+          "reward_tier": "standard",
+          "tie_clears": false,
+          "prompt": "3 off 6 to win in regulation."
+        },
+        {
+          "id": "ind-nz-2019-manchester",
+          "stop": "Manchester, England",
+          "title": "31 off 12 in Manchester",
+          "matchup": "India vs New Zealand",
+          "venue": "Old Trafford",
+          "event": "ICC Men’s Cricket World Cup 2019",
+          "stage": "First semifinal",
+          "year": 2019,
+          "presentation": {
+            "time_of_day": "dusk"
+          },
+          "historical": true,
+          "campaign_level": 56,
+          "gates": [
+            "ire-eng-2011-bangalore"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "31 off 12 to win in regulation."
+        },
+        {
+          "id": "eng-nz-2019-lords",
+          "stop": "London, England",
+          "title": "15 off 6 at Lord's",
+          "matchup": "England vs New Zealand",
+          "venue": "Lord's",
+          "event": "ICC Men’s Cricket World Cup 2019",
+          "stage": "Final",
+          "year": 2019,
+          "presentation": {
+            "time_of_day": "golden"
+          },
+          "historical": true,
+          "campaign_level": 57,
+          "gates": [
+            "ind-nz-2019-manchester"
+          ],
+          "reward_tier": "final",
+          "tie_clears": false,
+          "prompt": "15 off 6 to win in regulation."
+        }
+      ]
     }
   ],
   "economy_enabled": true,

@@ -22,6 +22,8 @@
 
 - Anchorage and Honolulu join Story Play (Levels 53–54) with their own labeled maps. This brings the U.S. Tour to all 50 states, not to the eventual Level 200 finale.
 
+- The ODI World Cup chapter brings three verified 50-over finishes into the campaign as Levels 55–57. Each is a standalone regulation challenge, separate from the real historical result and any tiebreak.
+
 ## batch-113 (final play and training)
 
 - #464 Win camera frames the squad coming together; a loss gets a quiet walk-off instead. Reduce Motion keeps the camera steady and skips movement.

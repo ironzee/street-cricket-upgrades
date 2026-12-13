@@ -96,6 +96,16 @@ def check(path):
     target_record = inn.get("target", {})
     legal_used = sum(legal(d) for o in inn["overs"] if o["over"] < completed for d in o["deliveries"])
     legal_per_over = info["balls_per_over"]
+    odi = os.path.basename(os.path.dirname(path)) == "odi-world-cup"
+    if odi:
+        if lvl["chapter"] != "odi-world-cup" or info.get("match_type") != "ODI" or info.get("overs") != 50 or target_record.get("overs", 50) != 50 or legal_per_over != 6:
+            errs.append("ODI World Cup chapter requires a cited full 50-over ODI chase")
+        expected_over_numbers = list(range(completed, 50))
+        if [o["over"] for o in next_overs] != expected_over_numbers:
+            errs.append("ODI needs source bowlers for every remaining over; do not invent overs after an early finish")
+        assigned = [row["data_name"] for row in lvl["remaining_bowlers"]]
+        if any(a == b for a, b in zip(assigned, assigned[1:])):
+            errs.append("ODI bowler assignment cannot repeat in consecutive overs")
     if legal_used != completed * legal_per_over:
         errs.append("checkpoint does not follow the expected number of completed legal balls")
     if st["target"] != target_record.get("runs"):
@@ -120,6 +130,16 @@ def check(path):
     final_score = sum(d["runs"]["total"] for d in final_deliveries)
     final_wickets = sum(len(d.get("wickets", [])) for d in final_deliveries)
     final_balls = sum(legal(d) for d in final_deliveries)
+    if odi:
+        regulation = "win" if final_score >= st["target"] else "tied" if final_score == st["target"] - 1 else "loss"
+        if info["outcome"].get("result") == "tie" and regulation != "tied":
+            errs.append("recorded ODI tie does not reconcile with the regulation chase")
+        if info["outcome"].get("eliminator"):
+            decider = hist.get("eliminator", {})
+            eliminator = [i for i in raw["innings"] if i.get("super_over") is True]
+            scores = {i["team"]: sum(d["runs"]["total"] for o in i["overs"] for d in o["deliveries"]) for i in eliminator}
+            if decider.get("method") != "boundary_countback" or not decider.get("source", "").startswith("https://www.icc-cricket.com/") or decider.get("winner") != info["outcome"]["eliminator"] or decider.get("super_over_scores") != scores or len(scores) != 2:
+                errs.append("historical ODI tiebreak scores or winner differ from the delivery record")
     if "finish" in hist and hist["finish"] != {"score": final_score, "wickets": final_wickets, "legal_balls": final_balls}:
         errs.append("historical final score, wickets or legal balls differ from the delivery record")
     if regulation != hist.get("outcome"):

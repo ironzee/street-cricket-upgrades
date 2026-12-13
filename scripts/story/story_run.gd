@@ -205,7 +205,7 @@ func _show_intro() -> void:
 		card_sub.text = "Fictional exhibition | %s\n%s vs %s" % [entry.stop, level.exhibition.home, level.exhibition.away]
 	var striker: String = level.batting_card.xi[int(level.batting_card.striker_index)]
 	var partner: String = level.batting_card.xi[int(level.batting_card.partner_index)]
-	var clear_text := "Win or tie to clear." if _tie_clears() else "Win to clear."
+	var clear_text := "Win or tie to clear." if _tie_clears() else ("Win in regulation to clear." if entry.get("chapter_id", "") == "odi-world-cup" else "Win to clear.")
 	var wickets_text := "1 wicket in hand" if wk_left == 1 else "%d wickets in hand" % wk_left
 	card_body.text = "%s %d/%d after %d overs. Target: %d.\n%d off %d to win, %d to tie. %s.\n\n%s on strike, %s at the other end.\n%s Played on the Rooftop XI set." % [
 		level.hud_team, st.score, st.wickets, st.overs_completed, st.target,
@@ -383,7 +383,7 @@ func _settle() -> void:
 	var you := "Your finish: %d/%d (%s)" % [m.runs, m.wickets, m.over_text(m.balls)]
 	var real: String = "\n\nWhat really happened: " + str(level.historical.get("detail", "")) if historical else ""
 	var passed := outcome == "win" or (outcome == "tie" and _tie_clears())
-	var note := "Level cleared." if passed else "Win the chase to clear this level."
+	var note := "Level cleared." if passed else ("Win in regulation to clear this level." if entry.get("chapter_id", "") == "odi-world-cup" else "Win the chase to clear this level.")
 	_result_detail = "%s\n%s%s" % [you, note, real]
 	_result_unsaved = "%s\nResult not saved. Retry saving to keep your progress.%s" % [you, real]
 	_save_result()
