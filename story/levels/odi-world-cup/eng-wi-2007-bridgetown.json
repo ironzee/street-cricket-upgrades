@@ -1,0 +1,167 @@
+{
+  "id": "eng-wi-2007-bridgetown",
+  "chapter": "odi-world-cup",
+  "stop": {
+    "city": "Bridgetown, Barbados",
+    "venue": "Kensington Oval"
+  },
+  "match": {
+    "event": "ICC Men’s Cricket World Cup 2007",
+    "stage": "Match 48, Super Eights",
+    "date": "2007-04-21",
+    "teams": [
+      "West Indies",
+      "England"
+    ]
+  },
+  "title": "4 off 6 in Bridgetown",
+  "start": {
+    "innings": 2,
+    "batting_team": "England",
+    "bowling_team": "West Indies",
+    "score": 297,
+    "wickets": 8,
+    "overs_completed": 49,
+    "target": 301,
+    "batters": [
+      {
+        "name": "Stuart",
+        "data_name": "SCJ Broad",
+        "runs": 2,
+        "balls": 2,
+        "on_strike": true
+      },
+      {
+        "name": "Paul",
+        "data_name": "PA Nixon",
+        "runs": 38,
+        "balls": 38,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Andrew",
+      "Michael",
+      "Ravi",
+      "Kevin",
+      "Collingwood",
+      "Freddie",
+      "Jamie",
+      "Paul",
+      "Liam",
+      "Stuart",
+      "James"
+    ],
+    "xi_full": [
+      "AJ Strauss",
+      "MP Vaughan",
+      "RS Bopara",
+      "KP Pietersen",
+      "PD Collingwood",
+      "A Flintoff",
+      "JWM Dalrymple",
+      "PA Nixon",
+      "LE Plunkett",
+      "SCJ Broad",
+      "JM Anderson"
+    ],
+    "out": [
+      {
+        "name": "Andrew",
+        "data_name": "AJ Strauss",
+        "runs": 7,
+        "balls": 12
+      },
+      {
+        "name": "Ravi",
+        "data_name": "RS Bopara",
+        "runs": 26,
+        "balls": 43
+      },
+      {
+        "name": "Michael",
+        "data_name": "MP Vaughan",
+        "runs": 79,
+        "balls": 68
+      },
+      {
+        "name": "Collingwood",
+        "data_name": "PD Collingwood",
+        "runs": 6,
+        "balls": 11
+      },
+      {
+        "name": "Freddie",
+        "data_name": "A Flintoff",
+        "runs": 15,
+        "balls": 20
+      },
+      {
+        "name": "Jamie",
+        "data_name": "JWM Dalrymple",
+        "runs": 1,
+        "balls": 6
+      },
+      {
+        "name": "Kevin",
+        "data_name": "KP Pietersen",
+        "runs": 100,
+        "balls": 91
+      },
+      {
+        "name": "Liam",
+        "data_name": "LE Plunkett",
+        "runs": 2,
+        "balls": 3
+      }
+    ],
+    "striker_index": 9,
+    "partner_index": 7
+  },
+  "bowling_xi": [
+    "Chris",
+    "Devon",
+    "Brian",
+    "Marlon",
+    "Ramnaresh",
+    "Shivnarine",
+    "Dwayne",
+    "Denesh",
+    "Jerome",
+    "Daren",
+    "Corey"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 4,
+    "need_to_tie": 3,
+    "legal_balls": 6
+  },
+  "historical": {
+    "outcome": "win",
+    "detail": "England finished 301/9 in 49.5 overs and won by one wicket.",
+    "rewrite_history": false,
+    "finish": {
+      "score": 301,
+      "wickets": 9,
+      "legal_balls": 299
+    }
+  },
+  "hud_team": "ENG",
+  "remaining_bowlers": [
+    {
+      "over": 50,
+      "name": "Dwayne",
+      "data_name": "DJ Bravo",
+      "full_name": "Dwayne Bravo"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-world-cup-2006-07-125929/west-indies-vs-england-48th-match-super-eights-247504/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-world-cup-2006-07-125929/west-indies-vs-england-48th-match-super-eights-247504/ball-by-ball-commentary",
+    "data": "cricsheet:247504",
+    "venue_location": "https://www.icc-cricket.com/news/kensington-oval"
+  }
+}

@@ -26,6 +26,8 @@
 
 - Nagpur extends the ODI chapter at Level 58, then Sydney and Johannesburg continue the T20 chapter at Levels 59–60. The route keeps the existing tabs and saved numbers, switches back from a 50-over cap to 20 overs, and preserves Johannesburg's real last-pair finish beside the player's alternate result.
 
+- Mumbai, Birmingham and Bridgetown extend the verified route through Level 63. Birmingham keeps a carried century quiet, allows a wide to win without another legal ball, and treats a scoreless last over as a non-clearing tie; Bridgetown brings in the last batter at nine down and only ends the chase on the tenth wicket.
+
 ## batch-113 (final play and training)
 
 - #464 Win camera frames the squad coming together; a loss gets a quiet walk-off instead. Reduce Motion keeps the camera steady and skips movement.

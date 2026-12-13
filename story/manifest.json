@@ -1389,6 +1389,27 @@
           "reward_tier": "final",
           "tie_clears": false,
           "prompt": "13 off 6 to win. Win to clear."
+        },
+        {
+          "id": "wi-ind-2016-mumbai",
+          "stop": "Mumbai, India",
+          "title": "8 off 6 in Mumbai",
+          "matchup": "West Indies vs India",
+          "venue": "Wankhede Stadium",
+          "event": "ICC Men’s T20 World Cup 2016",
+          "stage": "Second Semifinal",
+          "year": 2016,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 61,
+          "gates": [
+            "pak-ind-2007-johannesburg"
+          ],
+          "reward_tier": "standard",
+          "tie_clears": false,
+          "prompt": "8 off 6 to win in regulation."
         }
       ]
     },
@@ -1480,6 +1501,48 @@
           "reward_tier": "harder",
           "tie_clears": false,
           "prompt": "13 off 6 to win in regulation."
+        },
+        {
+          "id": "pak-nz-2019-birmingham",
+          "stop": "Birmingham, England",
+          "title": "1 off 6 in Birmingham",
+          "matchup": "Pakistan vs New Zealand",
+          "venue": "Edgbaston",
+          "event": "ICC Men’s Cricket World Cup 2019",
+          "stage": "Match 33",
+          "year": 2019,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 62,
+          "gates": [
+            "wi-ind-2016-mumbai"
+          ],
+          "reward_tier": "standard",
+          "tie_clears": false,
+          "prompt": "1 off 6 to win in regulation."
+        },
+        {
+          "id": "eng-wi-2007-bridgetown",
+          "stop": "Bridgetown, Barbados",
+          "title": "4 off 6 in Bridgetown",
+          "matchup": "England vs West Indies",
+          "venue": "Kensington Oval",
+          "event": "ICC Men’s Cricket World Cup 2007",
+          "stage": "Match 48, Super Eights",
+          "year": 2007,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 63,
+          "gates": [
+            "pak-nz-2019-birmingham"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "4 off 6 to win in regulation."
         }
       ]
     }

@@ -21,6 +21,34 @@ REQUIRED_START = ["innings", "batting_team", "score", "wickets", "overs_complete
 REQUIRED_RULES = ["mode", "need_to_win", "need_to_tie", "legal_balls"]
 REQUIRED_SOURCES = ["scorecard", "ball_by_ball", "data"]
 
+# Raw Cricsheet city strings normally match the fixture city. If a record
+# names the island instead, allow only the individually verified match,
+# raw city, venue and display city here. Do not add a broad alias.
+RAW_CITY_EXCEPTIONS = {
+    "cricsheet:247504": {
+        "raw_city": "Barbados",
+        "city": "Bridgetown",
+        "venue": "Kensington Oval",
+        "source": "https://www.icc-cricket.com/news/kensington-oval",
+    },
+}
+
+
+def city_matches(level, info, source_ref):
+    expected = level["stop"]["city"].split(",")[0]
+    raw_city = info.get("city")
+    if expected == raw_city:
+        return True
+    exception = RAW_CITY_EXCEPTIONS.get(source_ref)
+    return (
+        exception is not None
+        and raw_city == exception.get("raw_city")
+        and expected == exception.get("city")
+        and level["stop"].get("venue") == exception.get("venue")
+        and info.get("venue") == exception.get("venue")
+        and level["sources"].get("venue_location") == exception.get("source")
+    )
+
 
 def legal(dl):
     ex = dl.get("extras", {})
@@ -116,7 +144,7 @@ def check(path):
         errs.append("batting or bowling team differs from the delivery record")
     if lvl["match"]["date"] not in info["dates"] or set(lvl["match"]["teams"]) != set(info["teams"]):
         errs.append("event date or teams differ from the delivery record")
-    if lvl["stop"]["venue"] not in info.get("venue", "") or lvl["stop"]["city"].split(",")[0] != info.get("city"):
+    if lvl["stop"]["venue"] not in info.get("venue", "") or not city_matches(lvl, info, ref):
         errs.append("historical venue or city differs from the delivery record")
     expected_bowlers = {o["over"] + 1: {d["bowler"] for d in o["deliveries"]} for o in next_overs}
     supplied = {r["over"]: r["data_name"] for r in lvl["remaining_bowlers"]}

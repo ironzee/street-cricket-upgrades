@@ -1,0 +1,136 @@
+{
+  "id": "wi-ind-2016-mumbai",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Mumbai, India",
+    "venue": "Wankhede Stadium"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2016",
+    "stage": "Second Semifinal",
+    "date": "2016-03-31",
+    "teams": [
+      "India",
+      "West Indies"
+    ]
+  },
+  "title": "8 off 6 in Mumbai",
+  "start": {
+    "innings": 2,
+    "batting_team": "West Indies",
+    "bowling_team": "India",
+    "score": 185,
+    "wickets": 3,
+    "overs_completed": 19,
+    "target": 193,
+    "batters": [
+      {
+        "name": "Lendl",
+        "data_name": "LMP Simmons",
+        "runs": 81,
+        "balls": 48,
+        "on_strike": true
+      },
+      {
+        "name": "Andre",
+        "data_name": "AD Russell",
+        "runs": 33,
+        "balls": 17,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Jonathan",
+      "Chris",
+      "Marlon",
+      "Lendl",
+      "Andre",
+      "Denesh",
+      "Dwayne",
+      "Darren",
+      "Carlos",
+      "Samuel",
+      "Sulieman"
+    ],
+    "xi_full": [
+      "J Charles",
+      "CH Gayle",
+      "MN Samuels",
+      "LMP Simmons",
+      "AD Russell",
+      "D Ramdin",
+      "DJ Bravo",
+      "DJG Sammy",
+      "CR Brathwaite",
+      "S Badree",
+      "SJ Benn"
+    ],
+    "out": [
+      {
+        "name": "Chris",
+        "data_name": "CH Gayle",
+        "runs": 5,
+        "balls": 6
+      },
+      {
+        "name": "Marlon",
+        "data_name": "MN Samuels",
+        "runs": 8,
+        "balls": 7
+      },
+      {
+        "name": "Jonathan",
+        "data_name": "J Charles",
+        "runs": 52,
+        "balls": 36
+      }
+    ],
+    "striker_index": 3,
+    "partner_index": 4
+  },
+  "bowling_xi": [
+    "Rohit",
+    "Ajinkya",
+    "Virat",
+    "MS",
+    "Suresh",
+    "Manish",
+    "Hardik",
+    "Ravindra",
+    "Ravichandran",
+    "Jasprit",
+    "Ashish"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 8,
+    "need_to_tie": 7,
+    "legal_balls": 6
+  },
+  "historical": {
+    "outcome": "win",
+    "detail": "West Indies finished 196/3 in 19.4 overs and won by seven wickets.",
+    "rewrite_history": false,
+    "finish": {
+      "score": 196,
+      "wickets": 3,
+      "legal_balls": 118
+    }
+  },
+  "hud_team": "WI",
+  "remaining_bowlers": [
+    {
+      "over": 20,
+      "name": "Virat",
+      "data_name": "V Kohli",
+      "full_name": "Virat Kohli"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/world-t20-2015-16-901359/india-vs-west-indies-2nd-semi-final-951371/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/world-t20-2015-16-901359/india-vs-west-indies-2nd-semi-final-951371/ball-by-ball-commentary",
+    "data": "cricsheet:951371"
+  }
+}

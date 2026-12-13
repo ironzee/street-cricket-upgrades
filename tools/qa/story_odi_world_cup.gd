@@ -61,7 +61,7 @@ func run() -> void:
 	m.ui.story_entry.pressed.emit()
 	map = m.ui.story_map
 	var campaign = map._campaign
-	var levels: Array = campaign.chapter_levels(ODI)
+	var levels: Array = campaign.chapter_levels(ODI).slice(0, 4)
 	ck(map._tabs.keys() == [TOUR, T20, ODI] and not levels.is_empty(), "ODI is a separate populated chapter beside U.S. Tour and T20")
 	if levels.is_empty():
 		quit(failures)

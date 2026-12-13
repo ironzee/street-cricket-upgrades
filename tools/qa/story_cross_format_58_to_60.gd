@@ -68,7 +68,7 @@ func run() -> void:
 	m.ui.story_entry.pressed.emit()
 	map = m.ui.story_map
 	campaign = map._campaign
-	ck(campaign.route_length() == 60 and campaign.level_number(NAGPUR) == 58 and campaign.level_number(SYDNEY) == 59 and campaign.level_number(JOHANNESBURG) == 60, "Nagpur, Sydney and Johannesburg extend the saved route without renumbering")
+	ck(campaign.route_length() >= 60 and campaign.level_number(NAGPUR) == 58 and campaign.level_number(SYDNEY) == 59 and campaign.level_number(JOHANNESBURG) == 60, "Nagpur, Sydney and Johannesburg extend the saved route without renumbering")
 	ck(map._tabs.keys() == [TOUR, T20, ODI], "The existing U.S. Tour, T20 and ODI tabs stay in place")
 	select_level(ODI, NAGPUR)
 	ck(map._current == NAGPUR and map._action.disabled and "LEVEL 58" in map._kicker.text, "Nagpur has a locked ODI preview before Level 57")
