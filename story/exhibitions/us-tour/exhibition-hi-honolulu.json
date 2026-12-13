@@ -1,0 +1,98 @@
+{
+  "id": "exhibition-hi-honolulu",
+  "title": "32 off 18 in Honolulu",
+  "exhibition": {
+    "home": "Reefglass Frigatebirds",
+    "away": "Cloudreef Mantas"
+  },
+  "hud_team": "RGF",
+  "start": {
+    "score": 153,
+    "wickets": 6,
+    "overs_completed": 17,
+    "target": 185,
+    "batters": [
+      {
+        "name": "Relvozar",
+        "runs": 41,
+        "balls": 22,
+        "on_strike": true
+      },
+      {
+        "name": "Jorvexalin",
+        "runs": 9,
+        "balls": 7,
+        "on_strike": false
+      }
+    ]
+  },
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 32,
+    "need_to_tie": 31,
+    "legal_balls": 18
+  },
+  "batting_card": {
+    "xi": [
+      "Qorilanex",
+      "Varnelix",
+      "Elzavorn",
+      "Sarvolix",
+      "Zelvaroq",
+      "Mavqorin",
+      "Relvozar",
+      "Jorvexalin",
+      "Krazovik",
+      "Pelqorin",
+      "Xavrielon"
+    ],
+    "out": [
+      {
+        "name": "Qorilanex",
+        "runs": 21,
+        "balls": 16
+      },
+      {
+        "name": "Varnelix",
+        "runs": 29,
+        "balls": 20
+      },
+      {
+        "name": "Elzavorn",
+        "runs": 17,
+        "balls": 14
+      },
+      {
+        "name": "Sarvolix",
+        "runs": 13,
+        "balls": 10
+      },
+      {
+        "name": "Zelvaroq",
+        "runs": 10,
+        "balls": 7
+      },
+      {
+        "name": "Mavqorin",
+        "runs": 8,
+        "balls": 6
+      }
+    ],
+    "striker_index": 6,
+    "partner_index": 7
+  },
+  "remaining_bowlers": [
+    {
+      "over": 18,
+      "name": "Qervalorix"
+    },
+    {
+      "over": 19,
+      "name": "Velquaron"
+    },
+    {
+      "over": 20,
+      "name": "Delrazin"
+    }
+  ]
+}

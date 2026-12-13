@@ -75,3 +75,14 @@ use the same projection. The Northeast view zooms the existing Census/US Atlas
 state geometry without shifting the city coordinates. A numbered marker may sit
 outside its state when needed for a separate touch area; the selected line points
 to the city instead. State colors identify the local set, not live coverage.
+
+Hartford [885.78, 187.05] (https://www.geonames.org/4835841/town-of-hartford.html),
+Manchester [898.60, 154.75] (https://www.geonames.org/postal-codes/2328152),
+and Portland, Maine [913.61, 135.06] (https://www.geonames.org/4975802/portland.html)
+use the Northeast view. Portland, Oregon remains a separate stop on the overview.
+
+Anchorage [112.28, 544.28] (https://www.geonames.org/5879400/anchorage.html)
+and Honolulu [266.96, 549.19] (https://www.geonames.org/5856195/honolulu.html)
+use the Alaska and Hawaii parts of the same Albers USA projection. These labeled
+maps use individual framing and different scales; neither is plotted as part of
+the lower 48. Alaska and Hawaii geometry uses the same Census/US Atlas source.

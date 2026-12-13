@@ -18,6 +18,10 @@
 
 - Newark, Providence and Burlington join Story Play (Levels 47–49). The Northeast view adds room for separate tap areas without increasing the size of the number badges.
 
+- Hartford, Manchester and Portland, Maine join Story Play (Levels 50–52). Find a city lists the two Portlands with their state abbreviations.
+
+- Anchorage and Honolulu join Story Play (Levels 53–54) with their own labeled maps. This brings the U.S. Tour to all 50 states, not to the eventual Level 200 finale.
+
 ## batch-113 (final play and training)
 
 - #464 Win camera frames the squad coming together; a loss gets a quiet walk-off instead. Reduce Motion keeps the camera steady and skips movement.

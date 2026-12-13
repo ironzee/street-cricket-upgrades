@@ -12,6 +12,12 @@ const NORTHEAST_MAP = preload("res://art/story/us_northeast.svg")
 const NE_STATES := ["NJ", "RI", "VT", "CT", "NH", "ME"]
 const NE_BOUNDS := Rect2(719, 42, 245, 299)
 const NE_RECT := Rect2(165, 133, 205, 250)
+const ALASKA_MAP = preload("res://art/story/us_alaska.svg")
+const HAWAII_MAP = preload("res://art/story/us_hawaii.svg")
+const ALASKA_BOUNDS := Rect2(-63, 453, 273, 161)
+const HAWAII_BOUNDS := Rect2(209, 520, 131, 91)
+const ALASKA_RECT := Rect2(47, 176, 225, 133)
+const HAWAII_RECT := Rect2(297, 175, 190, 132)
 const DALLAS := Campaign.DALLAS
 const SAVE_PATH := Campaign.SAVE_PATH
 const GOLD := Color("ffc775")
@@ -71,6 +77,10 @@ var _overview: Control
 var _northeast: Control
 var _northeast_leaders: Control
 var _region_toggle: Button
+var _offshore: Control
+var _offshore_leaders: Control
+var _offshore_toggle: Button
+var _offshore_stop := ""
 var _region_key := "overview"
 var _overview_stop := DALLAS
 var _northeast_stop := ""
@@ -150,6 +160,18 @@ func _build() -> void:
 	_northeast_leaders = Control.new()
 	_place(_northeast, _northeast_leaders, Rect2(0, 0, 854, 480))
 	_northeast.hide()
+	_offshore = Control.new()
+	_place(_atlas, _offshore, Rect2(0, 0, 854, 480))
+	_panel(Rect2(42, 130, 235, 211), Color("142d39"), Color("365564"), 10, _offshore)
+	_panel(Rect2(290, 130, 202, 211), Color("142d39"), Color("365564"), 10, _offshore)
+	_atlas_texture(ALASKA_MAP, ALASKA_RECT, _offshore)
+	_atlas_texture(HAWAII_MAP, HAWAII_RECT, _offshore)
+	_text("ALASKA", Rect2(54, 136, 120, 30), 18, GOLD, false, _offshore)
+	_text("HAWAII", Rect2(303, 136, 120, 30), 18, GOLD, false, _offshore)
+	_text("Separate maps · different scales", Rect2(53, 344, 250, 25), 14, SOFT, false, _offshore)
+	_offshore_leaders = Control.new()
+	_place(_offshore, _offshore_leaders, Rect2(0, 0, 854, 480))
+	_offshore.hide()
 	for level in _campaign.chapter_levels(CHAPTER):
 		var geo: Variant = level.get("map", {})
 		if not level.get("historical") is bool or not geo is Dictionary or not _valid_pin(geo.get("pin")):
@@ -165,11 +187,18 @@ func _build() -> void:
 		_add_marker(group)
 		if _northeast_stop.is_empty() and _is_northeast(group[0]):
 			_northeast_stop = group[0].id
+		if _offshore_stop.is_empty() and _is_offshore(group[0]):
+			_offshore_stop = group[0].id
 	if not _northeast_stop.is_empty():
-		_region_toggle = _button("Northeast map", Rect2(437, 75, 157, 44), false)
+		_region_toggle = _button("Northeast map", Rect2(413, 75, 132, 44), false)
 		_region_toggle.name = "NortheastMapToggle"
 		_region_toggle.add_theme_font_size_override("font_size", 16)
 		_region_toggle.pressed.connect(_toggle_region)
+	if not _offshore_stop.is_empty():
+		_offshore_toggle = _button("Alaska / Hawaii", Rect2(550, 75, 133, 44), false)
+		_offshore_toggle.name = "AlaskaHawaiiMapToggle"
+		_offshore_toggle.add_theme_font_size_override("font_size", 15)
+		_offshore_toggle.pressed.connect(_toggle_offshore)
 	if _venue_marker_ids.size() <= DENSE_ATLAS_CAPTIONS.size():
 		_layout_marker_labels()
 	else:
@@ -269,23 +298,40 @@ func _atlas_texture(texture: Texture2D, rect: Rect2, parent: Control) -> void:
 func _is_northeast(level: Dictionary) -> bool:
 	return level.get("chapter_id", "") == CHAPTER and level.get("map", {}).get("state", "") in NE_STATES
 
-func _set_region(northeast: bool) -> void:
-	_region_key = "northeast" if northeast else "overview"
-	_overview.visible = not northeast
-	_northeast.visible = northeast
+func _is_offshore(level: Dictionary) -> bool:
+	return level.get("chapter_id", "") == CHAPTER and level.get("map", {}).get("state", "") in ["AK", "HI"]
+
+func _set_region(region: String) -> void:
+	_region_key = region
+	_overview.visible = region == "overview"
+	_northeast.visible = region == "northeast"
+	_offshore.visible = region == "offshore"
 	if is_instance_valid(_region_toggle):
-		_region_toggle.text = "U.S. overview" if northeast else "Northeast map"
+		_region_toggle.text = "U.S. overview" if region == "northeast" else "Northeast map"
+	if is_instance_valid(_offshore_toggle):
+		_offshore_toggle.text = "U.S. overview" if region == "offshore" else "Alaska / Hawaii"
 	_wire_marker_focus()
 
 func _toggle_region() -> void:
 	if shop_is_open() or venue_chooser_is_open(): return
-	var id := _northeast_stop if _region_key == "overview" else _overview_stop
+	var id := _overview_stop if _region_key == "northeast" else _northeast_stop
+	if not id.is_empty(): _select(id, true)
+
+func _toggle_offshore() -> void:
+	if shop_is_open() or venue_chooser_is_open(): return
+	var id := _overview_stop if _region_key == "offshore" else _offshore_stop
 	if not id.is_empty(): _select(id, true)
 
 func _level_anchor(level: Dictionary) -> Vector2:
-	if not _is_northeast(level): return _marker_center(level.map.pin)
 	var point := Vector2(float(level.map.pin[0]), float(level.map.pin[1]))
-	return NE_RECT.position + NE_RECT.size * (point - NE_BOUNDS.position) / NE_BOUNDS.size
+	if _is_northeast(level):
+		return NE_RECT.position + NE_RECT.size * (point - NE_BOUNDS.position) / NE_BOUNDS.size
+	if _is_offshore(level):
+		var is_alaska: bool = level.map.state == "AK"
+		var bounds := ALASKA_BOUNDS if is_alaska else HAWAII_BOUNDS
+		var rect := ALASKA_RECT if is_alaska else HAWAII_RECT
+		return rect.position + rect.size * (point - bounds.position) / bounds.size
+	return _marker_center(level.map.pin)
 
 func _valid_pin(value: Variant) -> bool:
 	if not value is Array or value.size() != 2:
@@ -304,14 +350,16 @@ func _marker_center(xy: Array) -> Vector2:
 
 func _display_marker_center(level: Dictionary) -> Vector2:
 	var anchor := _level_anchor(level)
+	if _is_offshore(level):
+		return Vector2(204, 289) if level.map.state == "AK" else Vector2(353, 254)
 	if _is_northeast(level):
 		match level.map.state:
 			"NJ": return Vector2(256, 309)
 			"RI": return Vector2(359, 264)
 			"VT": return Vector2(250, 185)
-			"CT": return Vector2(303, 252)
-			"NH": return Vector2(334, 204)
-			"ME": return Vector2(390, 160)
+			"CT": return Vector2(303, 255)
+			"NH": return Vector2(327, 194)
+			"ME": return Vector2(390, 170)
 	# Where nearby touch targets overlap, move only the badge. Its leader
 	# ends at the exact city coordinate, not at the shifted hitbox.
 	match level.id:
@@ -428,11 +476,12 @@ func _add_marker(group: Array) -> void:
 	var id: String = level.id
 	var xy: Array = level.map.pin
 	var regional := _is_northeast(level)
-	var layer := _northeast if regional else _overview
+	var offshore := _is_offshore(level)
+	var layer := _offshore if offshore else (_northeast if regional else _overview)
 	var anchor := _level_anchor(level)
 	var center := _display_marker_center(level)
 	if center != anchor:
-		_add_pin_leader(center, anchor, _northeast_leaders if regional else _atlas_leaders)
+		_add_pin_leader(center, anchor, _offshore_leaders if offshore else (_northeast_leaders if regional else _atlas_leaders))
 	var city := _city_name(level)
 	var halo := Rect2(center - Vector2(17, 15), Vector2(34, 30))
 	# At the coast, crop the decorative halo at the map edge without moving the pin.
@@ -570,7 +619,7 @@ func _marker_buttons() -> Array:
 	return _venue_marker_ids.map(func(id: String) -> Button: return _pins[id])
 
 func _navigation_controls() -> Array:
-	return [_back, _action, _shop_button] + _tabs.values() + _marker_buttons() + _stage_buttons.values() + _credit_links + ([_tour_index] if is_instance_valid(_tour_index) else []) + ([_region_toggle] if is_instance_valid(_region_toggle) else [])
+	return [_back, _action, _shop_button] + _tabs.values() + _marker_buttons() + _stage_buttons.values() + _credit_links + ([_tour_index] if is_instance_valid(_tour_index) else []) + ([_region_toggle] if is_instance_valid(_region_toggle) else []) + ([_offshore_toggle] if is_instance_valid(_offshore_toggle) else [])
 
 func venue_chooser_is_open() -> bool:
 	return is_instance_valid(_chooser)
@@ -746,6 +795,7 @@ func _set_chapter(id: String, requested := "", activated := false) -> void:
 	_atlas.visible = is_tour
 	if is_instance_valid(_tour_index): _tour_index.visible = is_tour
 	if is_instance_valid(_region_toggle): _region_toggle.visible = is_tour
+	if is_instance_valid(_offshore_toggle): _offshore_toggle.visible = is_tour
 	_stage_panel.visible = not is_tour
 	for tab_id in _tabs:
 		_tabs[tab_id].set_pressed_no_signal(tab_id == id)
@@ -759,6 +809,7 @@ func _set_chapter(id: String, requested := "", activated := false) -> void:
 
 func _wire_marker_focus() -> void:
 	var ordered: Array = _marker_buttons().filter(func(pin: Button) -> bool: return pin.is_visible_in_tree()) if _chapter == CHAPTER else _stage_buttons.values()
+	if _chapter == CHAPTER and is_instance_valid(_offshore_toggle): ordered.push_front(_offshore_toggle)
 	if _chapter == CHAPTER and is_instance_valid(_region_toggle): ordered.push_front(_region_toggle)
 	var first: Button = ordered[0] if not ordered.is_empty() else _tabs[_chapter]
 	_back.focus_neighbor_right = _back.get_path_to(_tabs[CHAPTER])
@@ -797,10 +848,15 @@ func _select(id: String, selected: bool, focus_action := false) -> void:
 	_selected = selected
 	var level: Dictionary = _levels[id]
 	if _chapter == CHAPTER:
-		var northeast := _is_northeast(level)
-		if northeast: _northeast_stop = id
-		else: _overview_stop = id
-		_set_region(northeast)
+		if _is_offshore(level):
+			_offshore_stop = id
+			_set_region("offshore")
+		elif _is_northeast(level):
+			_northeast_stop = id
+			_set_region("northeast")
+		else:
+			_overview_stop = id
+			_set_region("overview")
 	var city := _city_name(level)
 	var number := int(level.campaign_level)
 	var unlocked: bool = _campaign.is_unlocked(id)
