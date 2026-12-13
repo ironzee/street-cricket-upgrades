@@ -55,6 +55,7 @@ func run() -> void:
 	check(not blocked.apply_legacy_dallas_credit() and blocked.coin_balance() == 0 and not blocked._save.has_section("coin_clear_paid"), "Failed credit leaves both balance and payout marker unchanged")
 	blocked._save_path = fault
 	check(blocked.apply_legacy_dallas_credit() and blocked.coin_balance() == 100 and Campaign.new(manifest, fault).coin_balance() == 100, "Recovered storage retries credit once")
+	manifest.chapters[0].levels.resize(3)
 	manifest.chapters.append({"id":"fixture-cup", "levels":[{"id":"test-4", "campaign_level":4}, {"id":"test-5","campaign_level":5,"reward_tier":"harder"}, {"id":"test-6","campaign_level":6,"reward_tier":"final"}]})
 	manifest.chapters.append({"id":"fixture-next", "levels":[{"id":"test-7", "campaign_level":7}]})
 	var future := Campaign.new(manifest, SAVE)

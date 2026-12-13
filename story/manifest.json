@@ -108,6 +108,32 @@
           "presentation": {
             "time_of_day": "golden"
           }
+        },
+        {
+          "id": "wi-pak-2025-lauderhill",
+          "stop": "Lauderhill, FL",
+          "title": "8 off 6 in Lauderhill",
+          "gates": [
+            "ban-sa-2024-nassau"
+          ],
+          "campaign_level": 5,
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "map": {
+            "state": "FL",
+            "state_name": "Florida",
+            "pin": [
+              821.19,
+              564.18
+            ],
+            "prompt": "8 off 6 to win. Win to clear."
+          },
+          "matchup": "West Indies vs Pakistan",
+          "venue": "Central Broward Regional Park Stadium",
+          "event": "2025 T20I Series",
+          "presentation": {
+            "time_of_day": "dusk"
+          }
         }
       ]
     }

@@ -107,13 +107,16 @@ func _build() -> void:
 	_card = _panel(Rect2(520, 113, 301, 304), Color("213444"), Color("54717d"), 14)
 	_kicker = _text("", Rect2(20, 17, 261, 26), 15, GOLD, false, _card)
 	_city = _text("", Rect2(19, 49, 261, 46), 34, CREAM, true, _card)
-	_matchup = _text("", Rect2(21, 102, 260, 42), 25, CREAM, false, _card)
-	_event = _text("", Rect2(21, 146, 260, 23), 19, SOFT, false, _card)
-	_venue = _text("", Rect2(21, 172, 260, 23), 18, SOFT, false, _card)
-	_lighting = _text("", Rect2(21, 196, 260, 17), 14, SOFT, false, _card)
-	_status = _text("", Rect2(21, 214, 260, 24), 16, GOLD, false, _card)
+	_matchup = _text("", Rect2(21, 99, 260, 46), 25, CREAM, false, _card)
+	_event = _text("", Rect2(21, 141, 260, 23), 19, SOFT, false, _card)
+	_venue = _text("", Rect2(21, 165, 260, 43), 18, SOFT, false, _card)
+	_lighting = _text("", Rect2(21, 206, 260, 17), 14, SOFT, false, _card)
+	_status = _text("", Rect2(21, 223, 260, 20), 16, GOLD, false, _card)
 	for label in [_kicker, _city, _matchup, _event, _venue, _lighting, _status]:
 		label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	for label in [_matchup, _venue]:
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		label.max_lines_visible = 2
 	_action = _button("", Rect2(19, 244, 263, 46), true, _card)
 	_action.name = "ChallengeAction"
 	_action.pressed.connect(_on_action)
@@ -241,6 +244,9 @@ func _select(id: String, selected: bool, focus_action := false) -> void:
 	_matchup.text = str(level.get("matchup", "USA vs Pakistan" if id == DALLAS else ""))
 	_event.text = str(level.get("event", "2024 T20 World Cup" if id == DALLAS else ""))
 	_venue.text = str(level.get("venue", "Grand Prairie Stadium" if id == DALLAS else ""))
+	_fit_card_line(_city, 34, 24)
+	_fit_card_line(_matchup, 25, 20)
+	_fit_card_line(_venue, 18, 16)
 	var presentation: Variant = level.get("presentation", {})
 	var look: String = LIGHTING_LABELS.get(presentation.get("time_of_day", ""), "") if presentation is Dictionary else ""
 	_lighting.visible = not look.is_empty()
@@ -256,6 +262,13 @@ func _select(id: String, selected: bool, focus_action := false) -> void:
 			_action.grab_focus()
 		else:
 			_pins[id].grab_focus()
+
+func _fit_card_line(label: Label, preferred: int, minimum: int) -> void:
+	var font := label.get_theme_font("font")
+	var size := preferred
+	while size > minimum and font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > label.size.x:
+		size -= 1
+	label.add_theme_font_size_override("font_size", size)
 
 func _on_action() -> void:
 	if not _campaign.is_unlocked(_current) or not _levels.has(_current):
