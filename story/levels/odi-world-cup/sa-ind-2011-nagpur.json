@@ -1,0 +1,160 @@
+{
+  "id": "sa-ind-2011-nagpur",
+  "chapter": "odi-world-cup",
+  "stop": {
+    "city": "Nagpur, India",
+    "venue": "Vidarbha Cricket Association Stadium, Jamtha"
+  },
+  "match": {
+    "event": "ICC Men’s Cricket World Cup 2011",
+    "stage": "Match 29, Group B",
+    "date": "2011-03-12",
+    "teams": [
+      "India",
+      "South Africa"
+    ]
+  },
+  "title": "13 off 6 in Nagpur",
+  "start": {
+    "innings": 2,
+    "batting_team": "South Africa",
+    "bowling_team": "India",
+    "score": 284,
+    "wickets": 7,
+    "overs_completed": 49,
+    "target": 297,
+    "batters": [
+      {
+        "name": "Robin",
+        "data_name": "RJ Peterson",
+        "runs": 2,
+        "balls": 3,
+        "on_strike": true
+      },
+      {
+        "name": "Faf",
+        "data_name": "F du Plessis",
+        "runs": 25,
+        "balls": 23,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Hashim",
+      "Graeme",
+      "Jacques",
+      "AB",
+      "JP",
+      "Faf",
+      "Morne",
+      "Johan",
+      "Robin",
+      "Morné",
+      "Dale"
+    ],
+    "xi_full": [
+      "HM Amla",
+      "GC Smith",
+      "JH Kallis",
+      "AB de Villiers",
+      "JP Duminy",
+      "F du Plessis",
+      "MN van Wyk",
+      "J Botha",
+      "RJ Peterson",
+      "M Morkel",
+      "DW Steyn"
+    ],
+    "out": [
+      {
+        "name": "Graeme",
+        "data_name": "GC Smith",
+        "runs": 16,
+        "balls": 29
+      },
+      {
+        "name": "Hashim",
+        "data_name": "HM Amla",
+        "runs": 61,
+        "balls": 72
+      },
+      {
+        "name": "Jacques",
+        "data_name": "JH Kallis",
+        "runs": 69,
+        "balls": 88
+      },
+      {
+        "name": "AB",
+        "data_name": "AB de Villiers",
+        "runs": 52,
+        "balls": 39
+      },
+      {
+        "name": "JP",
+        "data_name": "JP Duminy",
+        "runs": 23,
+        "balls": 20
+      },
+      {
+        "name": "Morne",
+        "data_name": "MN van Wyk",
+        "runs": 5,
+        "balls": 5
+      },
+      {
+        "name": "Johan",
+        "data_name": "J Botha",
+        "runs": 23,
+        "balls": 15
+      }
+    ],
+    "striker_index": 8,
+    "partner_index": 5
+  },
+  "bowling_xi": [
+    "Virender",
+    "Sachin",
+    "Gautam",
+    "Yusuf",
+    "Yuvraj",
+    "MS",
+    "Virat",
+    "Harbhajan",
+    "Zaheer",
+    "Ashish",
+    "Munaf"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 13,
+    "need_to_tie": 12,
+    "legal_balls": 6
+  },
+  "historical": {
+    "outcome": "win",
+    "detail": "South Africa finished 300/7 in 49.4 overs and won by three wickets.",
+    "rewrite_history": false,
+    "finish": {
+      "score": 300,
+      "wickets": 7,
+      "legal_balls": 298
+    }
+  },
+  "hud_team": "SA",
+  "remaining_bowlers": [
+    {
+      "over": 50,
+      "name": "Ashish",
+      "data_name": "A Nehra",
+      "full_name": "Ashish Nehra"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-cricket-world-cup-2010-11-381449/india-vs-south-africa-29th-match-group-b-433586/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-cricket-world-cup-2010-11-381449/india-vs-south-africa-29th-match-group-b-433586/ball-by-ball-commentary",
+    "data": "cricsheet:433586"
+  }
+}

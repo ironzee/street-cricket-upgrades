@@ -76,7 +76,7 @@ func run() -> void:
 	for level in tour: unique[level.map.state] = true
 	ck(campaign.route_length() >= 54 and tour.size() >= 51 and unique.size() == 50 and Array(STATES.split(" ")).all(func(code: String) -> bool: return unique.has(code)) and map._stage_buttons.size() >= 3, "Milestone: all 50 states, 51 or more U.S. stages, 54 or more authored global levels including T20")
 	if campaign.route_length() == 54:
-		ck(tour.size() == 51 and map._stage_buttons.size() == 3, "At launch of full geographic coverage there are exactly 51 U.S. and three T20 entries")
+		ck(tour.size() == 51 and map._stage_buttons.keys().slice(0, 3) == ["nep-sa-2024-kingstown", "sa-ind-2024-bridgetown-final", "wi-eng-2016-kolkata-final"], "At launch of full geographic coverage the 51 U.S. and original three T20 entries remain first")
 	var targets := {}
 	for id in map._venue_marker_ids:
 		var pin: Button = map._pins[id]

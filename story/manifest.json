@@ -1347,6 +1347,48 @@
           "reward_tier": "final",
           "tie_clears": false,
           "prompt": "19 off 6 to win. Win to clear."
+        },
+        {
+          "id": "eng-sl-2022-sydney",
+          "stop": "Sydney, Australia",
+          "title": "5 off 6 in Sydney",
+          "matchup": "England vs Sri Lanka",
+          "venue": "Sydney Cricket Ground",
+          "event": "ICC Men’s T20 World Cup 2022",
+          "stage": "Match 39, Super 12 Group 1",
+          "year": 2022,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 59,
+          "gates": [
+            "sa-ind-2011-nagpur"
+          ],
+          "reward_tier": "standard",
+          "tie_clears": false,
+          "prompt": "5 off 6 to win. Win to clear."
+        },
+        {
+          "id": "pak-ind-2007-johannesburg",
+          "stop": "Johannesburg, South Africa",
+          "title": "13 off 6 in Johannesburg",
+          "matchup": "Pakistan vs India",
+          "venue": "Wanderers Stadium",
+          "event": "ICC Men’s T20 World Cup 2007",
+          "stage": "Final",
+          "year": 2007,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 60,
+          "gates": [
+            "eng-sl-2022-sydney"
+          ],
+          "reward_tier": "final",
+          "tie_clears": false,
+          "prompt": "13 off 6 to win. Win to clear."
         }
       ]
     },
@@ -1417,6 +1459,27 @@
           "reward_tier": "final",
           "tie_clears": false,
           "prompt": "15 off 6 to win in regulation."
+        },
+        {
+          "id": "sa-ind-2011-nagpur",
+          "stop": "Nagpur, India",
+          "title": "13 off 6 in Nagpur",
+          "matchup": "South Africa vs India",
+          "venue": "Vidarbha Cricket Association Stadium, Jamtha",
+          "event": "ICC Men’s Cricket World Cup 2011",
+          "stage": "Match 29, Group B",
+          "year": 2011,
+          "presentation": {
+            "time_of_day": "dusk"
+          },
+          "historical": true,
+          "campaign_level": 58,
+          "gates": [
+            "eng-nz-2019-lords"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "13 off 6 to win in regulation."
         }
       ]
     }

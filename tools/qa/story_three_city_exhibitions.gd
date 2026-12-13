@@ -53,7 +53,7 @@ func run() -> void:
 	map = m.ui.story_map
 	var campaign = map._campaign
 	var visual := "--visual-only" in OS.get_cmdline_user_args()
-	ck(campaign.route_length() >= 13 and map._pins.keys().slice(7,10) == [DATA[0][0],DATA[1][0],DATA[2][0]] and map._stage_buttons.size() == 3, "One interleaved route: the three city additions and World Cup stages are preserved")
+	ck(campaign.route_length() >= 13 and map._pins.keys().slice(7,10) == [DATA[0][0],DATA[1][0],DATA[2][0]] and map._stage_buttons.keys().slice(0, 3) == ["nep-sa-2024-kingstown", "sa-ind-2024-bridgetown-final", "wi-eng-2016-kolkata-final"], "One interleaved route: the three city additions and World Cup stages are preserved")
 	for id in map._venue_marker_ids:
 		ck((is_instance_valid(map._tour_index) or map._atlas.has_node("CityLabel_" + id)), "Every city caption has room without covering another pin: " + id)
 	for i in DATA.size():

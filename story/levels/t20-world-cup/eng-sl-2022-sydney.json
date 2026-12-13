@@ -1,0 +1,154 @@
+{
+  "id": "eng-sl-2022-sydney",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Sydney, Australia",
+    "venue": "Sydney Cricket Ground"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2022",
+    "stage": "Match 39, Super 12 Group 1",
+    "date": "2022-11-05",
+    "teams": [
+      "Sri Lanka",
+      "England"
+    ]
+  },
+  "title": "5 off 6 in Sydney",
+  "start": {
+    "innings": 2,
+    "batting_team": "England",
+    "bowling_team": "Sri Lanka",
+    "score": 137,
+    "wickets": 6,
+    "overs_completed": 19,
+    "target": 142,
+    "batters": [
+      {
+        "name": "Ben",
+        "data_name": "BA Stokes",
+        "runs": 39,
+        "balls": 34,
+        "on_strike": true
+      },
+      {
+        "name": "Chris",
+        "data_name": "CR Woakes",
+        "runs": 1,
+        "balls": 1,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Jos",
+      "Alex",
+      "Ben",
+      "Harry",
+      "Liam",
+      "Moeen",
+      "Sam",
+      "Chris",
+      "Dawid",
+      "Mark",
+      "Adil"
+    ],
+    "xi_full": [
+      "JC Buttler",
+      "AD Hales",
+      "BA Stokes",
+      "HC Brook",
+      "LS Livingstone",
+      "MM Ali",
+      "SM Curran",
+      "CR Woakes",
+      "DJ Malan",
+      "MA Wood",
+      "AU Rashid"
+    ],
+    "out": [
+      {
+        "name": "Jos",
+        "data_name": "JC Buttler",
+        "runs": 28,
+        "balls": 23
+      },
+      {
+        "name": "Alex",
+        "data_name": "AD Hales",
+        "runs": 47,
+        "balls": 29
+      },
+      {
+        "name": "Harry",
+        "data_name": "HC Brook",
+        "runs": 4,
+        "balls": 5
+      },
+      {
+        "name": "Liam",
+        "data_name": "LS Livingstone",
+        "runs": 4,
+        "balls": 6
+      },
+      {
+        "name": "Moeen",
+        "data_name": "MM Ali",
+        "runs": 1,
+        "balls": 5
+      },
+      {
+        "name": "Sam",
+        "data_name": "SM Curran",
+        "runs": 6,
+        "balls": 11
+      }
+    ],
+    "striker_index": 2,
+    "partner_index": 7
+  },
+  "bowling_xi": [
+    "Pathum",
+    "Kusal",
+    "Dhananjaya",
+    "Charith",
+    "Bhanuka",
+    "Dasun",
+    "Wanindu",
+    "Chamika",
+    "Maheesh",
+    "Kasun",
+    "Lahiru"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 5,
+    "need_to_tie": 4,
+    "legal_balls": 6
+  },
+  "historical": {
+    "outcome": "win",
+    "detail": "England finished 144/6 in 19.4 overs and won by four wickets.",
+    "rewrite_history": false,
+    "finish": {
+      "score": 144,
+      "wickets": 6,
+      "legal_balls": 118
+    }
+  },
+  "hud_team": "ENG",
+  "remaining_bowlers": [
+    {
+      "over": 20,
+      "name": "Lahiru",
+      "data_name": "CBRLS Kumara",
+      "full_name": "Lahiru Kumara"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2022-23-1298134/england-vs-sri-lanka-39th-match-group-1-1298173/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2022-23-1298134/england-vs-sri-lanka-39th-match-group-1-1298173/ball-by-ball-commentary",
+    "data": "cricsheet:1298173"
+  }
+}

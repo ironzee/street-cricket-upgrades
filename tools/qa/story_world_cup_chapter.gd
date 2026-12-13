@@ -54,7 +54,7 @@ func run() -> void:
 	ck(map._tabs.keys().slice(0, 2) == [TOUR, T20] and map._atlas.visible and map._pins.keys().slice(0, 7) == ["usa-pak-2024-dallas", "lakr-seo-2024-morrisville", "miny-tsk-2025-oakland", "ban-sa-2024-nassau", "wi-pak-2025-lauderhill", "wf-miny-2025-grand-prairie-final", SEATTLE], "U.S. Tour and T20 tabs remain first, and the original seven stops remain in order")
 	await shot("story-t20-tour-tab-844")
 	map._tabs[T20].pressed.emit()
-	ck(not map._atlas.visible and map._stage_panel.visible and map._stage_buttons.keys() == IDS, "Atlas is U.S.-only and the list contains ordered Levels 08–10")
+	ck(not map._atlas.visible and map._stage_panel.visible and map._stage_buttons.keys().slice(0, 3) == IDS, "Atlas is U.S.-only and the list keeps ordered Levels 08–10 before later T20 finishes")
 	ck(map._tabs[T20].button_pressed and not map._tabs[TOUR].button_pressed, "Only the current tab is selected")
 	for id in IDS:
 		map._stage_buttons[id].pressed.emit()

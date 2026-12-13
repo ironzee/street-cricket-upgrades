@@ -1,0 +1,172 @@
+{
+  "id": "pak-ind-2007-johannesburg",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Johannesburg, South Africa",
+    "venue": "Wanderers Stadium"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2007",
+    "stage": "Final",
+    "date": "2007-09-24",
+    "teams": [
+      "India",
+      "Pakistan"
+    ]
+  },
+  "title": "13 off 6 in Johannesburg",
+  "start": {
+    "innings": 2,
+    "batting_team": "Pakistan",
+    "bowling_team": "India",
+    "score": 145,
+    "wickets": 9,
+    "overs_completed": 19,
+    "target": 158,
+    "batters": [
+      {
+        "name": "Misbah",
+        "data_name": "Misbah-ul-Haq",
+        "runs": 37,
+        "balls": 35,
+        "on_strike": true
+      },
+      {
+        "name": "Asif",
+        "data_name": "Mohammad Asif",
+        "runs": 4,
+        "balls": 1,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Hafeez",
+      "Imran",
+      "Kamran",
+      "Younis",
+      "Shoaib",
+      "Misbah",
+      "Shahid",
+      "Yasir",
+      "Sohail",
+      "Umar",
+      "Asif"
+    ],
+    "xi_full": [
+      "Mohammad Hafeez",
+      "Imran Nazir",
+      "Kamran Akmal",
+      "Younis Khan",
+      "Shoaib Malik",
+      "Misbah-ul-Haq",
+      "Shahid Afridi",
+      "Yasir Arafat",
+      "Sohail Tanvir",
+      "Umar Gul",
+      "Mohammad Asif"
+    ],
+    "out": [
+      {
+        "name": "Hafeez",
+        "data_name": "Mohammad Hafeez",
+        "runs": 1,
+        "balls": 3
+      },
+      {
+        "name": "Kamran",
+        "data_name": "Kamran Akmal",
+        "runs": 0,
+        "balls": 3
+      },
+      {
+        "name": "Imran",
+        "data_name": "Imran Nazir",
+        "runs": 33,
+        "balls": 13
+      },
+      {
+        "name": "Younis",
+        "data_name": "Younis Khan",
+        "runs": 24,
+        "balls": 24
+      },
+      {
+        "name": "Shoaib",
+        "data_name": "Shoaib Malik",
+        "runs": 8,
+        "balls": 17
+      },
+      {
+        "name": "Shahid",
+        "data_name": "Shahid Afridi",
+        "runs": 0,
+        "balls": 1
+      },
+      {
+        "name": "Yasir",
+        "data_name": "Yasir Arafat",
+        "runs": 15,
+        "balls": 11
+      },
+      {
+        "name": "Sohail",
+        "data_name": "Sohail Tanvir",
+        "runs": 12,
+        "balls": 4
+      },
+      {
+        "name": "Umar",
+        "data_name": "Umar Gul",
+        "runs": 0,
+        "balls": 2
+      }
+    ],
+    "striker_index": 5,
+    "partner_index": 10
+  },
+  "bowling_xi": [
+    "Gautam",
+    "Yusuf",
+    "Robin",
+    "Yuvraj",
+    "MS",
+    "Rohit",
+    "Irfan",
+    "Harbhajan",
+    "Joginder",
+    "Sreesanth",
+    "RP"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 13,
+    "need_to_tie": 12,
+    "legal_balls": 6
+  },
+  "historical": {
+    "outcome": "loss",
+    "detail": "Pakistan were all out for 152 in 19.3 overs. India won the inaugural World Twenty20 by five runs.",
+    "rewrite_history": true,
+    "finish": {
+      "score": 152,
+      "wickets": 10,
+      "legal_balls": 117
+    }
+  },
+  "hud_team": "PAK",
+  "remaining_bowlers": [
+    {
+      "over": 20,
+      "name": "Joginder",
+      "data_name": "Joginder Sharma",
+      "full_name": "Joginder Sharma"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-world-twenty20-2007-08-286109/india-vs-pakistan-final-287879/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-world-twenty20-2007-08-286109/india-vs-pakistan-final-287879/ball-by-ball-commentary",
+    "data": "cricsheet:287879"
+  }
+}

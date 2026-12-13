@@ -24,6 +24,8 @@
 
 - The ODI World Cup chapter brings three verified 50-over finishes into the campaign as Levels 55–57. Each is a standalone regulation challenge, separate from the real historical result and any tiebreak.
 
+- Nagpur extends the ODI chapter at Level 58, then Sydney and Johannesburg continue the T20 chapter at Levels 59–60. The route keeps the existing tabs and saved numbers, switches back from a 50-over cap to 20 overs, and preserves Johannesburg's real last-pair finish beside the player's alternate result.
+
 ## batch-113 (final play and training)
 
 - #464 Win camera frames the squad coming together; a loss gets a quiet walk-off instead. Reduce Motion keeps the camera steady and skips movement.

@@ -88,7 +88,7 @@ func run() -> void:
 	m.ui.open_story_map({"scenario_id":HONOLULU,"outcome":"win"}, true)
 	odi_tab.pressed.emit()
 	var total := 12551
-	var rewards := [323, 328, 338]
+	var rewards := [323, 328, 338, 343]
 	for i in levels.size():
 		var entry: Dictionary = levels[i]
 		var id: String = entry.id
@@ -137,6 +137,6 @@ func run() -> void:
 		ck(m.story.result_saved and m.runs == target and m.balls == 300 and won.last_outcome(id) == "win" and won.coin_balance() == total and fixture.historical.detail in m.story.card_body.text, "Regulation win, exact coins on reload, and unchanged real finish: " + id)
 		await shot("story-odi-result-%d-844" % int(entry.campaign_level))
 		ck(press("MAP") and map._chapter == ODI and map._current == id and panel.visible and not map._stage_panel.visible and m.TOTAL_BALLS != 300, "Result returns to the same ODI card and restores ordinary innings limits: " + id)
-	ck(total == 13540, "All 57 first clears total 13540 coins")
+	ck(total == 13883, "All 58 first clears total 13883 coins")
 	print("ODI WORLD CUP: ", "PASS" if failures == 0 else "%d FAILURES" % failures)
 	quit(failures)
