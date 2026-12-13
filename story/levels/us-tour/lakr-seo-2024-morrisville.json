@@ -1,0 +1,154 @@
+{
+  "id": "lakr-seo-2024-morrisville",
+  "chapter": "us-tour",
+  "stop": {
+    "city": "Morrisville, NC",
+    "venue": "Church Street Park"
+  },
+  "match": {
+    "event": "Major League Cricket 2024",
+    "stage": "Match 15",
+    "date": "2024-07-17",
+    "teams": [
+      "Seattle Orcas",
+      "Los Angeles Knight Riders"
+    ]
+  },
+  "title": "13 off 12 in Morrisville",
+  "start": {
+    "innings": 2,
+    "batting_team": "Los Angeles Knight Riders",
+    "bowling_team": "Seattle Orcas",
+    "score": 130,
+    "wickets": 5,
+    "overs_completed": 18,
+    "target": 143,
+    "batters": [
+      {
+        "name": "Andre",
+        "data_name": "AD Russell",
+        "runs": 1,
+        "balls": 3,
+        "on_strike": true
+      },
+      {
+        "name": "Saif",
+        "data_name": "Saif Badar",
+        "runs": 16,
+        "balls": 14,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Jason",
+      "Sunil",
+      "Unmukt",
+      "David",
+      "Nitish",
+      "Saif",
+      "Andre",
+      "Corné",
+      "Spencer",
+      "Ali",
+      "Waqar"
+    ],
+    "xi_full": [
+      "Jason Roy",
+      "Sunil Narine",
+      "Unmukt Chand",
+      "David Miller",
+      "Nitish Kumar",
+      "Saif Badar",
+      "Andre Russell",
+      "Corné Dry",
+      "Spencer Johnson",
+      "Ali Khan",
+      "Waqar Salamkheil"
+    ],
+    "out": [
+      {
+        "name": "Sunil",
+        "data_name": "SP Narine",
+        "runs": 8,
+        "balls": 7
+      },
+      {
+        "name": "Jason",
+        "data_name": "JJ Roy",
+        "runs": 27,
+        "balls": 24
+      },
+      {
+        "name": "David",
+        "data_name": "DA Miller",
+        "runs": 2,
+        "balls": 4
+      },
+      {
+        "name": "Nitish",
+        "data_name": "NR Kumar",
+        "runs": 12,
+        "balls": 9
+      },
+      {
+        "name": "Unmukt",
+        "data_name": "UBT Chand",
+        "runs": 62,
+        "balls": 47
+      }
+    ],
+    "striker_index": 6,
+    "partner_index": 5
+  },
+  "bowling_xi": [
+    "Ryan",
+    "Shehan",
+    "Quinton",
+    "Heinrich",
+    "Aaron",
+    "Michael",
+    "Keemo",
+    "Harmeet",
+    "Cameron",
+    "Lungi",
+    "Ali"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 13,
+    "need_to_tie": 12,
+    "legal_balls": 12
+  },
+  "historical": {
+    "outcome": "win",
+    "detail": "Los Angeles reached 143/6 in 19.1 overs, winning by four wickets with five legal balls to spare.",
+    "rewrite_history": false,
+    "finish": {
+      "score": 143,
+      "wickets": 6,
+      "legal_balls": 115
+    }
+  },
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/major-league-cricket-2024-1432722/seattle-orcas-vs-los-angeles-knight-riders-15th-match-1432740/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/major-league-cricket-2024-1432722/seattle-orcas-vs-los-angeles-knight-riders-15th-match-1432740/ball-by-ball-commentary",
+    "data": "cricsheet:1432740"
+  },
+  "hud_team": "LA",
+  "remaining_bowlers": [
+    {
+      "over": 19,
+      "name": "Cameron",
+      "data_name": "CJ Gannon",
+      "full_name": "Cameron Gannon"
+    },
+    {
+      "over": 20,
+      "name": "Lungi",
+      "data_name": "L Ngidi",
+      "full_name": "Lungi Ngidi"
+    }
+  ]
+}

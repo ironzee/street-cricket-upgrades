@@ -111,10 +111,16 @@ def check(path):
     supplied = {r["over"]: r["data_name"] for r in lvl["remaining_bowlers"]}
     if len(supplied) != len(lvl["remaining_bowlers"]) or any(expected_bowlers.get(k) != {v} for k, v in supplied.items()) or set(supplied) != set(expected_bowlers):
         errs.append("over-by-over bowler assignments differ from the delivery record")
-    if any(r["name"] != r["data_name"].split()[0] for r in lvl["remaining_bowlers"]):
+    if any(r["name"] != r.get("full_name", r["data_name"]).split()[0] for r in lvl["remaining_bowlers"]):
         errs.append("bowler display must be the verified first name")
     winner = info["outcome"].get("winner")
     regulation = "tied" if info["outcome"].get("result") == "tie" else "win" if winner == inn["team"] else "loss" if winner else None
+    final_deliveries = [d for o in inn["overs"] for d in o["deliveries"]]
+    final_score = sum(d["runs"]["total"] for d in final_deliveries)
+    final_wickets = sum(len(d.get("wickets", [])) for d in final_deliveries)
+    final_balls = sum(legal(d) for d in final_deliveries)
+    if "finish" in hist and hist["finish"] != {"score": final_score, "wickets": final_wickets, "legal_balls": final_balls}:
+        errs.append("historical final score, wickets or legal balls differ from the delivery record")
     if regulation != hist.get("outcome"):
         errs.append("historical regulation outcome differs from the delivery record")
     if total != st["score"]:

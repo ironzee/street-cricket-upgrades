@@ -113,7 +113,12 @@
   "historical": {
     "outcome": "tied",
     "detail": "USA finished 159/3 and tied. In the Super Over, USA made 18/1 and held Pakistan to 13/1. It was the USA's first T20 World Cup and one of the biggest upsets in the tournament's history.",
-    "rewrite_history": false
+    "rewrite_history": false,
+    "finish": {
+      "score": 159,
+      "wickets": 3,
+      "legal_balls": 120
+    }
   },
   "epilogue": {
     "type": "super_over",

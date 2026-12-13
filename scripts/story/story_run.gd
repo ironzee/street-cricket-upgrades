@@ -154,15 +154,29 @@ func start(scenario_id: String) -> bool:
 	return true
 
 
+func _tie_clears() -> bool:
+	var manifest = JSON.parse_string(FileAccess.get_file_as_string(MANIFEST))
+	if manifest is Dictionary:
+		for chapter in manifest.get("chapters", []):
+			for entry in chapter.get("levels", []):
+				if entry.get("id") == level.get("id"):
+					return entry.get("tie_clears", false) == true
+	return false
+
+
 func _show_intro() -> void:
 	var st: Dictionary = level.start
 	var wk_left: int = level.batting_card.xi.size() - 1 - int(st.wickets)
 	card_title.text = level.get("title", level.id)
 	card_sub.text = "%s, %s  -  %s  -  %s, %s" % [
 		level.stop.venue, level.stop.city, level.match.date, level.match.event, level.match.stage]
-	card_body.text = "USA %d/%d after %d overs. Target: %d.\n%d off %d to win, %d to tie. %d wickets in hand.\n\nAaron on strike, Nitish at the other end.\nWin or tie to clear. Played on the Rooftop XI set." % [
-		st.score, st.wickets, st.overs_completed, st.target,
-		level.rules.need_to_win, level.rules.legal_balls, level.rules.need_to_tie, wk_left]
+	var striker: String = level.batting_card.xi[int(level.batting_card.striker_index)]
+	var partner: String = level.batting_card.xi[int(level.batting_card.partner_index)]
+	var clear_text := "Win or tie to clear." if _tie_clears() else "Win to clear."
+	card_body.text = "%s %d/%d after %d overs. Target: %d.\n%d off %d to win, %d to tie. %d wickets in hand.\n\n%s on strike, %s at the other end.\n%s Played on the Rooftop XI set." % [
+		level.hud_team, st.score, st.wickets, st.overs_completed, st.target,
+		level.rules.need_to_win, level.rules.legal_balls, level.rules.need_to_tie, wk_left,
+		striker, partner, clear_text]
 	_clear_buttons()
 	btn_row.add_child(_mk_btn("PLAY", Color(0.85, 0.50, 0.12), _play))
 	btn_row.add_child(_mk_btn("BACK", Color(0.45, 0.45, 0.50), func(): _return({})))
@@ -296,7 +310,7 @@ func _restore_rules() -> void:
 
 func _process(delta: float) -> void:
 	if active and ui != null and "s_team" in ui and ui.s_team != null:
-		ui.s_team.text = level.get("hud_team", "USA")  # historical team, not the cosmetic kit badge
+		ui.s_team.text = level.get("hud_team", "")  # historical team, not the cosmetic kit badge
 	if not active or settled:
 		return
 	# backstop: any route back to the lobby/title leaves the story session
@@ -320,21 +334,13 @@ func _settle() -> void:
 	elif m.runs == st.target - 1:
 		outcome = "tie"
 	last_result = {"scenario_id": level.id, "outcome": outcome}
-	card_title.text = {"win": "TARGET CHASED", "tie": "TIED - JUST LIKE THE REAL GAME", "loss": "FELL SHORT"}[outcome]
+	card_title.text = {"win": "TARGET CHASED", "tie": "MATCH TIED", "loss": "FELL SHORT"}[outcome]
 	card_sub.text = level.get("title", level.id)
-	var you := "Your alternate ending: %d/%d off %s" % [m.runs, m.wickets, m.over_text(m.balls)]
+	var you := "Your finish: %d/%d (%s)" % [m.runs, m.wickets, m.over_text(m.balls)]
 	var real: String = level.historical.get("detail", "")
-	var note := ""
-	match outcome:
-		"win":
-			note = "Target chased. The real side could not do it in regulation - they needed the Super Over."
-			if level.historical.get("outcome") == "loss":
-				note = "You rewrote history: the real side lost this one."
-		"tie":
-			note = "Exactly the real result. Level cleared."
-		"loss":
-			note = "The target survived. Retry to change it."
-	card_body.text = "%s\n%s\n\nWhat really happened: %s\n\nReal result: %s (your play is an alternate ending, not the real ball-by-ball)" % [you, note, real, level.historical.get("outcome", "?")]
+	var passed := outcome == "win" or (outcome == "tie" and _tie_clears())
+	var note := "Level cleared." if passed else "Win the chase to clear this level."
+	card_body.text = "%s\n%s\n\nWhat really happened: %s" % [you, note, real]
 	_clear_buttons()
 	btn_row.add_child(_mk_btn("RETRY", Color(0.45, 0.45, 0.50), _retry))
 	btn_row.add_child(_mk_btn("MAP", Color(0.13, 0.62, 0.60), func(): _return(last_result)))
