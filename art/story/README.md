@@ -27,3 +27,8 @@ Portland, Oregon [79.48, 90.12] (https://www.geonames.org/5746545/portland.html)
 Salt Lake City [228.50, 235.26] (http://geonames.org/5780993/), and Detroit
 [713.20, 207.25] (https://www.geonames.org/4990729/detroit.html) use the same
 city-only references and atlas projection.
+
+Albuquerque [302.37, 376.87] (https://www.geonames.org/5454711/albuquerque.html),
+Pittsburgh [770.68, 242.16] (https://www.geonames.org/5206379/pittsburgh.html),
+and Louisville [678.36, 305.52] (https://www.geonames.org/4299276/louisville.html)
+use the same city-only references and atlas projection.

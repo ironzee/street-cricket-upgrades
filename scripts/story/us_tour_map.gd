@@ -59,6 +59,7 @@ var _tabs := {}
 var _chapter_label: Label
 var _atlas: Control
 var _atlas_leaders: Control
+var _tour_index: Button
 var _stage_panel: Panel
 var _stage_buttons := {}
 var _stage_states := {}
@@ -138,7 +139,13 @@ func _build() -> void:
 		_venue_groups[key].append(level)
 	for group in _venue_groups.values():
 		_add_marker(group)
-	_layout_marker_labels()
+	if _venue_marker_ids.size() <= DENSE_ATLAS_CAPTIONS.size():
+		_layout_marker_labels()
+	else:
+		_tour_index = _button("Find a city", Rect2(690, 55, 120, 45), false)
+		_tour_index.name = "TourIndex"
+		_tour_index.add_theme_font_size_override("font_size", 15)
+		_tour_index.pressed.connect(_open_venue_chooser.bind(""))
 	_pin = _pins.get(DALLAS)
 	_build_stage_list()
 	_progress = _text("", Rect2(35, 429, 235, 19), 14, GOLD)
@@ -242,12 +249,15 @@ func _display_marker_center(level: Dictionary) -> Vector2:
 	match level.id:
 		"exhibition-ma-boston": return anchor + Vector2(0, -58)
 		"exhibition-mn-minneapolis": return anchor + Vector2(0, -19)
-		"exhibition-ga-atlanta": return anchor + Vector2(-14, 0)
+		"exhibition-ga-atlanta": return anchor + Vector2(-14, 9)
 		"lakr-seo-2024-morrisville": return anchor + Vector2(0, -9)
 		"exhibition-la-new-orleans": return anchor + Vector2(-8, 12)
 		"exhibition-or-portland": return anchor + Vector2(63, -19)
 		"exhibition-ut-salt-lake-city": return anchor + Vector2(-14, 12)
 		"exhibition-mi-detroit": return anchor + Vector2(5, -40)
+		"exhibition-nm-albuquerque": return anchor + Vector2(5, 1)
+		"exhibition-pa-pittsburgh": return anchor + Vector2(72, 40)
+		"exhibition-ky-louisville": return anchor + Vector2(56, 57)
 	return anchor
 
 func _add_pin_leader(center: Vector2, anchor: Vector2) -> void:
@@ -388,7 +398,7 @@ func _marker_buttons() -> Array:
 	return _venue_marker_ids.map(func(id: String) -> Button: return _pins[id])
 
 func _navigation_controls() -> Array:
-	return [_back, _action, _shop_button] + _tabs.values() + _marker_buttons() + _stage_buttons.values() + _credit_links
+	return [_back, _action, _shop_button] + _tabs.values() + _marker_buttons() + _stage_buttons.values() + _credit_links + ([_tour_index] if is_instance_valid(_tour_index) else [])
 
 func venue_chooser_is_open() -> bool:
 	return is_instance_valid(_chooser)
@@ -402,13 +412,17 @@ func close_venue_chooser(restore_focus := true) -> void:
 		button.focus_mode = _chooser_focus[button]
 	_chooser_focus.clear()
 	if restore_focus:
-		_pins[_venue_groups[_chooser_key][0].id].grab_focus()
+		if _chooser_key.is_empty():
+			_tour_index.grab_focus()
+		else:
+			_pins[_venue_groups[_chooser_key][0].id].grab_focus()
 	_chooser_key = ""
 
 func _open_venue_chooser(key: String) -> void:
 	if venue_chooser_is_open() or shop_is_open(): return
 	_chooser_key = key
-	var group: Array = _venue_groups[key]
+	var is_index := key.is_empty()
+	var group: Array = _pins.keys().map(func(id: String) -> Dictionary: return _levels[id]) if is_index else _venue_groups[key]
 	var first: Dictionary = group[0]
 	var center := _marker_center(first.map.pin)
 	for control in _navigation_controls():
@@ -428,24 +442,25 @@ func _open_venue_chooser(key: String) -> void:
 	var popup := Panel.new()
 	popup.add_theme_stylebox_override("panel", U.sbox(Color("213444"), Color("83aaad"), 14, 2))
 	var width := 378.0
-	var body_height := minf(176.0, 60.0 * group.size() - 6.0)
+	var body_height := 245.0 if is_index else minf(176.0, 60.0 * group.size() - 6.0)
 	var height := 76.0 + body_height
-	var position_on_map := Vector2(clampf(center.x - width * 0.5, 32.0, 822.0 - width), clampf(center.y - height - 12.0, 89.0, 416.0 - height))
+	var position_on_map := Vector2(238, 81) if is_index else Vector2(clampf(center.x - width * 0.5, 32.0, 822.0 - width), clampf(center.y - height - 12.0, 89.0, 416.0 - height))
 	_place(backdrop, popup, Rect2(position_on_map, Vector2(width, height)), false)
 	var venue := str(first.get("venue", ""))
 	for stop in group:
 		if not stop.historical or stop.get("venue", "") != venue:
 			venue = ""
 			break
-	var header := _text(venue if not venue.is_empty() else _city_name(first), Rect2(16, 8, 290, 26), 20, CREAM, true, popup)
+	var header := _text("U.S. Tour cities" if is_index else (venue if not venue.is_empty() else _city_name(first)), Rect2(16, 8, 290, 26), 20, CREAM, true, popup)
 	header.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	_text("%s  •  %d stops" % [first.stop, group.size()], Rect2(16, 37, 290, 20), 15, SOFT, false, popup)
+	_text(("%d stops • Scroll to find a city" % group.size()) if is_index else ("%s  •  %d stops" % [first.stop, group.size()]), Rect2(16, 37, 290, 20), 15, SOFT, false, popup)
 	var close := _button("Close", Rect2(308, 11, 55, 44), false, popup)
 	close.add_theme_font_size_override("font_size", 16)
 	close.pressed.connect(func() -> void: close_venue_chooser())
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.follow_focus = true
+	scroll.name = "VenueScroll"
 	_place(popup, scroll, Rect2(16, 62, 346, body_height), false)
 	var rows := VBoxContainer.new()
 	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -459,13 +474,15 @@ func _open_venue_chooser(key: String) -> void:
 		var row := _button("", Rect2(), false, rows)
 		row.name = id
 		row.custom_minimum_size.y = 54
-		row.disabled = status == "Locked"
+		row.disabled = status == "Locked" and not is_index
 		var kind := " • Fictional exhibition" if stop.historical == false else ""
 		row.tooltip_text = "%s | %s%s" % [stop.get("title", ""), stop.get("matchup", ""), kind]
-		row.pressed.connect(_choose_stop.bind(id))
-		var heading := _text("%02d  %s" % [stop.campaign_level, stop.get("title", _city_name(stop))], Rect2(10, 1, 310, 26), 16, SOFT if row.disabled else CREAM, false, row)
+		row.pressed.connect(_choose_stop.bind(id, is_index))
+		var heading := _text("%02d  %s" % [stop.campaign_level, stop.stop if is_index else stop.get("title", _city_name(stop))], Rect2(10, 1, 310, 26), 16, SOFT if row.disabled else CREAM, false, row)
 		heading.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		var detail := _text("%s  •  %s  •  %s%s" % [stop.get("matchup", ""), look, status, kind], Rect2(10, 27, 310, 21), 14, SOFT if row.disabled else GOLD, false, row)
+		var details := "%s  •  %s  •  %s%s" % [stop.get("matchup", ""), look, status, kind]
+		if is_index: details = "%s%s" % [status, kind]
+		var detail := _text(details, Rect2(10, 27, 310, 21), 14, SOFT if row.disabled else GOLD, false, row)
 		detail.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		if not row.disabled:
 			focusable.append(row)
@@ -481,8 +498,8 @@ func _open_venue_chooser(key: String) -> void:
 		button.focus_previous = button.get_path_to(previous)
 	focusable[1 if focusable.size() > 1 else 0].grab_focus()
 
-func _choose_stop(id: String) -> void:
-	if not venue_chooser_is_open() or not _campaign.is_unlocked(id): return
+func _choose_stop(id: String, preview_locked := false) -> void:
+	if not venue_chooser_is_open() or (not preview_locked and not _campaign.is_unlocked(id)): return
 	close_venue_chooser(false)
 	_select(id, true, true)
 
@@ -555,6 +572,7 @@ func _set_chapter(id: String, requested := "", activated := false) -> void:
 	_chapter = id
 	var is_tour := id == CHAPTER
 	_atlas.visible = is_tour
+	if is_instance_valid(_tour_index): _tour_index.visible = is_tour
 	_stage_panel.visible = not is_tour
 	for tab_id in _tabs:
 		_tabs[tab_id].set_pressed_no_signal(tab_id == id)
@@ -576,7 +594,7 @@ func _wire_marker_focus() -> void:
 	for i in ordered.size():
 		var pin: Button = ordered[i]
 		var previous: Button = _tabs[_chapter] if i == 0 else ordered[i - 1]
-		var next: Button = _action if i == ordered.size() - 1 else ordered[i + 1]
+		var next: Button = (_tour_index if _chapter == CHAPTER and is_instance_valid(_tour_index) else _action) if i == ordered.size() - 1 else ordered[i + 1]
 		if _chapter == CHAPTER:
 			pin.focus_neighbor_left = pin.get_path_to(previous)
 			pin.focus_neighbor_right = pin.get_path_to(next)
@@ -585,6 +603,9 @@ func _wire_marker_focus() -> void:
 			if i < ordered.size() - 1:
 				pin.focus_neighbor_bottom = pin.get_path_to(next)
 			pin.focus_neighbor_right = pin.get_path_to(_action)
+	if _chapter == CHAPTER and is_instance_valid(_tour_index) and not ordered.is_empty():
+		_tour_index.focus_neighbor_left = _tour_index.get_path_to(ordered[-1])
+		_tour_index.focus_neighbor_right = _tour_index.get_path_to(_action)
 
 func _city_name(level: Dictionary) -> String:
 	return str(level.get("stop", "")).get_slice(",", 0).strip_edges()

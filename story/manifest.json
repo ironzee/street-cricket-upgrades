@@ -477,6 +477,81 @@
           "presentation": {
             "time_of_day": "night"
           }
+        },
+        {
+          "id": "exhibition-nm-albuquerque",
+          "stop": "Albuquerque, NM",
+          "title": "26 off 24 in Albuquerque",
+          "gates": [
+            "exhibition-mi-detroit"
+          ],
+          "campaign_level": 23,
+          "reward_tier": "standard",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "NM",
+            "state_name": "New Mexico",
+            "pin": [
+              302.37,
+              376.87
+            ],
+            "prompt": "26 off 24 to win. Win to clear."
+          },
+          "matchup": "Sandglass Crickets vs Mirage Larks",
+          "presentation": {
+            "time_of_day": "golden"
+          }
+        },
+        {
+          "id": "exhibition-pa-pittsburgh",
+          "stop": "Pittsburgh, PA",
+          "title": "19 off 12 in Pittsburgh",
+          "gates": [
+            "exhibition-nm-albuquerque"
+          ],
+          "campaign_level": 24,
+          "reward_tier": "harder",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "PA",
+            "state_name": "Pennsylvania",
+            "pin": [
+              770.68,
+              242.16
+            ],
+            "prompt": "19 off 12. Two wickets left."
+          },
+          "matchup": "Rivetlight Badgers vs Spireglass Voles",
+          "presentation": {
+            "time_of_day": "dusk"
+          }
+        },
+        {
+          "id": "exhibition-ky-louisville",
+          "stop": "Louisville, KY",
+          "title": "10 off 6 in Louisville",
+          "gates": [
+            "exhibition-pa-pittsburgh"
+          ],
+          "campaign_level": 25,
+          "reward_tier": "standard",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "KY",
+            "state_name": "Kentucky",
+            "pin": [
+              678.36,
+              305.52
+            ],
+            "prompt": "10 off 6 to win. Win to clear."
+          },
+          "matchup": "Bluecoil Wrens vs Thunderloom Minks",
+          "presentation": {
+            "time_of_day": "day"
+          }
         }
       ]
     },

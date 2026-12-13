@@ -1,0 +1,87 @@
+{
+  "id": "exhibition-nm-albuquerque",
+  "title": "26 off 24 in Albuquerque",
+  "exhibition": {
+    "home": "Sandglass Crickets",
+    "away": "Mirage Larks"
+  },
+  "hud_team": "SGC",
+  "start": {
+    "score": 118,
+    "wickets": 3,
+    "overs_completed": 16,
+    "target": 144,
+    "batters": [
+      {
+        "name": "Veskal",
+        "runs": 39,
+        "balls": 29,
+        "on_strike": true
+      },
+      {
+        "name": "Navilor",
+        "runs": 14,
+        "balls": 15,
+        "on_strike": false
+      }
+    ]
+  },
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 26,
+    "need_to_tie": 25,
+    "legal_balls": 24
+  },
+  "batting_card": {
+    "xi": [
+      "Tyroven",
+      "Kelmarix",
+      "Obren",
+      "Veskal",
+      "Navilor",
+      "Zethrin",
+      "Plavex",
+      "Volren",
+      "Dazrik",
+      "Yevron",
+      "Haskel"
+    ],
+    "out": [
+      {
+        "name": "Tyroven",
+        "runs": 14,
+        "balls": 13
+      },
+      {
+        "name": "Kelmarix",
+        "runs": 29,
+        "balls": 20
+      },
+      {
+        "name": "Obren",
+        "runs": 16,
+        "balls": 19
+      }
+    ],
+    "striker_index": 3,
+    "partner_index": 4
+  },
+  "remaining_bowlers": [
+    {
+      "over": 17,
+      "name": "Akselor"
+    },
+    {
+      "over": 18,
+      "name": "Byrvek"
+    },
+    {
+      "over": 19,
+      "name": "Xydravel"
+    },
+    {
+      "over": 20,
+      "name": "Mirven"
+    }
+  ]
+}
