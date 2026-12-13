@@ -406,6 +406,9 @@ func step_fly(d: float):
 				note = ""
 				m.sfx("stumps", -5.0)
 				m.break_stumps(m.Z_STUMPS,Vector3(0,0,1))
+				if m.ph.delivery_threat(dd) >= 0.85 and not no_ball and pow_v >= 0.85:  # fireball: perfect delivery, top-band execution, no overstep
+					m.fireball.ignite(m.ball, 0.55)
+					m.fireball.burn_wicket(m.stump_sets[m.Z_STUMPS][0])
 		if phase == "fly" and passed and (outcome == "wide" or is_miss) and outcome != "bowled":
 			var k: Node3D = m.keeper
 			if pos.z >= k.position.z - 2.0:

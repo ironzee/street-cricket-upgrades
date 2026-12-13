@@ -500,6 +500,10 @@ var will_swing = true
 
 # gameplay-screens: match stats for the result screen
 var st_perfect = 0
+var fireball: FireballFX
+var contact_fireball := false
+var fireball_traj_mark := 0
+var fxsix_test := false
 var st_sixes = 0
 var st_fours = 0
 var st_best_dist = 0.0
@@ -622,6 +626,7 @@ func _ready():
 		elif a.begins_with("--loft="): force_loft = a.get_slice("=", 1).to_int()
 	if OS.has_feature("web"):
 		if str(JavaScriptBridge.eval("new URLSearchParams(location.search).get('bowledtest') || ''")) == "1": bowled_test = true
+		if str(JavaScriptBridge.eval("new URLSearchParams(location.search).get('fxsix') || ''")) == "1": fxsix_test = true
 		if str(JavaScriptBridge.eval("new URLSearchParams(location.search).get('catchtest') || ''")) == "1": catch_test = true
 	if ResourceLoader.exists("res://fonts/Bungee-Regular.ttf"):
 		font = load("res://fonts/Bungee-Regular.ttf")
@@ -949,6 +954,9 @@ func build_world():
 	for f in fielders:
 		head_look.add_watcher(f)
 	ball = add_sphere(self, 0.16, Vector3(0, 1.5, -8), COL.ball)
+	fireball = FireballFX.new()
+	fireball.host = self
+	add_child(fireball)
 	ghost_ball = add_sphere(self, 0.20, Vector3(0, -10, 0), COL.gold, true)  # #9
 	ghost_ball.visible = false
 	if head_look:
@@ -2261,6 +2269,8 @@ func restore_stumps():
 		var homes: Array = stump_sets[k][1]
 		for i in range(parts.size()):
 			parts[i].transform = homes[i]
+	if fireball:
+		fireball.unchar_all()
 
 func build_props():
 	var tank = Node3D.new()
@@ -3158,6 +3168,9 @@ func next_ball():
 	if deject_tw and deject_tw.is_valid():
 		deject_tw.kill()
 	restore_stumps()
+	contact_fireball = false
+	if fireball:
+		fireball.extinguish()
 	clear_held_ball()
 	if keeper_home != Vector3.ZERO and keeper:
 		keeper.position = keeper_home
@@ -3766,6 +3779,9 @@ func contact(hit: Dictionary) -> bool:
 		label_txt = "PERFECT!  %dms" % int(err * 1000)
 		show_callout("PERFECT!", COL.gold)
 		st_perfect += 1
+		if not edge_flag and float(res.quality) >= 0.95:
+			contact_fireball = true  # fireball: armed super-perfect contact; fire shows only if the six is confirmed
+			fireball_traj_mark = traj.size()
 	elif q > 0.5:
 		label_txt = "GOOD  %dms" % int(err * 1000)
 	else:
@@ -3797,7 +3813,37 @@ func contact(hit: Dictionary) -> bool:
 
 	return true
 
+# Demo path for the fireball test build: /?fxsix=1 injects a real lofted hit at
+# the first break in play so the whole shipping path runs: physics flight,
+# camera tracking, the SIX branch and the fireball trail on top.
+func demo_fireball_six():
+	ball.visible = true
+	ball_pos = Vector3(0.5, 4.5, -8.0)
+	ball_vel = Vector3(11.0, 8.0, -14.0)
+	bounce_count = 0
+	last_bounce_age = 0.0
+	ball_rolling = false
+	edge_flag = false
+	edge_kind = ""
+	bounced = false
+	trail_on = true
+	pad_checked = true
+	swing_age = 1.0
+	swing_missed = false
+	resolved = false
+	catch_rolls.clear()
+	pitch_spots.clear()
+	catch_plan.clear()
+	ball_live = true
+	max_flight_h = 0.0
+	contact_fireball = true  # silent arm: the SIX branch ignites and replays the trail only once the six is confirmed
+	fireball_traj_mark = traj.size()
+	state = HITBALL
+	cam_rig.track_big_hit()
+
 func end_ball(r: int, wicket: bool, note: String):
+	if contact_fireball and r != 6:
+		contact_fireball = false  # fireball: an armed shot that did not become a six never shows fire
 	pending_run_count = 0
 	wt_n += 1
 	if wicket_test and not wicket and wt_n == 2:
@@ -5084,6 +5130,7 @@ func _process(delta):
 		bowled_test = false
 		show_callout("BOWLED!", COL.red)
 		break_stumps(Z_STUMPS, Vector3(0, 0, 1))
+		fireball.burn_wicket(stump_sets[Z_STUMPS][0])
 		cam_rig.stump_cut(Vector3(0, 0, Z_STUMPS), Vector3(0, 0, 1))
 		sfx("stumps", -5.0)
 	if catch_test and (state == BETWEEN or bowl.active):
@@ -5099,6 +5146,9 @@ func _process(delta):
 			ball_vel = Vector3(0.5, 0.2, 11.0)
 		catch_cinematic(cf)
 		show_callout("CAUGHT!", COL.red)
+	if fxsix_test and (state == BETWEEN or state == BOWLING) and elapsed > 2.5:
+		fxsix_test = false
+		demo_fireball_six()
 	if banner_test and elapsed > 2.0:
 		banner_test = false
 		show_callout("SIX!", COL.gold)
@@ -5635,6 +5685,9 @@ func step_ball(d: float):
 				cam_rig.stump_cut(Vector3(0, 0, Z_STUMPS), Vector3(0, 0, 1))
 				sfx("stumps", -5.0)
 				sfx("ooh", -7.0)
+				if ph.delivery_threat(dd) >= 0.85:  # fireball: only a perfect delivery that bowls the batter burns the wicket
+					fireball.ignite(ball, 0.55)
+					fireball.burn_wicket(stump_sets[Z_STUMPS][0])  # wicket burns and disintegrates
 				end_ball(0, true, "bowled")
 				return
 		if state == FLIGHT and not resolved and track_keeper_delivery(sd):
@@ -5692,6 +5745,10 @@ func step_ball(d: float):
 					freeze_t = 0.06
 					shake_t = 0.35
 					show_callout("SIX!", COL.gold)
+					if contact_fireball:
+						contact_fireball = false
+						fireball.ignite(ball, 1.5)  # fireball: only the confirmed super-perfect six burns
+						fireball.trail_replay(traj, fireball_traj_mark)  # replay the flight as a fading fire trail
 					cam_rig.big_hit_beat()
 					sfx("cheer", -6.0)
 					st_sixes += 1

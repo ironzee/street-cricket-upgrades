@@ -39,3 +39,4 @@ Update this in the same PR that brings anything new in.
 | art/menu_bg_*.jpg | Created for this project | Ours |
 | fonts/ | Bundled fonts | Verify per-font license before release |
 | Z's mockups and art sheets | Z | His, the target look |
+| art/fx/*.png | Effekseer sample packs AndrewFM01 (glow, smoke) and NextSoft01 (spark, flame; flame edge-feathered by us) | CC0, https://effekseer.github.io/en/contribute.html |

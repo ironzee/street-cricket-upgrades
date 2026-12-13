@@ -292,6 +292,8 @@ func _flip(call_heads: bool):
 func _choose(bat_first: bool):
 	if OS.has_feature("web") and str(JavaScriptBridge.eval("new URLSearchParams(location.search).get('bowlfirst') || ''")) == "1":
 		bat_first = false  # test hook: ?bowlfirst=1
+	if OS.has_feature("web") and str(JavaScriptBridge.eval("new URLSearchParams(location.search).get('fxsix') || ''")) == "1":
+		bat_first = true  # fireball demo: the user bats so the six can fire
 	user_bats_first = bat_first
 	panel_toss.visible = false
 	m.sfx("tap", -10.0)

@@ -528,6 +528,15 @@ func edge_result(kind: String, shot: String, hand: float, pos: Vector3, incoming
 	result.edge_side = 1 if kind == "outside" else (-1 if kind == "inside" else 0)
 	return result
 
+# Fireball gate: how close a delivery is to unplayable (off-stump line, good
+# length, pace, movement). Mirrors the threat mix in ai_batter below.
+func delivery_threat(d: Dictionary) -> float:
+	var line_c = 1.0 - clamp(abs(d.get("x_t", 0.0) - 0.15) / 0.9, 0.0, 1.0)
+	var len_c = {"yorker": 0.85, "good": 1.0, "full": 0.55, "short": 0.5, "bouncer": 0.55}.get(d.get("length", ""), 0.6)
+	var pace_c = clamp((d.get("kmh", 100.0) - 90.0) / 60.0, 0.0, 1.0) if abs(d.get("turn", 0.0)) < 0.5 else 0.5
+	var move_c = clamp(d.get("moves", 0.0) / 2.2, 0.0, 1.0)
+	return clamp(0.3 * line_c + 0.3 * len_c + 0.2 * pace_c + 0.2 * move_c, 0.0, 1.0)
+
 # ---------- AI batter against the user's bowling ----------
 # returns {outcome, runs} using the same strings as bowling.gd ("dot","run","four","six","bowled","caught","wide")
 func ai_batter(d: Dictionary, skill: float, over_i: int) -> Dictionary:
