@@ -3657,6 +3657,69 @@
           "reward_tier": "harder",
           "tie_clears": false,
           "prompt": "23 off 24 to win in regulation."
+        },
+        {
+          "id": "png-sco-2021-al-amarat",
+          "stop": "Al Amarat, Oman",
+          "title": "46 off 24 in Al Amarat",
+          "matchup": "Papua New Guinea vs Scotland",
+          "venue": "Al Amerat Cricket Ground",
+          "event": "ICC Men’s T20 World Cup 2021",
+          "stage": "Match 5, Group B",
+          "year": 2021,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 190,
+          "gates": [
+            "sa-wi-2021-dubai"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "46 off 24 to win in regulation."
+        },
+        {
+          "id": "sl-aus-2009-nottingham",
+          "stop": "Nottingham, England",
+          "title": "33 off 24 in Nottingham",
+          "matchup": "Sri Lanka vs Australia",
+          "venue": "Trent Bridge",
+          "event": "ICC Men’s T20 World Cup 2009",
+          "stage": "Match 8, Group C",
+          "year": 2009,
+          "presentation": {
+            "time_of_day": "golden"
+          },
+          "historical": true,
+          "campaign_level": 191,
+          "gates": [
+            "png-sco-2021-al-amarat"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "33 off 24 to win in regulation."
+        },
+        {
+          "id": "ned-nep-2024-dallas",
+          "stop": "Dallas, TX",
+          "title": "23 off 24 in Dallas",
+          "matchup": "Netherlands vs Nepal",
+          "venue": "Grand Prairie Stadium",
+          "event": "ICC Men’s T20 World Cup 2024",
+          "stage": "Match 7, Group D",
+          "year": 2024,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 192,
+          "gates": [
+            "sl-aus-2009-nottingham"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "23 off 24 to win in regulation."
         }
       ]
     },

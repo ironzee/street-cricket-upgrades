@@ -1,0 +1,154 @@
+{
+  "id": "ned-nep-2024-dallas",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Dallas, TX",
+    "venue": "Grand Prairie Stadium"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2024",
+    "stage": "Match 7, Group D",
+    "date": "2024-06-04",
+    "teams": [
+      "Netherlands",
+      "Nepal"
+    ]
+  },
+  "title": "23 off 24 in Dallas",
+  "start": {
+    "innings": 2,
+    "batting_team": "Netherlands",
+    "bowling_team": "Nepal",
+    "score": 84,
+    "wickets": 4,
+    "overs_completed": 16,
+    "target": 107,
+    "batters": [
+      {
+        "name": "Max",
+        "data_name": "MP O'Dowd",
+        "runs": 38,
+        "balls": 39,
+        "on_strike": true
+      },
+      {
+        "name": "Bas",
+        "data_name": "BFW de Leede",
+        "runs": 2,
+        "balls": 2,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Michael",
+      "Max",
+      "Vikramjit",
+      "Sybrand",
+      "Scott",
+      "Bas",
+      "Teja",
+      "Logan",
+      "Tim",
+      "Paul",
+      "Vivian"
+    ],
+    "xi_full": [
+      "Michael Levitt",
+      "Max O'Dowd",
+      "Vikramjit Singh",
+      "Sybrand Engelbrecht",
+      "Scott Edwards",
+      "Bas de Leede",
+      "Teja Nidamanuru",
+      "Logan van Beek",
+      "Tim Pringle",
+      "Paul van Meekeren",
+      "Vivian Kingma"
+    ],
+    "out": [
+      {
+        "name": "Michael",
+        "data_name": "M Levitt",
+        "runs": 1,
+        "balls": 3
+      },
+      {
+        "name": "Vikramjit",
+        "data_name": "Vikramjit Singh",
+        "runs": 22,
+        "balls": 28
+      },
+      {
+        "name": "Sybrand",
+        "data_name": "SA Engelbrecht",
+        "runs": 14,
+        "balls": 16
+      },
+      {
+        "name": "Scott",
+        "data_name": "SA Edwards",
+        "runs": 5,
+        "balls": 8
+      }
+    ],
+    "striker_index": 1,
+    "partner_index": 5
+  },
+  "bowling_xi": [
+    "Kushal",
+    "Aasif",
+    "Anil",
+    "Rohit",
+    "Malla",
+    "Dipendra",
+    "Sompal",
+    "Gulsan",
+    "Karan",
+    "Sagar",
+    "Abinash"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 23,
+    "need_to_tie": 22,
+    "legal_balls": 24
+  },
+  "historical": {
+    "outcome": "win",
+    "detail": "Netherlands reached 109 for four in 18.4 overs and won by six wickets. Max O'Dowd finished 54 not out and Bas de Leede 11 not out, O'Dowd's four and six off Abinash Bohara settling it after Vikramjit Singh's 22.",
+    "rewrite_history": false,
+    "finish": {
+      "score": 109,
+      "wickets": 4,
+      "legal_balls": 112
+    }
+  },
+  "hud_team": "NED",
+  "remaining_bowlers": [
+    {
+      "over": 17,
+      "name": "Sagar",
+      "data_name": "S Dhakal",
+      "full_name": "Sagar Dhakal"
+    },
+    {
+      "over": 18,
+      "name": "Sompal",
+      "data_name": "Sompal Kami",
+      "full_name": "Sompal Kami"
+    },
+    {
+      "over": 19,
+      "name": "Abinash",
+      "data_name": "A Bohara",
+      "full_name": "Abinash Bohara"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2024-1411166/nepal-vs-netherlands-7th-match-group-d-1415707/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2024-1411166/nepal-vs-netherlands-7th-match-group-d-1415707/ball-by-ball-commentary",
+    "data": "cricsheet:1415707"
+  }
+}
