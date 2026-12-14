@@ -7,7 +7,8 @@ not ship.
 
 - [ ] `godot --headless --path . --quit-after 40000 -- --auto --fast --quit-at-result`
       reaches a result screen with no ERROR lines (leak warnings on exit are known).
-- [ ] Web export succeeds: `godot --headless --path . --export-release "Web" out/index.html`
+- [ ] Generate the Story data pack: `python3 tools/story/build_data_pack.py`.
+- [ ] Web export succeeds: `godot --headless --path . --export-release "Web Release" out/index.html`
 - [ ] `python3 web/post_export.py out/` applied after export.
 
 ## 2. Size budget (#159)

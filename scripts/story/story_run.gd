@@ -11,6 +11,7 @@ extends Node
 # flow._apply_limits() resets TOTAL_WICKETS/TOTAL_BALLS on every normal
 # launch, and this node restores the defaults on exit as well.
 
+const StoryData = preload("res://scripts/story/story_data.gd")
 const MatchCard = preload("res://scripts/match_card.gd")
 const Cosmetics = preload("res://scripts/story/story_cosmetics.gd")
 const Objective = preload("res://scripts/story/scenario_objective.gd")
@@ -167,7 +168,7 @@ func _clear_buttons() -> void:
 
 
 func _manifest_entry(scenario_id: String) -> Dictionary:
-	var man = JSON.parse_string(FileAccess.get_file_as_string(MANIFEST))
+	var man: Variant = StoryData.read_json(MANIFEST)
 	if not man is Dictionary:
 		return {}
 	for chapter in man.get("chapters", []):
@@ -271,11 +272,11 @@ func start(scenario_id: String) -> bool:
 	bonus_mode = ""
 	var item := _manifest_entry(scenario_id)
 	var p := level_path(scenario_id)
-	if p.is_empty() or not FileAccess.file_exists(p):
+	if p.is_empty():
 		print("[story] unknown scenario: " + scenario_id)
 		_return({})
 		return false
-	var data = JSON.parse_string(FileAccess.get_file_as_string(p))
+	var data: Variant = StoryData.read_json(p)
 	if typeof(data) != TYPE_DICTIONARY or not valid_fixture(item, data):
 		push_warning("Story fixture rejected: " + scenario_id)
 		_return({})

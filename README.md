@@ -25,12 +25,14 @@ Requirements: Godot 4.7.2 (Linux/macOS/Windows editor or headless binary) with
 the Web export templates installed.
 
 1. Open the project: `godot --path .` (or import `project.godot` in the editor).
-2. Export the Web preset:
-   `godot --headless --path . --export-release "Web" out/index.html`
+2. Generate the Story data pack, then export the Web Release preset:
+   `python3 tools/story/build_data_pack.py`
+   `godot --headless --path . --export-release "Web Release" out/index.html`
    (create `out/` first; the preset is in `export_presets.cfg`)
 3. Patch the export for phones (manifest, icons, safe-area CSS, iOS hints):
    `python3 web/post_export.py out/`
-4. Serve `out/` over any static host and open `index.html`. A local check:
+4. Verify the release size with `bash tools/size_check.sh out/`.
+5. Serve `out/` over any static host and open `index.html`. A local check:
    `cd out && python3 -m http.server 8080`
 
 Desktop test run (auto-plays a match, headless):
