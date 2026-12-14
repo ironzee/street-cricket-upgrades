@@ -1,0 +1,154 @@
+{
+  "id": "nam-usa-2026-chennai",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Chennai, India",
+    "venue": "MA Chidambaram Stadium"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2026",
+    "stage": "Match 26, Group A",
+    "date": "2026-02-15",
+    "teams": [
+      "United States of America",
+      "Namibia"
+    ]
+  },
+  "title": "51 off 12 in Chennai",
+  "start": {
+    "innings": 2,
+    "batting_team": "Namibia",
+    "bowling_team": "United States of America",
+    "score": 149,
+    "wickets": 5,
+    "overs_completed": 18,
+    "target": 200,
+    "batters": [
+      {
+        "name": "JJ",
+        "data_name": "JJ Smit",
+        "runs": 15,
+        "balls": 14,
+        "on_strike": true
+      },
+      {
+        "name": "Ruben",
+        "data_name": "R Trumpelmann",
+        "runs": 0,
+        "balls": 0,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Louren",
+      "Jan",
+      "Loftie-Eaton",
+      "Gerhard",
+      "JJ",
+      "Zane",
+      "Ruben",
+      "Dylan",
+      "Willem",
+      "Bernard",
+      "Max"
+    ],
+    "xi_full": [
+      "Louren Steenkamp",
+      "Jan Frylinck",
+      "Jan Nicol Loftie-Eaton",
+      "Gerhard Erasmus",
+      "JJ Smit",
+      "Zane Green",
+      "Ruben Trumpelmann",
+      "Dylan Leicher",
+      "Willem Myburgh",
+      "Bernard Scholtz",
+      "Max Heingo"
+    ],
+    "out": [
+      {
+        "name": "Jan",
+        "data_name": "JN Frylinck",
+        "runs": 19,
+        "balls": 15
+      },
+      {
+        "name": "Loftie-Eaton",
+        "data_name": "JN Loftie-Eaton",
+        "runs": 28,
+        "balls": 17
+      },
+      {
+        "name": "Louren",
+        "data_name": "L Steenkamp",
+        "runs": 58,
+        "balls": 39
+      },
+      {
+        "name": "Gerhard",
+        "data_name": "MG Erasmus",
+        "runs": 6,
+        "balls": 10
+      },
+      {
+        "name": "Zane",
+        "data_name": "ZE Green",
+        "runs": 18,
+        "balls": 13
+      }
+    ],
+    "striker_index": 4,
+    "partner_index": 6
+  },
+  "bowling_xi": [
+    "Monank",
+    "Shayan",
+    "Saiteja",
+    "Sanjay",
+    "Milind",
+    "Shubham",
+    "Harmeet",
+    "Mohammad",
+    "Shadley",
+    "Saurabh",
+    "Ali"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 51,
+    "need_to_tie": 50,
+    "legal_balls": 12
+  },
+  "historical": {
+    "outcome": "loss",
+    "detail": "Namibia finished 168/6 in 20 overs. The United States won by 31 runs.",
+    "rewrite_history": true,
+    "finish": {
+      "score": 168,
+      "wickets": 6,
+      "legal_balls": 120
+    }
+  },
+  "hud_team": "NAM",
+  "remaining_bowlers": [
+    {
+      "over": 19,
+      "name": "Shadley",
+      "data_name": "SC van Schalkwyk",
+      "full_name": "Shadley van Schalkwyk"
+    },
+    {
+      "over": 20,
+      "name": "Ali",
+      "data_name": "Ali Khan",
+      "full_name": "Ali Khan"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2025-26-1502138/namibia-vs-united-states-of-america-26th-match-group-a-1512744/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2025-26-1502138/namibia-vs-united-states-of-america-26th-match-group-a-1512744/ball-by-ball-commentary",
+    "data": "cricsheet:1512744"
+  }
+}
