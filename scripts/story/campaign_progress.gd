@@ -136,6 +136,59 @@ func last_outcome(id: String) -> String:
 	var value: Variant = _save.get_value("outcomes", id, "")
 	return value if value is String and value in OUTCOMES else ""
 
+## The legacy [passed] flag proves a clear, not its margin or number of attempts.
+func best_stars(id: String) -> int:
+	if not is_cleared(id): return 0
+	var stored := _units(_save.get_value("story_best_stars", id, 0))
+	return stored if stored in [1, 2, 3] else 1
+
+func level_stats(id: String) -> Dictionary:
+	return {"attempts": _counter(_save, "story_attempts", id),
+		"wins": _counter(_save, "story_wins", id), "retries": _counter(_save, "story_retries", id)}
+
+func _counter(save: ConfigFile, section: String, id: String) -> int:
+	return _units(save.get_value(section, id, 0))
+
+func _increment(next: ConfigFile, section: String, id: String) -> void:
+	next.set_value(section, id, mini(_counter(next, section, id) + 1, 1000000000))
+
+func _add_attempt(next: ConfigFile, id: String, retry: bool) -> void:
+	_increment(next, "story_attempts", id)
+	if retry: _increment(next, "story_retries", id)
+
+func record_attempt(id: String, retry: bool) -> bool:
+	if not is_unlocked(id): return false
+	var next := _copy_save()
+	_add_attempt(next, id, retry)
+	return _commit(next)
+
+func _clears(id: String, outcome: String, entry: Dictionary) -> bool:
+	return outcome == "win" or (outcome == "tie" and (id == DALLAS or entry.get("tie_clears", false) == true))
+
+## Optional per-level grading policy. Omitting it preserves the simple clear award.
+func star_result(result: Dictionary) -> Dictionary:
+	var id: Variant = result.get("scenario_id")
+	var outcome: Variant = result.get("outcome")
+	if not id is String or not outcome is String or not is_unlocked(id):
+		return {"stars": 0, "reason": ""}
+	var entry := _route[_find(id)]
+	if not _clears(id, outcome, entry):
+		return {"stars": 0, "reason": "Clear the level to earn a star."}
+	if outcome == "tie":
+		return {"stars": 1, "reason": "A tie clears this level."}
+	var margins: Variant = entry.get("star_margins")
+	var spare: Variant = result.get("legal_balls_spare")
+	if margins is Dictionary and spare is int and spare in range(0, 301):
+		var two := _units(margins.get("two"))
+		var three := _units(margins.get("three"))
+		if two > 0 and three > two and three <= 300:
+			if spare >= three: return {"stars": 3, "reason": _margin_reason(three)}
+			if spare >= two: return {"stars": 2, "reason": _margin_reason(two)}
+	return {"stars": 1, "reason": "Chase won."}
+
+func _margin_reason(minimum: int) -> String:
+	return "Won with at least %d legal %s to spare." % [minimum, "ball" if minimum == 1 else "balls"]
+
 static func _units(value: Variant) -> int:
 	if (value is int or value is float) and value >= 1 and value <= 1000000000 and value == floor(value):
 		return int(value)
@@ -226,7 +279,12 @@ func record_result(result: Dictionary) -> bool:
 	var next := _copy_save()
 	next.set_value("outcomes", id, outcome)
 	var entry := _route[_find(id)]
-	if outcome == "win" or (outcome == "tie" and (id == DALLAS or entry.get("tie_clears", false) == true)):
+	if result.get("completed_attempt", false) == true:
+		if result.get("attempt_pending", false) == true:
+			_add_attempt(next, id, result.get("retry", false) == true)
+		if outcome == "win": _increment(next, "story_wins", id)
+	if _clears(id, outcome, entry):
+		next.set_value("story_best_stars", id, maxi(best_stars(id), int(star_result(result).stars)))
 		if not is_cleared(id):
 			var amount := first_clear_coins(id) if economy_enabled() else 0
 			if amount > 0:

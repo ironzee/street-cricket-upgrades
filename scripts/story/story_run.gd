@@ -36,6 +36,8 @@ var settled := false
 var settle_t := -1.0
 var last_result: Dictionary = {}
 var result_saved := false
+var _attempt_pending := false
+var _attempt_retry := false
 var _result_detail := ""
 var _result_unsaved := ""
 var cosmetics := Cosmetics.new()
@@ -89,6 +91,9 @@ func setup(main_node: Node) -> void:
 	vb.add_child(card_sub)
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	# Reserve the vertical gutter so wrapping cannot flip the scrollbar on and off.
+	# A result near the fit boundary otherwise loops layout/redraw on Godot 4.5.1.
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_RESERVE
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.custom_minimum_size.y = 96
 	vb.add_child(scroll)
@@ -274,13 +279,17 @@ func _show_intro() -> void:
 		striker, partner, clear_text]
 	if level.get("id") == FINALE_ID:
 		card_body.text += "\nIf needed, the 50th over is simulated. It was not bowled in the real match."
+	if ui != null and ui.has_method("story_level_stats"):
+		var counts: Dictionary = ui.story_level_stats(level.id)
+		if not counts.is_empty() and int(counts.attempts) > 0:
+			card_body.text += "\nRecorded attempts: %d · Wins: %d · Retries: %d" % [counts.attempts, counts.wins, counts.retries]
 	_clear_buttons()
 	btn_row.add_child(_mk_btn("PLAY", Color(0.85, 0.50, 0.12), _play))
 	btn_row.add_child(_mk_btn("BACK", Color(0.45, 0.45, 0.50), func(): _return({})))
 	_show_card()
 
 
-func _play() -> void:
+func _play(retry := false) -> void:
 	# The active fixture owns the sequence. Build it at the point of play so
 	# retry and direct checkpoint entry cannot inherit an empty or stale list.
 	if not _valid_gameplay_bowling(entry, level):
@@ -292,6 +301,10 @@ func _play() -> void:
 		_playing_bowlers.append(row.name)
 	for row in level.get("gameplay_only_bowlers", []):
 		_playing_bowlers.append(row.name)
+	# Play remains available when storage fails. A later successful result save
+	# records the pending attempt and win together, exactly once.
+	_attempt_retry = retry
+	_attempt_pending = ui == null or not ui.has_method("record_story_attempt") or not ui.record_story_attempt(level.id, retry)
 	_hide_card()
 	m.flow.mode = "match"
 	m.flow.force_defaults(true)
@@ -432,7 +445,7 @@ func active_participants() -> Dictionary:
 
 func abort() -> void:
 	# public API for the UI owner (pause MENU and friends): leave a story
-	# session without a result. Restores normal rules, writes nothing, and
+	# session without a result. Restores normal rules, records no outcome, and
 	# does NOT call open_story_map - the caller decides where to go next.
 	if not active:
 		return
@@ -499,7 +512,9 @@ func _settle() -> void:
 		outcome = "win"
 	elif m.runs == st.target - 1:
 		outcome = "tie"
-	last_result = {"scenario_id": level.id, "outcome": outcome}
+	last_result = {"scenario_id": level.id, "outcome": outcome,
+		"completed_attempt": true, "attempt_pending": _attempt_pending, "retry": _attempt_retry,
+		"legal_balls_spare": maxi(0, m.TOTAL_BALLS - m.balls)}
 	card_title.text = {"win": "TARGET CHASED", "tie": "MATCH TIED", "loss": "FELL SHORT"}[outcome]
 	card_sub.text = level.get("title", level.id) if historical else "Fictional exhibition | " + str(entry.stop)
 	var you := "Your finish: %d/%d (%s)" % [m.runs, m.wickets, m.over_text(m.balls)]
@@ -539,7 +554,16 @@ func _save_result() -> void:
 	result_saved = ui != null and ui.has_method("record_story_result") and ui.record_story_result(last_result)
 	_clear_buttons()
 	if result_saved:
-		card_body.text = _result_detail
+		var detail := _result_detail
+		if ui.has_method("story_star_result"):
+			var grade: Dictionary = ui.story_star_result(last_result)
+			if not grade.is_empty():
+				var award := "%d %s: %s" % [grade.stars, "star" if grade.stars == 1 else "stars", grade.reason]
+				# Keep the reason above the historical recap even on small cards.
+				var split := detail.find("\n\nWhat really happened:")
+				if split < 0: split = detail.length()
+				detail = detail.insert(split, "\n" + award)
+		card_body.text = detail
 		btn_row.add_child(_mk_btn("RETRY", Color(0.45, 0.45, 0.50), _retry))
 		btn_row.add_child(_mk_btn("MAP", Color(0.13, 0.62, 0.60), func(): _return(last_result)))
 	else:
@@ -551,7 +575,7 @@ func _save_result() -> void:
 func _retry() -> void:
 	_hide_card()
 	m.result_panel.visible = false
-	_play()
+	_play(true)
 
 
 func _return(result: Dictionary) -> void:

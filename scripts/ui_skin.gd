@@ -1760,6 +1760,15 @@ func build_story_map() -> void:
 func equipped_story_cosmetics() -> Dictionary:
 	return story_map._campaign.equipped_cosmetics() if story_map != null else {}
 
+func record_story_attempt(id: String, retry: bool) -> bool:
+	return story_map != null and story_map._campaign.record_attempt(id, retry)
+
+func story_level_stats(id: String) -> Dictionary:
+	return story_map._campaign.level_stats(id) if story_map != null else {}
+
+func story_star_result(result: Dictionary) -> Dictionary:
+	return story_map._campaign.star_result(result) if story_map != null else {}
+
 func record_story_result(result: Dictionary) -> bool:
 	return story_map != null and story_map.record_story_result(result)
 
