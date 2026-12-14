@@ -1977,6 +1977,69 @@
           "reward_tier": "harder",
           "tie_clears": false,
           "prompt": "37 off 18 to win in regulation."
+        },
+        {
+          "id": "nz-eng-2021-abu-dhabi-semi",
+          "stop": "Abu Dhabi, UAE",
+          "title": "34 off 18 in Abu Dhabi",
+          "matchup": "New Zealand vs England",
+          "venue": "Sheikh Zayed Stadium",
+          "event": "ICC Men’s T20 World Cup 2021",
+          "stage": "Semi-Final 1",
+          "year": 2021,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 106,
+          "gates": [
+            "aus-pak-2021-dubai-semi"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "34 off 18 to win in regulation."
+        },
+        {
+          "id": "ita-eng-2026-kolkata",
+          "stop": "Kolkata, India",
+          "title": "64 off 24 in Kolkata",
+          "matchup": "Italy vs England",
+          "venue": "Eden Gardens",
+          "event": "ICC Men’s T20 World Cup 2026",
+          "stage": "Match 29, Group C",
+          "year": 2026,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 107,
+          "gates": [
+            "nz-eng-2021-abu-dhabi-semi"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "64 off 24 to win in regulation."
+        },
+        {
+          "id": "pak-sl-2026-kandy",
+          "stop": "Kandy, Sri Lanka",
+          "title": "52 off 18 in Kandy",
+          "matchup": "Sri Lanka vs Pakistan",
+          "venue": "Pallekele International Cricket Stadium",
+          "event": "ICC Men’s T20 World Cup 2026",
+          "stage": "Match 50, Super 8 Group 2",
+          "year": 2026,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 108,
+          "gates": [
+            "ita-eng-2026-kolkata"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "52 off 18 to win in regulation."
         }
       ]
     },

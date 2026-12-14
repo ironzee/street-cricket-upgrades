@@ -1,0 +1,178 @@
+{
+  "id": "ita-eng-2026-kolkata",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Kolkata, India",
+    "venue": "Eden Gardens"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2026",
+    "stage": "Match 29, Group C",
+    "date": "2026-02-16",
+    "teams": [
+      "England",
+      "Italy"
+    ]
+  },
+  "title": "64 off 24 in Kolkata",
+  "start": {
+    "innings": 2,
+    "batting_team": "Italy",
+    "bowling_team": "England",
+    "score": 139,
+    "wickets": 7,
+    "overs_completed": 16,
+    "target": 203,
+    "batters": [
+      {
+        "name": "Jaspreet",
+        "data_name": "Jaspreet Singh",
+        "runs": 1,
+        "balls": 1,
+        "on_strike": true
+      },
+      {
+        "name": "Grant",
+        "data_name": "G Stewart",
+        "runs": 19,
+        "balls": 13,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Justin",
+      "Anthony",
+      "JJ",
+      "Harry",
+      "Ben",
+      "Grant",
+      "Marcus",
+      "Gian-Piero",
+      "Jaspreet",
+      "Crishan",
+      "Ali"
+    ],
+    "xi_full": [
+      "Justin Mosca",
+      "Anthony Mosca",
+      "JJ Smuts",
+      "Harry Manenti",
+      "Ben Manenti",
+      "Grant Stewart",
+      "Marcus Campopiano",
+      "Gian-Piero Meade",
+      "Jaspreet Singh",
+      "Crishan Kalugamage",
+      "Ali Hasan"
+    ],
+    "out": [
+      {
+        "name": "Anthony",
+        "data_name": "AJ Mosca",
+        "runs": 0,
+        "balls": 1
+      },
+      {
+        "name": "JJ",
+        "data_name": "JT Smuts",
+        "runs": 0,
+        "balls": 4
+      },
+      {
+        "name": "Harry",
+        "data_name": "HJ Manenti",
+        "runs": 12,
+        "balls": 11
+      },
+      {
+        "name": "Ben",
+        "data_name": "BAD Manenti",
+        "runs": 60,
+        "balls": 25
+      },
+      {
+        "name": "Justin",
+        "data_name": "J Mosca",
+        "runs": 43,
+        "balls": 34
+      },
+      {
+        "name": "Marcus",
+        "data_name": "M Campopiano",
+        "runs": 2,
+        "balls": 6
+      },
+      {
+        "name": "Gian-Piero",
+        "data_name": "GP Meade",
+        "runs": 0,
+        "balls": 1
+      }
+    ],
+    "striker_index": 8,
+    "partner_index": 5
+  },
+  "bowling_xi": [
+    "Phil",
+    "Jos",
+    "Jacob",
+    "Tom",
+    "Harry",
+    "Sam",
+    "Will",
+    "Jamie",
+    "Jofra",
+    "Liam",
+    "Adil"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 64,
+    "need_to_tie": 63,
+    "legal_balls": 24
+  },
+  "historical": {
+    "outcome": "loss",
+    "detail": "Italy finished 178 all out in 20 overs. England won by 24 runs despite Grant hitting five sixes.",
+    "rewrite_history": true,
+    "finish": {
+      "score": 178,
+      "wickets": 10,
+      "legal_balls": 120
+    }
+  },
+  "hud_team": "ITA",
+  "remaining_bowlers": [
+    {
+      "over": 17,
+      "name": "Jofra",
+      "data_name": "JC Archer",
+      "full_name": "Jofra Archer"
+    },
+    {
+      "over": 18,
+      "name": "Adil",
+      "data_name": "AU Rashid",
+      "full_name": "Adil Rashid"
+    },
+    {
+      "over": 19,
+      "name": "Sam",
+      "data_name": "SM Curran",
+      "full_name": "Sam Curran"
+    },
+    {
+      "over": 20,
+      "name": "Jamie",
+      "data_name": "J Overton",
+      "full_name": "Jamie Overton"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2025-26-1502138/england-vs-italy-29th-match-group-c-1512747/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2025-26-1502138/england-vs-italy-29th-match-group-c-1512747/ball-by-ball-commentary",
+    "data": "cricsheet:1512747"
+  }
+}
