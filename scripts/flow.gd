@@ -334,7 +334,21 @@ func _apply_limits():
 	scheduled_balls = m.TOTAL_BALLS
 	m.TOTAL_WICKETS = wkts + int(m.meta.last_man_allowed())
 
-func launch_match():
+var cup_match: Dictionary = {}
+var _ordinary_kits: Array[String] = []
+
+func leave_tournament_match() -> void:
+	if cup_match.is_empty(): return
+	cup_match.clear()
+	m.meta.tournament_playing = false
+	if _ordinary_kits.size() == 2:
+		var ordinary_home: String = m.meta.kit_id(m.meta.team_kind)
+		m.set_team_kits(ordinary_home, _ordinary_kits[1])
+		m.ui.set_team(m.meta.team_kind)
+	_ordinary_kits.clear()
+
+func launch_match(as_tournament := false):
+	leave_tournament_match()
 	super_over = false
 	super_leg = 0
 	super_round = 0
@@ -343,8 +357,12 @@ func launch_match():
 	break_shots.clear()
 	m.first_card = null
 	rain_adjusted = false
-	if m.meta and m.meta.tourn.get("on", false):  # #165: tournament matches use the bracket teams
-		m.set_team_kits(m.meta.kit_id(m.meta.team_kind), m.meta.kit_id(m.meta.tourn.opp))
+	if m.meta: m.meta.tournament_playing = as_tournament and m.meta.tourn.get("on", false)
+	if m.meta and m.meta.tournament_playing:
+		_ordinary_kits.assign([m.bat_team, m.field_team])
+		cup_match = {"home": m.meta.tourn.get("team", m.meta.team_kind), "away": m.meta.tourn.opp}
+		m.set_team_kits(m.meta.kit_id(cup_match.home), m.meta.kit_id(cup_match.away))
+		m.ui.set_team(cup_match.home)
 	_apply_limits()
 	chasing = false
 	chase_target = 0
@@ -390,7 +408,7 @@ func setup_break_for_bowling():
 	break_shots = m.ex.shots.duplicate(true)
 	var plan := plan_chase(m.runs,scheduled_balls,m.rain_on)
 	rain_adjusted = plan.cut > 0
-	info_title.text = "SUN CHASERS %d/%d" % [m.runs,m.wickets]
+	info_title.text = "%s %d/%d" % [m.ui.match_team_name().to_upper(),m.runs,m.wickets]
 	info_body.text = "%s\n%s" % ["RAIN PAR %d • TARGET %d" % [plan.par,plan.target] if rain_adjusted else "TARGET %d" % plan.target, required_text(plan.target,plan.balls)]
 	panel_info.visible = true
 	m.state = m.FLOWMENU
@@ -405,7 +423,7 @@ func after_user_bowled(r, w, b, card: RefCounted = null):
 	break_shots = card.shots.duplicate(true) if card else []
 	chasing = true
 	set_chase_plan(ai_first_runs)
-	info_title.text = "MONSOON STRIKERS %d/%d" % [ai_first_runs, ai_first_wkts]
+	info_title.text = "%s %d/%d" % [m.ui.match_team_name(true).to_upper(),ai_first_runs, ai_first_wkts]
 	info_body.text = "%s\n%s" % ["RAIN PAR %d • TARGET %d" % [chase_target-1,chase_target] if rain_adjusted else "TARGET %d" % chase_target,required_text(chase_target,m.TOTAL_BALLS)]
 	if m.auto_play:
 		_on_info_go()

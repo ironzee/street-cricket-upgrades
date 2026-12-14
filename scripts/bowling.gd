@@ -187,7 +187,7 @@ func update_ticker():
 		m.chase_ticker.text = "BOWLING CHALLENGE  STUMPS %d/%d  BALL %d/%d" % [ch_stumps, CH_NEED, r_balls, CH_BALLS]
 		return
 	var tgt = "" if target <= 0 else "  (need %d off %d)" % [max(0, target - r_runs), m.TOTAL_BALLS - r_balls]
-	m.chase_ticker.text = "MONSOON STRIKERS %d/%d  %s%s" % [r_runs, r_wkts, m.over_text(r_balls), tgt]
+	m.chase_ticker.text = "%s %d/%d  %s%s" % [m.ui.match_team_name(true).to_upper(),r_runs, r_wkts, m.over_text(r_balls), tgt]
 
 func _unhandled_input(e):
 	if active and e is InputEventKey and e.pressed and not e.echo and (e.keycode == KEY_SPACE or e.keycode == KEY_ENTER):

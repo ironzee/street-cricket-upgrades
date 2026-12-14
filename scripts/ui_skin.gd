@@ -1211,6 +1211,7 @@ func setup(main_node: Node, root: Control):
 			use_art = true
 	build_hud()
 	build_title()
+	build_tournament()
 	build_story_map()
 	build_trainer_picker()
 	build_lobby()
@@ -1618,6 +1619,11 @@ func cycle_emote():
 func team_kind() -> String:
 	return m.meta.team_kind if m and m.meta else "sun"
 
+func match_team_name(away := false) -> String:
+	if m == null or m.flow.cup_match.is_empty(): return "Monsoon Strikers" if away else "Sun Chasers"
+	return _tournament_name(m.flow.cup_match.away if away else m.flow.cup_match.home)
+
+
 func _refresh_tourn():
 	# #165: bracket line on the title screen
 	if tourn_lbl == null or m == null or m.meta == null:
@@ -1727,12 +1733,15 @@ func set_art(on: bool):
 		art_btn.queue_redraw()
 
 func goto(nm: String):
+	if m.meta != null and m.meta.toast != null: m.meta.toast.visible = nm != "tournament"
 	cur_screen = nm
 	for k in screens:
 		screens[k].visible = (k == nm)
 	if nm == "finding":
 		find_t = 0.0
 		find_found = 2
+	if nm == "title":
+		_refresh_tourn()
 	if nm == "toss":
 		open_toss_screen()
 	if nm != "":
@@ -1826,9 +1835,7 @@ func build_title():
 	story_entry.pressed.connect(func(): open_story_map())
 	var prac = mk_btn(st, "PRACTICE", "teal", "bat", Vector2(327, 410), Vector2(200, 46), 18)
 	var tb = mk_btn(st, "TOURNAMENT", "teal_d", "", Vector2(14, 288), Vector2(200, 34), 14)  # #165
-	tb.pressed.connect(func():
-		m.meta.start_tournament()
-		_refresh_tourn())
+	tb.pressed.connect(open_tournament)
 	var bc = mk_btn(st, "BOWL: 3 STUMPS", "teal_d", "ball", Vector2(14, 330), Vector2(200, 36), 14)  # #169
 	tourn_lbl = lab(st, "", 12, Color(1, 1, 1, 0.85), false)
 	tourn_lbl.position = Vector2(14, 262)
@@ -1947,6 +1954,52 @@ func pick_team(k):
 		team_chips[j].visible = (j == k)
 	m.sfx("tap", -12.0)
 	team_pick.visible = false
+
+func build_tournament() -> void:
+	var st := new_screen("tournament", Color(0.04, 0.08, 0.13, 0.94))
+	header(st, "TOURNAMENT", "title", false)
+	var subtitle := lab(st, "FICTIONAL ROOFTOP CUP  /  4 TEAMS", 18, CREAM)
+	subtitle.position = Vector2(167, 101)
+	for i in range(3):
+		var row := lab(st, "", 23, CREAM)
+		row.position = Vector2(168, 156 + 55 * i)
+		row.size = Vector2(545, 34)
+		tourn_rows.append(row)
+	tourn_summary = lab(st, "", 16, CREAM)
+	tourn_summary.position = Vector2(169, 330)
+	tourn_primary = mk_btn(st, "START CUP", "orange", "", Vector2(301, 390), Vector2(265, 51), 19)
+	tourn_primary.pressed.connect(func():
+		if not m.meta.tournament_preview().running:
+			m.meta.start_tournament(false)
+			_refresh_tourn()
+			refresh_tournament_bracket()
+		else:
+			goto("")
+			m.flow.force_defaults(true)
+			m.flow.launch_match(true))
+
+func open_tournament() -> void:
+	m.flow.leave_tournament_match()
+	m.state = m.FLOWMENU
+	m.result_panel.visible = false
+	m.pause_panel.visible = false
+	refresh_tournament_bracket()
+	goto("tournament")
+
+func refresh_tournament_bracket() -> void:
+	if m.meta.toast != null: m.meta.toast.hide()
+	var cup: Dictionary = m.meta.tournament_preview()
+	var team: String = _tournament_name(cup.team)
+	tourn_rows[0].text = "SEMI 1   %s vs %s" % [team, _tournament_name(cup.semi)]
+	tourn_rows[1].text = "SEMI 2   %s vs %s" % [_tournament_name(cup.other), _tournament_name(cup.other2)]
+	tourn_rows[2].text = "FINAL   %s" % (team + " vs " + _tournament_name(cup.final) if not cup.final.is_empty() else "Semifinal winners")
+	tourn_summary.text = "Champion: " + team if cup.result == "champion" else ("Knocked out" if cup.result == "eliminated" else ("Your next match: " + ("Semifinal" if cup.round == 0 else "Final") if cup.running else "Start a cup to draw the bracket."))
+	tourn_primary.text = "PLAY FINAL" if cup.running and cup.round == 1 else ("PLAY SEMIFINAL" if cup.running else "START CUP")
+	tourn_primary.queue_redraw()
+
+func _tournament_name(id: String) -> String:
+	if id.is_empty(): return "TBD"
+	return String(STORIES.get(id, id)).get_slice(" - ", 0)
 
 func build_lobby():
 	var st = new_screen("lobby", Color(0.05, 0.08, 0.20, 0.35))
@@ -2326,8 +2379,8 @@ func build_result_pause():
 	m.result_stats.size = Vector2(360, 114)
 	m.result_stats.clip_text = true
 	m.result_stats.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var rm = mk_btn(st, "REMATCH", "orange", "bat", Vector2(257, 340), Vector2(180, 60), 24)
-	rm.pressed.connect(func(): m._on_rematch())
+	result_primary = mk_btn(st, "REMATCH", "orange", "bat", Vector2(257, 340), Vector2(180, 60), 24)
+	result_primary.pressed.connect(func(): m._on_rematch())
 	var sh = mk_btn(st, "SHARE", "teal_d", "", Vector2(447, 340), Vector2(150, 60), 20)  # #180
 	sh.pressed.connect(func(): m.share_card())
 	share_gold = lab(st, "GOLDEN HOUR", 12, Color(0.45, 0.32, 0.05), false)  # #190
@@ -2343,12 +2396,12 @@ func build_result_pause():
 	rg.icon = "gear"
 	rg.pressed.connect(func(): m.meta.toggle_panel())
 	mk(st, rg, Vector2(560, 84), Vector2(36, 36))
-	var wl = lab(st, "SHOT MAP", 14, Color(0.95, 0.89, 0.78, 0.9), false, 3)
-	wl.position = Vector2(66, 92)
+	shot_map_label = lab(st, "SHOT MAP", 14, Color(0.95, 0.89, 0.78, 0.9), false, 3)
+	shot_map_label.position = Vector2(66, 92)
 	wheel = WagonWheel.new()
 	mk(st, wheel, Vector2(18, 112), Vector2(190, 190))
-	var pl = lab(st, "PITCH MAP", 14, Color(0.95, 0.89, 0.78, 0.9), false, 3)
-	pl.position = Vector2(66, 308)
+	pitch_map_label = lab(st, "PITCH MAP", 14, Color(0.95, 0.89, 0.78, 0.9), false, 3)
+	pitch_map_label.position = Vector2(66, 308)
 	pitch_map = PitchMap.new()
 	mk(st, pitch_map, Vector2(18, 328), Vector2(190, 130))
 	m.result_panel = rs
@@ -2455,6 +2508,11 @@ func _exit_pause_menu() -> void:
 		m.flow.hide_hud()
 		open_story_map()
 		return
+	if not m.flow.cup_match.is_empty():
+		m.bowl.abort_if_stuck()
+		m.flow.hide_hud()
+		open_tournament()
+		return
 	m.state = m.prev_state
 	m.flow.hide_hud()
 	m.flow.open_setup()
@@ -2535,6 +2593,9 @@ var team_btn: Btn = null
 var daily_btn: Btn = null  # #167
 var amb_btn: Btn = null  # #150
 var tourn_lbl: Label = null  # #165
+var tourn_rows: Array[Label] = []
+var tourn_summary: Label
+var tourn_primary: Btn
 
 const GLOSSARY_TEXT = """SHOTS
 DEFENCE - dead bat, no run. DRIVES (STRAIGHT/COVER/ON) - along the ground through the V, covers or leg side. SQUARE CUT - hard behind point. PULL / HOOK - cross-bat against the short ball. LEG GLANCE - fine off the pads. SWEEP - down on one knee against spin. UPPER CUT - over the slips. LOFTED - over the infield.
@@ -2575,6 +2636,9 @@ func _build_glossary(ps: Control):
 	gc.pressed.connect(func(): toggle_glossary())
 
 var result_brush: Brush
+var result_primary: Btn
+var shot_map_label: Label
+var pitch_map_label: Label
 
 # ---------------------------------------------------------------- per-frame sync
 # #161
@@ -2638,6 +2702,10 @@ func sync_scoreboard(show_hud: bool):
 	if m.story != null and m.story.is_active():
 		historical = str(m.story.level.get("hud_team", ""))
 	var display_team: String = historical if not historical.is_empty() else ("MON" if opp else TEAMS.get(team_kind(),TEAMS.sun)[0])
+	if historical.is_empty() and not fl.cup_match.is_empty():
+		var bat_kind: String = fl.cup_match.away if opp else fl.cup_match.home
+		if shield_s.kind != bat_kind: set_team(bat_kind)
+		display_team = TEAMS.get(bat_kind, TEAMS.sun)[0]
 	var simulated_over: bool = m.story != null and m.story.is_simulated_over(b) and target > r and b < m.TOTAL_BALLS and m.state != m.RESULT
 	var key := [r,w,b,target,left,show_hud,opp,team_kind(),m.partnership_runs,display_team,simulated_over]
 	if key == score_key: return
@@ -2693,9 +2761,9 @@ func _process(delta):
 		goto("toss")
 	if fl.panel_info.visible:
 		fl.panel_info.visible = false
-		info_head.text = fl.info_title.text.replace("MONSOON STRIKERS", "MIDNIGHT KITES")
+		info_head.text = fl.info_title.text if fl.cup_match else fl.info_title.text.replace("MONSOON STRIKERS", "MIDNIGHT KITES")
 		info_head.queue_redraw()
-		info_body.text = fl.info_body.text.replace("MONSOON STRIKERS", "MIDNIGHT KITES")
+		info_body.text = fl.info_body.text if fl.cup_match else fl.info_body.text.replace("MONSOON STRIKERS", "MIDNIGHT KITES")
 		style_info(fl.info_title.text == "PASS THE PHONE")
 		goto("info")
 	for l in [fl.target_lbl, fl.tip_lbl, fl.prac_lbl, fl.fh_lbl]:
@@ -2757,6 +2825,16 @@ func _process(delta):
 	# wagon wheel refresh (#131): redraw once when the result screen opens
 	if m.result_panel != null:
 		var vis = m.result_panel.visible
+		var cup_result: bool = vis and not m.flow.cup_match.is_empty()
+		if m.meta.toast != null: m.meta.toast.visible = not cup_result and cur_screen != "tournament"
+		var result_action := "BRACKET" if not m.flow.cup_match.is_empty() else "REMATCH"
+		if result_primary.text != result_action:
+			result_primary.text = result_action
+			result_primary.queue_redraw()
+		if wheel != null: wheel.visible = not cup_result
+		if pitch_map != null: pitch_map.visible = not cup_result
+		shot_map_label.visible = not cup_result
+		pitch_map_label.visible = not cup_result
 		if vis and not _wheel_was and wheel != null:
 			wheel.shots = m.ex.shots
 			wheel.queue_redraw()
@@ -2770,9 +2848,9 @@ func _process(delta):
 			result_brush.text = m.result_title.text
 			result_brush.fill = PURPLE if m.result_title.text.begins_with("VICT") else Color(0.62, 0.20, 0.12)
 			result_brush.queue_redraw()
-	if m.result_lines.text.contains("Monsoon Strikers"):
+	if m.flow.cup_match.is_empty() and m.result_lines.text.contains("Monsoon Strikers"):
 		m.result_lines.text = m.result_lines.text.replace("Monsoon Strikers", "Midnight Kites")
-	if m.pause_score.text.contains("Monsoon Strikers"):
+	if m.flow.cup_match.is_empty() and m.pause_score.text.contains("Monsoon Strikers"):
 		m.pause_score.text = m.pause_score.text.replace("Monsoon Strikers", "Midnight Kites")
 	# practice tutorial overlay driven by the real flow logic
 	var shot := ""
