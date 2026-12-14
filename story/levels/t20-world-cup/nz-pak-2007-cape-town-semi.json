@@ -1,0 +1,154 @@
+{
+  "id": "nz-pak-2007-cape-town-semi",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Cape Town, South Africa",
+    "venue": "Newlands"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2007",
+    "stage": "First semifinal",
+    "date": "2007-09-22",
+    "teams": [
+      "New Zealand",
+      "Pakistan"
+    ]
+  },
+  "title": "25 off 24 in Cape Town",
+  "start": {
+    "innings": 2,
+    "batting_team": "Pakistan",
+    "bowling_team": "New Zealand",
+    "score": 119,
+    "wickets": 4,
+    "overs_completed": 16,
+    "target": 144,
+    "batters": [
+      {
+        "name": "Shoaib",
+        "data_name": "Shoaib Malik",
+        "runs": 11,
+        "balls": 8,
+        "on_strike": true
+      },
+      {
+        "name": "Misbah",
+        "data_name": "Misbah-ul-Haq",
+        "runs": 3,
+        "balls": 6,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Hafeez",
+      "Imran",
+      "Younis",
+      "Shoaib",
+      "Shahid",
+      "Misbah",
+      "Fawad",
+      "Kamran",
+      "Sohail",
+      "Umar",
+      "Asif"
+    ],
+    "xi_full": [
+      "Mohammad Hafeez",
+      "Imran Nazir",
+      "Younis Khan",
+      "Shoaib Malik",
+      "Shahid Afridi",
+      "Misbah-ul-Haq",
+      "Fawad Alam",
+      "Kamran Akmal",
+      "Sohail Tanvir",
+      "Umar Gul",
+      "Mohammad Asif"
+    ],
+    "out": [
+      {
+        "name": "Hafeez",
+        "data_name": "Mohammad Hafeez",
+        "runs": 32,
+        "balls": 21
+      },
+      {
+        "name": "Imran",
+        "data_name": "Imran Nazir",
+        "runs": 59,
+        "balls": 41
+      },
+      {
+        "name": "Younis",
+        "data_name": "Younis Khan",
+        "runs": 4,
+        "balls": 15
+      },
+      {
+        "name": "Shahid",
+        "data_name": "Shahid Afridi",
+        "runs": 6,
+        "balls": 5
+      }
+    ],
+    "striker_index": 3,
+    "partner_index": 5
+  },
+  "bowling_xi": [
+    "Lou",
+    "Brendon",
+    "Scott",
+    "Peter",
+    "Ross",
+    "Craig",
+    "Jacob",
+    "Daniel",
+    "Shane",
+    "Jeetan",
+    "Mark"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 25,
+    "need_to_tie": 24,
+    "legal_balls": 24
+  },
+  "historical": {
+    "outcome": "win",
+    "detail": "Pakistan reached 147/4 in 18.5 overs and won by six wickets to reach the final. Shoaib Malik finished 26 not out and Misbah-ul-Haq 16 not out, with Malik's six off Jeetan Patel ending the semifinal.",
+    "rewrite_history": false,
+    "finish": {
+      "score": 147,
+      "wickets": 4,
+      "legal_balls": 113
+    }
+  },
+  "hud_team": "PAK",
+  "remaining_bowlers": [
+    {
+      "over": 17,
+      "name": "Jeetan",
+      "data_name": "JS Patel",
+      "full_name": "Jeetan Patel"
+    },
+    {
+      "over": 18,
+      "name": "Daniel",
+      "data_name": "DL Vettori",
+      "full_name": "Daniel Vettori"
+    },
+    {
+      "over": 19,
+      "name": "Jeetan",
+      "data_name": "JS Patel",
+      "full_name": "Jeetan Patel"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-world-twenty20-2007-08-286109/new-zealand-vs-pakistan-1st-semi-final-287877/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-world-twenty20-2007-08-286109/new-zealand-vs-pakistan-1st-semi-final-287877/ball-by-ball-commentary",
+    "data": "cricsheet:287877"
+  }
+}

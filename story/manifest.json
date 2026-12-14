@@ -3468,6 +3468,69 @@
           "reward_tier": "harder",
           "tie_clears": false,
           "prompt": "20 off 24 to win in regulation."
+        },
+        {
+          "id": "eng-ind-2009-london",
+          "stop": "London, England",
+          "title": "50 off 24 in London",
+          "matchup": "India vs England",
+          "venue": "Lord's",
+          "event": "ICC Men’s T20 World Cup 2009",
+          "stage": "Match 20, Group E",
+          "year": 2009,
+          "presentation": {
+            "time_of_day": "golden"
+          },
+          "historical": true,
+          "campaign_level": 181,
+          "gates": [
+            "nam-ned-2022-geelong"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "50 off 24 to win in regulation."
+        },
+        {
+          "id": "sa-nz-2007-durban",
+          "stop": "Durban, South Africa",
+          "title": "41 off 24 in Durban",
+          "matchup": "South Africa vs New Zealand",
+          "venue": "Kingsmead",
+          "event": "ICC Men’s T20 World Cup 2007",
+          "stage": "Match 20, Group E",
+          "year": 2007,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 182,
+          "gates": [
+            "eng-ind-2009-london"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "41 off 24 to win in regulation."
+        },
+        {
+          "id": "nz-pak-2007-cape-town-semi",
+          "stop": "Cape Town, South Africa",
+          "title": "25 off 24 in Cape Town",
+          "matchup": "Pakistan vs New Zealand",
+          "venue": "Newlands",
+          "event": "ICC Men’s T20 World Cup 2007",
+          "stage": "First semifinal",
+          "year": 2007,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 183,
+          "gates": [
+            "sa-nz-2007-durban"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "25 off 24 to win in regulation."
         }
       ]
     },
