@@ -14,6 +14,7 @@ extends Node
 const MatchCard = preload("res://scripts/match_card.gd")
 const Cosmetics = preload("res://scripts/story/story_cosmetics.gd")
 const Objective = preload("res://scripts/story/scenario_objective.gd")
+const Credits = preload("res://scripts/story/story_credits.gd")
 const FINALE_ID := "ind-sl-2011-mumbai-final"
 const FINALE_SOURCE := "cricsheet:433606"
 const SIMULATED_FROM := 294 # the 50th over begins after 49 full overs
@@ -49,6 +50,8 @@ var card_title: Label
 var card_sub: Label
 var card_body: Label
 var btn_row: HBoxContainer
+var credit_row: HBoxContainer
+var card_scroll: ScrollContainer
 
 
 func setup(main_node: Node) -> void:
@@ -89,20 +92,25 @@ func setup(main_node: Node) -> void:
 	card_sub.add_theme_color_override("font_color", Color(0.30, 0.25, 0.35))
 	card_sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	vb.add_child(card_sub)
-	var scroll := ScrollContainer.new()
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	card_scroll = ScrollContainer.new()
+	card_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	# Reserve the vertical gutter so wrapping cannot flip the scrollbar on and off.
 	# A result near the fit boundary otherwise loops layout/redraw on Godot 4.5.1.
-	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_RESERVE
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.custom_minimum_size.y = 96
-	vb.add_child(scroll)
+	card_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_RESERVE
+	card_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	card_scroll.custom_minimum_size.y = 96
+	vb.add_child(card_scroll)
 	card_body = Label.new()
 	card_body.add_theme_font_size_override("font_size", 14)
 	card_body.add_theme_color_override("font_color", Color(0.15, 0.08, 0.20))
 	card_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	card_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(card_body)
+	card_scroll.add_child(card_body)
+	credit_row = HBoxContainer.new()
+	credit_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	credit_row.add_theme_constant_override("separation", 12)
+	credit_row.hide()
+	vb.add_child(credit_row)
 	btn_row = HBoxContainer.new()
 	btn_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	btn_row.add_theme_constant_override("separation", 16)
@@ -111,7 +119,8 @@ func setup(main_node: Node) -> void:
 
 func _layout_card() -> void:
 	var vp := m.get_viewport().get_visible_rect().size
-	panel.size = Vector2(minf(500.0, vp.x - 24.0), minf(320.0, vp.y - 24.0))
+	var height := 374.0 if is_instance_valid(credit_row) and credit_row.visible else 320.0
+	panel.size = Vector2(minf(500.0, vp.x - 24.0), minf(height, vp.y - 24.0))
 	panel.position = (vp - panel.size) * 0.5
 
 
@@ -137,6 +146,8 @@ func _mk_btn(text: String, col: Color, cb: Callable) -> Button:
 
 func _show_card() -> void:
 	layer.visible = true
+	card_scroll.scroll_vertical = 0
+	_layout_card.call_deferred()
 
 
 func _hide_card() -> void:
@@ -260,7 +271,17 @@ func bonus_pause_text() -> String:
 func _tie_clears() -> bool:
 	return entry.get("tie_clears", false) == true
 
+func _show_match_credits(show_credits: bool) -> void:
+	for child in credit_row.get_children():
+		credit_row.remove_child(child)
+		child.queue_free()
+	credit_row.visible = show_credits
+	if show_credits:
+		Credits.add_match_links(credit_row, level.sources)
+
+
 func _show_intro() -> void:
+	_show_match_credits(historical)
 	var st: Dictionary = level.start
 	var wk_left: int = level.batting_card.xi.size() - 1 - int(st.wickets)
 	card_title.text = level.get("title", level.id)
@@ -279,6 +300,10 @@ func _show_intro() -> void:
 		striker, partner, clear_text]
 	if level.get("id") == FINALE_ID:
 		card_body.text += "\nIf needed, the 50th over is simulated. It was not bowled in the real match."
+	if historical:
+		var finish: Variant = level.historical.get("finish")
+		if finish is Dictionary and finish.has_all(["score", "wickets", "legal_balls"]):
+			card_body.text += "\nReal chase finish: %d/%d (%s)." % [finish.score, finish.wickets, m.over_text(int(finish.legal_balls))]
 	if ui != null and ui.has_method("story_level_stats"):
 		var counts: Dictionary = ui.story_level_stats(level.id)
 		if not counts.is_empty() and int(counts.attempts) > 0:
@@ -502,6 +527,7 @@ func _process(delta: float) -> void:
 
 
 func _settle() -> void:
+	_show_match_credits(false)
 	settled = true
 	var st: Dictionary = level.start
 	if not bonus_mode.is_empty():
