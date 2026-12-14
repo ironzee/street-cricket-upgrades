@@ -1,0 +1,161 @@
+{
+  "id": "ban-pak-2010-gros-islet",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Gros Islet, Saint Lucia",
+    "venue": "Beausejour Stadium"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2010",
+    "stage": "Match 4, Group A",
+    "date": "2010-05-01",
+    "teams": [
+      "Bangladesh",
+      "Pakistan"
+    ]
+  },
+  "title": "50 off 24 in Gros Islet",
+  "start": {
+    "innings": 2,
+    "batting_team": "Bangladesh",
+    "bowling_team": "Pakistan",
+    "score": 123,
+    "wickets": 4,
+    "overs_completed": 16,
+    "target": 173,
+    "batters": [
+      {
+        "name": "Ashraful",
+        "data_name": "Mohammad Ashraful",
+        "runs": 54,
+        "balls": 42,
+        "on_strike": true
+      },
+      {
+        "name": "Naeem",
+        "data_name": "Naeem Islam",
+        "runs": 0,
+        "balls": 0,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Tamim",
+      "Imrul",
+      "Ashraful",
+      "Shakib",
+      "Mahmudullah",
+      "Naeem",
+      "Mushfiqur",
+      "Mashrafe",
+      "Suhrawadi",
+      "Shafiul",
+      "Abdur"
+    ],
+    "xi_full": [
+      "Tamim Iqbal",
+      "Imrul Kayes",
+      "Mohammad Ashraful",
+      "Shakib Al Hasan",
+      "Mahmudullah",
+      "Naeem Islam",
+      "Mushfiqur Rahim",
+      "Mashrafe Mortaza",
+      "Suhrawadi Shuvo",
+      "Shafiul Islam",
+      "Abdur Razzak"
+    ],
+    "out": [
+      {
+        "name": "Imrul",
+        "data_name": "Imrul Kayes",
+        "runs": 0,
+        "balls": 2
+      },
+      {
+        "name": "Tamim",
+        "data_name": "Tamim Iqbal",
+        "runs": 19,
+        "balls": 18
+      },
+      {
+        "name": "Shakib",
+        "data_name": "Shakib Al Hasan",
+        "runs": 47,
+        "balls": 31
+      },
+      {
+        "name": "Mahmudullah",
+        "data_name": "Mahmudullah",
+        "runs": 0,
+        "balls": 3
+      }
+    ],
+    "striker_index": 2,
+    "partner_index": 5
+  },
+  "bowling_xi": [
+    "Kamran",
+    "Salman",
+    "Shahid",
+    "Abdul",
+    "Misbah",
+    "Hafeez",
+    "Umar",
+    "Fawad",
+    "Amir",
+    "Sami",
+    "Saeed"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 50,
+    "need_to_tie": 49,
+    "legal_balls": 24
+  },
+  "historical": {
+    "outcome": "loss",
+    "detail": "Bangladesh reached 151 for seven in 20 overs and lost by 21 runs. Mohammad Ashraful's 65 and Shakib Al Hasan's 47 kept the chase alive, but Mohammad Sami took three for 29 as Pakistan defended 172.",
+    "rewrite_history": true,
+    "finish": {
+      "score": 151,
+      "wickets": 7,
+      "legal_balls": 120
+    }
+  },
+  "hud_team": "BAN",
+  "remaining_bowlers": [
+    {
+      "over": 17,
+      "name": "Shahid",
+      "data_name": "Shahid Afridi",
+      "full_name": "Shahid Afridi"
+    },
+    {
+      "over": 18,
+      "name": "Amir",
+      "data_name": "Mohammad Amir",
+      "full_name": "Mohammad Amir"
+    },
+    {
+      "over": 19,
+      "name": "Sami",
+      "data_name": "Mohammad Sami",
+      "full_name": "Mohammad Sami"
+    },
+    {
+      "over": 20,
+      "name": "Saeed",
+      "data_name": "Saeed Ajmal",
+      "full_name": "Saeed Ajmal"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-world-twenty20-2010-412671/bangladesh-vs-pakistan-4th-match-group-a-412680/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-world-twenty20-2010-412671/bangladesh-vs-pakistan-4th-match-group-a-412680/ball-by-ball-commentary",
+    "data": "cricsheet:412680",
+    "venue_location": "https://www.espncricinfo.com/series/icc-world-twenty20-2010-412671/bangladesh-vs-pakistan-4th-match-group-a-412680/full-scorecard"
+  }
+}

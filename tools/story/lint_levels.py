@@ -38,6 +38,20 @@ RAW_CITY_EXCEPTIONS = {
         "venue": "Kensington Oval",
         "source": "https://www.icc-cricket.com/news/kensington-oval",
     },
+    "cricsheet:412680": {
+        "raw_city": "St Lucia",
+        "city": "Gros Islet",
+        "venue": "Beausejour Stadium",
+        "raw_venue": "Beausejour Stadium, Gros Islet, St Lucia",
+        "source": "https://www.espncricinfo.com/series/icc-world-twenty20-2010-412671/bangladesh-vs-pakistan-4th-match-group-a-412680/full-scorecard",
+    },
+    "cricsheet:412689": {
+        "raw_city": "Barbados",
+        "city": "Bridgetown",
+        "venue": "Kensington Oval",
+        "raw_venue": "Kensington Oval",
+        "source": "https://www.icc-cricket.com/news/kensington-oval",
+    },
     "cricsheet:412698": {
         "raw_city": "St Lucia",
         "city": "Gros Islet",
@@ -210,6 +224,18 @@ def check(path):
         # their single-token labels distinct.
         if ref == "cricsheet:951331" and r["data_name"] == "CJ Jordan" and r.get("full_name") == "Chris Jordan":
             first_name = "Jordan"
+        # Pakistan's closing attack here has three Mohammads. Keep their
+        # bowling figures and single-token labels distinct.
+        if ref == "cricsheet:412680" and r["data_name"] == "Mohammad Amir" and r.get("full_name") == "Mohammad Amir":
+            first_name = "Amir"
+        if ref == "cricsheet:412680" and r["data_name"] == "Mohammad Sami" and r.get("full_name") == "Mohammad Sami":
+            first_name = "Sami"
+        # Pakistan's closing attack here has three Mohammads. Keep their
+        # bowling figures and single-token labels distinct.
+        if ref == "cricsheet:412689" and r["data_name"] == "Mohammad Asif" and r.get("full_name") == "Mohammad Asif":
+            first_name = "Asif"
+        if ref == "cricsheet:412689" and r["data_name"] == "Mohammad Amir" and r.get("full_name") == "Mohammad Amir":
+            first_name = "Amir"
         if r["name"] != first_name:
             errs.append("bowler display must be the verified first name or a source-verified collision label")
             break

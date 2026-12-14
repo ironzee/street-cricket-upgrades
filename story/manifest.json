@@ -3594,6 +3594,69 @@
           "reward_tier": "harder",
           "tie_clears": false,
           "prompt": "22 off 24 to win in regulation."
+        },
+        {
+          "id": "ban-pak-2010-gros-islet",
+          "stop": "Gros Islet, Saint Lucia",
+          "title": "50 off 24 in Gros Islet",
+          "matchup": "Bangladesh vs Pakistan",
+          "venue": "Beausejour Stadium",
+          "event": "ICC Men’s T20 World Cup 2010",
+          "stage": "Match 4, Group A",
+          "year": 2010,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 187,
+          "gates": [
+            "aus-sa-2012-colombo"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "50 off 24 to win in regulation."
+        },
+        {
+          "id": "eng-pak-2010-bridgetown",
+          "stop": "Bridgetown, Barbados",
+          "title": "23 off 24 in Bridgetown",
+          "matchup": "England vs Pakistan",
+          "venue": "Kensington Oval",
+          "event": "ICC Men’s T20 World Cup 2010",
+          "stage": "Match 13, Group E",
+          "year": 2010,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 188,
+          "gates": [
+            "ban-pak-2010-gros-islet"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "23 off 24 to win in regulation."
+        },
+        {
+          "id": "sa-wi-2021-dubai",
+          "stop": "Dubai, United Arab Emirates",
+          "title": "23 off 24 in Dubai",
+          "matchup": "South Africa vs West Indies",
+          "venue": "Dubai International Cricket Stadium",
+          "event": "ICC Men’s T20 World Cup 2021",
+          "stage": "Match 18, Super 12 Group 1",
+          "year": 2021,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 189,
+          "gates": [
+            "eng-pak-2010-bridgetown"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "23 off 24 to win in regulation."
         }
       ]
     },
