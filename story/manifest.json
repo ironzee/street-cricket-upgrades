@@ -3090,6 +3090,69 @@
           "reward_tier": "harder",
           "tie_clears": false,
           "prompt": "39 off 24 to win in regulation."
+        },
+        {
+          "id": "eng-sa-2007-cape-town",
+          "stop": "Cape Town, South Africa",
+          "title": "48 off 24 in Cape Town",
+          "matchup": "England vs South Africa",
+          "venue": "Newlands",
+          "event": "ICC Men’s T20 World Cup 2007",
+          "stage": "Match 15, Group E",
+          "year": 2007,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 163,
+          "gates": [
+            "wi-ind-2009-london"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "48 off 24 to win in regulation."
+        },
+        {
+          "id": "pak-ban-2022-adelaide",
+          "stop": "Adelaide, Australia",
+          "title": "18 off 24 in Adelaide",
+          "matchup": "Pakistan vs Bangladesh",
+          "venue": "Adelaide Oval",
+          "event": "ICC Men’s T20 World Cup 2022",
+          "stage": "Match 41, Group 2",
+          "year": 2022,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 164,
+          "gates": [
+            "eng-sa-2007-cape-town"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "18 off 24 to win in regulation."
+        },
+        {
+          "id": "nam-ire-2021-sharjah",
+          "stop": "Sharjah, United Arab Emirates",
+          "title": "26 off 24 in Sharjah",
+          "matchup": "Namibia vs Ireland",
+          "venue": "Sharjah Cricket Stadium",
+          "event": "ICC Men’s T20 World Cup 2021",
+          "stage": "Match 11, First Round Group A",
+          "year": 2021,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 165,
+          "gates": [
+            "pak-ban-2022-adelaide"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "26 off 24 to win in regulation."
         }
       ]
     },
