@@ -90,10 +90,10 @@ func run() -> void:
 	m.ui.story_entry.pressed.emit()
 	map = m.ui.story_map
 	campaign = map._campaign
-	ck(campaign.route_length() == 120 and campaign.level_number(CHE) == 118 and campaign.level_number(KAN) == 119 and campaign.level_number(MIR) == 120, "Stable route numbers 118-120")
+	ck(campaign.route_length() >= 120 and campaign.level_number(CHE) == 118 and campaign.level_number(KAN) == 119 and campaign.level_number(MIR) == 120, "Stable route numbers 118-120")
 	var t20_total: int = campaign.chapter_progress(T20).total
 	var odi_total: int = campaign.chapter_progress(ODI).total
-	ck(campaign.chapter_progress(TOUR).total == 51 and t20_total == 46 and odi_total == 23, "Level 120 totals: TOUR 51, T20 46, ODI 23")
+	ck(campaign.chapter_progress(TOUR).total == 51 and t20_total >= 46 and odi_total >= 23 and (campaign.route_length() != 120 or (t20_total == 46 and odi_total == 23)), "Level 120 totals: TOUR 51, T20 46, ODI 23")
 	for id in [CHE,KAN,MIR]:
 		select_level(id)
 		ck(map._current == id and map._action.disabled and not map._reward.visible, "Locked preview hides payout: " + id)

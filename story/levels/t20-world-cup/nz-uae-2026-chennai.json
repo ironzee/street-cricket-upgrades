@@ -1,0 +1,123 @@
+{
+  "id": "nz-uae-2026-chennai",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Chennai, India",
+    "venue": "MA Chidambaram Stadium"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2026",
+    "stage": "Match 11, Group D",
+    "date": "2026-02-10",
+    "teams": [
+      "United Arab Emirates",
+      "New Zealand"
+    ]
+  },
+  "title": "12 off 36 in Chennai",
+  "start": {
+    "innings": 2,
+    "batting_team": "New Zealand",
+    "bowling_team": "United Arab Emirates",
+    "score": 162,
+    "wickets": 0,
+    "overs_completed": 14,
+    "target": 174,
+    "batters": [
+      {
+        "name": "Tim",
+        "data_name": "TL Seifert",
+        "runs": 80,
+        "balls": 38,
+        "on_strike": true
+      },
+      {
+        "name": "Finn",
+        "data_name": "FH Allen",
+        "runs": 80,
+        "balls": 46,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Tim",
+      "Finn",
+      "Rachin",
+      "Glenn",
+      "Mark",
+      "Daryl",
+      "Mitchell",
+      "James",
+      "Matt",
+      "Lockie",
+      "Jacob"
+    ],
+    "xi_full": [
+      "Tim Seifert",
+      "Finn Allen",
+      "Rachin Ravindra",
+      "Glenn Phillips",
+      "Mark Chapman",
+      "Daryl Mitchell",
+      "Mitchell Santner",
+      "James Neesham",
+      "Matt Henry",
+      "Lockie Ferguson",
+      "Jacob Duffy"
+    ],
+    "out": [],
+    "striker_index": 0,
+    "partner_index": 1
+  },
+  "bowling_xi": [
+    "Aryansh",
+    "Waseem",
+    "Alishan",
+    "Harshit",
+    "Mayank",
+    "Shoaib",
+    "Arfan",
+    "Dhruv",
+    "Haider",
+    "Junaid",
+    "Muhammad"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 12,
+    "need_to_tie": 11,
+    "legal_balls": 36
+  },
+  "historical": {
+    "outcome": "win",
+    "detail": "New Zealand reached 175/0 in 15.2 overs and won by ten wickets. Tim finished on 89 not out and Finn on 84 not out.",
+    "rewrite_history": false,
+    "finish": {
+      "score": 175,
+      "wickets": 0,
+      "legal_balls": 92
+    }
+  },
+  "hud_team": "NZ",
+  "remaining_bowlers": [
+    {
+      "over": 15,
+      "name": "Junaid",
+      "data_name": "Junaid Siddique",
+      "full_name": "Junaid Siddique"
+    },
+    {
+      "over": 16,
+      "name": "Muhammad",
+      "data_name": "Muhammad Rohid",
+      "full_name": "Muhammad Rohid"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2025-26-1502138/new-zealand-vs-united-arab-emirates-11th-match-group-d-1512729/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2025-26-1502138/new-zealand-vs-united-arab-emirates-11th-match-group-d-1512729/ball-by-ball-commentary",
+    "data": "cricsheet:1512729"
+  }
+}

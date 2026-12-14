@@ -1,0 +1,166 @@
+{
+  "id": "pak-ire-2024-lauderhill",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Lauderhill, FL",
+    "venue": "Central Broward Regional Park Stadium"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2024",
+    "stage": "Match 36, Group A",
+    "date": "2024-06-16",
+    "teams": [
+      "Ireland",
+      "Pakistan"
+    ]
+  },
+  "title": "17 off 24 in Lauderhill",
+  "start": {
+    "innings": 2,
+    "batting_team": "Pakistan",
+    "bowling_team": "Ireland",
+    "score": 90,
+    "wickets": 6,
+    "overs_completed": 16,
+    "target": 107,
+    "batters": [
+      {
+        "name": "Abbas",
+        "data_name": "Abbas Afridi",
+        "runs": 14,
+        "balls": 13,
+        "on_strike": true
+      },
+      {
+        "name": "Babar",
+        "data_name": "Babar Azam",
+        "runs": 28,
+        "balls": 30,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Rizwan",
+      "Saim",
+      "Babar",
+      "Fakhar",
+      "Usman",
+      "Shadab",
+      "Imad",
+      "Abbas",
+      "Shaheen",
+      "Haris",
+      "Amir"
+    ],
+    "xi_full": [
+      "Mohammad Rizwan",
+      "Saim Ayub",
+      "Babar Azam",
+      "Fakhar Zaman",
+      "Usman Khan",
+      "Shadab Khan",
+      "Imad Wasim",
+      "Abbas Afridi",
+      "Shaheen Shah Afridi",
+      "Haris Rauf",
+      "Mohammad Amir"
+    ],
+    "out": [
+      {
+        "name": "Saim",
+        "data_name": "Saim Ayub",
+        "runs": 17,
+        "balls": 17
+      },
+      {
+        "name": "Rizwan",
+        "data_name": "Mohammad Rizwan",
+        "runs": 17,
+        "balls": 16
+      },
+      {
+        "name": "Fakhar",
+        "data_name": "Fakhar Zaman",
+        "runs": 5,
+        "balls": 9
+      },
+      {
+        "name": "Usman",
+        "data_name": "Usman Khan",
+        "runs": 2,
+        "balls": 3
+      },
+      {
+        "name": "Shadab",
+        "data_name": "Shadab Khan",
+        "runs": 0,
+        "balls": 2
+      },
+      {
+        "name": "Imad",
+        "data_name": "Imad Wasim",
+        "runs": 4,
+        "balls": 6
+      }
+    ],
+    "striker_index": 7,
+    "partner_index": 2
+  },
+  "bowling_xi": [
+    "Andrew",
+    "Paul",
+    "Lorcan",
+    "Harry",
+    "Curtis",
+    "George",
+    "Gareth",
+    "Mark",
+    "Barry",
+    "Josh",
+    "Ben"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 17,
+    "need_to_tie": 16,
+    "legal_balls": 24
+  },
+  "historical": {
+    "outcome": "win",
+    "detail": "Pakistan reached 111/7 in 18.5 overs and won by three wickets. Shaheen hit two sixes in the last over of the chase.",
+    "rewrite_history": false,
+    "finish": {
+      "score": 111,
+      "wickets": 7,
+      "legal_balls": 113
+    }
+  },
+  "hud_team": "PAK",
+  "remaining_bowlers": [
+    {
+      "over": 17,
+      "name": "Gareth",
+      "data_name": "GJ Delany",
+      "full_name": "Gareth Delany"
+    },
+    {
+      "over": 18,
+      "name": "Ben",
+      "data_name": "B White",
+      "full_name": "Ben White"
+    },
+    {
+      "over": 19,
+      "name": "Gareth",
+      "data_name": "GJ Delany",
+      "full_name": "Gareth Delany"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2024-1411166/ireland-vs-pakistan-36th-match-group-a-1415736/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2024-1411166/ireland-vs-pakistan-36th-match-group-a-1415736/ball-by-ball-commentary",
+    "data": "cricsheet:1415736"
+  }
+}

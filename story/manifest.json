@@ -2250,6 +2250,69 @@
           "reward_tier": "harder",
           "tie_clears": false,
           "prompt": "40 off 24 to win in regulation."
+        },
+        {
+          "id": "nz-uae-2026-chennai",
+          "stop": "Chennai, India",
+          "title": "12 off 36 in Chennai",
+          "matchup": "New Zealand vs United Arab Emirates",
+          "venue": "MA Chidambaram Stadium",
+          "event": "ICC Men’s T20 World Cup 2026",
+          "stage": "Match 11, Group D",
+          "year": 2026,
+          "presentation": {
+            "time_of_day": "dusk"
+          },
+          "historical": true,
+          "campaign_level": 121,
+          "gates": [
+            "ind-sa-2014-mirpur-semi"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "12 off 36 to win in regulation."
+        },
+        {
+          "id": "zim-sl-2026-colombo-premadasa",
+          "stop": "Colombo, Sri Lanka",
+          "title": "33 off 24 in Colombo",
+          "matchup": "Zimbabwe vs Sri Lanka",
+          "venue": "R Premadasa Stadium",
+          "event": "ICC Men’s T20 World Cup 2026",
+          "stage": "Match 38, Group B",
+          "year": 2026,
+          "presentation": {
+            "time_of_day": "dusk"
+          },
+          "historical": true,
+          "campaign_level": 122,
+          "gates": [
+            "nz-uae-2026-chennai"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "33 off 24 to win in regulation."
+        },
+        {
+          "id": "pak-ire-2024-lauderhill",
+          "stop": "Lauderhill, FL",
+          "title": "17 off 24 in Lauderhill",
+          "matchup": "Pakistan vs Ireland",
+          "venue": "Central Broward Regional Park Stadium",
+          "event": "ICC Men’s T20 World Cup 2024",
+          "stage": "Match 36, Group A",
+          "year": 2024,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 123,
+          "gates": [
+            "zim-sl-2026-colombo-premadasa"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "17 off 24 to win in regulation."
         }
       ]
     },
