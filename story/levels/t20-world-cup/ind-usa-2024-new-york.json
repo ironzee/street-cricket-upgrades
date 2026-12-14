@@ -1,0 +1,148 @@
+{
+  "id": "ind-usa-2024-new-york",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "New York, United States",
+    "venue": "Nassau County International Cricket Stadium"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2024",
+    "stage": "Match 25, Group A",
+    "date": "2024-06-12",
+    "teams": [
+      "United States of America",
+      "India"
+    ]
+  },
+  "title": "24 off 24 in New York",
+  "start": {
+    "innings": 2,
+    "batting_team": "India",
+    "bowling_team": "United States of America",
+    "score": 87,
+    "wickets": 3,
+    "overs_completed": 16,
+    "target": 111,
+    "batters": [
+      {
+        "name": "Suryakumar",
+        "data_name": "SA Yadav",
+        "runs": 31,
+        "balls": 37,
+        "on_strike": true
+      },
+      {
+        "name": "Shivam",
+        "data_name": "S Dube",
+        "runs": 27,
+        "balls": 32,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Rohit",
+      "Virat",
+      "Rishabh",
+      "Suryakumar",
+      "Shivam",
+      "Hardik",
+      "Ravindra",
+      "Axar",
+      "Arshdeep",
+      "Jasprit",
+      "Mohammed"
+    ],
+    "xi_full": [
+      "Rohit Sharma",
+      "Virat Kohli",
+      "Rishabh Pant",
+      "Suryakumar Yadav",
+      "Shivam Dube",
+      "Hardik Pandya",
+      "Ravindra Jadeja",
+      "Axar Patel",
+      "Arshdeep Singh",
+      "Jasprit Bumrah",
+      "Mohammed Siraj"
+    ],
+    "out": [
+      {
+        "name": "Virat",
+        "data_name": "V Kohli",
+        "runs": 0,
+        "balls": 1
+      },
+      {
+        "name": "Rohit",
+        "data_name": "RG Sharma",
+        "runs": 3,
+        "balls": 6
+      },
+      {
+        "name": "Rishabh",
+        "data_name": "RR Pant",
+        "runs": 18,
+        "balls": 20
+      }
+    ],
+    "striker_index": 3,
+    "partner_index": 4
+  },
+  "bowling_xi": [
+    "Shayan",
+    "Steven",
+    "Andries",
+    "Aaron",
+    "Nitish",
+    "Corey",
+    "Harmeet",
+    "Shadley",
+    "Jasdeep",
+    "Saurabh",
+    "Ali"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 24,
+    "need_to_tie": 23,
+    "legal_balls": 24
+  },
+  "historical": {
+    "outcome": "win",
+    "detail": "India reached 111/3 in 18.2 overs and won by seven wickets. Suryakumar Yadav finished 50 not out and Shivam Dube scored the winning runs after Saurabh Netravalkar had removed both openers.",
+    "rewrite_history": false,
+    "finish": {
+      "score": 111,
+      "wickets": 3,
+      "legal_balls": 110
+    }
+  },
+  "hud_team": "IND",
+  "remaining_bowlers": [
+    {
+      "over": 17,
+      "name": "Shadley",
+      "data_name": "SC van Schalkwyk",
+      "full_name": "Shadley van Schalkwyk"
+    },
+    {
+      "over": 18,
+      "name": "Saurabh",
+      "data_name": "SN Netravalkar",
+      "full_name": "Saurabh Netravalkar"
+    },
+    {
+      "over": 19,
+      "name": "Ali",
+      "data_name": "Ali Khan",
+      "full_name": "Ali Khan"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2024-1411166/united-states-of-america-vs-india-25th-match-group-a-1415725/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2024-1411166/united-states-of-america-vs-india-25th-match-group-a-1415725/ball-by-ball-commentary",
+    "data": "cricsheet:1415725"
+  }
+}

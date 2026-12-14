@@ -3279,6 +3279,69 @@
           "reward_tier": "harder",
           "tie_clears": false,
           "prompt": "42 off 24 to win in regulation."
+        },
+        {
+          "id": "sco-zim-2016-nagpur",
+          "stop": "Nagpur, India",
+          "title": "48 off 24 in Nagpur",
+          "matchup": "Scotland vs Zimbabwe",
+          "venue": "Vidarbha Cricket Association Stadium",
+          "event": "ICC Men’s T20 World Cup 2016",
+          "stage": "Match 5, First Round Group B",
+          "year": 2016,
+          "presentation": {
+            "time_of_day": "dusk"
+          },
+          "historical": true,
+          "campaign_level": 172,
+          "gates": [
+            "pak-sa-2012-colombo"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "48 off 24 to win in regulation."
+        },
+        {
+          "id": "ire-ban-2009-nottingham",
+          "stop": "Nottingham, England",
+          "title": "33 off 24 in Nottingham",
+          "matchup": "Ireland vs Bangladesh",
+          "venue": "Trent Bridge",
+          "event": "ICC Men’s T20 World Cup 2009",
+          "stage": "Match 7, Group A",
+          "year": 2009,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 173,
+          "gates": [
+            "sco-zim-2016-nagpur"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "33 off 24 to win in regulation."
+        },
+        {
+          "id": "ind-usa-2024-new-york",
+          "stop": "New York, United States",
+          "title": "24 off 24 in New York",
+          "matchup": "India vs United States of America",
+          "venue": "Nassau County International Cricket Stadium",
+          "event": "ICC Men’s T20 World Cup 2024",
+          "stage": "Match 25, Group A",
+          "year": 2024,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 174,
+          "gates": [
+            "ire-ban-2009-nottingham"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "24 off 24 to win in regulation."
         }
       ]
     },
