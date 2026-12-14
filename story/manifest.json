@@ -2313,6 +2313,69 @@
           "reward_tier": "harder",
           "tie_clears": false,
           "prompt": "17 off 24 to win in regulation."
+        },
+        {
+          "id": "nz-ned-2014-chittagong",
+          "stop": "Chittagong, Bangladesh",
+          "title": "29 off 24 in Chittagong",
+          "matchup": "New Zealand vs Netherlands",
+          "venue": "Zahur Ahmed Chowdhury Stadium",
+          "event": "ICC Men’s T20 World Cup 2014",
+          "stage": "Match 25, Super 10 Group 1",
+          "year": 2014,
+          "presentation": {
+            "time_of_day": "dusk"
+          },
+          "historical": true,
+          "campaign_level": 124,
+          "gates": [
+            "pak-ire-2024-lauderhill"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "29 off 24 to win in regulation."
+        },
+        {
+          "id": "ned-ind-2026-ahmedabad",
+          "stop": "Ahmedabad, India",
+          "title": "58 off 18 in Ahmedabad",
+          "matchup": "Netherlands vs India",
+          "venue": "Narendra Modi Stadium",
+          "event": "ICC Men’s T20 World Cup 2026",
+          "stage": "Match 36, Group A",
+          "year": 2026,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 125,
+          "gates": [
+            "nz-ned-2014-chittagong"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "58 off 18 to win in regulation."
+        },
+        {
+          "id": "eng-nz-2026-colombo-premadasa",
+          "stop": "Colombo, Sri Lanka",
+          "title": "46 off 24 in Colombo",
+          "matchup": "England vs New Zealand",
+          "venue": "R Premadasa Stadium",
+          "event": "ICC Men’s T20 World Cup 2026",
+          "stage": "Match 49, Super 8 Group 2",
+          "year": 2026,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 126,
+          "gates": [
+            "ned-ind-2026-ahmedabad"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "46 off 24 to win in regulation."
         }
       ]
     },

@@ -1,0 +1,148 @@
+{
+  "id": "nz-ned-2014-chittagong",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Chittagong, Bangladesh",
+    "venue": "Zahur Ahmed Chowdhury Stadium"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2014",
+    "stage": "Match 25, Super 10 Group 1",
+    "date": "2014-03-29",
+    "teams": [
+      "Netherlands",
+      "New Zealand"
+    ]
+  },
+  "title": "29 off 24 in Chittagong",
+  "start": {
+    "innings": 2,
+    "batting_team": "New Zealand",
+    "bowling_team": "Netherlands",
+    "score": 123,
+    "wickets": 3,
+    "overs_completed": 16,
+    "target": 152,
+    "batters": [
+      {
+        "name": "Corey",
+        "data_name": "CJ Anderson",
+        "runs": 9,
+        "balls": 7,
+        "on_strike": true
+      },
+      {
+        "name": "Brendon",
+        "data_name": "BB McCullum",
+        "runs": 55,
+        "balls": 41,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Martin",
+      "Kane",
+      "Brendon",
+      "Ross",
+      "Corey",
+      "James",
+      "Luke",
+      "Nathan",
+      "Trent",
+      "Kyle",
+      "Mitchell"
+    ],
+    "xi_full": [
+      "Martin Guptill",
+      "Kane Williamson",
+      "Brendon McCullum",
+      "Ross Taylor",
+      "Corey Anderson",
+      "James Neesham",
+      "Luke Ronchi",
+      "Nathan McCullum",
+      "Trent Boult",
+      "Kyle Mills",
+      "Mitchell McClenaghan"
+    ],
+    "out": [
+      {
+        "name": "Martin",
+        "data_name": "MJ Guptill",
+        "runs": 9,
+        "balls": 15
+      },
+      {
+        "name": "Kane",
+        "data_name": "KS Williamson",
+        "runs": 29,
+        "balls": 22
+      },
+      {
+        "name": "Ross",
+        "data_name": "LRPL Taylor",
+        "runs": 18,
+        "balls": 11
+      }
+    ],
+    "striker_index": 4,
+    "partner_index": 2
+  },
+  "bowling_xi": [
+    "Stephan",
+    "Michael",
+    "Wesley",
+    "Peter",
+    "Tom",
+    "Ben",
+    "Logan",
+    "Mudassar",
+    "Timm",
+    "Pieter",
+    "Ahsan"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 29,
+    "need_to_tie": 28,
+    "legal_balls": 24
+  },
+  "historical": {
+    "outcome": "win",
+    "detail": "New Zealand reached 152/4 in 19 overs and won by six wickets. Brendon made 65.",
+    "rewrite_history": false,
+    "finish": {
+      "score": 152,
+      "wickets": 4,
+      "legal_balls": 114
+    }
+  },
+  "hud_team": "NZ",
+  "remaining_bowlers": [
+    {
+      "over": 17,
+      "name": "Timm",
+      "data_name": "T van der Gugten",
+      "full_name": "Timm van der Gugten"
+    },
+    {
+      "over": 18,
+      "name": "Ahsan",
+      "data_name": "Ahsan Malik",
+      "full_name": "Ahsan Malik"
+    },
+    {
+      "over": 19,
+      "name": "Mudassar",
+      "data_name": "Mudassar Bukhari",
+      "full_name": "Mudassar Bukhari"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/world-t20-2013-14-628368/netherlands-vs-new-zealand-25th-match-group-1-682945/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/world-t20-2013-14-628368/netherlands-vs-new-zealand-25th-match-group-1-682945/ball-by-ball-commentary",
+    "data": "cricsheet:682945"
+  }
+}
