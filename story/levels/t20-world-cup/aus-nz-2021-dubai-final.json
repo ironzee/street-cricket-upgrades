@@ -1,0 +1,142 @@
+{
+  "id": "aus-nz-2021-dubai-final",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Dubai, UAE",
+    "venue": "Dubai International Cricket Stadium"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2021",
+    "stage": "Final",
+    "date": "2021-11-14",
+    "teams": [
+      "New Zealand",
+      "Australia"
+    ]
+  },
+  "title": "24 off 24 in Dubai",
+  "start": {
+    "innings": 2,
+    "batting_team": "Australia",
+    "bowling_team": "New Zealand",
+    "score": 149,
+    "wickets": 2,
+    "overs_completed": 16,
+    "target": 173,
+    "batters": [
+      {
+        "name": "Mitchell",
+        "data_name": "MR Marsh",
+        "runs": 61,
+        "balls": 40,
+        "on_strike": true
+      },
+      {
+        "name": "Glenn",
+        "data_name": "GJ Maxwell",
+        "runs": 21,
+        "balls": 11,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "David",
+      "Aaron",
+      "Mitchell",
+      "Glenn",
+      "Steven",
+      "Marcus",
+      "Matthew",
+      "Pat",
+      "Starc",
+      "Adam",
+      "Josh"
+    ],
+    "xi_full": [
+      "David Warner",
+      "Aaron Finch",
+      "Mitchell Marsh",
+      "Glenn Maxwell",
+      "Steven Smith",
+      "Marcus Stoinis",
+      "Matthew Wade",
+      "Pat Cummins",
+      "Mitchell Starc",
+      "Adam Zampa",
+      "Josh Hazlewood"
+    ],
+    "out": [
+      {
+        "name": "Aaron",
+        "data_name": "AJ Finch",
+        "runs": 5,
+        "balls": 7
+      },
+      {
+        "name": "David",
+        "data_name": "DA Warner",
+        "runs": 53,
+        "balls": 38
+      }
+    ],
+    "striker_index": 2,
+    "partner_index": 3
+  },
+  "bowling_xi": [
+    "Martin",
+    "Daryl",
+    "Kane",
+    "Glenn",
+    "James",
+    "Seifert",
+    "Mitchell",
+    "Adam",
+    "Tim",
+    "Ish",
+    "Trent"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 24,
+    "need_to_tie": 23,
+    "legal_balls": 24
+  },
+  "historical": {
+    "outcome": "win",
+    "detail": "Australia reached 173/2 in 18.5 overs and won its first Men’s T20 World Cup by eight wickets. Mitchell finished 77 not out, and Glenn hit the winning four to finish 28 not out.",
+    "rewrite_history": false,
+    "finish": {
+      "score": 173,
+      "wickets": 2,
+      "legal_balls": 113
+    }
+  },
+  "hud_team": "AUS",
+  "remaining_bowlers": [
+    {
+      "over": 17,
+      "name": "Trent",
+      "data_name": "TA Boult",
+      "full_name": "Trent Boult"
+    },
+    {
+      "over": 18,
+      "name": "Adam",
+      "data_name": "AF Milne",
+      "full_name": "Adam Milne"
+    },
+    {
+      "over": 19,
+      "name": "Tim",
+      "data_name": "TG Southee",
+      "full_name": "Tim Southee"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2021-22-1267897/australia-vs-new-zealand-final-1273756/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2021-22-1267897/australia-vs-new-zealand-final-1273756/ball-by-ball-commentary",
+    "data": "cricsheet:1273756"
+  }
+}

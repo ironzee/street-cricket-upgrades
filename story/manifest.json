@@ -2418,6 +2418,69 @@
           "reward_tier": "harder",
           "tie_clears": false,
           "prompt": "40 off 30 to win in regulation."
+        },
+        {
+          "id": "oma-ban-2021-al-amarat",
+          "stop": "Al Amarat, Oman",
+          "title": "50 off 24 in Al Amarat",
+          "matchup": "Oman vs Bangladesh",
+          "venue": "Al Amerat Cricket Ground",
+          "event": "ICC Men’s T20 World Cup 2021",
+          "stage": "Match 6, First Round Group B",
+          "year": 2021,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 130,
+          "gates": [
+            "eng-wi-2024-gros-islet"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "50 off 24 to win in regulation."
+        },
+        {
+          "id": "pak-nz-2021-sharjah",
+          "stop": "Sharjah, United Arab Emirates",
+          "title": "37 off 24 in Sharjah",
+          "matchup": "Pakistan vs New Zealand",
+          "venue": "Sharjah Cricket Stadium",
+          "event": "ICC Men’s T20 World Cup 2021",
+          "stage": "Match 19, Super 12 Group 2",
+          "year": 2021,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 131,
+          "gates": [
+            "oma-ban-2021-al-amarat"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "37 off 24 to win in regulation."
+        },
+        {
+          "id": "aus-nz-2021-dubai-final",
+          "stop": "Dubai, UAE",
+          "title": "24 off 24 in Dubai",
+          "matchup": "Australia vs New Zealand",
+          "venue": "Dubai International Cricket Stadium",
+          "event": "ICC Men’s T20 World Cup 2021",
+          "stage": "Final",
+          "year": 2021,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 132,
+          "gates": [
+            "pak-nz-2021-sharjah"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "24 off 24 to win in regulation."
         }
       ]
     },
