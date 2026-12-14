@@ -1211,6 +1211,7 @@ func setup(main_node: Node, root: Control):
 			use_art = true
 	build_hud()
 	build_title()
+	build_tournament()
 	build_story_map()
 	build_trainer_picker()
 	build_lobby()
@@ -1727,12 +1728,15 @@ func set_art(on: bool):
 		art_btn.queue_redraw()
 
 func goto(nm: String):
+	if m.meta != null and m.meta.toast != null: m.meta.toast.visible = nm != "tournament"
 	cur_screen = nm
 	for k in screens:
 		screens[k].visible = (k == nm)
 	if nm == "finding":
 		find_t = 0.0
 		find_found = 2
+	if nm == "title":
+		_refresh_tourn()
 	if nm == "toss":
 		open_toss_screen()
 	if nm != "":
@@ -1826,9 +1830,7 @@ func build_title():
 	story_entry.pressed.connect(func(): open_story_map())
 	var prac = mk_btn(st, "PRACTICE", "teal", "bat", Vector2(327, 410), Vector2(200, 46), 18)
 	var tb = mk_btn(st, "TOURNAMENT", "teal_d", "", Vector2(14, 288), Vector2(200, 34), 14)  # #165
-	tb.pressed.connect(func():
-		m.meta.start_tournament()
-		_refresh_tourn())
+	tb.pressed.connect(open_tournament)
 	var bc = mk_btn(st, "BOWL: 3 STUMPS", "teal_d", "ball", Vector2(14, 330), Vector2(200, 36), 14)  # #169
 	tourn_lbl = lab(st, "", 12, Color(1, 1, 1, 0.85), false)
 	tourn_lbl.position = Vector2(14, 262)
@@ -1947,6 +1949,51 @@ func pick_team(k):
 		team_chips[j].visible = (j == k)
 	m.sfx("tap", -12.0)
 	team_pick.visible = false
+
+func build_tournament() -> void:
+	var st := new_screen("tournament", Color(0.04, 0.08, 0.13, 0.94))
+	header(st, "TOURNAMENT", "title", false)
+	var subtitle := lab(st, "FICTIONAL ROOFTOP CUP  /  4 TEAMS", 18, CREAM)
+	subtitle.position = Vector2(167, 101)
+	for i in range(3):
+		var row := lab(st, "", 23, CREAM)
+		row.position = Vector2(168, 156 + 55 * i)
+		row.size = Vector2(545, 34)
+		tourn_rows.append(row)
+	tourn_summary = lab(st, "", 16, CREAM)
+	tourn_summary.position = Vector2(169, 330)
+	tourn_primary = mk_btn(st, "START CUP", "orange", "", Vector2(301, 390), Vector2(265, 51), 19)
+	tourn_primary.pressed.connect(func():
+		if not m.meta.tournament_preview().running:
+			m.meta.start_tournament(false)
+			_refresh_tourn()
+			refresh_tournament_bracket()
+		else:
+			goto("")
+			m.flow.force_defaults(true)
+			m.flow.launch_match(true))
+
+func open_tournament() -> void:
+	m.state = m.FLOWMENU
+	m.result_panel.visible = false
+	m.pause_panel.visible = false
+	refresh_tournament_bracket()
+	goto("tournament")
+
+func refresh_tournament_bracket() -> void:
+	if m.meta.toast != null: m.meta.toast.hide()
+	var cup: Dictionary = m.meta.tournament_preview()
+	var team: String = _tournament_name(cup.team)
+	tourn_rows[0].text = "SEMI 1   %s vs %s" % [team, _tournament_name(cup.semi)]
+	tourn_rows[1].text = "SEMI 2   %s vs %s" % [_tournament_name(cup.other), _tournament_name(cup.other2)]
+	tourn_rows[2].text = "FINAL   %s" % (team + " vs " + _tournament_name(cup.final) if not cup.final.is_empty() else "Semifinal winners")
+	tourn_summary.text = "Champion: " + team if cup.result == "champion" else ("Knocked out" if cup.result == "eliminated" else ("Your next match: " + ("Semifinal" if cup.round == 0 else "Final") if cup.running else "Start a cup to draw the bracket."))
+	tourn_primary.text = "PLAY FINAL" if cup.running and cup.round == 1 else ("PLAY SEMIFINAL" if cup.running else "START CUP")
+	tourn_primary.queue_redraw()
+
+func _tournament_name(id: String) -> String:
+	if id.is_empty(): return "TBD"
+	return String(STORIES.get(id, id)).get_slice(" - ", 0)
 
 func build_lobby():
 	var st = new_screen("lobby", Color(0.05, 0.08, 0.20, 0.35))
@@ -2535,6 +2582,9 @@ var team_btn: Btn = null
 var daily_btn: Btn = null  # #167
 var amb_btn: Btn = null  # #150
 var tourn_lbl: Label = null  # #165
+var tourn_rows: Array[Label] = []
+var tourn_summary: Label
+var tourn_primary: Btn
 
 const GLOSSARY_TEXT = """SHOTS
 DEFENCE - dead bat, no run. DRIVES (STRAIGHT/COVER/ON) - along the ground through the V, covers or leg side. SQUARE CUT - hard behind point. PULL / HOOK - cross-bat against the short ball. LEG GLANCE - fine off the pads. SWEEP - down on one knee against spin. UPPER CUT - over the slips. LOFTED - over the infield.

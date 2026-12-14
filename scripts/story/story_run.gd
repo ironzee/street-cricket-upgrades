@@ -13,6 +13,7 @@ extends Node
 
 const MatchCard = preload("res://scripts/match_card.gd")
 const Cosmetics = preload("res://scripts/story/story_cosmetics.gd")
+const Objective = preload("res://scripts/story/scenario_objective.gd")
 const FINALE_ID := "ind-sl-2011-mumbai-final"
 const FINALE_SOURCE := "cricsheet:433606"
 const SIMULATED_FROM := 294 # the 50th over begins after 49 full overs
@@ -425,11 +426,11 @@ func _process(delta: float) -> void:
 func _settle() -> void:
 	settled = true
 	var st: Dictionary = level.start
-	var outcome := "loss"
-	if m.runs >= st.target:
-		outcome = "win"
-	elif m.runs == st.target - 1:
-		outcome = "tie"
+	var outcome := Objective.terminal("chase", m.runs, m.wickets, m.balls, int(st.target), m.TOTAL_WICKETS, m.TOTAL_BALLS)
+	if outcome not in ["win", "tie", "loss"]:
+		push_warning("Story settlement called before a terminal chase state.")
+		settled = false
+		return
 	last_result = {"scenario_id": level.id, "outcome": outcome}
 	card_title.text = {"win": "TARGET CHASED", "tie": "MATCH TIED", "loss": "FELL SHORT"}[outcome]
 	card_sub.text = level.get("title", level.id) if historical else "Fictional exhibition | " + str(entry.stop)

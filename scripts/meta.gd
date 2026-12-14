@@ -198,33 +198,50 @@ var GEAR = [
 var gear_unlocked: Array = []
 # #165: tournament bracket - semi then final against the other semi's winner
 const KIT_IDS = {"sun": "sun", "six": "six", "mon": "monsoon", "kite": "kites"}
+var tournament_playing := false
 var tourn = {"on": false, "round": 0, "opp": "", "other": "", "other2": ""}
 
 func kit_id(k: String) -> String:
 	return KIT_IDS.get(k, "sun")
 
-func start_tournament():
+func start_tournament(announce := true):
 	var others = ["sun", "six", "mon", "kite"]
 	others.erase(team_kind)
 	others.shuffle()
-	tourn = {"on": true, "round": 0, "opp": others[0], "other": others[1], "other2": others[2]}
+	tourn = {"on": true, "round": 0, "opp": others[0], "other": others[1], "other2": others[2],
+		"team": team_kind, "semi_opp": others[0], "other_winner": "", "result": ""}
 	save_all()
-	show_toast("TOURNAMENT SEMI: vs " + KIT_IDS[tourn.opp].to_upper())
+	if announce: show_toast("TOURNAMENT SEMI: vs " + KIT_IDS[tourn.opp].to_upper())
 
 func tournament_match_end(win: bool):
 	if not tourn.on:
 		return
 	if not win:
 		tourn.on = false
+		tourn.result = "eliminated"
 		show_toast("KNOCKED OUT - back to friendlies")
 	elif tourn.round == 0:
 		tourn.round = 1
+		tourn.semi_opp = tourn.opp
 		tourn.opp = [tourn.other, tourn.other2][randi() % 2]
+		tourn.other_winner = tourn.opp
 		show_toast("FINAL: vs " + KIT_IDS[tourn.opp].to_upper())
 	else:
 		tourn.on = false
+		tourn.result = "champion"
 		show_toast("TOURNAMENT CHAMPIONS!")
 	save_all()
+
+func tournament_preview() -> Dictionary:
+	# Old active saves resume without guessing the missing defeated semifinalist.
+	var cup: Dictionary = tourn if tourn is Dictionary else {}
+	var home: String = cup.get("team", team_kind)
+	var phase: int = cup.get("round", 0)
+	var opp: String = cup.get("opp", "")
+	var state: String = cup.get("result", "")
+	return {"running": cup.get("on", false), "team": home, "semi": cup.get("semi_opp", opp if phase == 0 else ""),
+		"other": cup.get("other", ""), "other2": cup.get("other2", ""), "final": cup.get("other_winner", opp if phase == 1 else ""),
+		"result": state, "round": phase}
 var gear_bat := ""
 var gear_kit := ""
 
@@ -613,7 +630,9 @@ func on_match_end(win: bool, tie: bool, super_win := false):
 		stats.best_score = m.runs
 	if stats.total_runs >= 100:
 		unlock("career_100")
-	tournament_match_end(win)
+	if tournament_playing:
+		tournament_playing = false
+		tournament_match_end(win)
 	check_gear()
 	save_all()
 	print("[meta] saved stats %s" % str(stats))

@@ -334,7 +334,7 @@ func _apply_limits():
 	scheduled_balls = m.TOTAL_BALLS
 	m.TOTAL_WICKETS = wkts + int(m.meta.last_man_allowed())
 
-func launch_match():
+func launch_match(as_tournament := false):
 	super_over = false
 	super_leg = 0
 	super_round = 0
@@ -343,8 +343,9 @@ func launch_match():
 	break_shots.clear()
 	m.first_card = null
 	rain_adjusted = false
-	if m.meta and m.meta.tourn.get("on", false):  # #165: tournament matches use the bracket teams
-		m.set_team_kits(m.meta.kit_id(m.meta.team_kind), m.meta.kit_id(m.meta.tourn.opp))
+	if m.meta: m.meta.tournament_playing = as_tournament and m.meta.tourn.get("on", false)
+	if m.meta and m.meta.tournament_playing:
+		m.set_team_kits(m.meta.kit_id(m.meta.tourn.get("team", m.meta.team_kind)), m.meta.kit_id(m.meta.tourn.opp))
 	_apply_limits()
 	chasing = false
 	chase_target = 0

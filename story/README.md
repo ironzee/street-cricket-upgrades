@@ -64,3 +64,29 @@ project a recorded bowler into an unrecorded over after an early historical
 finish. The player's regulation result is saved independently of the official
 outcome. Any historical tiebreak belongs in the source-backed notes, not in a
 generic Super Over launched from this chapter.
+
+## Tournament and objective model (development)
+
+The model separates an official knockout path from alternate game results.
+An authentic event needs a sourced event fixture list and preserves official
+advancement even when the player rewrites an individual game. Fictional draws
+advance their gameplay winners; they are never presented as actual events.
+The existing four-team Rooftop Cup has a fictional bracket screen and resumes
+its saved semifinal/final. A historical event picker and user-defined roster
+are not wired. An ordinary match does not advance the Rooftop Cup.
+
+The group table currently supports equal quotas, two points for a win, one
+for a tie/no-result, and net run rate from total runs and total legal balls
+across completed matches. All-out sides are charged the full quota; incomplete
+chases use actual legal balls. The alphabetical fallback is display order,
+not a qualification tiebreak. Event-specific tiebreak rules and DLS-adjusted
+matches need their own verified inputs and must not be calculated as ordinary
+full-quota results.
+
+A chase wins at the target; a defense loses if the opponent reaches that same
+target. At the end of a regulation chase or defense, a score one below target
+is a tie. Survival requires reaching the legal-ball limit while retaining a
+wicket. Story chase settlement uses the shared model; normal Story still ships authored
+chases only. Defense needs the interactive bowling state to accept an authored
+checkpoint and return through Story settlement without advancing ordinary
+Tournament; survival needs separate authored fixtures and UI objectives.
