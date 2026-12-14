@@ -2124,6 +2124,69 @@
           "reward_tier": "harder",
           "tie_clears": false,
           "prompt": "49 off 24 to win in regulation."
+        },
+        {
+          "id": "ned-sa-2014-chittagong",
+          "stop": "Chittagong, Bangladesh",
+          "title": "18 off 24 in Chittagong",
+          "matchup": "Netherlands vs South Africa",
+          "venue": "Zahur Ahmed Chowdhury Stadium",
+          "event": "ICC Men’s T20 World Cup 2014",
+          "stage": "Match 21, Super 10 Group 1",
+          "year": 2014,
+          "presentation": {
+            "time_of_day": "dusk"
+          },
+          "historical": true,
+          "campaign_level": 115,
+          "gates": [
+            "ban-sco-2021-al-amarat"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "18 off 24 to win in regulation."
+        },
+        {
+          "id": "sa-nz-2026-ahmedabad",
+          "stop": "Ahmedabad, India",
+          "title": "28 off 30 in Ahmedabad",
+          "matchup": "South Africa vs New Zealand",
+          "venue": "Narendra Modi Stadium",
+          "event": "ICC Men’s T20 World Cup 2026",
+          "stage": "Match 24, Group D",
+          "year": 2026,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 116,
+          "gates": [
+            "ned-sa-2014-chittagong"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "28 off 30 to win in regulation."
+        },
+        {
+          "id": "eng-pak-2022-melbourne-final",
+          "stop": "Melbourne, Australia",
+          "title": "28 off 24 in Melbourne",
+          "matchup": "England vs Pakistan",
+          "venue": "Melbourne Cricket Ground",
+          "event": "ICC Men’s T20 World Cup 2022",
+          "stage": "Final",
+          "year": 2022,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 117,
+          "gates": [
+            "sa-nz-2026-ahmedabad"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "28 off 24 to win in regulation."
         }
       ]
     },

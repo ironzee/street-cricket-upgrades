@@ -1,0 +1,178 @@
+{
+  "id": "ned-sa-2014-chittagong",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Chittagong, Bangladesh",
+    "venue": "Zahur Ahmed Chowdhury Stadium"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2014",
+    "stage": "Match 21, Super 10 Group 1",
+    "date": "2014-03-27",
+    "teams": [
+      "Netherlands",
+      "South Africa"
+    ]
+  },
+  "title": "18 off 24 in Chittagong",
+  "start": {
+    "innings": 2,
+    "batting_team": "Netherlands",
+    "bowling_team": "South Africa",
+    "score": 128,
+    "wickets": 8,
+    "overs_completed": 16,
+    "target": 146,
+    "batters": [
+      {
+        "name": "Timm",
+        "data_name": "T van der Gugten",
+        "runs": 2,
+        "balls": 3,
+        "on_strike": true
+      },
+      {
+        "name": "Mudassar",
+        "data_name": "Mudassar Bukhari",
+        "runs": 7,
+        "balls": 6,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Stephan",
+      "Michael",
+      "Wesley",
+      "Peter",
+      "Tom",
+      "Ben",
+      "Mudassar",
+      "Pieter",
+      "Logan",
+      "Timm",
+      "Ahsan"
+    ],
+    "xi_full": [
+      "Stephan Myburgh",
+      "Michael Swart",
+      "Wesley Barresi",
+      "Peter Borren",
+      "Tom Cooper",
+      "Ben Cooper",
+      "Mudassar Bukhari",
+      "Pieter Seelaar",
+      "Logan van Beek",
+      "Timm van der Gugten",
+      "Ahsan Malik"
+    ],
+    "out": [
+      {
+        "name": "Michael",
+        "data_name": "MR Swart",
+        "runs": 8,
+        "balls": 12
+      },
+      {
+        "name": "Stephan",
+        "data_name": "SJ Myburgh",
+        "runs": 51,
+        "balls": 28
+      },
+      {
+        "name": "Wesley",
+        "data_name": "W Barresi",
+        "runs": 14,
+        "balls": 9
+      },
+      {
+        "name": "Peter",
+        "data_name": "PW Borren",
+        "runs": 13,
+        "balls": 10
+      },
+      {
+        "name": "Ben",
+        "data_name": "BN Cooper",
+        "runs": 5,
+        "balls": 6
+      },
+      {
+        "name": "Tom",
+        "data_name": "TLW Cooper",
+        "runs": 16,
+        "balls": 13
+      },
+      {
+        "name": "Pieter",
+        "data_name": "PM Seelaar",
+        "runs": 2,
+        "balls": 4
+      },
+      {
+        "name": "Logan",
+        "data_name": "LV van Beek",
+        "runs": 1,
+        "balls": 5
+      }
+    ],
+    "striker_index": 9,
+    "partner_index": 6
+  },
+  "bowling_xi": [
+    "Hashim",
+    "Quinton",
+    "Faf",
+    "AB",
+    "Albie",
+    "JP",
+    "David",
+    "Dale",
+    "Beuran",
+    "Imran",
+    "Lonwabo"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 18,
+    "need_to_tie": 17,
+    "legal_balls": 24
+  },
+  "historical": {
+    "outcome": "loss",
+    "detail": "The Netherlands finished 139 all out in 18.4 overs. South Africa won by six runs.",
+    "rewrite_history": true,
+    "finish": {
+      "score": 139,
+      "wickets": 10,
+      "legal_balls": 112
+    }
+  },
+  "hud_team": "NED",
+  "remaining_bowlers": [
+    {
+      "over": 17,
+      "name": "Dale",
+      "data_name": "DW Steyn",
+      "full_name": "Dale Steyn"
+    },
+    {
+      "over": 18,
+      "name": "Lonwabo",
+      "data_name": "LL Tsotsobe",
+      "full_name": "Lonwabo Tsotsobe"
+    },
+    {
+      "over": 19,
+      "name": "Beuran",
+      "data_name": "BE Hendricks",
+      "full_name": "Beuran Hendricks"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/world-t20-2013-14-628368/netherlands-vs-south-africa-21st-match-group-1-682937/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/world-t20-2013-14-628368/netherlands-vs-south-africa-21st-match-group-1-682937/ball-by-ball-commentary",
+    "data": "cricsheet:682937"
+  }
+}
