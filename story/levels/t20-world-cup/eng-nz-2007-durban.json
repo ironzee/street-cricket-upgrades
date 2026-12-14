@@ -1,0 +1,166 @@
+{
+  "id": "eng-nz-2007-durban",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Durban, South Africa",
+    "venue": "Kingsmead"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2007",
+    "stage": "Match 17, Group E",
+    "date": "2007-09-18",
+    "teams": [
+      "England",
+      "New Zealand"
+    ]
+  },
+  "title": "39 off 24 in Durban",
+  "start": {
+    "innings": 2,
+    "batting_team": "England",
+    "bowling_team": "New Zealand",
+    "score": 126,
+    "wickets": 5,
+    "overs_completed": 16,
+    "target": 165,
+    "batters": [
+      {
+        "name": "Luke",
+        "data_name": "LJ Wright",
+        "runs": 15,
+        "balls": 9,
+        "on_strike": true
+      },
+      {
+        "name": "Owais",
+        "data_name": "OA Shah",
+        "runs": 9,
+        "balls": 9,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Darren",
+      "Vikram",
+      "Kevin",
+      "Paul",
+      "Owais",
+      "Andrew",
+      "Luke",
+      "Dimitri",
+      "Chris",
+      "Stuart",
+      "James"
+    ],
+    "xi_full": [
+      "Darren Maddy",
+      "Vikram Solanki",
+      "Kevin Pietersen",
+      "Paul Collingwood",
+      "Owais Shah",
+      "Andrew Flintoff",
+      "Luke Wright",
+      "Dimitri Mascarenhas",
+      "Chris Schofield",
+      "Stuart Broad",
+      "James Anderson"
+    ],
+    "out": [
+      {
+        "name": "Vikram",
+        "data_name": "VS Solanki",
+        "runs": 24,
+        "balls": 25
+      },
+      {
+        "name": "Darren",
+        "data_name": "DL Maddy",
+        "runs": 50,
+        "balls": 31
+      },
+      {
+        "name": "Paul",
+        "data_name": "PD Collingwood",
+        "runs": 3,
+        "balls": 5
+      },
+      {
+        "name": "Kevin",
+        "data_name": "KP Pietersen",
+        "runs": 24,
+        "balls": 16
+      },
+      {
+        "name": "Andrew",
+        "data_name": "A Flintoff",
+        "runs": 1,
+        "balls": 1
+      }
+    ],
+    "striker_index": 6,
+    "partner_index": 4
+  },
+  "bowling_xi": [
+    "Lou",
+    "Brendon",
+    "Peter",
+    "Ross",
+    "Scott",
+    "Craig",
+    "Jacob",
+    "Daniel",
+    "Shane",
+    "Mark",
+    "Chris"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 39,
+    "need_to_tie": 38,
+    "legal_balls": 24
+  },
+  "historical": {
+    "outcome": "loss",
+    "detail": "England closed on 159/8 in 20 overs and lost by five runs. Shane Bond's 19th over turned the match: Owais Shah was run out after a completed single, and Dimitri Mascarenhas and Luke Wright were caught as New Zealand defended 164.",
+    "rewrite_history": true,
+    "finish": {
+      "score": 159,
+      "wickets": 8,
+      "legal_balls": 120
+    }
+  },
+  "hud_team": "ENG",
+  "remaining_bowlers": [
+    {
+      "over": 17,
+      "name": "Jacob",
+      "data_name": "JDP Oram",
+      "full_name": "Jacob Oram"
+    },
+    {
+      "over": 18,
+      "name": "Mark",
+      "data_name": "MR Gillespie",
+      "full_name": "Mark Gillespie"
+    },
+    {
+      "over": 19,
+      "name": "Shane",
+      "data_name": "SE Bond",
+      "full_name": "Shane Bond"
+    },
+    {
+      "over": 20,
+      "name": "Mark",
+      "data_name": "MR Gillespie",
+      "full_name": "Mark Gillespie"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-world-twenty20-2007-08-286109/england-vs-new-zealand-17th-match-group-e-287869/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-world-twenty20-2007-08-286109/england-vs-new-zealand-17th-match-group-e-287869/ball-by-ball-commentary",
+    "data": "cricsheet:287869"
+  }
+}

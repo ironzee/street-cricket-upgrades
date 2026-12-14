@@ -3342,6 +3342,69 @@
           "reward_tier": "harder",
           "tie_clears": false,
           "prompt": "24 off 24 to win in regulation."
+        },
+        {
+          "id": "eng-nz-2007-durban",
+          "stop": "Durban, South Africa",
+          "title": "39 off 24 in Durban",
+          "matchup": "England vs New Zealand",
+          "venue": "Kingsmead",
+          "event": "ICC Men’s T20 World Cup 2007",
+          "stage": "Match 17, Group E",
+          "year": 2007,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 175,
+          "gates": [
+            "ind-usa-2024-new-york"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "39 off 24 to win in regulation."
+        },
+        {
+          "id": "aus-sl-2026-kandy",
+          "stop": "Kandy, Sri Lanka",
+          "title": "31 off 24 in Kandy",
+          "matchup": "Sri Lanka vs Australia",
+          "venue": "Pallekele International Cricket Stadium",
+          "event": "ICC Men’s T20 World Cup 2026",
+          "stage": "Match 30, Group B",
+          "year": 2026,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 176,
+          "gates": [
+            "eng-nz-2007-durban"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "31 off 24 to win in regulation."
+        },
+        {
+          "id": "pak-eng-2026-kandy",
+          "stop": "Kandy, Sri Lanka",
+          "title": "27 off 24 in Kandy",
+          "matchup": "England vs Pakistan",
+          "venue": "Pallekele International Cricket Stadium",
+          "event": "ICC Men’s T20 World Cup 2026",
+          "stage": "Match 45, Super Eights Group 2",
+          "year": 2026,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 177,
+          "gates": [
+            "aus-sl-2026-kandy"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "27 off 24 to win in regulation."
         }
       ]
     },
