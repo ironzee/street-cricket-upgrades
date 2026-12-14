@@ -2082,6 +2082,48 @@
           "reward_tier": "harder",
           "tie_clears": false,
           "prompt": "40 off 24 to win in regulation."
+        },
+        {
+          "id": "sl-ind-2014-mirpur-final",
+          "stop": "Mirpur, Bangladesh",
+          "title": "27 off 24 in Mirpur",
+          "matchup": "Sri Lanka vs India",
+          "venue": "Shere Bangla National Stadium",
+          "event": "ICC Men’s T20 World Cup 2014",
+          "stage": "Final",
+          "year": 2014,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 112,
+          "gates": [
+            "wi-png-2024-providence"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "27 off 24 to win in regulation."
+        },
+        {
+          "id": "ban-sco-2021-al-amarat",
+          "stop": "Al Amarat, Oman",
+          "title": "49 off 24 in Al Amarat",
+          "matchup": "Bangladesh vs Scotland",
+          "venue": "Al Amerat Cricket Ground",
+          "event": "ICC Men’s T20 World Cup 2021",
+          "stage": "Match 2, First Round Group B",
+          "year": 2021,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 114,
+          "gates": [
+            "aus-ind-2019-london-oval"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "49 off 24 to win in regulation."
         }
       ]
     },
@@ -2547,6 +2589,27 @@
           "campaign_level": 110,
           "gates": [
             "hk-ban-2014-chittagong"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "62 off 24 to win in regulation."
+        },
+        {
+          "id": "aus-ind-2019-london-oval",
+          "stop": "London, England",
+          "title": "62 off 24 in London",
+          "matchup": "Australia vs India",
+          "venue": "The Oval",
+          "event": "ICC Men’s Cricket World Cup 2019",
+          "stage": "Match 14",
+          "year": 2019,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 113,
+          "gates": [
+            "sl-ind-2014-mirpur-final"
           ],
           "reward_tier": "harder",
           "tie_clears": false,

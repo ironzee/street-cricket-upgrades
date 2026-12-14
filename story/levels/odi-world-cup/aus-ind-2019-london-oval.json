@@ -1,0 +1,178 @@
+{
+  "id": "aus-ind-2019-london-oval",
+  "chapter": "odi-world-cup",
+  "stop": {
+    "city": "London, England",
+    "venue": "The Oval"
+  },
+  "match": {
+    "event": "ICC Men’s Cricket World Cup 2019",
+    "stage": "Match 14",
+    "date": "2019-06-09",
+    "teams": [
+      "Australia",
+      "India"
+    ]
+  },
+  "title": "62 off 24 in London",
+  "start": {
+    "innings": 2,
+    "batting_team": "Australia",
+    "bowling_team": "India",
+    "score": 291,
+    "wickets": 7,
+    "overs_completed": 46,
+    "target": 353,
+    "batters": [
+      {
+        "name": "Alex",
+        "data_name": "AT Carey",
+        "runs": 43,
+        "balls": 21,
+        "on_strike": true
+      },
+      {
+        "name": "Pat",
+        "data_name": "PJ Cummins",
+        "runs": 1,
+        "balls": 3,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "David",
+      "Aaron",
+      "Steven",
+      "Usman",
+      "Glenn",
+      "Mitchell",
+      "Alex",
+      "Nathan",
+      "Pat",
+      "Mitch",
+      "Adam"
+    ],
+    "xi_full": [
+      "David Warner",
+      "Aaron Finch",
+      "Steven Smith",
+      "Usman Khawaja",
+      "Glenn Maxwell",
+      "Mitchell Stoinis",
+      "Alex Carey",
+      "Nathan Coulter-Nile",
+      "Pat Cummins",
+      "Mitchell Starc",
+      "Adam Zampa"
+    ],
+    "out": [
+      {
+        "name": "Aaron",
+        "data_name": "AJ Finch",
+        "runs": 36,
+        "balls": 35
+      },
+      {
+        "name": "David",
+        "data_name": "DA Warner",
+        "runs": 56,
+        "balls": 83
+      },
+      {
+        "name": "Usman",
+        "data_name": "UT Khawaja",
+        "runs": 42,
+        "balls": 39
+      },
+      {
+        "name": "Steven",
+        "data_name": "SPD Smith",
+        "runs": 69,
+        "balls": 70
+      },
+      {
+        "name": "Mitchell",
+        "data_name": "MP Stoinis",
+        "runs": 0,
+        "balls": 2
+      },
+      {
+        "name": "Glenn",
+        "data_name": "GJ Maxwell",
+        "runs": 28,
+        "balls": 14
+      },
+      {
+        "name": "Nathan",
+        "data_name": "NM Coulter-Nile",
+        "runs": 4,
+        "balls": 9
+      }
+    ],
+    "striker_index": 6,
+    "partner_index": 8
+  },
+  "bowling_xi": [
+    "Rohit",
+    "Shikhar",
+    "Virat",
+    "Hardik",
+    "Mahendra",
+    "KL",
+    "Kedar",
+    "Bhuvneshwar",
+    "Kuldeep",
+    "Yuzvendra",
+    "Jasprit"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 62,
+    "need_to_tie": 61,
+    "legal_balls": 24
+  },
+  "historical": {
+    "outcome": "loss",
+    "detail": "Australia finished 316 all out in 50 overs. India won by 36 runs. Alex finished on 55 not out.",
+    "rewrite_history": true,
+    "finish": {
+      "score": 316,
+      "wickets": 10,
+      "legal_balls": 300
+    }
+  },
+  "hud_team": "AUS",
+  "remaining_bowlers": [
+    {
+      "over": 47,
+      "name": "Jasprit",
+      "data_name": "JJ Bumrah",
+      "full_name": "Jasprit Bumrah"
+    },
+    {
+      "over": 48,
+      "name": "Bhuvneshwar",
+      "data_name": "B Kumar",
+      "full_name": "Bhuvneshwar Kumar"
+    },
+    {
+      "over": 49,
+      "name": "Jasprit",
+      "data_name": "JJ Bumrah",
+      "full_name": "Jasprit Bumrah"
+    },
+    {
+      "over": 50,
+      "name": "Bhuvneshwar",
+      "data_name": "B Kumar",
+      "full_name": "Bhuvneshwar Kumar"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-cricket-world-cup-2019-1144415/australia-vs-india-14th-match-1144496/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-cricket-world-cup-2019-1144415/australia-vs-india-14th-match-1144496/ball-by-ball-commentary",
+    "data": "cricsheet:1144496"
+  }
+}

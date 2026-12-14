@@ -1,0 +1,148 @@
+{
+  "id": "sl-ind-2014-mirpur-final",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Mirpur, Bangladesh",
+    "venue": "Shere Bangla National Stadium"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2014",
+    "stage": "Final",
+    "date": "2014-04-06",
+    "teams": [
+      "India",
+      "Sri Lanka"
+    ]
+  },
+  "title": "27 off 24 in Mirpur",
+  "start": {
+    "innings": 2,
+    "batting_team": "Sri Lanka",
+    "bowling_team": "India",
+    "score": 104,
+    "wickets": 4,
+    "overs_completed": 16,
+    "target": 131,
+    "batters": [
+      {
+        "name": "Kumar",
+        "data_name": "KC Sangakkara",
+        "runs": 37,
+        "balls": 28,
+        "on_strike": true
+      },
+      {
+        "name": "Thisara",
+        "data_name": "NLTC Perera",
+        "runs": 9,
+        "balls": 10,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Kusal",
+      "Tillakaratne",
+      "Mahela",
+      "Kumar",
+      "Lahiru",
+      "Thisara",
+      "Angelo",
+      "Nuwan",
+      "Sachithra",
+      "Rangana",
+      "Lasith"
+    ],
+    "xi_full": [
+      "Kusal Perera",
+      "Tillakaratne Dilshan",
+      "Mahela Jayawardene",
+      "Kumar Sangakkara",
+      "Lahiru Thirimanne",
+      "Thisara Perera",
+      "Angelo Mathews",
+      "Nuwan Kulasekara",
+      "Sachithra Senanayake",
+      "Rangana Herath",
+      "Lasith Malinga"
+    ],
+    "out": [
+      {
+        "name": "Kusal",
+        "data_name": "MDKJ Perera",
+        "runs": 5,
+        "balls": 7
+      },
+      {
+        "name": "Tillakaratne",
+        "data_name": "TM Dilshan",
+        "runs": 18,
+        "balls": 16
+      },
+      {
+        "name": "Mahela",
+        "data_name": "DPMD Jayawardene",
+        "runs": 24,
+        "balls": 24
+      },
+      {
+        "name": "Lahiru",
+        "data_name": "HDRL Thirimanne",
+        "runs": 7,
+        "balls": 11
+      }
+    ],
+    "striker_index": 3,
+    "partner_index": 5
+  },
+  "bowling_xi": [
+    "Rohit",
+    "Ajinkya",
+    "Virat",
+    "Yuvraj",
+    "Mahendra",
+    "Suresh",
+    "Ravichandran",
+    "Ravindra",
+    "Amit",
+    "Bhuvneshwar",
+    "Mohit"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 27,
+    "need_to_tie": 26,
+    "legal_balls": 24
+  },
+  "historical": {
+    "outcome": "win",
+    "detail": "Sri Lanka won the final by six wickets, reaching 134/4 in 17.5 overs. Kumar finished on 52 not out and Thisara hit the winning six.",
+    "rewrite_history": false,
+    "finish": {
+      "score": 134,
+      "wickets": 4,
+      "legal_balls": 107
+    }
+  },
+  "hud_team": "SL",
+  "remaining_bowlers": [
+    {
+      "over": 17,
+      "name": "Amit",
+      "data_name": "A Mishra",
+      "full_name": "Amit Mishra"
+    },
+    {
+      "over": 18,
+      "name": "Ravichandran",
+      "data_name": "R Ashwin",
+      "full_name": "Ravichandran Ashwin"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/world-t20-2013-14-628368/india-vs-sri-lanka-final-682965/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/world-t20-2013-14-628368/india-vs-sri-lanka-final-682965/ball-by-ball-commentary",
+    "data": "cricsheet:682965"
+  }
+}
