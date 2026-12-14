@@ -950,6 +950,11 @@ func _select(id: String, selected: bool, focus_action := false) -> void:
 	_status.text = str(names.get(_campaign.last_outcome(id), prompt)) if unlocked else "Clear Level %d to unlock" % (number - 1)
 	if number == Campaign.FINALE_LEVEL and _campaign.is_cleared(id):
 		_status.text = "Campaign complete: 200/200"
+	else:
+		var stars: int = _campaign.best_stars(id)
+		if stars > 0:
+			_status.text += "  ·  Best: %d %s" % [stars, "star" if stars == 1 else "stars"]
+	_fit_card_line(_status, 16, 12)
 	_action.disabled = not unlocked or (selected and not _runtime_ready)
 	_action.text = "Locked" if not unlocked else ("Select " + city if not selected else ("Start chase" if _runtime_ready else "Chase not connected"))
 	var selector := _stop_button(id)

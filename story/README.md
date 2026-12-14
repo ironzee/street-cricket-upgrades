@@ -35,6 +35,23 @@ level file under `story/levels/`, and returns via
 `ui_skin.open_story_map(result)` with `{}` for quit/back or
 `{"scenario_id": ..., "outcome": "win"|"tie"|"loss"}` on completion.
 
+## Level progress and local counters
+
+The existing Story Play save stays keyed by `scenario_id`. An old clear reads
+as one star without fabricating its finishing margin or old gameplay counts.
+Attempts are counted when Play or playable Retry starts, including attempts
+later abandoned. Retries are the subset begun from the result card's Retry
+button. Retry Save never starts an attempt. Wins count only saved gameplay wins,
+not qualifying ties or administrative progress seeding. Historical data and
+first-clear payouts are independent of the rating; a later result cannot lower
+the best star count or pay again.
+
+The default rating is one star for a clear and zero otherwise. The optional
+entry field `star_margins` accepts increasing positive integer `two` and
+`three` thresholds in legal balls remaining for a win. No production thresholds
+are assigned yet. The QA fixture uses synthetic thresholds only. Historical
+outcomes, targets, and checkpoints are never changed by star grades.
+
 ## Data license
 
 Ball-by-ball records come from Cricsheet (https://cricsheet.org/),
