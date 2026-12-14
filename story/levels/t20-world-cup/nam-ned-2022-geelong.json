@@ -1,0 +1,160 @@
+{
+  "id": "nam-ned-2022-geelong",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Geelong, Australia",
+    "venue": "GMHBA Stadium"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2022",
+    "stage": "Match 5, First Round Group A",
+    "date": "2022-10-18",
+    "teams": [
+      "Namibia",
+      "Netherlands"
+    ]
+  },
+  "title": "20 off 24 in Geelong",
+  "start": {
+    "innings": 2,
+    "batting_team": "Netherlands",
+    "bowling_team": "Namibia",
+    "score": 102,
+    "wickets": 4,
+    "overs_completed": 16,
+    "target": 122,
+    "batters": [
+      {
+        "name": "Scott",
+        "data_name": "SA Edwards",
+        "runs": 1,
+        "balls": 1,
+        "on_strike": true
+      },
+      {
+        "name": "Bas",
+        "data_name": "BFW de Leede",
+        "runs": 18,
+        "balls": 21,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Max",
+      "Vikramjit",
+      "Bas",
+      "Tom",
+      "Colin",
+      "Scott",
+      "Tim",
+      "Roelof",
+      "Timm",
+      "Fred",
+      "Paul"
+    ],
+    "xi_full": [
+      "Max O'Dowd",
+      "Vikramjit Singh",
+      "Bas de Leede",
+      "Tom Cooper",
+      "Colin Ackermann",
+      "Scott Edwards",
+      "Tim Pringle",
+      "Roelof van der Merwe",
+      "Timm van der Gugten",
+      "Fred Klaassen",
+      "Paul van Meekeren"
+    ],
+    "out": [
+      {
+        "name": "Vikramjit",
+        "data_name": "Vikramjit Singh",
+        "runs": 39,
+        "balls": 31
+      },
+      {
+        "name": "Max",
+        "data_name": "MP O'Dowd",
+        "runs": 35,
+        "balls": 35
+      },
+      {
+        "name": "Tom",
+        "data_name": "TLW Cooper",
+        "runs": 6,
+        "balls": 6
+      },
+      {
+        "name": "Colin",
+        "data_name": "CN Ackermann",
+        "runs": 0,
+        "balls": 2
+      }
+    ],
+    "striker_index": 5,
+    "partner_index": 2
+  },
+  "bowling_xi": [
+    "Michael",
+    "Divan",
+    "Stephan",
+    "Loftie-Eaton",
+    "Jan",
+    "Gerhard",
+    "David",
+    "JJ",
+    "Zane",
+    "Bernard",
+    "Ben"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 20,
+    "need_to_tie": 19,
+    "legal_balls": 24
+  },
+  "historical": {
+    "outcome": "win",
+    "detail": "Netherlands reached 122/5 in 19.3 overs and won by five wickets. Jan Frylinck bowled a wicket maiden in the 17th over before Bas de Leede's unbeaten 30 carried the chase home.",
+    "rewrite_history": false,
+    "finish": {
+      "score": 122,
+      "wickets": 5,
+      "legal_balls": 117
+    }
+  },
+  "hud_team": "NED",
+  "remaining_bowlers": [
+    {
+      "over": 17,
+      "name": "Jan",
+      "data_name": "JN Frylinck",
+      "full_name": "Jan Frylinck"
+    },
+    {
+      "over": 18,
+      "name": "David",
+      "data_name": "D Wiese",
+      "full_name": "David Wiese"
+    },
+    {
+      "over": 19,
+      "name": "JJ",
+      "data_name": "JJ Smit",
+      "full_name": "JJ Smit"
+    },
+    {
+      "over": 20,
+      "name": "David",
+      "data_name": "D Wiese",
+      "full_name": "David Wiese"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2022-23-1298134/namibia-vs-netherlands-5th-match-first-round-group-a-1298139/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2022-23-1298134/namibia-vs-netherlands-5th-match-first-round-group-a-1298139/ball-by-ball-commentary",
+    "data": "cricsheet:1298139"
+  }
+}

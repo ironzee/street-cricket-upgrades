@@ -1,0 +1,154 @@
+{
+  "id": "nz-sa-2009-london",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "London, England",
+    "venue": "Lord's"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2009",
+    "stage": "Match 10, Group D",
+    "date": "2009-06-09",
+    "teams": [
+      "New Zealand",
+      "South Africa"
+    ]
+  },
+  "title": "40 off 24 in London",
+  "start": {
+    "innings": 2,
+    "batting_team": "New Zealand",
+    "bowling_team": "South Africa",
+    "score": 89,
+    "wickets": 3,
+    "overs_completed": 16,
+    "target": 129,
+    "batters": [
+      {
+        "name": "Brendon",
+        "data_name": "BB McCullum",
+        "runs": 55,
+        "balls": 50,
+        "on_strike": true
+      },
+      {
+        "name": "Jacob",
+        "data_name": "JDP Oram",
+        "runs": 2,
+        "balls": 5,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Brendon",
+      "Martin",
+      "Neil",
+      "Ross",
+      "Jacob",
+      "Scott",
+      "Peter",
+      "Nathan",
+      "Ian",
+      "Kyle",
+      "Diamanti"
+    ],
+    "xi_full": [
+      "Brendon McCullum",
+      "Martin Guptill",
+      "Neil Broom",
+      "Ross Taylor",
+      "Jacob Oram",
+      "Scott Styris",
+      "Peter McGlashan",
+      "Nathan McCullum",
+      "Ian Butler",
+      "Kyle Mills",
+      "Brendon Diamanti"
+    ],
+    "out": [
+      {
+        "name": "Martin",
+        "data_name": "MJ Guptill",
+        "runs": 6,
+        "balls": 5
+      },
+      {
+        "name": "Neil",
+        "data_name": "NT Broom",
+        "runs": 1,
+        "balls": 5
+      },
+      {
+        "name": "Ross",
+        "data_name": "LRPL Taylor",
+        "runs": 22,
+        "balls": 31
+      }
+    ],
+    "striker_index": 0,
+    "partner_index": 4
+  },
+  "bowling_xi": [
+    "Jacques",
+    "Graeme",
+    "Herschelle",
+    "Roelof",
+    "JP",
+    "AB",
+    "Mark",
+    "Albie",
+    "Johan",
+    "Dale",
+    "Wayne"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 40,
+    "need_to_tie": 39,
+    "legal_balls": 24
+  },
+  "historical": {
+    "outcome": "loss",
+    "detail": "New Zealand closed on 127/5 in 20 overs and lost by one run. Roelof van der Merwe had Brendon McCullum stumped for 57 at the end of the 17th over, and Jacob Oram was run out off the last ball as South Africa defended 128.",
+    "rewrite_history": true,
+    "finish": {
+      "score": 127,
+      "wickets": 5,
+      "legal_balls": 120
+    }
+  },
+  "hud_team": "NZ",
+  "remaining_bowlers": [
+    {
+      "over": 17,
+      "name": "Roelof",
+      "data_name": "RE van der Merwe",
+      "full_name": "Roelof van der Merwe"
+    },
+    {
+      "over": 18,
+      "name": "Wayne",
+      "data_name": "WD Parnell",
+      "full_name": "Wayne Parnell"
+    },
+    {
+      "over": 19,
+      "name": "Dale",
+      "data_name": "DW Steyn",
+      "full_name": "Dale Steyn"
+    },
+    {
+      "over": 20,
+      "name": "Wayne",
+      "data_name": "WD Parnell",
+      "full_name": "Wayne Parnell"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-world-twenty20-2009-335113/new-zealand-vs-south-africa-10th-match-group-d-356000/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-world-twenty20-2009-335113/new-zealand-vs-south-africa-10th-match-group-d-356000/ball-by-ball-commentary",
+    "data": "cricsheet:356000"
+  }
+}

@@ -3405,6 +3405,69 @@
           "reward_tier": "harder",
           "tie_clears": false,
           "prompt": "27 off 24 to win in regulation."
+        },
+        {
+          "id": "nz-sa-2009-london",
+          "stop": "London, England",
+          "title": "40 off 24 in London",
+          "matchup": "New Zealand vs South Africa",
+          "venue": "Lord's",
+          "event": "ICC Men’s T20 World Cup 2009",
+          "stage": "Match 10, Group D",
+          "year": 2009,
+          "presentation": {
+            "time_of_day": "golden"
+          },
+          "historical": true,
+          "campaign_level": 178,
+          "gates": [
+            "pak-eng-2026-kandy"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "40 off 24 to win in regulation."
+        },
+        {
+          "id": "nz-sl-2010-providence",
+          "stop": "Providence, Guyana",
+          "title": "41 off 24 in Providence",
+          "matchup": "New Zealand vs Sri Lanka",
+          "venue": "Providence Stadium",
+          "event": "ICC Men’s T20 World Cup 2010",
+          "stage": "Match 1, Group B",
+          "year": 2010,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 179,
+          "gates": [
+            "nz-sa-2009-london"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "41 off 24 to win in regulation."
+        },
+        {
+          "id": "nam-ned-2022-geelong",
+          "stop": "Geelong, Australia",
+          "title": "20 off 24 in Geelong",
+          "matchup": "Netherlands vs Namibia",
+          "venue": "GMHBA Stadium",
+          "event": "ICC Men’s T20 World Cup 2022",
+          "stage": "Match 5, First Round Group A",
+          "year": 2022,
+          "presentation": {
+            "time_of_day": "dusk"
+          },
+          "historical": true,
+          "campaign_level": 180,
+          "gates": [
+            "nz-sl-2010-providence"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "20 off 24 to win in regulation."
         }
       ]
     },

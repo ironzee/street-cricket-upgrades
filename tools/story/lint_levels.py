@@ -51,6 +51,13 @@ RAW_CITY_EXCEPTIONS = {
         "venue": "Kensington Oval",
         "source": "https://www.icc-cricket.com/news/kensington-oval",
     },
+    "cricsheet:412678": {
+        "raw_city": "Guyana",
+        "city": "Providence",
+        "venue": "Providence Stadium",
+        "raw_venue": "Providence Stadium, Guyana",
+        "source": "https://www.espncricinfo.com/series/icc-world-twenty20-2010-412671/new-zealand-vs-sri-lanka-1st-match-group-b-412678/full-scorecard",
+    },
 }
 
 
