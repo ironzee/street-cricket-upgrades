@@ -193,6 +193,10 @@ def check(path):
         # their single-token labels distinct.
         if ref == "cricsheet:1273722" and r["data_name"] == "CA Young" and r.get("full_name") == "Craig Young":
             first_name = "Young"
+        # This scorecard has a Chris on each side of the closing overs. Keep
+        # their single-token labels distinct.
+        if ref == "cricsheet:951331" and r["data_name"] == "CJ Jordan" and r.get("full_name") == "Chris Jordan":
+            first_name = "Jordan"
         if r["name"] != first_name:
             errs.append("bowler display must be the verified first name or a source-verified collision label")
             break

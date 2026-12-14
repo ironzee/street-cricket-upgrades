@@ -3153,6 +3153,69 @@
           "reward_tier": "harder",
           "tie_clears": false,
           "prompt": "26 off 24 to win in regulation."
+        },
+        {
+          "id": "sa-pak-2009-nottingham",
+          "stop": "Nottingham, England",
+          "title": "45 off 24 in Nottingham",
+          "matchup": "South Africa vs Pakistan",
+          "venue": "Trent Bridge",
+          "event": "ICC Men’s T20 World Cup 2009",
+          "stage": "Semi-Final 1",
+          "year": 2009,
+          "presentation": {
+            "time_of_day": "golden"
+          },
+          "historical": true,
+          "campaign_level": 166,
+          "gates": [
+            "nam-ire-2021-sharjah"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "45 off 24 to win in regulation."
+        },
+        {
+          "id": "ban-sl-2024-dallas",
+          "stop": "Dallas, United States",
+          "title": "17 off 24 in Dallas",
+          "matchup": "Bangladesh vs Sri Lanka",
+          "venue": "Grand Prairie Stadium",
+          "event": "ICC Men’s T20 World Cup 2024",
+          "stage": "Match 15, Group D",
+          "year": 2024,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 167,
+          "gates": [
+            "sa-pak-2009-nottingham"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "17 off 24 to win in regulation."
+        },
+        {
+          "id": "wi-eng-2016-mumbai",
+          "stop": "Mumbai, India",
+          "title": "14 off 24 in Mumbai",
+          "matchup": "West Indies vs England",
+          "venue": "Wankhede Stadium",
+          "event": "ICC Men’s T20 World Cup 2016",
+          "stage": "Match 15, Super 10 Group 1",
+          "year": 2016,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 168,
+          "gates": [
+            "ban-sl-2024-dallas"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "14 off 24 to win in regulation."
         }
       ]
     },
