@@ -3027,6 +3027,69 @@
           "reward_tier": "harder",
           "tie_clears": false,
           "prompt": "26 off 24 to win in regulation."
+        },
+        {
+          "id": "sa-ind-2012-colombo",
+          "stop": "Colombo, Sri Lanka",
+          "title": "40 off 24 in Colombo",
+          "matchup": "South Africa vs India",
+          "venue": "R Premadasa Stadium",
+          "event": "ICC Men’s T20 World Cup 2012",
+          "stage": "Match 24, Group 2",
+          "year": 2012,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 160,
+          "gates": [
+            "sa-wi-2007-johannesburg"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "40 off 24 to win in regulation."
+        },
+        {
+          "id": "eng-nz-2010-gros-islet",
+          "stop": "Gros Islet, Saint Lucia",
+          "title": "27 off 24 in Gros Islet",
+          "matchup": "England vs New Zealand",
+          "venue": "Beausejour Stadium",
+          "event": "ICC Men’s T20 World Cup 2010",
+          "stage": "Match 22, Group E",
+          "year": 2010,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 161,
+          "gates": [
+            "sa-ind-2012-colombo"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "27 off 24 to win in regulation."
+        },
+        {
+          "id": "wi-ind-2009-london",
+          "stop": "London, England",
+          "title": "39 off 24 in London",
+          "matchup": "West Indies vs India",
+          "venue": "Lord's",
+          "event": "ICC Men’s T20 World Cup 2009",
+          "stage": "Match 16, Group E",
+          "year": 2009,
+          "presentation": {
+            "time_of_day": "golden"
+          },
+          "historical": true,
+          "campaign_level": 162,
+          "gates": [
+            "eng-nz-2010-gros-islet"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "39 off 24 to win in regulation."
         }
       ]
     },

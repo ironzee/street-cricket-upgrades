@@ -38,6 +38,13 @@ RAW_CITY_EXCEPTIONS = {
         "venue": "Kensington Oval",
         "source": "https://www.icc-cricket.com/news/kensington-oval",
     },
+    "cricsheet:412698": {
+        "raw_city": "St Lucia",
+        "city": "Gros Islet",
+        "venue": "Beausejour Stadium",
+        "raw_venue": "Beausejour Stadium, Gros Islet, St Lucia",
+        "source": "https://www.espncricinfo.com/series/icc-world-twenty20-2010-412671/england-vs-new-zealand-22nd-match-group-e-412698/full-scorecard",
+    },
 }
 
 

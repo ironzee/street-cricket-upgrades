@@ -1,0 +1,167 @@
+{
+  "id": "eng-nz-2010-gros-islet",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Gros Islet, Saint Lucia",
+    "venue": "Beausejour Stadium"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2010",
+    "stage": "Match 22, Group E",
+    "date": "2010-05-10",
+    "teams": [
+      "England",
+      "New Zealand"
+    ]
+  },
+  "title": "27 off 24 in Gros Islet",
+  "start": {
+    "innings": 2,
+    "batting_team": "England",
+    "bowling_team": "New Zealand",
+    "score": 123,
+    "wickets": 5,
+    "overs_completed": 16,
+    "target": 150,
+    "batters": [
+      {
+        "name": "Eoin",
+        "data_name": "EJG Morgan",
+        "runs": 33,
+        "balls": 29,
+        "on_strike": true
+      },
+      {
+        "name": "Tim",
+        "data_name": "TT Bresnan",
+        "runs": 1,
+        "balls": 1,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Craig",
+      "Lumb",
+      "Ravi",
+      "Paul",
+      "Eoin",
+      "Luke",
+      "Tim",
+      "Michael",
+      "Graeme",
+      "Stuart",
+      "Ryan"
+    ],
+    "xi_full": [
+      "Craig Kieswetter",
+      "Michael Lumb",
+      "Ravi Bopara",
+      "Paul Collingwood",
+      "Eoin Morgan",
+      "Luke Wright",
+      "Tim Bresnan",
+      "Michael Yardy",
+      "Graeme Swann",
+      "Stuart Broad",
+      "Ryan Sidebottom"
+    ],
+    "out": [
+      {
+        "name": "Craig",
+        "data_name": "C Kieswetter",
+        "runs": 15,
+        "balls": 12
+      },
+      {
+        "name": "Ravi",
+        "data_name": "RS Bopara",
+        "runs": 9,
+        "balls": 10
+      },
+      {
+        "name": "Lumb",
+        "data_name": "MJ Lumb",
+        "runs": 32,
+        "balls": 21
+      },
+      {
+        "name": "Paul",
+        "data_name": "PD Collingwood",
+        "runs": 3,
+        "balls": 6
+      },
+      {
+        "name": "Luke",
+        "data_name": "LJ Wright",
+        "runs": 24,
+        "balls": 17
+      }
+    ],
+    "striker_index": 4,
+    "partner_index": 6
+  },
+  "bowling_xi": [
+    "Brendon",
+    "Jesse",
+    "Aaron",
+    "Ross",
+    "Scott",
+    "Gareth",
+    "Nathan",
+    "Daniel",
+    "Ian",
+    "Shane",
+    "Kyle"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 27,
+    "need_to_tie": 26,
+    "legal_balls": 24
+  },
+  "historical": {
+    "outcome": "win",
+    "detail": "England reached 153/7 in 19.1 overs and won by three wickets. Tim hit the winning four off the first ball of the last over.",
+    "rewrite_history": false,
+    "finish": {
+      "score": 153,
+      "wickets": 7,
+      "legal_balls": 115
+    }
+  },
+  "hud_team": "ENG",
+  "remaining_bowlers": [
+    {
+      "over": 17,
+      "name": "Kyle",
+      "data_name": "KD Mills",
+      "full_name": "Kyle Mills"
+    },
+    {
+      "over": 18,
+      "name": "Shane",
+      "data_name": "SE Bond",
+      "full_name": "Shane Bond"
+    },
+    {
+      "over": 19,
+      "name": "Nathan",
+      "data_name": "NL McCullum",
+      "full_name": "Nathan McCullum"
+    },
+    {
+      "over": 20,
+      "name": "Kyle",
+      "data_name": "KD Mills",
+      "full_name": "Kyle Mills"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-world-twenty20-2010-412671/england-vs-new-zealand-22nd-match-group-e-412698/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-world-twenty20-2010-412671/england-vs-new-zealand-22nd-match-group-e-412698/ball-by-ball-commentary",
+    "venue_location": "https://www.espncricinfo.com/series/icc-world-twenty20-2010-412671/england-vs-new-zealand-22nd-match-group-e-412698/full-scorecard",
+    "data": "cricsheet:412698"
+  }
+}
