@@ -86,7 +86,9 @@ full-quota results.
 A chase wins at the target; a defense loses if the opponent reaches that same
 target. At the end of a regulation chase or defense, a score one below target
 is a tie. Survival requires reaching the legal-ball limit while retaining a
-wicket. The objective helper is not wired into campaign Story; Story ships authored
-chases only. Defense needs the interactive bowling state to accept an authored
-checkpoint and return through Story settlement without advancing ordinary
-Tournament; survival needs separate authored fixtures and UI objectives.
+wicket. The Tournament screen
+opens two optional fictional drills: defend ten runs in one over through
+the interactive bowling controls, or bat through one over with one wicket
+left. Both return to the challenge screen without modifying the cup, the
+200-level route, first-clear awards, or wallet. The default historical
+and fictional campaign chases are unchanged.

@@ -514,7 +514,7 @@ func innings_done() -> bool:
 	# called from main.next_ball to decide whether the user's innings is over
 	if mode == "practice":
 		return m.balls >= PRACTICE_BALLS
-	if chasing and m.runs >= chase_target:
+	if chasing and chase_target > 0 and m.runs >= chase_target:
 		return true
 	return m.balls >= m.TOTAL_BALLS or m.wickets >= m.TOTAL_WICKETS
 

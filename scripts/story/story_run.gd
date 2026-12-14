@@ -13,10 +13,15 @@ extends Node
 
 const MatchCard = preload("res://scripts/match_card.gd")
 const Cosmetics = preload("res://scripts/story/story_cosmetics.gd")
+const Objective = preload("res://scripts/story/scenario_objective.gd")
 const FINALE_ID := "ind-sl-2011-mumbai-final"
 const FINALE_SOURCE := "cricsheet:433606"
 const SIMULATED_FROM := 294 # the 50th over begins after 49 full overs
 const MANIFEST = "res://story/manifest.json"
+const BONUS_FIXTURE = "exhibition-wa-seattle"
+const BONUS_DEFEND_TARGET = 11
+const BONUS_BOWLER := "Tavin (You)"
+const BONUS_BATTERS := ["Zyrel", "Kelvan", "Melzor", "Orivan", "Falren", "Yevris"]
 
 var m: Node = null
 var ui: Node = null
@@ -26,6 +31,7 @@ var _playing_bowlers: Array[String] = []
 var snapshot := {}
 var active := false
 var historical := true
+var bonus_mode := ""
 var settled := false
 var settle_t := -1.0
 var last_result: Dictionary = {}
@@ -214,6 +220,7 @@ func is_simulated_over(legal_balls: int) -> bool:
 	return active and level.get("id") == FINALE_ID and legal_balls >= SIMULATED_FROM
 
 func start(scenario_id: String) -> bool:
+	bonus_mode = ""
 	var item := _manifest_entry(scenario_id)
 	var p := level_path(scenario_id)
 	if p.is_empty() or not FileAccess.file_exists(p):
@@ -231,6 +238,19 @@ func start(scenario_id: String) -> bool:
 	_show_intro()
 	return true
 
+
+func start_bonus(mode: String) -> bool:
+	if mode not in ["defend", "survive"] or active or not start(BONUS_FIXTURE): return false
+	bonus_mode = mode
+	card_title.text = "DEFEND 10" if mode == "defend" else "SURVIVE THE LAST OVER"
+	card_sub.text = "Fictional Rooftop Challenge  /  No campaign reward"
+	card_body.text = "Bowl one over. Keep the Cloud Kestrels below 10 to win; exactly 10 ties. Wides and no-balls can cost runs without using a legal ball." if mode == "defend" else "Sound Lanterns have one wicket left. Bat through the last six legal balls without being all out. There is no run target."
+	return true
+
+func bonus_pause_text() -> String:
+	if bonus_mode == "defend":
+		return "DEFEND 10\nCloud Kestrels %d/%d (%s)" % [m.bowl.r_runs, m.bowl.r_wkts, m.over_text(m.bowl.r_balls)]
+	return "SURVIVE\n%d legal balls left" % maxi(0, int(m.TOTAL_BALLS) - int(m.balls))
 
 func _tie_clears() -> bool:
 	return entry.get("tie_clears", false) == true
@@ -288,6 +308,9 @@ func _play() -> void:
 			"super_over": m.flow.super_over,
 			"time_of_day": m.tod_name, "ambient_cycle": m.ambient_cycle,
 		}
+	if bonus_mode == "defend":
+		_play_defend()
+		return
 	m.TOTAL_BALLS = int(level.start.overs_completed) * 6 + int(level.rules.legal_balls)
 	m.TOTAL_WICKETS = level.batting_card.xi.size() - 1
 	m.venue_i = m.VENUES.size() - 1
@@ -312,10 +335,10 @@ func _play() -> void:
 	m.trial_pending = false  # no first-time tutorial inside a historical chase
 	var st: Dictionary = level.start
 	m.runs = int(st.score)
-	m.wickets = int(st.wickets)
+	m.wickets = (m.TOTAL_WICKETS - 1) if bonus_mode == "survive" else int(st.wickets)
 	m.balls = int(st.overs_completed) * 6
-	m.flow.chasing = true
-	m.flow.chase_target = int(st.target)
+	m.flow.chasing = true # Story settlement owns the last ball, including survival.
+	m.flow.chase_target = 0 if bonus_mode == "survive" else int(st.target)
 	# real 11-name batting card: historical wickets-in-hand stay exact
 	var bc: Dictionary = level.batting_card
 	m.match_card = MatchCard.new(bc.xi, _playing_bowlers)
@@ -332,6 +355,12 @@ func _play() -> void:
 			card.bat[i].appeared = true
 			card.bat[i].r = ob.runs
 			card.bat[i].b = ob.balls
+	if bonus_mode == "survive":
+		for i in range(card.names.size()):
+			if i not in [card.striker, card.partner]:
+				card.bat[i].out = true
+				card.bat[i].appeared = true
+		card.next_index = card.names.size()
 	for cb in st.batters:
 		var i: int = bc.xi.find(cb.name)
 		if i >= 0:
@@ -350,6 +379,33 @@ func _play() -> void:
 		level.id, m.runs, m.wickets, st.overs_completed, m.flow.chase_target])
 
 
+func _play_defend() -> void:
+	m.TOTAL_BALLS = 6
+	m.TOTAL_WICKETS = 5
+	m.meta.rules_preset = 2
+	m.meta.trial_ball = false
+	m.meta.retire_limit = 0
+	m.meta.bounce_rule = 0
+	m.rain_on = false
+	m.force_calm_weather = true
+	m.daily_on = false
+	m.flow.chasing = false
+	m.flow.chase_target = 0
+	m.flow.super_over = false
+	m.ball_kind = 0
+	m.ball_look()
+	last_result = {}
+	result_saved = false
+	settled = false
+	settle_t = -1.0
+	active = true
+	m.bowl.start(BONUS_DEFEND_TARGET, "story_defend", BONUS_BATTERS, [BONUS_BOWLER])
+
+func finish_defend() -> void:
+	if active and bonus_mode == "defend":
+		m.state = m.RESULT
+		m.chase_ticker.visible = false
+
 func is_active() -> bool:
 	return active
 
@@ -359,6 +415,14 @@ func bowler_index(legal_before: int) -> int:
 
 
 func active_participants() -> Dictionary:
+	if active and bonus_mode == "defend" and m.bowl.card != null:
+		var defense_card: RefCounted = m.bowl.card
+		var participants := {"bowler": defense_card.bowl_names[0]}
+		if defense_card.striker >= 0 and defense_card.striker < defense_card.names.size() and not defense_card.bat[defense_card.striker].out:
+			participants.striker = defense_card.names[defense_card.striker]
+		if defense_card.partner >= 0 and defense_card.partner < defense_card.names.size() and not defense_card.bat[defense_card.partner].out:
+			participants.partner = defense_card.names[defense_card.partner]
+		return participants
 	if not active or not m.match_card:
 		return {}
 	var card = m.match_card
@@ -382,6 +446,8 @@ func abort() -> void:
 
 
 func _restore_rules() -> void:
+	if m.bowl != null and m.bowl.kind == "story_defend" and m.bowl.active:
+		m.bowl.abort_if_stuck()
 	cosmetics.restore()
 	m.flow.chasing = false
 	m.flow.chase_target = 0
@@ -425,6 +491,9 @@ func _process(delta: float) -> void:
 func _settle() -> void:
 	settled = true
 	var st: Dictionary = level.start
+	if not bonus_mode.is_empty():
+		_settle_bonus()
+		return
 	var outcome := "loss"
 	if m.runs >= st.target:
 		outcome = "win"
@@ -446,6 +515,23 @@ func _settle() -> void:
 	_save_result()
 	_show_card()
 
+
+func _settle_bonus() -> void:
+	var defend := bonus_mode == "defend"
+	var score: int = m.bowl.r_runs if defend else m.runs
+	var wickets: int = m.bowl.r_wkts if defend else m.wickets
+	var balls: int = m.bowl.r_balls if defend else m.balls
+	var outcome := Objective.terminal(bonus_mode, score, wickets, balls, BONUS_DEFEND_TARGET if defend else 0, m.TOTAL_WICKETS, m.TOTAL_BALLS)
+	if outcome not in ["win", "tie", "loss"]:
+		settled = false
+		return
+	last_result = {"outcome": outcome, "mode": bonus_mode}
+	card_title.text = ("TOTAL DEFENDED" if defend else "OVER SURVIVED") if outcome == "win" else ("MATCH TIED" if outcome == "tie" else ("TOTAL CHASED" if defend else "ALL OUT"))
+	card_body.text = "%s: %d/%d (%s).\nNo campaign progress or coins changed." % ["Cloud Kestrels" if defend else "Sound Lanterns", score, wickets, m.over_text(balls)]
+	_clear_buttons()
+	btn_row.add_child(_mk_btn("RETRY", Color(0.45, 0.45, 0.50), _retry))
+	btn_row.add_child(_mk_btn("CHALLENGES", Color(0.13, 0.62, 0.60), func(): _return({})))
+	_show_card()
 
 func _save_result() -> void:
 	if result_saved or last_result.is_empty():
@@ -476,6 +562,10 @@ func _return(result: Dictionary) -> void:
 	# defensive restore; flow._apply_limits() also resets these on every
 	# normal launch, so regular matches are never affected
 	_restore_rules()
+	if not bonus_mode.is_empty() and ui != null:
+		bonus_mode = ""
+		ui.open_tournament()
+		return
 	if ui != null and ui.has_method("open_story_map"):
 		if result.is_empty():
 			ui.open_story_map()

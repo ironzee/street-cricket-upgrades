@@ -101,7 +101,7 @@ func setup(main):
 func interactive() -> bool:
 	return (not m.auto_play) or bot or touch_test
 
-func start(tgt: int, k: String):
+func start(tgt: int, k: String, bat_names: Array = [], bowl_names: Array = []):
 	if not m.ui.bowl_released.is_connected(bowl_release):
 		m.ui.bowl_released.connect(bowl_release)
 	kind = k
@@ -109,7 +109,7 @@ func start(tgt: int, k: String):
 	r_runs = 0
 	r_wkts = 0
 	r_balls = 0
-	card = m.MatchCard.new(m.SQUAD_OPP,[m.SQUAD_YOU[0]])
+	card = m.MatchCard.new(m.SQUAD_OPP if bat_names.is_empty() else bat_names, [m.SQUAD_YOU[0]] if bowl_names.is_empty() else bowl_names)
 	active = true
 	ball_seq = 0
 	bowl_free_hit = false
@@ -187,7 +187,7 @@ func update_ticker():
 		m.chase_ticker.text = "BOWLING CHALLENGE  STUMPS %d/%d  BALL %d/%d" % [ch_stumps, CH_NEED, r_balls, CH_BALLS]
 		return
 	var tgt = "" if target <= 0 else "  (need %d off %d)" % [max(0, target - r_runs), m.TOTAL_BALLS - r_balls]
-	m.chase_ticker.text = "%s %d/%d  %s%s" % [m.ui.match_team_name(true).to_upper(),r_runs, r_wkts, m.over_text(r_balls), tgt]
+	m.chase_ticker.text = "%s %d/%d  %s%s" % ["CLOUD KESTRELS" if kind == "story_defend" else m.ui.match_team_name(true).to_upper(), r_runs, r_wkts, m.over_text(r_balls), tgt]
 
 func _unhandled_input(e):
 	if active and e is InputEventKey and e.pressed and not e.echo and (e.keycode == KEY_SPACE or e.keycode == KEY_ENTER):
@@ -887,7 +887,9 @@ func end_innings():
 	m.ai_wickets = r_wkts
 	m.ai_balls = r_balls
 	print("[bowl] innings over %d/%d off %d" % [r_runs, r_wkts, r_balls])
-	if kind == "first":
+	if kind == "story_defend":
+		m.story.finish_defend()
+	elif kind == "first":
 		m.chase_ticker.visible = false
 		m.flow.after_user_bowled(r_runs, r_wkts, r_balls, card)
 	else:
