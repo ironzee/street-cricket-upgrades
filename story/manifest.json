@@ -3531,6 +3531,69 @@
           "reward_tier": "harder",
           "tie_clears": false,
           "prompt": "25 off 24 to win in regulation."
+        },
+        {
+          "id": "sl-wi-2012-colombo-final",
+          "stop": "Colombo, Sri Lanka",
+          "title": "44 off 24 in Colombo",
+          "matchup": "Sri Lanka vs West Indies",
+          "venue": "R Premadasa Stadium",
+          "event": "ICC Men’s T20 World Cup 2012",
+          "stage": "Final",
+          "year": 2012,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 184,
+          "gates": [
+            "nz-pak-2007-cape-town-semi"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "44 off 24 to win in regulation."
+        },
+        {
+          "id": "pak-sl-2009-london-final",
+          "stop": "London, England",
+          "title": "33 off 24 in London",
+          "matchup": "Pakistan vs Sri Lanka",
+          "venue": "Lord's",
+          "event": "ICC Men’s T20 World Cup 2009",
+          "stage": "Final",
+          "year": 2009,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 185,
+          "gates": [
+            "sl-wi-2012-colombo-final"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "33 off 24 to win in regulation."
+        },
+        {
+          "id": "aus-sa-2012-colombo",
+          "stop": "Colombo, Sri Lanka",
+          "title": "22 off 24 in Colombo",
+          "matchup": "Australia vs South Africa",
+          "venue": "R Premadasa Stadium",
+          "event": "ICC Men’s T20 World Cup 2012",
+          "stage": "Match 19, Group 2",
+          "year": 2012,
+          "presentation": {
+            "time_of_day": "dusk"
+          },
+          "historical": true,
+          "campaign_level": 186,
+          "gates": [
+            "pak-sl-2009-london-final"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "22 off 24 to win in regulation."
         }
       ]
     },

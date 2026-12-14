@@ -1,0 +1,172 @@
+{
+  "id": "sl-wi-2012-colombo-final",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Colombo, Sri Lanka",
+    "venue": "R Premadasa Stadium"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2012",
+    "stage": "Final",
+    "date": "2012-10-07",
+    "teams": [
+      "Sri Lanka",
+      "West Indies"
+    ]
+  },
+  "title": "44 off 24 in Colombo",
+  "start": {
+    "innings": 2,
+    "batting_team": "Sri Lanka",
+    "bowling_team": "West Indies",
+    "score": 94,
+    "wickets": 7,
+    "overs_completed": 16,
+    "target": 138,
+    "batters": [
+      {
+        "name": "Nuwan",
+        "data_name": "KMDN Kulasekara",
+        "runs": 24,
+        "balls": 9,
+        "on_strike": true
+      },
+      {
+        "name": "Lasith",
+        "data_name": "SL Malinga",
+        "runs": 2,
+        "balls": 2,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Mahela",
+      "Tillakaratne",
+      "Kumar",
+      "Angelo",
+      "Jeevan",
+      "Thisara",
+      "Lahiru",
+      "Nuwan",
+      "Lasith",
+      "Ajantha",
+      "Akila"
+    ],
+    "xi_full": [
+      "Mahela Jayawardene",
+      "Tillakaratne Dilshan",
+      "Kumar Sangakkara",
+      "Angelo Mathews",
+      "Jeevan Mendis",
+      "Thisara Perera",
+      "Lahiru Thirimanne",
+      "Nuwan Kulasekara",
+      "Lasith Malinga",
+      "Ajantha Mendis",
+      "Akila Dananjaya"
+    ],
+    "out": [
+      {
+        "name": "Tillakaratne",
+        "data_name": "TM Dilshan",
+        "runs": 0,
+        "balls": 3
+      },
+      {
+        "name": "Kumar",
+        "data_name": "KC Sangakkara",
+        "runs": 22,
+        "balls": 26
+      },
+      {
+        "name": "Angelo",
+        "data_name": "AD Mathews",
+        "runs": 1,
+        "balls": 5
+      },
+      {
+        "name": "Mahela",
+        "data_name": "DPMD Jayawardene",
+        "runs": 33,
+        "balls": 36
+      },
+      {
+        "name": "Jeevan",
+        "data_name": "BMAJ Mendis",
+        "runs": 3,
+        "balls": 3
+      },
+      {
+        "name": "Thisara",
+        "data_name": "NLTC Perera",
+        "runs": 3,
+        "balls": 5
+      },
+      {
+        "name": "Lahiru",
+        "data_name": "HDRL Thirimanne",
+        "runs": 4,
+        "balls": 7
+      }
+    ],
+    "striker_index": 7,
+    "partner_index": 8
+  },
+  "bowling_xi": [
+    "Johnson",
+    "Chris",
+    "Marlon",
+    "Dwayne",
+    "Kieron",
+    "Andre",
+    "Darren",
+    "Denesh",
+    "Sunil",
+    "Ravi",
+    "Samuel"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 44,
+    "need_to_tie": 43,
+    "legal_balls": 24
+  },
+  "historical": {
+    "outcome": "loss",
+    "detail": "Sri Lanka were bowled out for 101 in 18.4 overs and lost by 36 runs. Sunil Narine took three for nine as the chase collapsed after Nuwan Kulasekara's 26 off 13, and West Indies defended 137 to win their first World Twenty20 title.",
+    "rewrite_history": true,
+    "finish": {
+      "score": 101,
+      "wickets": 10,
+      "legal_balls": 112
+    }
+  },
+  "hud_team": "SL",
+  "remaining_bowlers": [
+    {
+      "over": 17,
+      "name": "Sunil",
+      "data_name": "SP Narine",
+      "full_name": "Sunil Narine"
+    },
+    {
+      "over": 18,
+      "name": "Marlon",
+      "data_name": "MN Samuels",
+      "full_name": "Marlon Samuels"
+    },
+    {
+      "over": 19,
+      "name": "Sunil",
+      "data_name": "SP Narine",
+      "full_name": "Sunil Narine"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-world-twenty20-2012-13-531597/sri-lanka-vs-west-indies-final-533298/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-world-twenty20-2012-13-531597/sri-lanka-vs-west-indies-final-533298/ball-by-ball-commentary",
+    "data": "cricsheet:533298"
+  }
+}

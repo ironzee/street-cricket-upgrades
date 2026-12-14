@@ -1,0 +1,136 @@
+{
+  "id": "aus-sa-2012-colombo",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Colombo, Sri Lanka",
+    "venue": "R Premadasa Stadium"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2012",
+    "stage": "Match 19, Group 2",
+    "date": "2012-09-30",
+    "teams": [
+      "Australia",
+      "South Africa"
+    ]
+  },
+  "title": "22 off 24 in Colombo",
+  "start": {
+    "innings": 2,
+    "batting_team": "Australia",
+    "bowling_team": "South Africa",
+    "score": 125,
+    "wickets": 2,
+    "overs_completed": 16,
+    "target": 147,
+    "batters": [
+      {
+        "name": "Mike",
+        "data_name": "MEK Hussey",
+        "runs": 35,
+        "balls": 31,
+        "on_strike": true
+      },
+      {
+        "name": "Cameron",
+        "data_name": "CL White",
+        "runs": 9,
+        "balls": 9,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "David",
+      "Shane",
+      "Mike",
+      "Cameron",
+      "George",
+      "Glenn",
+      "Matthew",
+      "Brad",
+      "Pat",
+      "Mitchell",
+      "Xavier"
+    ],
+    "xi_full": [
+      "David Warner",
+      "Shane Watson",
+      "Michael Hussey",
+      "Cameron White",
+      "George Bailey",
+      "Glenn Maxwell",
+      "Matthew Wade",
+      "Brad Hogg",
+      "Pat Cummins",
+      "Mitchell Starc",
+      "Xavier Doherty"
+    ],
+    "out": [
+      {
+        "name": "David",
+        "data_name": "DA Warner",
+        "runs": 5,
+        "balls": 9
+      },
+      {
+        "name": "Shane",
+        "data_name": "SR Watson",
+        "runs": 70,
+        "balls": 47
+      }
+    ],
+    "striker_index": 2,
+    "partner_index": 3
+  },
+  "bowling_xi": [
+    "Richard",
+    "Hashim",
+    "Jacques",
+    "JP",
+    "AB",
+    "Farhaan",
+    "Robin",
+    "Wayne",
+    "Johan",
+    "Dale",
+    "Morne"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 22,
+    "need_to_tie": 21,
+    "legal_balls": 24
+  },
+  "historical": {
+    "outcome": "win",
+    "detail": "Australia reached 147/2 in 17.4 overs and won by eight wickets. Michael Hussey finished 45 not out and Cameron White 21 not out, with White's six off Johan Botha ending it after Shane Watson's 70.",
+    "rewrite_history": false,
+    "finish": {
+      "score": 147,
+      "wickets": 2,
+      "legal_balls": 106
+    }
+  },
+  "hud_team": "AUS",
+  "remaining_bowlers": [
+    {
+      "over": 17,
+      "name": "Robin",
+      "data_name": "RJ Peterson",
+      "full_name": "Robin Peterson"
+    },
+    {
+      "over": 18,
+      "name": "Johan",
+      "data_name": "J Botha",
+      "full_name": "Johan Botha"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-world-twenty20-2012-13-531597/australia-vs-south-africa-19th-match-group-2-533290/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-world-twenty20-2012-13-531597/australia-vs-south-africa-19th-match-group-2-533290/ball-by-ball-commentary",
+    "data": "cricsheet:533290"
+  }
+}
