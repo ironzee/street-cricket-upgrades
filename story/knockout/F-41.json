@@ -1,0 +1,161 @@
+{
+  "id": "2011-f-41",
+  "title": "South Africa: 61 off 54",
+  "chapter": "odi-world-cup",
+  "fixture": "F-41",
+  "stop": {
+    "city": "Mirpur",
+    "venue": "Shere Bangla National Stadium, Mirpur"
+  },
+  "match": {
+    "date": "2011-03-25",
+    "teams": [
+      "New Zealand",
+      "South Africa"
+    ],
+    "event": "2011 World Cup",
+    "stage": "Quarter Final"
+  },
+  "start": {
+    "innings": 2,
+    "batting_team": "South Africa",
+    "bowling_team": "New Zealand",
+    "score": 161,
+    "wickets": 8,
+    "overs_completed": 41,
+    "target": 222,
+    "batters": [
+      {
+        "name": "Faf",
+        "data_name": "F du Plessis",
+        "runs": 27,
+        "balls": 37,
+        "on_strike": true
+      },
+      {
+        "name": "Morne",
+        "data_name": "M Morkel",
+        "runs": 2,
+        "balls": 10,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Hashim",
+      "Graeme",
+      "Jacques",
+      "AB",
+      "Jean-Paul",
+      "Faf",
+      "Johan",
+      "Robin",
+      "Dale",
+      "Morne",
+      "Imran"
+    ],
+    "xi_data": [
+      "HM Amla",
+      "GC Smith",
+      "JH Kallis",
+      "AB de Villiers",
+      "JP Duminy",
+      "F du Plessis",
+      "J Botha",
+      "RJ Peterson",
+      "DW Steyn",
+      "M Morkel",
+      "Imran Tahir"
+    ],
+    "out": [
+      {
+        "name": "Hashim",
+        "data_name": "HM Amla",
+        "runs": 7,
+        "balls": 5
+      },
+      {
+        "name": "Graeme",
+        "data_name": "GC Smith",
+        "runs": 28,
+        "balls": 34
+      },
+      {
+        "name": "Jacques",
+        "data_name": "JH Kallis",
+        "runs": 47,
+        "balls": 75
+      },
+      {
+        "name": "Jean-Paul",
+        "data_name": "JP Duminy",
+        "runs": 3,
+        "balls": 12
+      },
+      {
+        "name": "AB",
+        "data_name": "AB de Villiers",
+        "runs": 35,
+        "balls": 40
+      },
+      {
+        "name": "Johan",
+        "data_name": "J Botha",
+        "runs": 2,
+        "balls": 10
+      },
+      {
+        "name": "Robin",
+        "data_name": "RJ Peterson",
+        "runs": 0,
+        "balls": 5
+      },
+      {
+        "name": "Dale",
+        "data_name": "DW Steyn",
+        "runs": 8,
+        "balls": 18
+      }
+    ],
+    "striker_index": 5,
+    "partner_index": 9
+  },
+  "historical": {
+    "outcome": "loss",
+    "detail": "South Africa finished at 172/10 (43.2 ov). New Zealand won by 49 runs.",
+    "finish": {
+      "score": 172,
+      "wickets": 10,
+      "legal_balls": 260
+    }
+  },
+  "rules": {
+    "mode": "chase",
+    "legal_balls": 54,
+    "need_to_win": 61,
+    "need_to_tie": 60
+  },
+  "hud_team": "SA",
+  "remaining_bowlers": [
+    {
+      "over": 42,
+      "name": "Tim",
+      "data_name": "TG Southee"
+    },
+    {
+      "over": 43,
+      "name": "Jacob",
+      "data_name": "JDP Oram"
+    },
+    {
+      "over": 44,
+      "name": "Luke",
+      "data_name": "LJ Woodcock"
+    }
+  ],
+  "sources": {
+    "data": "cricsheet:433602",
+    "scorecard": "https://www.espncricinfo.com/icc_cricket_worldcup2011/engine/series/381449.html"
+  }
+}

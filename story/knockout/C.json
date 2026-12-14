@@ -1,0 +1,112 @@
+{
+  "id": "2011-c",
+  "title": "Pakistan: 18 off 192",
+  "chapter": "odi-world-cup",
+  "fixture": "C",
+  "stop": {
+    "city": "Mirpur",
+    "venue": "Shere Bangla National Stadium, Mirpur"
+  },
+  "match": {
+    "date": "2011-03-23",
+    "teams": [
+      "Pakistan",
+      "West Indies"
+    ],
+    "event": "2011 World Cup",
+    "stage": "Quarter Final"
+  },
+  "start": {
+    "innings": 2,
+    "batting_team": "Pakistan",
+    "bowling_team": "West Indies",
+    "score": 95,
+    "wickets": 0,
+    "overs_completed": 18,
+    "target": 113,
+    "batters": [
+      {
+        "name": "Kamran",
+        "data_name": "Kamran Akmal",
+        "runs": 34,
+        "balls": 48,
+        "on_strike": true
+      },
+      {
+        "name": "Mohammad",
+        "data_name": "Mohammad Hafeez",
+        "runs": 56,
+        "balls": 60,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Kamran",
+      "Mohammad",
+      "Asad",
+      "Younis",
+      "Misbah",
+      "Umar",
+      "Abdul",
+      "Shahid",
+      "Gul",
+      "Wahab",
+      "Saeed"
+    ],
+    "xi_data": [
+      "Kamran Akmal",
+      "Mohammad Hafeez",
+      "Asad Shafiq",
+      "Younis Khan",
+      "Misbah-ul-Haq",
+      "Umar Akmal",
+      "Abdul Razzaq",
+      "Shahid Afridi",
+      "Umar Gul",
+      "Wahab Riaz",
+      "Saeed Ajmal"
+    ],
+    "out": [],
+    "striker_index": 0,
+    "partner_index": 1
+  },
+  "historical": {
+    "outcome": "win",
+    "detail": "Pakistan finished at 113/0 (20.5 ov). Pakistan won by 10 wickets.",
+    "finish": {
+      "score": 113,
+      "wickets": 0,
+      "legal_balls": 125
+    }
+  },
+  "rules": {
+    "mode": "chase",
+    "legal_balls": 192,
+    "need_to_win": 18,
+    "need_to_tie": 17
+  },
+  "hud_team": "PAK",
+  "remaining_bowlers": [
+    {
+      "over": 19,
+      "name": "Kemar",
+      "data_name": "KAJ Roach"
+    },
+    {
+      "over": 20,
+      "name": "Ravi",
+      "data_name": "R Rampaul"
+    },
+    {
+      "over": 21,
+      "name": "Kemar",
+      "data_name": "KAJ Roach"
+    }
+  ],
+  "sources": {
+    "data": "cricsheet:433600",
+    "scorecard": "https://www.espncricinfo.com/icc_cricket_worldcup2011/engine/series/381449.html"
+  }
+}

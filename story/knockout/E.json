@@ -1,0 +1,143 @@
+{
+  "id": "2011-e",
+  "title": "India: 22 off 30",
+  "chapter": "odi-world-cup",
+  "fixture": "E",
+  "stop": {
+    "city": "Ahmedabad",
+    "venue": "Sardar Patel Stadium, Motera, Ahmedabad"
+  },
+  "match": {
+    "date": "2011-03-24",
+    "teams": [
+      "India",
+      "Australia"
+    ],
+    "event": "2011 World Cup",
+    "stage": "Quarter Final"
+  },
+  "start": {
+    "innings": 2,
+    "batting_team": "India",
+    "bowling_team": "Australia",
+    "score": 239,
+    "wickets": 5,
+    "overs_completed": 45,
+    "target": 261,
+    "batters": [
+      {
+        "name": "Suresh",
+        "data_name": "SK Raina",
+        "runs": 19,
+        "balls": 22,
+        "on_strike": true
+      },
+      {
+        "name": "Yuvraj",
+        "data_name": "Yuvraj Singh",
+        "runs": 52,
+        "balls": 55,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Virender",
+      "Sachin",
+      "Gautam",
+      "Virat",
+      "Yuvraj",
+      "Mahendra",
+      "Suresh",
+      "Ravichandran",
+      "Harbhajan",
+      "Zaheer",
+      "Munaf"
+    ],
+    "xi_data": [
+      "V Sehwag",
+      "SR Tendulkar",
+      "G Gambhir",
+      "V Kohli",
+      "Yuvraj Singh",
+      "MS Dhoni",
+      "SK Raina",
+      "R Ashwin",
+      "Harbhajan Singh",
+      "Z Khan",
+      "MM Patel"
+    ],
+    "out": [
+      {
+        "name": "Virender",
+        "data_name": "V Sehwag",
+        "runs": 15,
+        "balls": 22
+      },
+      {
+        "name": "Sachin",
+        "data_name": "SR Tendulkar",
+        "runs": 53,
+        "balls": 68
+      },
+      {
+        "name": "Virat",
+        "data_name": "V Kohli",
+        "runs": 24,
+        "balls": 33
+      },
+      {
+        "name": "Gautam",
+        "data_name": "G Gambhir",
+        "runs": 50,
+        "balls": 64
+      },
+      {
+        "name": "Mahendra",
+        "data_name": "MS Dhoni",
+        "runs": 7,
+        "balls": 8
+      }
+    ],
+    "striker_index": 6,
+    "partner_index": 4
+  },
+  "historical": {
+    "outcome": "win",
+    "detail": "India finished at 261/5 (47.4 ov). India won by five wickets.",
+    "finish": {
+      "score": 261,
+      "wickets": 5,
+      "legal_balls": 286
+    }
+  },
+  "rules": {
+    "mode": "chase",
+    "legal_balls": 30,
+    "need_to_win": 22,
+    "need_to_tie": 21
+  },
+  "hud_team": "IND",
+  "remaining_bowlers": [
+    {
+      "over": 46,
+      "name": "Brett",
+      "data_name": "B Lee"
+    },
+    {
+      "over": 47,
+      "name": "Mitchell",
+      "data_name": "MG Johnson"
+    },
+    {
+      "over": 48,
+      "name": "Brett",
+      "data_name": "B Lee"
+    }
+  ],
+  "sources": {
+    "data": "cricsheet:433601",
+    "scorecard": "https://www.espncricinfo.com/icc_cricket_worldcup2011/engine/series/381449.html"
+  }
+}

@@ -1976,9 +1976,7 @@ func build_tournament() -> void:
 	tourn_history.text = "2011 WORLD CUP"
 	tourn_history.fsize = 17
 	mk(st, tourn_history, Vector2(616, 386), Vector2(216, 55))
-	tourn_history.pressed.connect(func():
-		goto("tournament_history")
-		screens["tournament_history"].get_node("stage/OfficialFixtures").grab_focus())
+	tourn_history.pressed.connect(open_tournament_history)
 	tourn_summary = lab(st, "", 16, CREAM)
 	tourn_summary.position = Vector2(169, 330)
 	tourn_primary = mk_btn(st, "START CUP", "orange", "", Vector2(301, 390), Vector2(265, 51), 19)
@@ -1995,7 +1993,7 @@ func build_tournament() -> void:
 func build_tournament_history() -> void:
 	var st := new_screen("tournament_history", Color(0.04, 0.08, 0.13, 0.98))
 	header(st, "2011 WORLD CUP", "tournament", false, 358)
-	var intro := lab(st, "OFFICIAL KNOCKOUT RECORD  /  VIEW ONLY", 18, CREAM)
+	var intro := lab(st, "OFFICIAL RECORD  /  AUTHENTIC ODI REPLAYS", 18, CREAM)
 	intro.position = Vector2(40, 85)
 	var scroll := ScrollContainer.new()
 	scroll.name = "OfficialFixtures"
@@ -2020,7 +2018,24 @@ func build_tournament_history() -> void:
 			note += "  |  %s + %s winners" % [round_names[from_rounds[0]], round_names[from_rounds[1]]]
 		var detail := lab(rows, "%s, %s  |  %s won by %s%s" % [fixture.day, fixture.city, fixture.winner, fixture.margin, note], 16, CREAM)
 		detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		if not fixture.has("story_level"):
+			var options := HBoxContainer.new()
+			rows.add_child(options)
+			var starts: Array = ["F-35", "F-41"] if fixture.id == "F" else [fixture.id]
+			for key in starts:
+				var play := Button.new()
+				play.text = "Replay from over " + key.get_slice("-", 1) if fixture.id == "F" else "Replay authentic ODI chase"
+				play.custom_minimum_size = Vector2(218, 44)
+				options.add_child(play)
+				play.pressed.connect(func(): m.story.start_authentic_replay(key))
 		rows.add_child(HSeparator.new())
+
+func open_tournament_history() -> void:
+	m.state = m.FLOWMENU
+	m.result_panel.visible = false
+	m.pause_panel.visible = false
+	goto("tournament_history")
+	screens["tournament_history"].get_node("stage/OfficialFixtures").grab_focus()
 
 func open_tournament() -> void:
 	m.flow.leave_tournament_match()
@@ -2548,9 +2563,11 @@ func _exit_pause_menu() -> void:
 	var runtime := _story_session()
 	if runtime != null:
 		# Abort first: temporarily forced chase/rules never leak to a normal lobby.
+		var from_record: bool = runtime.is_authentic_replay()
 		runtime.abort()
 		m.flow.hide_hud()
-		open_story_map()
+		if from_record: open_tournament_history()
+		else: open_story_map()
 		return
 	if not m.flow.cup_match.is_empty():
 		m.bowl.abort_if_stuck()
@@ -2752,7 +2769,8 @@ func sync_scoreboard(show_hud: bool):
 		if shield_s.kind != bat_kind: set_team(bat_kind)
 		display_team = TEAMS.get(bat_kind, TEAMS.sun)[0]
 	var simulated_over: bool = m.story != null and m.story.is_simulated_over(b) and target > r and b < m.TOTAL_BALLS and m.state != m.RESULT
-	var key := [r,w,b,target,left,show_hud,opp,team_kind(),m.partnership_runs,display_team,simulated_over]
+	var authentic: bool = m.story != null and m.story.is_authentic_replay()
+	var key := [r,w,b,target,left,show_hud,opp,team_kind(),m.partnership_runs,display_team,simulated_over,authentic]
 	if key == score_key: return
 	if not score_key.is_empty():
 		if r>score_key[0]: score_pop = 1.0
@@ -2763,13 +2781,14 @@ func sync_scoreboard(show_hud: bool):
 	s_score.text = m.hud_score.text if prefer_proxy else "%d/%d" % [r,w]
 	set_hud_pill(s_ov,m.hud_target.text.to_upper() if prefer_proxy else "%d.%d OV" % [floori(b/6.0),b%6])
 	s_team.text = display_team
+	shield_s.visible = not authentic
 	s_target.visible = target > 0
 	if target > 0: set_hud_pill(s_target,"TARGET %d" % target)
 	need_lbl.visible = target > 0 and show_hud
 	if target > 0:
 		need_lbl.text = fl.required_text(maxi(0,target-r),left)
 		if simulated_over:
-			need_lbl.text = "50TH OVER: SIMULATED\n" + need_lbl.text
+			need_lbl.text = m.story.simulated_over_label() + "\n" + need_lbl.text
 	s_live.visible = target == 0 and not opp
 	m.chase_ticker.modulate.a = 0.0 if opp and show_hud else 1.0
 	if part_lbl: part_lbl.text = "PTR %d" % m.partnership_runs if show_hud else ""
@@ -2784,7 +2803,7 @@ func _process(delta):
 	if story_ball_switch:
 		story_ball_switch.visible = not is_story
 	if story_pause_exit and m.pause_panel.visible:
-		var pause_label := "MAP" if is_story else "MENU"
+		var pause_label := ("BRACKET" if story.is_authentic_replay() else "MAP") if is_story else "MENU"
 		if story_pause_exit.text != pause_label:
 			story_pause_exit.text = pause_label
 			story_pause_exit.queue_redraw()
@@ -2819,7 +2838,8 @@ func _process(delta):
 	if playing and in_menu and preview == "":
 		goto("")
 		in_menu = false
-	var show_hud = not in_menu and m.state != 0
+	var replay_result: bool = is_story and story.is_authentic_replay() and m.state == m.RESULT
+	var show_hud = not in_menu and m.state != 0 and not replay_result
 	if preview in ["bowl", "tutorial", "hud", "six", "four", "perfect", "runs", "out", "pause", "overcard", "hints"]:
 		show_hud = not in_menu
 	# #173: one-time how-to hints on a new player's first match
