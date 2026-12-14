@@ -2638,7 +2638,8 @@ func sync_scoreboard(show_hud: bool):
 	if m.story != null and m.story.is_active():
 		historical = str(m.story.level.get("hud_team", ""))
 	var display_team: String = historical if not historical.is_empty() else ("MON" if opp else TEAMS.get(team_kind(),TEAMS.sun)[0])
-	var key := [r,w,b,target,left,show_hud,opp,team_kind(),m.partnership_runs,display_team]
+	var simulated_over: bool = m.story != null and m.story.is_simulated_over(b) and target > r and b < m.TOTAL_BALLS and m.state != m.RESULT
+	var key := [r,w,b,target,left,show_hud,opp,team_kind(),m.partnership_runs,display_team,simulated_over]
 	if key == score_key: return
 	if not score_key.is_empty():
 		if r>score_key[0]: score_pop = 1.0
@@ -2652,7 +2653,10 @@ func sync_scoreboard(show_hud: bool):
 	s_target.visible = target > 0
 	if target > 0: set_hud_pill(s_target,"TARGET %d" % target)
 	need_lbl.visible = target > 0 and show_hud
-	if target > 0: need_lbl.text = fl.required_text(maxi(0,target-r),left)
+	if target > 0:
+		need_lbl.text = fl.required_text(maxi(0,target-r),left)
+		if simulated_over:
+			need_lbl.text = "50TH OVER: SIMULATED\n" + need_lbl.text
 	s_live.visible = target == 0 and not opp
 	m.chase_ticker.modulate.a = 0.0 if opp and show_hud else 1.0
 	if part_lbl: part_lbl.text = "PTR %d" % m.partnership_runs if show_hud else ""

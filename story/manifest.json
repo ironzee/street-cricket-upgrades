@@ -3846,6 +3846,27 @@
           "reward_tier": "harder",
           "tie_clears": false,
           "prompt": "26 off 24 to win in regulation."
+        },
+        {
+          "id": "eng-aus-2010-bridgetown-final",
+          "stop": "Bridgetown, Barbados",
+          "title": "14 off 24 in Bridgetown",
+          "matchup": "England vs Australia",
+          "venue": "Kensington Oval",
+          "event": "ICC Men’s T20 World Cup 2010",
+          "stage": "Final",
+          "year": 2010,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 199,
+          "gates": [
+            "pak-ban-2012-pallekele"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "14 off 24 to win in regulation."
         }
       ]
     },
@@ -4378,6 +4399,27 @@
           "reward_tier": "harder",
           "tie_clears": false,
           "prompt": "73 off 24 to win in regulation."
+        },
+        {
+          "id": "ind-sl-2011-mumbai-final",
+          "stop": "Mumbai, India",
+          "title": "27 off 24 in Mumbai",
+          "matchup": "India vs Sri Lanka",
+          "venue": "Wankhede Stadium",
+          "event": "ICC Men’s Cricket World Cup 2011",
+          "stage": "Final",
+          "year": 2011,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 200,
+          "gates": [
+            "eng-aus-2010-bridgetown-final"
+          ],
+          "reward_tier": "final",
+          "tie_clears": false,
+          "prompt": "27 off 24 to win in regulation."
         }
       ]
     }

@@ -32,6 +32,12 @@ RAW_CITY_EXCEPTIONS = {
         "raw_venue": "Beausejour Stadium, Gros Islet, St Lucia",
         "source": "https://www.espncricinfo.com/series/icc-world-cup-2006-07-125929/canada-vs-england-11th-match-group-c-247467/full-scorecard",
     },
+    "cricsheet:412703": {
+        "raw_city": "Barbados",
+        "city": "Bridgetown",
+        "venue": "Kensington Oval",
+        "source": "https://www.icc-cricket.com/news/kensington-oval",
+    },
     "cricsheet:247504": {
         "raw_city": "Barbados",
         "city": "Bridgetown",
@@ -165,6 +171,11 @@ def check(path):
         errs.append("historical loss must carry rewrite_history: true")
 
     ref = lvl["sources"]["data"]
+    if "gameplay_only_bowlers" in lvl and not (
+        ref == "cricsheet:433606" and lvl.get("id") == "ind-sl-2011-mumbai-final"
+        and lvl.get("chapter") == "odi-world-cup"
+    ):
+        errs.append("gameplay-only bowling is not supported for this fixture")
     if not ref.startswith("cricsheet:"):
         errs.append(f"unknown data source: {ref}")
         return errs
@@ -197,7 +208,18 @@ def check(path):
         if lvl["chapter"] != "odi-world-cup" or info.get("match_type") != "ODI" or info.get("overs") != 50 or target_record.get("overs", 50) != 50 or legal_per_over != 6:
             errs.append("ODI World Cup chapter requires a cited full 50-over ODI chase")
         expected_over_numbers = list(range(completed, 50))
-        if [o["over"] for o in next_overs] != expected_over_numbers:
+        recorded_overs = [o["over"] for o in next_overs]
+        if ref == "cricsheet:433606" and lvl.get("id") == "ind-sl-2011-mumbai-final":
+            # The actual win ends at 48.2. Only the entirely unbowled 50th
+            # gets a separate simulated role, never a historical bowler.
+            replay = [d for o in inn["overs"] for d in o["deliveries"]]
+            if (completed != 46 or recorded_overs != expected_over_numbers[:-1]
+                    or sum(legal(d) for d in replay) != 290
+                    or info["outcome"].get("winner") != inn["team"]
+                    or sum(d["runs"]["total"] for d in replay) < target_record.get("runs", float("inf"))
+                    or lvl.get("gameplay_only_bowlers") != [{"over": 50, "name": "Simulated"}]):
+                errs.append("Mumbai final requires exact recorded overs 47–49 and only a separately labeled simulated 50th")
+        elif recorded_overs != expected_over_numbers:
             errs.append("ODI needs source bowlers for every remaining over; do not invent overs after an early finish")
         assigned = [row["data_name"] for row in lvl["remaining_bowlers"]]
         if any(a == b for a, b in zip(assigned, assigned[1:])):

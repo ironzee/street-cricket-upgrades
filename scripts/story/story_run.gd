@@ -13,12 +13,16 @@ extends Node
 
 const MatchCard = preload("res://scripts/match_card.gd")
 const Cosmetics = preload("res://scripts/story/story_cosmetics.gd")
+const FINALE_ID := "ind-sl-2011-mumbai-final"
+const FINALE_SOURCE := "cricsheet:433606"
+const SIMULATED_FROM := 294 # the 50th over begins after 49 full overs
 const MANIFEST = "res://story/manifest.json"
 
 var m: Node = null
 var ui: Node = null
 var level: Dictionary = {}
 var entry: Dictionary = {}
+var _playing_bowlers: Array[String] = []
 var snapshot := {}
 var active := false
 var historical := true
@@ -157,6 +161,8 @@ func level_path(scenario_id: String) -> String:
 func valid_fixture(item: Dictionary, data: Dictionary) -> bool:
 	if not item.get("historical") is bool or item.get("id") != data.get("id"):
 		return false
+	if not _valid_gameplay_bowling(item, data):
+		return false
 	if item.historical:
 		return data.get("historical") is Dictionary and data.get("match") is Dictionary and data.get("sources") is Dictionary and data.get("stop") is Dictionary and not data.has("exhibition")
 	if data.has("historical") or data.has("match") or data.has("sources") or data.has("stop"):
@@ -171,6 +177,41 @@ func valid_fixture(item: Dictionary, data: Dictionary) -> bool:
 			return false
 	return exhibit.home != exhibit.away
 
+
+# Only the source-verified 2011 final may define a non-historical over.
+# Keep the documented bowling sequence intact and the extra role identity-free.
+func _valid_gameplay_bowling(item: Dictionary, data: Dictionary) -> bool:
+	if data.get("id") != FINALE_ID:
+		return not data.has("gameplay_only_bowlers")
+	if item.get("historical") != true or item.get("campaign_level") != 200 or item.get("chapter_id") != "odi-world-cup" or data.get("chapter") != "odi-world-cup":
+		return false
+	var sources: Variant = data.get("sources")
+	var history: Variant = data.get("historical")
+	var st: Variant = data.get("start")
+	var rules: Variant = data.get("rules")
+	var recorded: Variant = data.get("remaining_bowlers")
+	if not sources is Dictionary or sources.get("data") != FINALE_SOURCE or not history is Dictionary or history.get("outcome") != "win":
+		return false
+	var historical_finish: Variant = history.get("finish")
+	if not historical_finish is Dictionary or historical_finish.get("legal_balls") != 290:
+		return false
+	if not st is Dictionary or st.get("overs_completed") != 46 or not rules is Dictionary or rules.get("legal_balls") != 24:
+		return false
+	if not recorded is Array or recorded.size() != 3:
+		return false
+	var expected := [["Nuwan", "KMDN Kulasekara"], ["Lasith", "SL Malinga"], ["Nuwan", "KMDN Kulasekara"]]
+	for i in range(expected.size()):
+		var row: Variant = recorded[i]
+		if not row is Dictionary or row.get("over") != 47 + i or row.get("name") != expected[i][0] or row.get("data_name") != expected[i][1]:
+			return false
+	var extra: Variant = data.get("gameplay_only_bowlers")
+	if not extra is Array or extra.size() != 1 or not extra[0] is Dictionary:
+		return false
+	var slot: Dictionary = extra[0]
+	return slot.size() == 2 and slot.get("over") == 50 and slot.get("name") == "Simulated"
+
+func is_simulated_over(legal_balls: int) -> bool:
+	return active and level.get("id") == FINALE_ID and legal_balls >= SIMULATED_FROM
 
 func start(scenario_id: String) -> bool:
 	var item := _manifest_entry(scenario_id)
@@ -211,6 +252,8 @@ func _show_intro() -> void:
 		level.hud_team, st.score, st.wickets, st.overs_completed, st.target,
 		level.rules.need_to_win, level.rules.legal_balls, level.rules.need_to_tie, wickets_text,
 		striker, partner, clear_text]
+	if level.get("id") == FINALE_ID:
+		card_body.text += "\nIf needed, the 50th over is simulated. It was not bowled in the real match."
 	_clear_buttons()
 	btn_row.add_child(_mk_btn("PLAY", Color(0.85, 0.50, 0.12), _play))
 	btn_row.add_child(_mk_btn("BACK", Color(0.45, 0.45, 0.50), func(): _return({})))
@@ -218,6 +261,17 @@ func _show_intro() -> void:
 
 
 func _play() -> void:
+	# The active fixture owns the sequence. Build it at the point of play so
+	# retry and direct checkpoint entry cannot inherit an empty or stale list.
+	if not _valid_gameplay_bowling(entry, level):
+		push_warning("Story fixture rejected at play: invalid gameplay-only bowling.")
+		_return({})
+		return
+	_playing_bowlers.clear()
+	for row in level.remaining_bowlers:
+		_playing_bowlers.append(row.name)
+	for row in level.get("gameplay_only_bowlers", []):
+		_playing_bowlers.append(row.name)
 	_hide_card()
 	m.flow.mode = "match"
 	m.flow.force_defaults(true)
@@ -264,8 +318,7 @@ func _play() -> void:
 	m.flow.chase_target = int(st.target)
 	# real 11-name batting card: historical wickets-in-hand stay exact
 	var bc: Dictionary = level.batting_card
-	var bowlers: Array = level.remaining_bowlers.map(func(row): return row.name)
-	m.match_card = MatchCard.new(bc.xi, bowlers)
+	m.match_card = MatchCard.new(bc.xi, _playing_bowlers)
 	var card = m.match_card
 	card.striker = bc.striker_index
 	card.partner = bc.partner_index
@@ -302,7 +355,7 @@ func is_active() -> bool:
 
 
 func bowler_index(legal_before: int) -> int:
-	return clampi(floori(legal_before / 6.0) - int(level.start.overs_completed), 0, level.remaining_bowlers.size() - 1)
+	return clampi(floori(legal_before / 6.0) - int(level.start.overs_completed), 0, _playing_bowlers.size() - 1)
 
 
 func active_participants() -> Dictionary:
@@ -310,7 +363,7 @@ func active_participants() -> Dictionary:
 		return {}
 	var card = m.match_card
 	return {"striker": card.names[card.striker], "partner": card.names[card.partner],
-		"bowler": level.remaining_bowlers[bowler_index(int(m.balls))].name}
+		"bowler": _playing_bowlers[bowler_index(int(m.balls))]}
 
 
 func abort() -> void:
@@ -384,6 +437,10 @@ func _settle() -> void:
 	var real: String = "\n\nWhat really happened: " + str(level.historical.get("detail", "")) if historical else ""
 	var passed := outcome == "win" or (outcome == "tie" and _tie_clears())
 	var note := "Level cleared." if passed else ("Win in regulation to clear this level." if entry.get("chapter_id", "") == "odi-world-cup" else "Win the chase to clear this level.")
+	if passed and level.get("id") == FINALE_ID:
+		note = "Campaign complete. All 200 levels cleared."
+	if is_simulated_over(int(m.balls)) and (m.balls > SIMULATED_FROM or m.match_card.figures[-1].r > 0 or m.match_card.figures[-1].w > 0):
+		you += "\n50th over: simulated for gameplay."
 	_result_detail = "%s\n%s%s" % [you, note, real]
 	_result_unsaved = "%s\nResult not saved. Retry saving to keep your progress.%s" % [you, real]
 	_save_result()

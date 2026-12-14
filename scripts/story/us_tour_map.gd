@@ -948,6 +948,8 @@ func _select(id: String, selected: bool, focus_action := false) -> void:
 	var names := {"win": "Last result: Win", "tie": "Last result: Tie", "loss": "Last result: Loss"}
 	var prompt: String = str(geo.get("prompt", "")) if is_tour else level.prompt
 	_status.text = str(names.get(_campaign.last_outcome(id), prompt)) if unlocked else "Clear Level %d to unlock" % (number - 1)
+	if number == Campaign.FINALE_LEVEL and _campaign.is_cleared(id):
+		_status.text = "Campaign complete: 200/200"
 	_action.disabled = not unlocked or (selected and not _runtime_ready)
 	_action.text = "Locked" if not unlocked else ("Select " + city if not selected else ("Start chase" if _runtime_ready else "Chase not connected"))
 	var selector := _stop_button(id)
