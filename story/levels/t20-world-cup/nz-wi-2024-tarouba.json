@@ -1,0 +1,166 @@
+{
+  "id": "nz-wi-2024-tarouba",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Tarouba, Trinidad and Tobago",
+    "venue": "Brian Lara Stadium"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2024",
+    "stage": "Match 26, Group C",
+    "date": "2024-06-12",
+    "teams": [
+      "West Indies",
+      "New Zealand"
+    ]
+  },
+  "title": "50 off 18 in Tarouba",
+  "start": {
+    "innings": 2,
+    "batting_team": "New Zealand",
+    "bowling_team": "West Indies",
+    "score": 100,
+    "wickets": 6,
+    "overs_completed": 17,
+    "target": 150,
+    "batters": [
+      {
+        "name": "Glenn",
+        "data_name": "GD Phillips",
+        "runs": 32,
+        "balls": 29,
+        "on_strike": true
+      },
+      {
+        "name": "Mitchell",
+        "data_name": "MJ Santner",
+        "runs": 1,
+        "balls": 3,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Devon",
+      "Finn",
+      "Rachin",
+      "Kane",
+      "Daryl",
+      "Glenn",
+      "James",
+      "Mitchell",
+      "Tim",
+      "Trent",
+      "Lockie"
+    ],
+    "xi_full": [
+      "Devon Conway",
+      "Finn Allen",
+      "Rachin Ravindra",
+      "Kane Williamson",
+      "Daryl Mitchell",
+      "Glenn Phillips",
+      "James Neesham",
+      "Mitchell Santner",
+      "Tim Southee",
+      "Trent Boult",
+      "Lockie Ferguson"
+    ],
+    "out": [
+      {
+        "name": "Devon",
+        "data_name": "DP Conway",
+        "runs": 5,
+        "balls": 8
+      },
+      {
+        "name": "Finn",
+        "data_name": "FH Allen",
+        "runs": 26,
+        "balls": 23
+      },
+      {
+        "name": "Kane",
+        "data_name": "KS Williamson",
+        "runs": 1,
+        "balls": 2
+      },
+      {
+        "name": "Rachin",
+        "data_name": "R Ravindra",
+        "runs": 10,
+        "balls": 13
+      },
+      {
+        "name": "Daryl",
+        "data_name": "DJ Mitchell",
+        "runs": 12,
+        "balls": 13
+      },
+      {
+        "name": "James",
+        "data_name": "JDS Neesham",
+        "runs": 10,
+        "balls": 11
+      }
+    ],
+    "striker_index": 5,
+    "partner_index": 7
+  },
+  "bowling_xi": [
+    "Brandon",
+    "Johnson",
+    "Nicholas",
+    "Roston",
+    "Rovman",
+    "Sherfane",
+    "Akeal",
+    "Andre",
+    "Romario",
+    "Alzarri",
+    "Gudakesh"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 50,
+    "need_to_tie": 49,
+    "legal_balls": 18
+  },
+  "historical": {
+    "outcome": "loss",
+    "detail": "New Zealand finished 136/9 in 20 overs. West Indies won by 13 runs despite Mitchell hitting three sixes in the last over.",
+    "rewrite_history": true,
+    "finish": {
+      "score": 136,
+      "wickets": 9,
+      "legal_balls": 120
+    }
+  },
+  "hud_team": "NZ",
+  "remaining_bowlers": [
+    {
+      "over": 18,
+      "name": "Alzarri",
+      "data_name": "AS Joseph",
+      "full_name": "Alzarri Joseph"
+    },
+    {
+      "over": 19,
+      "name": "Andre",
+      "data_name": "AD Russell",
+      "full_name": "Andre Russell"
+    },
+    {
+      "over": 20,
+      "name": "Romario",
+      "data_name": "R Shepherd",
+      "full_name": "Romario Shepherd"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2024-1411166/west-indies-vs-new-zealand-26th-match-group-c-1415726/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2024-1411166/west-indies-vs-new-zealand-26th-match-group-c-1415726/ball-by-ball-commentary",
+    "data": "cricsheet:1415726"
+  }
+}

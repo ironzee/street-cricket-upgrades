@@ -2376,6 +2376,48 @@
           "reward_tier": "harder",
           "tie_clears": false,
           "prompt": "46 off 24 to win in regulation."
+        },
+        {
+          "id": "nz-wi-2024-tarouba",
+          "stop": "Tarouba, Trinidad and Tobago",
+          "title": "50 off 18 in Tarouba",
+          "matchup": "New Zealand vs West Indies",
+          "venue": "Brian Lara Stadium",
+          "event": "ICC Men’s T20 World Cup 2024",
+          "stage": "Match 26, Group C",
+          "year": 2024,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 128,
+          "gates": [
+            "ken-aus-2011-bangalore"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "50 off 18 to win in regulation."
+        },
+        {
+          "id": "eng-wi-2024-gros-islet",
+          "stop": "Gros Islet, Saint Lucia",
+          "title": "40 off 30 in Gros Islet",
+          "matchup": "England vs West Indies",
+          "venue": "Daren Sammy National Cricket Stadium",
+          "event": "ICC Men’s T20 World Cup 2024",
+          "stage": "Match 42, Super Eights Group 2",
+          "year": 2024,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 129,
+          "gates": [
+            "nz-wi-2024-tarouba"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "40 off 30 to win in regulation."
         }
       ]
     },
@@ -2866,6 +2908,27 @@
           "reward_tier": "harder",
           "tie_clears": false,
           "prompt": "62 off 24 to win in regulation."
+        },
+        {
+          "id": "ken-aus-2011-bangalore",
+          "stop": "Bangalore, India",
+          "title": "85 off 24 in Bangalore",
+          "matchup": "Kenya vs Australia",
+          "venue": "M Chinnaswamy Stadium",
+          "event": "ICC Men’s Cricket World Cup 2011",
+          "stage": "Match 31, Group A",
+          "year": 2011,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 127,
+          "gates": [
+            "eng-nz-2026-colombo-premadasa"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "85 off 24 to win in regulation."
         }
       ]
     }
