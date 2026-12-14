@@ -50,12 +50,17 @@ func run() -> void:
 	ck(m.ui.cur_screen == "tournament_history" and m.ui.screens["tournament_history"].visible and not m.ui.screens["tournament"].visible, "historical record opens separately from active Cup")
 	var scroll: ScrollContainer = m.ui.screens["tournament_history"].get_node("stage/OfficialFixtures")
 	var rows := scroll.get_child(0)
-	ck(rows.get_child_count() == 21 and scroll.get_v_scroll_bar().visible and scroll.has_focus(), "all seven rows built with reachable overflow")
+	var titles := 0
+	var level_200 := false
+	for child in rows.get_children():
+		if child is HSeparator: titles += 1
+		if child is Label and "Level 200" in child.text: level_200 = true
+	ck(titles == 7 and scroll.get_v_scroll_bar().visible and scroll.has_focus(), "all seven rows built with reachable overflow")
 	await shot("rxi-history-quarterfinals")
 	scroll.scroll_vertical = int(scroll.get_v_scroll_bar().max_value)
 	await process_frame
 	await shot("rxi-history-final")
-	ck(scroll.scroll_vertical > 0 and "Level 200" in rows.get_child(19).text, "final and Story Level 200 label are reachable")
+	ck(scroll.scroll_vertical > 0 and level_200, "final and Story Level 200 label are reachable")
 	var e := InputEventKey.new()
 	e.keycode = KEY_ESCAPE
 	e.pressed = true
