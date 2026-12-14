@@ -1,0 +1,167 @@
+{
+  "id": "pak-nz-2010-barbados",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Bridgetown, Barbados",
+    "venue": "Kensington Oval"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2010",
+    "stage": "Match 17, Group E",
+    "date": "2010-05-08",
+    "teams": [
+      "New Zealand",
+      "Pakistan"
+    ]
+  },
+  "title": "33 off 24 in Bridgetown",
+  "start": {
+    "innings": 2,
+    "batting_team": "Pakistan",
+    "bowling_team": "New Zealand",
+    "score": 101,
+    "wickets": 5,
+    "overs_completed": 16,
+    "target": 134,
+    "batters": [
+      {
+        "name": "Salman",
+        "data_name": "Salman Butt",
+        "runs": 46,
+        "balls": 41,
+        "on_strike": true
+      },
+      {
+        "name": "Abdul",
+        "data_name": "Abdul Razzaq",
+        "runs": 22,
+        "balls": 21,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Kamran",
+      "Salman",
+      "Mohammad",
+      "Umar",
+      "Misbah",
+      "Shahid",
+      "Abdul",
+      "Abdur",
+      "Amir",
+      "Saeed",
+      "Sami"
+    ],
+    "xi_full": [
+      "Kamran Akmal",
+      "Salman Butt",
+      "Mohammad Hafeez",
+      "Umar Akmal",
+      "Misbah-ul-Haq",
+      "Shahid Afridi",
+      "Abdul Razzaq",
+      "Abdur Rehman",
+      "Mohammad Amir",
+      "Saeed Ajmal",
+      "Mohammad Sami"
+    ],
+    "out": [
+      {
+        "name": "Kamran",
+        "data_name": "Kamran Akmal",
+        "runs": 5,
+        "balls": 7
+      },
+      {
+        "name": "Mohammad",
+        "data_name": "Mohammad Hafeez",
+        "runs": 8,
+        "balls": 4
+      },
+      {
+        "name": "Umar",
+        "data_name": "Umar Akmal",
+        "runs": 0,
+        "balls": 1
+      },
+      {
+        "name": "Misbah",
+        "data_name": "Misbah-ul-Haq",
+        "runs": 3,
+        "balls": 13
+      },
+      {
+        "name": "Shahid",
+        "data_name": "Shahid Afridi",
+        "runs": 11,
+        "balls": 9
+      }
+    ],
+    "striker_index": 1,
+    "partner_index": 6
+  },
+  "bowling_xi": [
+    "Brendon",
+    "Jesse",
+    "Martin",
+    "Ross",
+    "Daniel",
+    "Scott",
+    "Gareth",
+    "Nathan",
+    "Ian",
+    "Kyle",
+    "Shane"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 33,
+    "need_to_tie": 32,
+    "legal_balls": 24
+  },
+  "historical": {
+    "outcome": "loss",
+    "detail": "Pakistan finished 132/7 in 20 overs. New Zealand won by one run as Abdur Rehman was caught off the final ball with Salman Butt 67 not out at the other end.",
+    "rewrite_history": true,
+    "finish": {
+      "score": 132,
+      "wickets": 7,
+      "legal_balls": 120
+    }
+  },
+  "hud_team": "PAK",
+  "remaining_bowlers": [
+    {
+      "over": 17,
+      "name": "Shane",
+      "data_name": "SE Bond",
+      "full_name": "Shane Bond"
+    },
+    {
+      "over": 18,
+      "name": "Nathan",
+      "data_name": "NL McCullum",
+      "full_name": "Nathan McCullum"
+    },
+    {
+      "over": 19,
+      "name": "Kyle",
+      "data_name": "KD Mills",
+      "full_name": "Kyle Mills"
+    },
+    {
+      "over": 20,
+      "name": "Ian",
+      "data_name": "IG Butler",
+      "full_name": "Ian Butler"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-world-twenty20-2010-412671/new-zealand-vs-pakistan-17th-match-group-e-412693/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-world-twenty20-2010-412671/new-zealand-vs-pakistan-17th-match-group-e-412693/ball-by-ball-commentary",
+    "data": "cricsheet:412693",
+    "venue_location": "https://www.icc-cricket.com/news/kensington-oval"
+  }
+}

@@ -1,0 +1,178 @@
+{
+  "id": "pak-sa-2012-colombo",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Colombo, Sri Lanka",
+    "venue": "R Premadasa Stadium"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2012",
+    "stage": "Match 15, Group 2",
+    "date": "2012-09-28",
+    "teams": [
+      "Pakistan",
+      "South Africa"
+    ]
+  },
+  "title": "42 off 24 in Colombo",
+  "start": {
+    "innings": 2,
+    "batting_team": "Pakistan",
+    "bowling_team": "South Africa",
+    "score": 92,
+    "wickets": 7,
+    "overs_completed": 16,
+    "target": 134,
+    "batters": [
+      {
+        "name": "Umar",
+        "data_name": "Umar Akmal",
+        "runs": 24,
+        "balls": 29,
+        "on_strike": true
+      },
+      {
+        "name": "Gul",
+        "data_name": "Umar Gul",
+        "runs": 13,
+        "balls": 7,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Mohammad",
+      "Imran",
+      "Nasir",
+      "Kamran",
+      "Shoaib",
+      "Umar",
+      "Shahid",
+      "Yasir",
+      "Gul",
+      "Saeed",
+      "Raza"
+    ],
+    "xi_full": [
+      "Mohammad Hafeez",
+      "Imran Nazir",
+      "Nasir Jamshed",
+      "Kamran Akmal",
+      "Shoaib Malik",
+      "Umar Akmal",
+      "Shahid Afridi",
+      "Yasir Arafat",
+      "Umar Gul",
+      "Saeed Ajmal",
+      "Raza Hasan"
+    ],
+    "out": [
+      {
+        "name": "Imran",
+        "data_name": "Imran Nazir",
+        "runs": 14,
+        "balls": 11
+      },
+      {
+        "name": "Mohammad",
+        "data_name": "Mohammad Hafeez",
+        "runs": 15,
+        "balls": 9
+      },
+      {
+        "name": "Nasir",
+        "data_name": "Nasir Jamshed",
+        "runs": 0,
+        "balls": 2
+      },
+      {
+        "name": "Kamran",
+        "data_name": "Kamran Akmal",
+        "runs": 1,
+        "balls": 6
+      },
+      {
+        "name": "Shoaib",
+        "data_name": "Shoaib Malik",
+        "runs": 12,
+        "balls": 26
+      },
+      {
+        "name": "Shahid",
+        "data_name": "Shahid Afridi",
+        "runs": 0,
+        "balls": 1
+      },
+      {
+        "name": "Yasir",
+        "data_name": "Yasir Arafat",
+        "runs": 3,
+        "balls": 5
+      }
+    ],
+    "striker_index": 5,
+    "partner_index": 8
+  },
+  "bowling_xi": [
+    "Richard",
+    "Hashim",
+    "Jacques",
+    "JP",
+    "Farhaan",
+    "AB",
+    "Albie",
+    "Robin",
+    "Johan",
+    "Dale",
+    "Morne"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 42,
+    "need_to_tie": 41,
+    "legal_balls": 24
+  },
+  "historical": {
+    "outcome": "win",
+    "detail": "Pakistan reached 136/8 in 19.4 overs and won by two wickets. Umar Gul's 32 and Umar Akmal's 43 not out turned the chase after Pakistan slipped to 76 for seven, and Saeed Ajmal hit the winning four.",
+    "rewrite_history": false,
+    "finish": {
+      "score": 136,
+      "wickets": 8,
+      "legal_balls": 118
+    }
+  },
+  "hud_team": "PAK",
+  "remaining_bowlers": [
+    {
+      "over": 17,
+      "name": "Albie",
+      "data_name": "JA Morkel",
+      "full_name": "Albie Morkel"
+    },
+    {
+      "over": 18,
+      "name": "Morne",
+      "data_name": "M Morkel",
+      "full_name": "Morne Morkel"
+    },
+    {
+      "over": 19,
+      "name": "Dale",
+      "data_name": "DW Steyn",
+      "full_name": "Dale Steyn"
+    },
+    {
+      "over": 20,
+      "name": "Morne",
+      "data_name": "M Morkel",
+      "full_name": "Morne Morkel"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-world-twenty20-2012-13-531597/pakistan-vs-south-africa-15th-match-group-2-533286/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-world-twenty20-2012-13-531597/pakistan-vs-south-africa-15th-match-group-2-533286/ball-by-ball-commentary",
+    "data": "cricsheet:533286"
+  }
+}

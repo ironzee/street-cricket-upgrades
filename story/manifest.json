@@ -3216,6 +3216,69 @@
           "reward_tier": "harder",
           "tie_clears": false,
           "prompt": "14 off 24 to win in regulation."
+        },
+        {
+          "id": "zim-aus-2007-cape-town",
+          "stop": "Cape Town, South Africa",
+          "title": "29 off 24 in Cape Town",
+          "matchup": "Zimbabwe vs Australia",
+          "venue": "Newlands",
+          "event": "ICC Men’s T20 World Cup 2007",
+          "stage": "Match 4, Group B",
+          "year": 2007,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 169,
+          "gates": [
+            "wi-eng-2016-mumbai"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "29 off 24 to win in regulation."
+        },
+        {
+          "id": "pak-nz-2010-barbados",
+          "stop": "Bridgetown, Barbados",
+          "title": "33 off 24 in Bridgetown",
+          "matchup": "Pakistan vs New Zealand",
+          "venue": "Kensington Oval",
+          "event": "ICC Men’s T20 World Cup 2010",
+          "stage": "Match 17, Group E",
+          "year": 2010,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 170,
+          "gates": [
+            "zim-aus-2007-cape-town"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "33 off 24 to win in regulation."
+        },
+        {
+          "id": "pak-sa-2012-colombo",
+          "stop": "Colombo, Sri Lanka",
+          "title": "42 off 24 in Colombo",
+          "matchup": "Pakistan vs South Africa",
+          "venue": "R Premadasa Stadium",
+          "event": "ICC Men’s T20 World Cup 2012",
+          "stage": "Match 15, Group 2",
+          "year": 2012,
+          "presentation": {
+            "time_of_day": "dusk"
+          },
+          "historical": true,
+          "campaign_level": 171,
+          "gates": [
+            "pak-nz-2010-barbados"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "42 off 24 to win in regulation."
         }
       ]
     },
