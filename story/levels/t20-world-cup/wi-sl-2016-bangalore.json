@@ -1,0 +1,148 @@
+{
+  "id": "wi-sl-2016-bangalore",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Bangalore, India",
+    "venue": "M Chinnaswamy Stadium"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2016",
+    "stage": "Match 21, Super 10 Group 1",
+    "date": "2016-03-20",
+    "teams": [
+      "Sri Lanka",
+      "West Indies"
+    ]
+  },
+  "title": "24 off 24 in Bangalore",
+  "start": {
+    "innings": 2,
+    "batting_team": "West Indies",
+    "bowling_team": "Sri Lanka",
+    "score": 99,
+    "wickets": 3,
+    "overs_completed": 16,
+    "target": 123,
+    "batters": [
+      {
+        "name": "Andre",
+        "data_name": "ADS Fletcher",
+        "runs": 73,
+        "balls": 55,
+        "on_strike": true
+      },
+      {
+        "name": "Russell",
+        "data_name": "AD Russell",
+        "runs": 4,
+        "balls": 3,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Andre",
+      "Johnson",
+      "Marlon",
+      "Denesh",
+      "Russell",
+      "Chris",
+      "Dwayne",
+      "Daren",
+      "Carlos",
+      "Samuel",
+      "Sulieman"
+    ],
+    "xi_full": [
+      "Andre Fletcher",
+      "Johnson Charles",
+      "Marlon Samuels",
+      "Denesh Ramdin",
+      "Andre Russell",
+      "Chris Gayle",
+      "Dwayne Bravo",
+      "Daren Sammy",
+      "Carlos Brathwaite",
+      "Samuel Badree",
+      "Sulieman Benn"
+    ],
+    "out": [
+      {
+        "name": "Johnson",
+        "data_name": "J Charles",
+        "runs": 10,
+        "balls": 13
+      },
+      {
+        "name": "Marlon",
+        "data_name": "MN Samuels",
+        "runs": 3,
+        "balls": 12
+      },
+      {
+        "name": "Denesh",
+        "data_name": "D Ramdin",
+        "runs": 5,
+        "balls": 13
+      }
+    ],
+    "striker_index": 0,
+    "partner_index": 4
+  },
+  "bowling_xi": [
+    "Dinesh",
+    "Tillakaratne",
+    "Lahiru",
+    "Chamara",
+    "Angelo",
+    "Milinda",
+    "Thisara",
+    "Nuwan",
+    "Rangana",
+    "Jeffrey",
+    "Dushmantha"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 24,
+    "need_to_tie": 23,
+    "legal_balls": 24
+  },
+  "historical": {
+    "outcome": "win",
+    "detail": "West Indies reached 127/3 in 18.2 overs and won by seven wickets. Russell hit the winning six, with Andre 84 not out.",
+    "rewrite_history": false,
+    "finish": {
+      "score": 127,
+      "wickets": 3,
+      "legal_balls": 110
+    }
+  },
+  "hud_team": "WI",
+  "remaining_bowlers": [
+    {
+      "over": 17,
+      "name": "Nuwan",
+      "data_name": "KMDN Kulasekara",
+      "full_name": "Nuwan Kulasekara"
+    },
+    {
+      "over": 18,
+      "name": "Dushmantha",
+      "data_name": "PVD Chameera",
+      "full_name": "Dushmantha Chameera"
+    },
+    {
+      "over": 19,
+      "name": "Thisara",
+      "data_name": "NLTC Perera",
+      "full_name": "Thisara Perera"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/world-t20-2015-16-901359/sri-lanka-vs-west-indies-21st-match-super-10-group-1-951345/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/world-t20-2015-16-901359/sri-lanka-vs-west-indies-21st-match-super-10-group-1-951345/ball-by-ball-commentary",
+    "data": "cricsheet:951345"
+  }
+}

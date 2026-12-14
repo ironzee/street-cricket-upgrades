@@ -2901,6 +2901,69 @@
           "reward_tier": "harder",
           "tie_clears": false,
           "prompt": "17 off 24 to win in regulation."
+        },
+        {
+          "id": "usa-ind-2026-mumbai",
+          "stop": "Mumbai, India",
+          "title": "62 off 24 in Mumbai",
+          "matchup": "United States of America vs India",
+          "venue": "Wankhede Stadium",
+          "event": "ICC Men’s T20 World Cup 2026",
+          "stage": "Match 3, Group A",
+          "year": 2026,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 154,
+          "gates": [
+            "nam-sco-2021-abu-dhabi"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "62 off 24 to win in regulation."
+        },
+        {
+          "id": "zim-sco-2022-hobart",
+          "stop": "Hobart, Australia",
+          "title": "17 off 24 in Hobart",
+          "matchup": "Zimbabwe vs Scotland",
+          "venue": "Bellerive Oval",
+          "event": "ICC Men’s T20 World Cup 2022",
+          "stage": "Match 12, First Round Group B",
+          "year": 2022,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 155,
+          "gates": [
+            "usa-ind-2026-mumbai"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "17 off 24 to win in regulation."
+        },
+        {
+          "id": "wi-sl-2016-bangalore",
+          "stop": "Bangalore, India",
+          "title": "24 off 24 in Bangalore",
+          "matchup": "West Indies vs Sri Lanka",
+          "venue": "M Chinnaswamy Stadium",
+          "event": "ICC Men’s T20 World Cup 2016",
+          "stage": "Match 21, Super 10 Group 1",
+          "year": 2016,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 156,
+          "gates": [
+            "zim-sco-2022-hobart"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "24 off 24 to win in regulation."
         }
       ]
     },
