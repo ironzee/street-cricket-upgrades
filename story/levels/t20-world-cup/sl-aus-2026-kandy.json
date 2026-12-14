@@ -1,0 +1,136 @@
+{
+  "id": "sl-aus-2026-kandy",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Kandy, Sri Lanka",
+    "venue": "Pallekele International Cricket Stadium"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2026",
+    "stage": "Match 30, Group B",
+    "date": "2026-02-16",
+    "teams": [
+      "Australia",
+      "Sri Lanka"
+    ]
+  },
+  "title": "31 off 24 in Kandy",
+  "start": {
+    "innings": 2,
+    "batting_team": "Sri Lanka",
+    "bowling_team": "Australia",
+    "score": 151,
+    "wickets": 2,
+    "overs_completed": 16,
+    "target": 182,
+    "batters": [
+      {
+        "name": "Pathum",
+        "data_name": "P Nissanka",
+        "runs": 73,
+        "balls": 42,
+        "on_strike": true
+      },
+      {
+        "name": "Pavan",
+        "data_name": "P Rathnayake",
+        "runs": 23,
+        "balls": 13,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Pathum",
+      "Perera",
+      "Kusal",
+      "Pavan",
+      "Dasun",
+      "Kamindu",
+      "Dunith",
+      "Dushan",
+      "Dushmantha",
+      "Maheesh",
+      "Matheesha"
+    ],
+    "xi_full": [
+      "Pathum Nissanka",
+      "Kusal Perera",
+      "Kusal Mendis",
+      "Pavan Rathnayake",
+      "Dasun Shanaka",
+      "Kamindu Mendis",
+      "Dunith Wellalage",
+      "Dushan Hemantha",
+      "Dushmantha Chameera",
+      "Maheesh Theekshana",
+      "Matheesha Pathirana"
+    ],
+    "out": [
+      {
+        "name": "Perera",
+        "data_name": "MDKJ Perera",
+        "runs": 1,
+        "balls": 3
+      },
+      {
+        "name": "Kusal",
+        "data_name": "BKG Mendis",
+        "runs": 51,
+        "balls": 38
+      }
+    ],
+    "striker_index": 0,
+    "partner_index": 3
+  },
+  "bowling_xi": [
+    "Mitchell",
+    "Travis",
+    "Cameron",
+    "Tim",
+    "Josh",
+    "Glenn",
+    "Marcus",
+    "Cooper",
+    "Xavier",
+    "Nathan",
+    "Adam"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 31,
+    "need_to_tie": 30,
+    "legal_balls": 24
+  },
+  "historical": {
+    "outcome": "win",
+    "detail": "Sri Lanka reached 184/2 in 18 overs and won by eight wickets. Pathum reached 100 not out off 52 balls and Pavan hit the winning four to finish 28 not out.",
+    "rewrite_history": false,
+    "finish": {
+      "score": 184,
+      "wickets": 2,
+      "legal_balls": 108
+    }
+  },
+  "hud_team": "SL",
+  "remaining_bowlers": [
+    {
+      "over": 17,
+      "name": "Nathan",
+      "data_name": "NT Ellis",
+      "full_name": "Nathan Ellis"
+    },
+    {
+      "over": 18,
+      "name": "Adam",
+      "data_name": "A Zampa",
+      "full_name": "Adam Zampa"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2025-26-1502138/sri-lanka-vs-australia-30th-match-group-b-1512748/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2025-26-1502138/sri-lanka-vs-australia-30th-match-group-b-1512748/ball-by-ball-commentary",
+    "data": "cricsheet:1512748"
+  }
+}

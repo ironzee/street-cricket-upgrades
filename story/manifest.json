@@ -2481,6 +2481,69 @@
           "reward_tier": "harder",
           "tie_clears": false,
           "prompt": "24 off 24 to win in regulation."
+        },
+        {
+          "id": "ire-can-2024-nassau",
+          "stop": "New York, NY",
+          "title": "50 off 24 in New York",
+          "matchup": "Ireland vs Canada",
+          "venue": "Nassau County International Cricket Stadium",
+          "event": "ICC Men’s T20 World Cup 2024",
+          "stage": "Match 13, Group A",
+          "year": 2024,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 133,
+          "gates": [
+            "aus-nz-2021-dubai-final"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "50 off 24 to win in regulation."
+        },
+        {
+          "id": "ire-sco-2022-hobart",
+          "stop": "Hobart, Australia",
+          "title": "35 off 24 in Hobart",
+          "matchup": "Ireland vs Scotland",
+          "venue": "Bellerive Oval",
+          "event": "ICC Men’s T20 World Cup 2022",
+          "stage": "Match 7, First Round Group B",
+          "year": 2022,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 134,
+          "gates": [
+            "ire-can-2024-nassau"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "35 off 24 to win in regulation."
+        },
+        {
+          "id": "sl-aus-2026-kandy",
+          "stop": "Kandy, Sri Lanka",
+          "title": "31 off 24 in Kandy",
+          "matchup": "Sri Lanka vs Australia",
+          "venue": "Pallekele International Cricket Stadium",
+          "event": "ICC Men’s T20 World Cup 2026",
+          "stage": "Match 30, Group B",
+          "year": 2026,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 135,
+          "gates": [
+            "ire-sco-2022-hobart"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "31 off 24 to win in regulation."
         }
       ]
     },
