@@ -2964,6 +2964,69 @@
           "reward_tier": "harder",
           "tie_clears": false,
           "prompt": "24 off 24 to win in regulation."
+        },
+        {
+          "id": "pak-ind-2024-new-york",
+          "stop": "New York, United States",
+          "title": "35 off 24 in New York",
+          "matchup": "Pakistan vs India",
+          "venue": "Nassau County International Cricket Stadium",
+          "event": "ICC Men’s T20 World Cup 2024",
+          "stage": "Match 19, Group A",
+          "year": 2024,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 157,
+          "gates": [
+            "wi-sl-2016-bangalore"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "35 off 24 to win in regulation."
+        },
+        {
+          "id": "ned-eng-2009-london",
+          "stop": "London, England",
+          "title": "30 off 24 in London",
+          "matchup": "Netherlands vs England",
+          "venue": "Lord's",
+          "event": "ICC Men’s T20 World Cup 2009",
+          "stage": "Match 1, Group B",
+          "year": 2009,
+          "presentation": {
+            "time_of_day": "golden"
+          },
+          "historical": true,
+          "campaign_level": 158,
+          "gates": [
+            "pak-ind-2024-new-york"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "30 off 24 to win in regulation."
+        },
+        {
+          "id": "sa-wi-2007-johannesburg",
+          "stop": "Johannesburg, South Africa",
+          "title": "26 off 24 in Johannesburg",
+          "matchup": "South Africa vs West Indies",
+          "venue": "Wanderers Stadium",
+          "event": "ICC Men’s T20 World Cup 2007",
+          "stage": "Match 1, Group A",
+          "year": 2007,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 159,
+          "gates": [
+            "ned-eng-2009-london"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "26 off 24 to win in regulation."
         }
       ]
     },

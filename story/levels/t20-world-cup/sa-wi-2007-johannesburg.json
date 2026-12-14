@@ -1,0 +1,136 @@
+{
+  "id": "sa-wi-2007-johannesburg",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Johannesburg, South Africa",
+    "venue": "Wanderers Stadium"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2007",
+    "stage": "Match 1, Group A",
+    "date": "2007-09-11",
+    "teams": [
+      "South Africa",
+      "West Indies"
+    ]
+  },
+  "title": "26 off 24 in Johannesburg",
+  "start": {
+    "innings": 2,
+    "batting_team": "South Africa",
+    "bowling_team": "West Indies",
+    "score": 180,
+    "wickets": 2,
+    "overs_completed": 16,
+    "target": 206,
+    "batters": [
+      {
+        "name": "Herschelle",
+        "data_name": "HH Gibbs",
+        "runs": 74,
+        "balls": 48,
+        "on_strike": true
+      },
+      {
+        "name": "Justin",
+        "data_name": "JM Kemp",
+        "runs": 37,
+        "balls": 18,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Graeme",
+      "Herschelle",
+      "AB",
+      "Justin",
+      "Mark",
+      "Shaun",
+      "Albie",
+      "Johan",
+      "Vernon",
+      "Makhaya",
+      "Morne"
+    ],
+    "xi_full": [
+      "Graeme Smith",
+      "Herschelle Gibbs",
+      "AB de Villiers",
+      "Justin Kemp",
+      "Mark Boucher",
+      "Shaun Pollock",
+      "Albie Morkel",
+      "Johan van der Wath",
+      "Vernon Philander",
+      "Makhaya Ntini",
+      "Morne Morkel"
+    ],
+    "out": [
+      {
+        "name": "Graeme",
+        "data_name": "GC Smith",
+        "runs": 28,
+        "balls": 21
+      },
+      {
+        "name": "AB",
+        "data_name": "AB de Villiers",
+        "runs": 16,
+        "balls": 9
+      }
+    ],
+    "striker_index": 1,
+    "partner_index": 3
+  },
+  "bowling_xi": [
+    "Chris",
+    "Devon",
+    "Marlon",
+    "Shivnarine",
+    "Smith",
+    "Ramnaresh",
+    "Denesh",
+    "Dwayne",
+    "Daren",
+    "Ravi",
+    "Fidel"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 26,
+    "need_to_tie": 25,
+    "legal_balls": 24
+  },
+  "historical": {
+    "outcome": "win",
+    "detail": "South Africa reached 208/2 in 17.4 overs and won by eight wickets. Herschelle finished 90 not out, with Justin on 46 not out.",
+    "rewrite_history": false,
+    "finish": {
+      "score": 208,
+      "wickets": 2,
+      "legal_balls": 106
+    }
+  },
+  "hud_team": "SA",
+  "remaining_bowlers": [
+    {
+      "over": 17,
+      "name": "Fidel",
+      "data_name": "FH Edwards",
+      "full_name": "Fidel Edwards"
+    },
+    {
+      "over": 18,
+      "name": "Dwayne",
+      "data_name": "DJ Bravo",
+      "full_name": "Dwayne Bravo"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-world-twenty20-2007-08-286109/south-africa-vs-west-indies-1st-match-group-a-287853/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-world-twenty20-2007-08-286109/south-africa-vs-west-indies-1st-match-group-a-287853/ball-by-ball-commentary",
+    "data": "cricsheet:287853"
+  }
+}
