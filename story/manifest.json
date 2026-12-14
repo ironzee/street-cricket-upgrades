@@ -2796,6 +2796,48 @@
           "reward_tier": "harder",
           "tie_clears": false,
           "prompt": "24 off 24 to win in regulation."
+        },
+        {
+          "id": "sl-ban-2021-sharjah",
+          "stop": "Sharjah, United Arab Emirates",
+          "title": "24 off 24 in Sharjah",
+          "matchup": "Sri Lanka vs Bangladesh",
+          "venue": "Sharjah Cricket Stadium",
+          "event": "ICC Men’s T20 World Cup 2021",
+          "stage": "Match 15, Super 12 Group 1",
+          "year": 2021,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 149,
+          "gates": [
+            "can-eng-2007-gros-islet"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "24 off 24 to win in regulation."
+        },
+        {
+          "id": "eng-sco-2026-kolkata",
+          "stop": "Kolkata, India",
+          "title": "21 off 24 in Kolkata",
+          "matchup": "England vs Scotland",
+          "venue": "Eden Gardens",
+          "event": "ICC Men’s T20 World Cup 2026",
+          "stage": "Match 23, Group C",
+          "year": 2026,
+          "presentation": {
+            "time_of_day": "dusk"
+          },
+          "historical": true,
+          "campaign_level": 150,
+          "gates": [
+            "sl-ban-2021-sharjah"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "21 off 24 to win in regulation."
         }
       ]
     },
@@ -3307,6 +3349,27 @@
           "reward_tier": "harder",
           "tie_clears": false,
           "prompt": "85 off 24 to win in regulation."
+        },
+        {
+          "id": "can-eng-2007-gros-islet",
+          "stop": "Gros Islet, Saint Lucia",
+          "title": "73 off 24 in Gros Islet",
+          "matchup": "Canada vs England",
+          "venue": "Beausejour Stadium",
+          "event": "ICC Men’s Cricket World Cup 2007",
+          "stage": "Match 11, Group C",
+          "year": 2007,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 148,
+          "gates": [
+            "pak-ind-2021-dubai"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "73 off 24 to win in regulation."
         }
       ]
     }

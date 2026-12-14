@@ -25,6 +25,13 @@ REQUIRED_SOURCES = ["scorecard", "ball_by_ball", "data"]
 # names the island instead, allow only the individually verified match,
 # raw city, venue and display city here. Do not add a broad alias.
 RAW_CITY_EXCEPTIONS = {
+    "cricsheet:247467": {
+        "raw_city": "St Lucia",
+        "city": "Gros Islet",
+        "venue": "Beausejour Stadium",
+        "raw_venue": "Beausejour Stadium, Gros Islet, St Lucia",
+        "source": "https://www.espncricinfo.com/series/icc-world-cup-2006-07-125929/canada-vs-england-11th-match-group-c-247467/full-scorecard",
+    },
     "cricsheet:247504": {
         "raw_city": "Barbados",
         "city": "Bridgetown",
@@ -60,7 +67,7 @@ def city_matches(level, info, source_ref):
         and raw_city == exception.get("raw_city")
         and expected == exception.get("city")
         and level["stop"].get("venue") == exception.get("venue")
-        and info.get("venue") == exception.get("venue")
+        and info.get("venue") == exception.get("raw_venue", exception.get("venue"))
         and level["sources"].get("venue_location") == exception.get("source")
     )
 

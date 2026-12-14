@@ -1,0 +1,154 @@
+{
+  "id": "sl-ban-2021-sharjah",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Sharjah, United Arab Emirates",
+    "venue": "Sharjah Cricket Stadium"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2021",
+    "stage": "Match 15, Super 12 Group 1",
+    "date": "2021-10-24",
+    "teams": [
+      "Bangladesh",
+      "Sri Lanka"
+    ]
+  },
+  "title": "24 off 24 in Sharjah",
+  "start": {
+    "innings": 2,
+    "batting_team": "Sri Lanka",
+    "bowling_team": "Bangladesh",
+    "score": 148,
+    "wickets": 4,
+    "overs_completed": 16,
+    "target": 172,
+    "batters": [
+      {
+        "name": "Charith",
+        "data_name": "KIC Asalanka",
+        "runs": 65,
+        "balls": 40,
+        "on_strike": true
+      },
+      {
+        "name": "Bhanuka",
+        "data_name": "PBB Rajapaksa",
+        "runs": 45,
+        "balls": 24,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Kusal",
+      "Pathum",
+      "Charith",
+      "Avishka",
+      "Wanindu",
+      "Bhanuka",
+      "Dasun",
+      "Chamika",
+      "Dushmantha",
+      "Lahiru",
+      "Binura"
+    ],
+    "xi_full": [
+      "Kusal Perera",
+      "Pathum Nissanka",
+      "Charith Asalanka",
+      "Avishka Fernando",
+      "Wanindu Hasaranga",
+      "Bhanuka Rajapaksa",
+      "Dasun Shanaka",
+      "Chamika Karunaratne",
+      "Dushmantha Chameera",
+      "Lahiru Kumara",
+      "Binura Fernando"
+    ],
+    "out": [
+      {
+        "name": "Kusal",
+        "data_name": "MDKJ Perera",
+        "runs": 1,
+        "balls": 3
+      },
+      {
+        "name": "Pathum",
+        "data_name": "P Nissanka",
+        "runs": 24,
+        "balls": 21
+      },
+      {
+        "name": "Avishka",
+        "data_name": "WIA Fernando",
+        "runs": 0,
+        "balls": 3
+      },
+      {
+        "name": "Wanindu",
+        "data_name": "PWH de Silva",
+        "runs": 6,
+        "balls": 5
+      }
+    ],
+    "striker_index": 2,
+    "partner_index": 5
+  },
+  "bowling_xi": [
+    "Naim",
+    "Litton",
+    "Shakib",
+    "Mushfiqur",
+    "Afif",
+    "Mahmudullah",
+    "Nurul",
+    "Mahedi",
+    "Saifuddin",
+    "Nasum",
+    "Mustafizur"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 24,
+    "need_to_tie": 23,
+    "legal_balls": 24
+  },
+  "historical": {
+    "outcome": "win",
+    "detail": "Sri Lanka reached 172/5 in 18.5 overs and won by five wickets. Bhanuka made 53 and Charith hit the winning four to finish 80 not out.",
+    "rewrite_history": false,
+    "finish": {
+      "score": 172,
+      "wickets": 5,
+      "legal_balls": 113
+    }
+  },
+  "hud_team": "SL",
+  "remaining_bowlers": [
+    {
+      "over": 17,
+      "name": "Shakib",
+      "data_name": "Shakib Al Hasan",
+      "full_name": "Shakib Al Hasan"
+    },
+    {
+      "over": 18,
+      "name": "Mustafizur",
+      "data_name": "Mustafizur Rahman",
+      "full_name": "Mustafizur Rahman"
+    },
+    {
+      "over": 19,
+      "name": "Nasum",
+      "data_name": "Nasum Ahmed",
+      "full_name": "Nasum Ahmed"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2021-22-1267897/bangladesh-vs-sri-lanka-15th-match-group-1-1273726/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2021-22-1267897/bangladesh-vs-sri-lanka-15th-match-group-1-1273726/ball-by-ball-commentary",
+    "data": "cricsheet:1273726"
+  }
+}
