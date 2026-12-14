@@ -1967,7 +1967,9 @@ func build_tournament() -> void:
 		tourn_rows.append(row)
 	tourn_summary = lab(st, "", 16, CREAM)
 	tourn_summary.position = Vector2(169, 330)
-	tourn_primary = mk_btn(st, "START CUP", "orange", "", Vector2(301, 390), Vector2(265, 51), 19)
+	tourn_primary = mk_btn(st, "START CUP", "orange", "", Vector2(301, 367), Vector2(265, 45), 19)
+	mk_btn(st, "DEFEND 10", "teal_d", "", Vector2(164, 423), Vector2(242, 40), 16).pressed.connect(func(): m.story.start_bonus("defend"))
+	mk_btn(st, "SURVIVE AN OVER", "teal_d", "", Vector2(446, 423), Vector2(242, 40), 16).pressed.connect(func(): m.story.start_bonus("survive"))
 	tourn_primary.pressed.connect(func():
 		if not m.meta.tournament_preview().running:
 			m.meta.start_tournament(false)
@@ -2504,9 +2506,14 @@ func _exit_pause_menu() -> void:
 	var runtime := _story_session()
 	if runtime != null:
 		# Abort first: temporarily forced chase/rules never leak to a normal lobby.
+		var bonus: bool = not runtime.bonus_mode.is_empty()
 		runtime.abort()
 		m.flow.hide_hud()
-		open_story_map()
+		if bonus:
+			runtime.bonus_mode = ""
+			open_tournament()
+		else:
+			open_story_map()
 		return
 	if not m.flow.cup_match.is_empty():
 		m.bowl.abort_if_stuck()
@@ -2573,8 +2580,12 @@ func fill_match_card():
 	if story != null:
 		var participants := _story_participants(story)
 		card_batting.text = "ON STRIKE\n%s\n\nNON-STRIKER\n%s" % [_participant(participants, "striker"), _participant(participants, "partner")]
-		card_bowling.text = "BOWLER\n%s\n\nTARGET\n%d" % [_participant(participants, "bowler"), m.flow.chase_target]
-		card_note.text = "Active players only"
+		var objective: String = story.bonus_mode
+		var details := "TARGET\n%d" % m.flow.chase_target
+		if objective == "defend": details = "DEFEND 10\n%d legal balls left" % maxi(0, m.TOTAL_BALLS - m.bowl.r_balls)
+		if objective == "survive": details = "SURVIVE\n%d legal balls left" % maxi(0, m.TOTAL_BALLS - m.balls)
+		card_bowling.text = "BOWLER\n%s\n\n%s" % [_participant(participants, "bowler"), details]
+		card_note.text = "Active players only" if objective.is_empty() else "Fictional drill / Active players only"
 		return
 	var other: RefCounted = m.bowl.card if m.bowl and (m.bowl.active or m.first_card == m.bowl.card) else m.first_card
 	var card: RefCounted = other if card_show_other or m.bowl.active else m.match_card
@@ -2690,7 +2701,10 @@ func set_hud_pill(p: Pill, value: String):
 
 func sync_scoreboard(show_hud: bool):
 	var fl = m.flow
-	var active_bowl: bool = m.bowl.active and not m.bowl.challenge
+	var story := _story_session()
+	var drill: String = "" if story == null else story.bonus_mode
+	var drill_result: bool = not drill.is_empty() and m.state == m.RESULT
+	var active_bowl: bool = (m.bowl.active and not m.bowl.challenge) or (drill == "defend" and drill_result)
 	var simulated_chase: bool = m.state == m.CHASE or (m.state == m.PAUSED and m.prev_state == m.CHASE)
 	var opp := active_bowl or simulated_chase
 	var r: int = (m.bowl.r_runs if active_bowl else m.ai_runs) if opp else m.runs
@@ -2701,13 +2715,15 @@ func sync_scoreboard(show_hud: bool):
 	var historical := ""
 	if m.story != null and m.story.is_active():
 		historical = str(m.story.level.get("hud_team", ""))
+		if drill == "defend": historical = "KES"
+		if drill == "survive": historical = "LAN"
 	var display_team: String = historical if not historical.is_empty() else ("MON" if opp else TEAMS.get(team_kind(),TEAMS.sun)[0])
 	if historical.is_empty() and not fl.cup_match.is_empty():
 		var bat_kind: String = fl.cup_match.away if opp else fl.cup_match.home
 		if shield_s.kind != bat_kind: set_team(bat_kind)
 		display_team = TEAMS.get(bat_kind, TEAMS.sun)[0]
 	var simulated_over: bool = m.story != null and m.story.is_simulated_over(b) and target > r and b < m.TOTAL_BALLS and m.state != m.RESULT
-	var key := [r,w,b,target,left,show_hud,opp,team_kind(),m.partnership_runs,display_team,simulated_over]
+	var key := [r,w,b,target,left,show_hud,opp,team_kind(),m.partnership_runs,display_team,simulated_over,drill,drill_result]
 	if key == score_key: return
 	if not score_key.is_empty():
 		if r>score_key[0]: score_pop = 1.0
@@ -2718,14 +2734,20 @@ func sync_scoreboard(show_hud: bool):
 	s_score.text = m.hud_score.text if prefer_proxy else "%d/%d" % [r,w]
 	set_hud_pill(s_ov,m.hud_target.text.to_upper() if prefer_proxy else "%d.%d OV" % [floori(b/6.0),b%6])
 	s_team.text = display_team
-	s_target.visible = target > 0
+	shield_s.visible = drill.is_empty()
+	s_target.visible = target > 0 and not drill_result
 	if target > 0: set_hud_pill(s_target,"TARGET %d" % target)
-	need_lbl.visible = target > 0 and show_hud
-	if target > 0:
+	var survival := drill == "survive"
+	need_lbl.visible = (target > 0 or survival) and show_hud and not drill_result
+	if survival:
+		need_lbl.text = "SURVIVE %d LEGAL BALLS" % left
+	elif target > 0:
 		need_lbl.text = fl.required_text(maxi(0,target-r),left)
+		if drill == "defend":
+			need_lbl.text = "DEFEND 10  /  %d LEGAL BALLS LEFT" % left
 		if simulated_over:
 			need_lbl.text = "50TH OVER: SIMULATED\n" + need_lbl.text
-	s_live.visible = target == 0 and not opp
+	s_live.visible = target == 0 and not opp and drill.is_empty()
 	m.chase_ticker.modulate.a = 0.0 if opp and show_hud else 1.0
 	if part_lbl: part_lbl.text = "PTR %d" % m.partnership_runs if show_hud else ""
 
@@ -2739,7 +2761,7 @@ func _process(delta):
 	if story_ball_switch:
 		story_ball_switch.visible = not is_story
 	if story_pause_exit and m.pause_panel.visible:
-		var pause_label := "MAP" if is_story else "MENU"
+		var pause_label := ("CHALLENGES" if not story.bonus_mode.is_empty() else "MAP") if is_story else "MENU"
 		if story_pause_exit.text != pause_label:
 			story_pause_exit.text = pause_label
 			story_pause_exit.queue_redraw()
@@ -2751,6 +2773,7 @@ func _process(delta):
 			var needed := maxi(0, int(m.flow.chase_target) - int(m.runs))
 			var left := maxi(0, int(m.TOTAL_BALLS) - int(m.balls))
 			m.pause_score.text = "%s %d/%d (%s)\n%s" % [s_team.text, m.runs, m.wickets, m.over_text(m.balls), m.flow.required_text(needed, left)]
+			if not story.bonus_mode.is_empty(): m.pause_score.text = story.bonus_pause_text()
 	var fl = m.flow
 	# take over the old flow panels: they stay as logic only, the skin draws the screens
 	if fl.panel_setup.visible:
@@ -2774,11 +2797,12 @@ func _process(delta):
 	if playing and in_menu and preview == "":
 		goto("")
 		in_menu = false
-	var show_hud = not in_menu and m.state != 0
+	var drill_result: bool = is_story and not story.bonus_mode.is_empty() and m.state == m.RESULT
+	var show_hud = not in_menu and m.state != 0 and not drill_result
 	if preview in ["bowl", "tutorial", "hud", "six", "four", "perfect", "runs", "out", "pause", "overcard", "hints"]:
 		show_hud = not in_menu
 	# #173: one-time how-to hints on a new player's first match
-	if hint_ov == null and (preview == "hints" or (show_hud and m.meta != null and m.meta.stats.get("matches", 0) == 0 and not m.meta.hints_seen and m.flow.mode != "practice" and m.balls == 0)):
+	if hint_ov == null and (preview == "hints" or (show_hud and m.meta != null and m.meta.stats.get("matches", 0) == 0 and not m.meta.hints_seen and not is_story and not m.bowl.active and m.flow.mode != "practice" and m.balls == 0)):
 		build_hints()
 	for n in [hud_c, hud_l, hud_r, get_node("top_l"), get_node("top_r")]:
 		n.visible = show_hud
