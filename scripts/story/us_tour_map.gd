@@ -46,6 +46,7 @@ var _pin: Button
 var _back: Button
 var _action: Button
 var _status: Label
+var _best_stars: Label
 var _card: Control
 var _progress: Label
 var _campaign: RefCounted
@@ -233,7 +234,10 @@ func _build() -> void:
 	_venue = _text("", Rect2(21, 165, 260, 43), 18, SOFT, false, _card)
 	_lighting = _text("", Rect2(21, 206, 260, 17), 14, SOFT, false, _card)
 	_status = _text("", Rect2(21, 223, 260, 20), 16, GOLD, false, _card)
-	for label in [_kicker, _city, _matchup, _event, _venue, _lighting, _status]:
+	_best_stars = _text("", Rect2(179, 223, 102, 20), 14, GOLD, false, _card)
+	_best_stars.name = "BestStars"
+	_best_stars.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	for label in [_kicker, _city, _matchup, _event, _venue, _lighting, _status, _best_stars]:
 		label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	for label in [_matchup, _venue]:
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -948,12 +952,12 @@ func _select(id: String, selected: bool, focus_action := false) -> void:
 	var names := {"win": "Last result: Win", "tie": "Last result: Tie", "loss": "Last result: Loss"}
 	var prompt: String = str(geo.get("prompt", "")) if is_tour else level.prompt
 	_status.text = str(names.get(_campaign.last_outcome(id), prompt)) if unlocked else "Clear Level %d to unlock" % (number - 1)
-	if number == Campaign.FINALE_LEVEL and _campaign.is_cleared(id):
-		_status.text = "Campaign complete: 200/200"
-	else:
-		var stars: int = _campaign.best_stars(id)
-		if stars > 0:
-			_status.text += "  ·  Best: %d %s" % [stars, "star" if stars == 1 else "stars"]
+	var complete: bool = number == Campaign.FINALE_LEVEL and _campaign.is_cleared(id)
+	if complete: _status.text = "Campaign complete: 200/200"
+	var stars: int = _campaign.best_stars(id)
+	_best_stars.visible = stars > 0 and not complete
+	_best_stars.text = ("Best: %d %s" % [stars, "star" if stars == 1 else "stars"]) if _best_stars.visible else ""
+	_status.size.x = 152.0 if _best_stars.visible else 260.0
 	_fit_card_line(_status, 16, 12)
 	_action.disabled = not unlocked or (selected and not _runtime_ready)
 	_action.text = "Locked" if not unlocked else ("Select " + city if not selected else ("Start chase" if _runtime_ready else "Chase not connected"))

@@ -85,6 +85,9 @@ func setup(main_node: Node) -> void:
 	vb.add_child(card_sub)
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	# Reserve the vertical gutter so wrapping cannot flip the scrollbar on and off.
+	# A result near the fit boundary otherwise loops layout/redraw on Godot 4.5.1.
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_RESERVE
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.custom_minimum_size.y = 96
 	vb.add_child(scroll)
@@ -465,15 +468,16 @@ func _save_result() -> void:
 	result_saved = ui != null and ui.has_method("record_story_result") and ui.record_story_result(last_result)
 	_clear_buttons()
 	if result_saved:
-		card_body.text = _result_detail
+		var detail := _result_detail
 		if ui.has_method("story_star_result"):
 			var grade: Dictionary = ui.story_star_result(last_result)
 			if not grade.is_empty():
 				var award := "%d %s: %s" % [grade.stars, "star" if grade.stars == 1 else "stars", grade.reason]
 				# Keep the reason above the historical recap even on small cards.
-				var split := card_body.text.find("\n\nWhat really happened:")
-				if split < 0: split = card_body.text.length()
-				card_body.text = card_body.text.insert(split, "\n" + award)
+				var split := detail.find("\n\nWhat really happened:")
+				if split < 0: split = detail.length()
+				detail = detail.insert(split, "\n" + award)
+		card_body.text = detail
 		btn_row.add_child(_mk_btn("RETRY", Color(0.45, 0.45, 0.50), _retry))
 		btn_row.add_child(_mk_btn("MAP", Color(0.13, 0.62, 0.60), func(): _return(last_result)))
 	else:

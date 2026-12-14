@@ -85,7 +85,7 @@ func run() -> void:
 	var first_reward: int = live.first_clear_coins(DALLAS)
 	m.story._save_result()
 	check(live.coin_balance() == first_reward and live.level_stats(DALLAS) == stats(3,1,1), "Stale settlement callback cannot double count")
-	check(press("MAP") and "Best: 1 star" in m.ui.story_map._status.text, "Map shows saved best star")
+	check(press("MAP") and m.ui.story_map._status.text == "Last result: Win" and m.ui.story_map._best_stars.visible and m.ui.story_map._best_stars.text == "Best: 1 star", "Map keeps the existing outcome and shows saved best star in its own label")
 	live._save_path = "user://qa_missing_parent/blocked.cfg"
 	check(m.story.start(DALLAS) and press("PLAY") and live.level_stats(DALLAS) == stats(3,1,1), "Play remains available when attempt storage fails")
 	live._save_path = path

@@ -74,7 +74,9 @@ func run() -> void:
 	m._on_pause()
 	check(await press(m.pause_panel, ["MENU", "MAP", "BACK TO MAP", "RETURN TO MAP", "Return to map"]), "Pause shows exit action")
 	check(m.ui.cur_screen == "story_map" and not m.story.active and not m.flow.chasing and m.TOTAL_WICKETS == 5, "Pause exit restores Story map and standard limits")
-	check(not FileAccess.file_exists(m.ui.story_map.SAVE_PATH), "Pause exit changes no progress")
+	var paused_save := ConfigFile.new()
+	var save_loaded := paused_save.load(m.ui.story_map.SAVE_PATH) == OK
+	check(save_loaded and paused_save.get_sections() == PackedStringArray(["story_attempts"]) and paused_save.get_section_keys("story_attempts") == PackedStringArray(["usa-pak-2024-dallas"]) and paused_save.get_value("story_attempts", "usa-pak-2024-dallas", 0) == 1, "Pause exit persists only the attempt started at Play, with no win, outcome, clear, star or coins")
 	if m.story.active:
 		m.story._return({}) # Continue independent assertions even if abort regresses.
 	check(await open_and_play(), "Can return from quit and reopen Dallas")
