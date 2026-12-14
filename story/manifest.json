@@ -2838,6 +2838,69 @@
           "reward_tier": "harder",
           "tie_clears": false,
           "prompt": "21 off 24 to win in regulation."
+        },
+        {
+          "id": "aus-nz-2016-dharamsala",
+          "stop": "Dharamsala, India",
+          "title": "42 off 24 in Dharamsala",
+          "matchup": "Australia vs New Zealand",
+          "venue": "Himachal Pradesh Cricket Association Stadium",
+          "event": "ICC Men’s T20 World Cup 2016",
+          "stage": "Match 17, Super 10 Group 2",
+          "year": 2016,
+          "presentation": {
+            "time_of_day": "golden"
+          },
+          "historical": true,
+          "campaign_level": 151,
+          "gates": [
+            "eng-sco-2026-kolkata"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "42 off 24 to win in regulation."
+        },
+        {
+          "id": "ned-nam-2026-delhi",
+          "stop": "Delhi, India",
+          "title": "26 off 24 in Delhi",
+          "matchup": "Netherlands vs Namibia",
+          "venue": "Arun Jaitley Stadium",
+          "event": "ICC Men’s T20 World Cup 2026",
+          "stage": "Match 10, Group A",
+          "year": 2026,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 152,
+          "gates": [
+            "aus-nz-2016-dharamsala"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "26 off 24 to win in regulation."
+        },
+        {
+          "id": "nam-sco-2021-abu-dhabi",
+          "stop": "Abu Dhabi, United Arab Emirates",
+          "title": "17 off 24 in Abu Dhabi",
+          "matchup": "Namibia vs Scotland",
+          "venue": "Sheikh Zayed Stadium",
+          "event": "ICC Men’s T20 World Cup 2021",
+          "stage": "Match 21, Super 12 Group 2",
+          "year": 2021,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 153,
+          "gates": [
+            "ned-nam-2026-delhi"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "17 off 24 to win in regulation."
         }
       ]
     },

@@ -1,0 +1,142 @@
+{
+  "id": "ned-nam-2026-delhi",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Delhi, India",
+    "venue": "Arun Jaitley Stadium"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2026",
+    "stage": "Match 10, Group A",
+    "date": "2026-02-10",
+    "teams": [
+      "Namibia",
+      "Netherlands"
+    ]
+  },
+  "title": "26 off 24 in Delhi",
+  "start": {
+    "innings": 2,
+    "batting_team": "Netherlands",
+    "bowling_team": "Namibia",
+    "score": 131,
+    "wickets": 3,
+    "overs_completed": 16,
+    "target": 157,
+    "batters": [
+      {
+        "name": "Scott",
+        "data_name": "SA Edwards",
+        "runs": 1,
+        "balls": 2,
+        "on_strike": true
+      },
+      {
+        "name": "Bas",
+        "data_name": "BFW de Leede",
+        "runs": 61,
+        "balls": 43,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Michael",
+      "Max",
+      "Bas",
+      "Colin",
+      "Scott",
+      "Zach",
+      "Logan",
+      "Aryan",
+      "Roelof",
+      "Timm",
+      "Fred"
+    ],
+    "xi_full": [
+      "Michael Levitt",
+      "Max O’Dowd",
+      "Bas de Leede",
+      "Colin Ackermann",
+      "Scott Edwards",
+      "Zach Lion-Cachet",
+      "Logan van Beek",
+      "Aryan Dutt",
+      "Roelof van der Merwe",
+      "Timm van der Gugten",
+      "Fred Klaassen"
+    ],
+    "out": [
+      {
+        "name": "Max",
+        "data_name": "MP O'Dowd",
+        "runs": 7,
+        "balls": 8
+      },
+      {
+        "name": "Michael",
+        "data_name": "M Levitt",
+        "runs": 28,
+        "balls": 15
+      },
+      {
+        "name": "Colin",
+        "data_name": "CN Ackermann",
+        "runs": 32,
+        "balls": 28
+      }
+    ],
+    "striker_index": 4,
+    "partner_index": 2
+  },
+  "bowling_xi": [
+    "Louren",
+    "Frylinck",
+    "Jan",
+    "Gerhard",
+    "JJ",
+    "Zane",
+    "Ruben",
+    "Dylan",
+    "Willem",
+    "Bernard",
+    "Max"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 26,
+    "need_to_tie": 25,
+    "legal_balls": 24
+  },
+  "historical": {
+    "outcome": "win",
+    "detail": "The Netherlands reached 159/3 in 18 overs and won by seven wickets. Bas hit the winning four to finish 72 not out, with Scott on 18 not out.",
+    "rewrite_history": false,
+    "finish": {
+      "score": 159,
+      "wickets": 3,
+      "legal_balls": 108
+    }
+  },
+  "hud_team": "NED",
+  "remaining_bowlers": [
+    {
+      "over": 17,
+      "name": "Ruben",
+      "data_name": "R Trumpelmann",
+      "full_name": "Ruben Trumpelmann"
+    },
+    {
+      "over": 18,
+      "name": "Jan",
+      "data_name": "JN Loftie-Eaton",
+      "full_name": "Jan Nicol Loftie-Eaton"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2025-26-1502138/namibia-vs-netherlands-10th-match-group-a-1512728/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2025-26-1502138/namibia-vs-netherlands-10th-match-group-a-1512728/ball-by-ball-commentary",
+    "data": "cricsheet:1512728"
+  }
+}
