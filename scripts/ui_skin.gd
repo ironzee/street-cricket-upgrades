@@ -3,6 +3,7 @@ extends Control
 signal story_launch(scenario_id: String)
 
 const StoryMap = preload("res://scripts/story/us_tour_map.gd")
+const WorldCup2011Record = preload("res://scripts/story/world_cup_2011_record.gd")
 var story_map: Control
 var story_entry: StoryTitleBtn
 var story_pause_exit: Btn
@@ -1212,6 +1213,7 @@ func setup(main_node: Node, root: Control):
 	build_hud()
 	build_title()
 	build_tournament()
+	build_tournament_history()
 	build_story_map()
 	build_trainer_picker()
 	build_lobby()
@@ -1733,7 +1735,7 @@ func set_art(on: bool):
 		art_btn.queue_redraw()
 
 func goto(nm: String):
-	if m.meta != null and m.meta.toast != null: m.meta.toast.visible = nm != "tournament"
+	if m.meta != null and m.meta.toast != null: m.meta.toast.visible = nm not in ["tournament", "tournament_history"]
 	cur_screen = nm
 	for k in screens:
 		screens[k].visible = (k == nm)
@@ -1772,6 +1774,11 @@ func _story_back() -> void:
 	story_entry.grab_focus.call_deferred()
 
 func _unhandled_key_input(event: InputEvent) -> void:
+	if cur_screen == "tournament_history" and event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
+		get_viewport().set_input_as_handled()
+		goto("tournament")
+		tourn_history.grab_focus()
+		return
 	if cur_screen == "story_map" and event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
 		get_viewport().set_input_as_handled()
 		if story_map.shop_is_open():
@@ -1965,6 +1972,13 @@ func build_tournament() -> void:
 		row.position = Vector2(168, 156 + 55 * i)
 		row.size = Vector2(545, 34)
 		tourn_rows.append(row)
+	tourn_history = StoryTitleBtn.new()
+	tourn_history.text = "2011 WORLD CUP"
+	tourn_history.fsize = 17
+	mk(st, tourn_history, Vector2(616, 386), Vector2(216, 55))
+	tourn_history.pressed.connect(func():
+		goto("tournament_history")
+		screens["tournament_history"].get_node("stage/OfficialFixtures").grab_focus())
 	tourn_summary = lab(st, "", 16, CREAM)
 	tourn_summary.position = Vector2(169, 330)
 	tourn_primary = mk_btn(st, "START CUP", "orange", "", Vector2(301, 390), Vector2(265, 51), 19)
@@ -1977,6 +1991,36 @@ func build_tournament() -> void:
 			goto("")
 			m.flow.force_defaults(true)
 			m.flow.launch_match(true))
+
+func build_tournament_history() -> void:
+	var st := new_screen("tournament_history", Color(0.04, 0.08, 0.13, 0.98))
+	header(st, "2011 WORLD CUP", "tournament", false, 358)
+	var intro := lab(st, "OFFICIAL KNOCKOUT RECORD  /  VIEW ONLY", 18, CREAM)
+	intro.position = Vector2(40, 85)
+	var scroll := ScrollContainer.new()
+	scroll.name = "OfficialFixtures"
+	scroll.position = Vector2(40, 119)
+	scroll.size = Vector2(780, 341)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
+	scroll.focus_mode = Control.FOCUS_ALL
+	st.add_child(scroll)
+	var rows := VBoxContainer.new()
+	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rows.add_theme_constant_override("separation", 6)
+	scroll.add_child(rows)
+	var round_names := {"C":"QF1", "E":"QF2", "F":"QF3", "D":"QF4", "SF1":"SF1", "SF2":"SF2", "FNL":"FINAL"}
+	for fixture in WorldCup2011Record.FIXTURES:
+		var from_rounds: Array = fixture.from
+		var round_name: String = round_names[fixture.id]
+		var title := lab(rows, "%s   %s vs %s" % [round_name, fixture.teams[0], fixture.teams[1]], 20, CREAM)
+		title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		var note: String = "  |  Story Level %d" % fixture.story_level if fixture.has("story_level") else ""
+		if not from_rounds.is_empty():
+			note += "  |  %s + %s winners" % [round_names[from_rounds[0]], round_names[from_rounds[1]]]
+		var detail := lab(rows, "%s, %s  |  %s won by %s%s" % [fixture.day, fixture.city, fixture.winner, fixture.margin, note], 16, CREAM)
+		detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		rows.add_child(HSeparator.new())
 
 func open_tournament() -> void:
 	m.flow.leave_tournament_match()
@@ -2595,6 +2639,7 @@ var amb_btn: Btn = null  # #150
 var tourn_lbl: Label = null  # #165
 var tourn_rows: Array[Label] = []
 var tourn_summary: Label
+var tourn_history: Btn
 var tourn_primary: Btn
 
 const GLOSSARY_TEXT = """SHOTS
