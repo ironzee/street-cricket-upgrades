@@ -2544,6 +2544,69 @@
           "reward_tier": "harder",
           "tie_clears": false,
           "prompt": "31 off 24 to win in regulation."
+        },
+        {
+          "id": "ned-ban-2024-kingstown",
+          "stop": "Kingstown, St. Vincent and the Grenadines",
+          "title": "44 off 24 in Kingstown",
+          "matchup": "Netherlands vs Bangladesh",
+          "venue": "Arnos Vale Ground",
+          "event": "ICC Men’s T20 World Cup 2024",
+          "stage": "Match 27, Group D",
+          "year": 2024,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 136,
+          "gates": [
+            "sl-aus-2026-kandy"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "44 off 24 to win in regulation."
+        },
+        {
+          "id": "ned-uae-2022-geelong",
+          "stop": "Geelong, Australia",
+          "title": "26 off 24 in Geelong",
+          "matchup": "Netherlands vs United Arab Emirates",
+          "venue": "GMHBA Stadium",
+          "event": "ICC Men’s T20 World Cup 2022",
+          "stage": "Match 2, First Round Group A",
+          "year": 2022,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 137,
+          "gates": [
+            "ned-ban-2024-kingstown"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "26 off 24 to win in regulation."
+        },
+        {
+          "id": "sa-zim-2026-delhi",
+          "stop": "Delhi, India",
+          "title": "16 off 24 in Delhi",
+          "matchup": "South Africa vs Zimbabwe",
+          "venue": "Arun Jaitley Stadium",
+          "event": "ICC Men’s T20 World Cup 2026",
+          "stage": "Match 51, Super 8 Group 1",
+          "year": 2026,
+          "presentation": {
+            "time_of_day": "golden"
+          },
+          "historical": true,
+          "campaign_level": 138,
+          "gates": [
+            "ned-uae-2022-geelong"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "16 off 24 to win in regulation."
         }
       ]
     },

@@ -1,0 +1,154 @@
+{
+  "id": "sa-zim-2026-delhi",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Delhi, India",
+    "venue": "Arun Jaitley Stadium"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2026",
+    "stage": "Match 51, Super 8 Group 1",
+    "date": "2026-03-01",
+    "teams": [
+      "Zimbabwe",
+      "South Africa"
+    ]
+  },
+  "title": "16 off 24 in Delhi",
+  "start": {
+    "innings": 2,
+    "batting_team": "South Africa",
+    "bowling_team": "Zimbabwe",
+    "score": 138,
+    "wickets": 5,
+    "overs_completed": 16,
+    "target": 154,
+    "batters": [
+      {
+        "name": "George",
+        "data_name": "GF Linde",
+        "runs": 22,
+        "balls": 16,
+        "on_strike": true
+      },
+      {
+        "name": "Tristan",
+        "data_name": "T Stubbs",
+        "runs": 15,
+        "balls": 17,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Aiden",
+      "Quinton",
+      "Ryan",
+      "Dewald",
+      "David",
+      "Tristan",
+      "George",
+      "Corbin",
+      "Anrich",
+      "Kwena",
+      "Lungi"
+    ],
+    "xi_full": [
+      "Aiden Markram",
+      "Quinton de Kock",
+      "Ryan Rickelton",
+      "Dewald Brevis",
+      "David Miller",
+      "Tristan Stubbs",
+      "George Linde",
+      "Corbin Bosch",
+      "Anrich Nortje",
+      "Kwena Maphaka",
+      "Lungi Ngidi"
+    ],
+    "out": [
+      {
+        "name": "Quinton",
+        "data_name": "Q de Kock",
+        "runs": 0,
+        "balls": 2
+      },
+      {
+        "name": "Aiden",
+        "data_name": "AK Markram",
+        "runs": 4,
+        "balls": 5
+      },
+      {
+        "name": "Ryan",
+        "data_name": "RD Rickelton",
+        "runs": 31,
+        "balls": 22
+      },
+      {
+        "name": "David",
+        "data_name": "DA Miller",
+        "runs": 22,
+        "balls": 16
+      },
+      {
+        "name": "Dewald",
+        "data_name": "D Brevis",
+        "runs": 42,
+        "balls": 18
+      }
+    ],
+    "striker_index": 6,
+    "partner_index": 5
+  },
+  "bowling_xi": [
+    "Tadiwanashe",
+    "Brian",
+    "Dion",
+    "Sikandar",
+    "Ryan",
+    "Tony",
+    "Clive",
+    "Brad",
+    "Wellington",
+    "Graeme",
+    "Blessing"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 16,
+    "need_to_tie": 15,
+    "legal_balls": 24
+  },
+  "historical": {
+    "outcome": "win",
+    "detail": "South Africa reached 154/5 in 17.5 overs and won by five wickets. Tristan took two off the free hit to win and finished on 21 not out, with George on 30 not out.",
+    "rewrite_history": false,
+    "finish": {
+      "score": 154,
+      "wickets": 5,
+      "legal_balls": 107
+    }
+  },
+  "hud_team": "SA",
+  "remaining_bowlers": [
+    {
+      "over": 17,
+      "name": "Ryan",
+      "data_name": "RP Burl",
+      "full_name": "Ryan Burl"
+    },
+    {
+      "over": 18,
+      "name": "Blessing",
+      "data_name": "B Muzarabani",
+      "full_name": "Blessing Muzarabani"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2025-26-1502138/south-africa-vs-zimbabwe-51st-match-super-eights-group-1-1512769/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2025-26-1502138/south-africa-vs-zimbabwe-51st-match-super-eights-group-1-1512769/ball-by-ball-commentary",
+    "data": "cricsheet:1512769"
+  }
+}
