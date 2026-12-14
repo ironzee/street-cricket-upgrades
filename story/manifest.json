@@ -3783,6 +3783,69 @@
           "reward_tier": "harder",
           "tie_clears": false,
           "prompt": "15 off 24 to win in regulation."
+        },
+        {
+          "id": "pak-sl-2012-colombo-semi",
+          "stop": "Colombo, Sri Lanka",
+          "title": "39 off 24 in Colombo",
+          "matchup": "Pakistan vs Sri Lanka",
+          "venue": "R Premadasa Stadium",
+          "event": "ICC Men’s T20 World Cup 2012",
+          "stage": "1st Semi Final",
+          "year": 2012,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 196,
+          "gates": [
+            "aus-sl-2021-dubai"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "39 off 24 to win in regulation."
+        },
+        {
+          "id": "eng-nz-2012-pallekele",
+          "stop": "Pallekele, Sri Lanka",
+          "title": "23 off 24 in Pallekele",
+          "matchup": "England vs New Zealand",
+          "venue": "Pallekele International Cricket Stadium",
+          "event": "ICC Men’s T20 World Cup 2012",
+          "stage": "Match 17, Group 1",
+          "year": 2012,
+          "presentation": {
+            "time_of_day": "dusk"
+          },
+          "historical": true,
+          "campaign_level": 197,
+          "gates": [
+            "pak-sl-2012-colombo-semi"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "23 off 24 to win in regulation."
+        },
+        {
+          "id": "pak-ban-2012-pallekele",
+          "stop": "Pallekele, Sri Lanka",
+          "title": "26 off 24 in Pallekele",
+          "matchup": "Pakistan vs Bangladesh",
+          "venue": "Pallekele International Cricket Stadium",
+          "event": "ICC Men’s T20 World Cup 2012",
+          "stage": "Match 12, Group D",
+          "year": 2012,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 198,
+          "gates": [
+            "eng-nz-2012-pallekele"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "26 off 24 to win in regulation."
         }
       ]
     },

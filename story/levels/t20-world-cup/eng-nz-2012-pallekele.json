@@ -1,0 +1,143 @@
+{
+  "id": "eng-nz-2012-pallekele",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Pallekele, Sri Lanka",
+    "venue": "Pallekele International Cricket Stadium"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2012",
+    "stage": "Match 17, Group 1",
+    "date": "2012-09-29",
+    "teams": [
+      "England",
+      "New Zealand"
+    ]
+  },
+  "title": "23 off 24 in Pallekele",
+  "start": {
+    "innings": 2,
+    "batting_team": "England",
+    "bowling_team": "New Zealand",
+    "score": 126,
+    "wickets": 2,
+    "overs_completed": 16,
+    "target": 149,
+    "batters": [
+      {
+        "name": "Luke",
+        "data_name": "LJ Wright",
+        "runs": 66,
+        "balls": 37,
+        "on_strike": true
+      },
+      {
+        "name": "Eoin",
+        "data_name": "EJG Morgan",
+        "runs": 30,
+        "balls": 30,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Craig",
+      "Alex",
+      "Luke",
+      "Eoin",
+      "Jos",
+      "Jonny",
+      "Tim",
+      "Stuart",
+      "Graeme",
+      "Danny",
+      "Steven"
+    ],
+    "xi_full": [
+      "Craig Kieswetter",
+      "Alex Hales",
+      "Luke Wright",
+      "Eoin Morgan",
+      "Jos Buttler",
+      "Jonny Bairstow",
+      "Tim Bresnan",
+      "Stuart Broad",
+      "Graeme Swann",
+      "Danny Briggs",
+      "Steven Finn"
+    ],
+    "out": [
+      {
+        "name": "Craig",
+        "data_name": "C Kieswetter",
+        "runs": 4,
+        "balls": 14
+      },
+      {
+        "name": "Alex",
+        "data_name": "AD Hales",
+        "runs": 22,
+        "balls": 15
+      }
+    ],
+    "striker_index": 2,
+    "partner_index": 3
+  },
+  "bowling_xi": [
+    "Martin",
+    "Rob",
+    "Brendon",
+    "Kane",
+    "Ross",
+    "James",
+    "Nathan",
+    "Doug",
+    "Daniel",
+    "Tim",
+    "Kyle"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 23,
+    "need_to_tie": 22,
+    "legal_balls": 24
+  },
+  "historical": {
+    "outcome": "win",
+    "detail": "England reached 149 for four in 18.5 overs and won by six wickets. Luke Wright made 76, and Jos Buttler's single off Doug Bracewell finished the chase with seven legal balls left.",
+    "rewrite_history": false,
+    "finish": {
+      "score": 149,
+      "wickets": 4,
+      "legal_balls": 113
+    }
+  },
+  "hud_team": "ENG",
+  "remaining_bowlers": [
+    {
+      "over": 17,
+      "name": "Kyle",
+      "data_name": "KD Mills",
+      "full_name": "Kyle Mills"
+    },
+    {
+      "over": 18,
+      "name": "Daniel",
+      "data_name": "DL Vettori",
+      "full_name": "Daniel Vettori"
+    },
+    {
+      "over": 19,
+      "name": "Doug",
+      "data_name": "DAJ Bracewell",
+      "full_name": "Doug Bracewell"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-world-twenty20-2012-13-531597/england-vs-new-zealand-17th-match-group-1-533288/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-world-twenty20-2012-13-531597/england-vs-new-zealand-17th-match-group-1-533288/ball-by-ball-commentary",
+    "data": "cricsheet:533288",
+    "venue_location": "https://www.espncricinfo.com/series/icc-world-twenty20-2012-13-531597/england-vs-new-zealand-17th-match-group-1-533288/full-scorecard"
+  }
+}

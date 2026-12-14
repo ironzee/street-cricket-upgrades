@@ -72,6 +72,18 @@ RAW_CITY_EXCEPTIONS = {
         "raw_venue": "Providence Stadium, Guyana",
         "source": "https://www.espncricinfo.com/series/icc-world-twenty20-2010-412671/new-zealand-vs-sri-lanka-1st-match-group-b-412678/full-scorecard",
     },
+    "cricsheet:533288": {
+        "raw_city": None,
+        "city": "Pallekele",
+        "venue": "Pallekele International Cricket Stadium",
+        "source": "https://www.espncricinfo.com/series/icc-world-twenty20-2012-13-531597/england-vs-new-zealand-17th-match-group-1-533288/full-scorecard",
+    },
+    "cricsheet:533283": {
+        "raw_city": None,
+        "city": "Pallekele",
+        "venue": "Pallekele International Cricket Stadium",
+        "source": "https://www.espncricinfo.com/series/icc-world-twenty20-2012-13-531597/bangladesh-vs-pakistan-12th-match-group-d-533283/full-scorecard",
+    },
 }
 
 

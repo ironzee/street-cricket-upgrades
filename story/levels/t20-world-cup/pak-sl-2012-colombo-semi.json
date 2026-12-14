@@ -1,0 +1,172 @@
+{
+  "id": "pak-sl-2012-colombo-semi",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Colombo, Sri Lanka",
+    "venue": "R Premadasa Stadium"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2012",
+    "stage": "1st Semi Final",
+    "date": "2012-10-04",
+    "teams": [
+      "Pakistan",
+      "Sri Lanka"
+    ]
+  },
+  "title": "39 off 24 in Colombo",
+  "start": {
+    "innings": 2,
+    "batting_team": "Pakistan",
+    "bowling_team": "Sri Lanka",
+    "score": 101,
+    "wickets": 6,
+    "overs_completed": 16,
+    "target": 140,
+    "batters": [
+      {
+        "name": "Sohail",
+        "data_name": "Sohail Tanvir",
+        "runs": 3,
+        "balls": 7,
+        "on_strike": true
+      },
+      {
+        "name": "Umar",
+        "data_name": "Umar Akmal",
+        "runs": 16,
+        "balls": 10,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Hafeez",
+      "Imran",
+      "Nasir",
+      "Kamran",
+      "Shoaib",
+      "Umar",
+      "Shahid",
+      "Sohail",
+      "Gul",
+      "Saeed",
+      "Raza"
+    ],
+    "xi_full": [
+      "Mohammad Hafeez",
+      "Imran Nazir",
+      "Nasir Jamshed",
+      "Kamran Akmal",
+      "Shoaib Malik",
+      "Umar Akmal",
+      "Shahid Afridi",
+      "Sohail Tanvir",
+      "Umar Gul",
+      "Saeed Ajmal",
+      "Raza Hasan"
+    ],
+    "out": [
+      {
+        "name": "Imran",
+        "data_name": "Imran Nazir",
+        "runs": 20,
+        "balls": 21
+      },
+      {
+        "name": "Nasir",
+        "data_name": "Nasir Jamshed",
+        "runs": 4,
+        "balls": 8
+      },
+      {
+        "name": "Kamran",
+        "data_name": "Kamran Akmal",
+        "runs": 1,
+        "balls": 2
+      },
+      {
+        "name": "Shoaib",
+        "data_name": "Shoaib Malik",
+        "runs": 6,
+        "balls": 7
+      },
+      {
+        "name": "Hafeez",
+        "data_name": "Mohammad Hafeez",
+        "runs": 42,
+        "balls": 40
+      },
+      {
+        "name": "Shahid",
+        "data_name": "Shahid Afridi",
+        "runs": 0,
+        "balls": 1
+      }
+    ],
+    "striker_index": 7,
+    "partner_index": 5
+  },
+  "bowling_xi": [
+    "Mahela",
+    "Tillakaratne",
+    "Kumar",
+    "Jeevan",
+    "Thisara",
+    "Angelo",
+    "Lahiru",
+    "Nuwan",
+    "Lasith",
+    "Rangana",
+    "Ajantha"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 39,
+    "need_to_tie": 38,
+    "legal_balls": 24
+  },
+  "historical": {
+    "outcome": "loss",
+    "detail": "Pakistan reached 123 for seven in 20 overs and lost by 16 runs. Sri Lanka defended 139 to reach the final. Rangana Herath took three for 25, and Umar Akmal finished 29 not out.",
+    "rewrite_history": true,
+    "finish": {
+      "score": 123,
+      "wickets": 7,
+      "legal_balls": 120
+    }
+  },
+  "hud_team": "PAK",
+  "remaining_bowlers": [
+    {
+      "over": 17,
+      "name": "Lasith",
+      "data_name": "SL Malinga",
+      "full_name": "Lasith Malinga"
+    },
+    {
+      "over": 18,
+      "name": "Ajantha",
+      "data_name": "BAW Mendis",
+      "full_name": "Ajantha Mendis"
+    },
+    {
+      "over": 19,
+      "name": "Lasith",
+      "data_name": "SL Malinga",
+      "full_name": "Lasith Malinga"
+    },
+    {
+      "over": 20,
+      "name": "Nuwan",
+      "data_name": "KMDN Kulasekara",
+      "full_name": "Nuwan Kulasekara"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-world-twenty20-2012-13-531597/sri-lanka-vs-pakistan-1st-semi-final-533296/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-world-twenty20-2012-13-531597/sri-lanka-vs-pakistan-1st-semi-final-533296/ball-by-ball-commentary",
+    "data": "cricsheet:533296"
+  }
+}
