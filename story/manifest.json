@@ -2670,6 +2670,69 @@
           "reward_tier": "harder",
           "tie_clears": false,
           "prompt": "21 off 24 to win in regulation."
+        },
+        {
+          "id": "aus-zim-2026-colombo-premadasa",
+          "stop": "Colombo, Sri Lanka",
+          "title": "48 off 24 in Colombo",
+          "matchup": "Australia vs Zimbabwe",
+          "venue": "R Premadasa Stadium",
+          "event": "ICC Men’s T20 World Cup 2026",
+          "stage": "Match 19, Group B",
+          "year": 2026,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 142,
+          "gates": [
+            "usa-can-2024-dallas"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "48 off 24 to win in regulation."
+        },
+        {
+          "id": "nam-ned-2021-abu-dhabi",
+          "stop": "Abu Dhabi, United Arab Emirates",
+          "title": "30 off 24 in Abu Dhabi",
+          "matchup": "Namibia vs Netherlands",
+          "venue": "Sheikh Zayed Stadium",
+          "event": "ICC Men’s T20 World Cup 2021",
+          "stage": "Match 7, First Round Group A",
+          "year": 2021,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 143,
+          "gates": [
+            "aus-zim-2026-colombo-premadasa"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "30 off 24 to win in regulation."
+        },
+        {
+          "id": "sa-ned-2024-nassau",
+          "stop": "New York, NY",
+          "title": "29 off 24 in New York",
+          "matchup": "South Africa vs Netherlands",
+          "venue": "Nassau County International Cricket Stadium",
+          "event": "ICC Men’s T20 World Cup 2024",
+          "stage": "Match 16, Group D",
+          "year": 2024,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 144,
+          "gates": [
+            "nam-ned-2021-abu-dhabi"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "29 off 24 to win in regulation."
         }
       ]
     },

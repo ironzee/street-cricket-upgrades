@@ -259,10 +259,11 @@ def check(path):
         dn = ob.get("data_name", ob["name"])
         if dn not in dismissed:
             errs.append(f"card says out but data does not: {ob['name']}")
-        elif real_runs.get(dn) != ob["runs"] or real_balls.get(dn) != ob["balls"]:
+        # A non-striker can be run out before facing their first delivery.
+        elif real_runs.get(dn, 0) != ob["runs"] or real_balls.get(dn, 0) != ob["balls"]:
             errs.append(
                 f"out figures drift: {ob['name']} card says {ob['runs']}({ob['balls']}), "
-                f"data says {real_runs.get(dn)}({real_balls.get(dn)})")
+                f"data says {real_runs.get(dn, 0)}({real_balls.get(dn, 0)})")
     return errs
 
 
