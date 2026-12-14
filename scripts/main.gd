@@ -2756,6 +2756,11 @@ func begin_innings():
 	print("[match] start")
 
 func _on_rematch():
+	if not flow.cup_match.is_empty():
+		ex.hide_summary()
+		flow.hide_hud()
+		ui.open_tournament()
+		return
 	if flow.mode == "practice" and not flow.trainer_shot.is_empty():
 		ex.hide_summary()
 		ui.exit_practice()
@@ -2774,11 +2779,11 @@ func _on_pause():
 	else:
 		prev_state = state
 		state = PAUSED
-		pause_score.text = "Sun Chasers %d/%d (%s)" % [runs, wickets, over_text(balls)]
+		pause_score.text = "%s %d/%d (%s)" % [ui.match_team_name(), runs, wickets, over_text(balls)]
 		if pause_overs != null:
 			pause_overs.text = ex.overs_ticker_text()  # #166
 		if bowl.active:
-			pause_score.text = "Monsoon Strikers %d/%d (%s)" % [bowl.r_runs,bowl.r_wkts,over_text(bowl.r_balls)]
+			pause_score.text = "%s %d/%d (%s)" % [ui.match_team_name(true),bowl.r_runs,bowl.r_wkts,over_text(bowl.r_balls)]
 			if bowl.target > 0: pause_score.text += "\n" + flow.required_text(bowl.target-bowl.r_runs,TOTAL_BALLS-bowl.r_balls)
 		elif flow.chasing:
 			pause_score.text += "\n" + flow.required_text(flow.chase_target-runs,TOTAL_BALLS-balls)
@@ -4440,7 +4445,7 @@ func chase_step():
 		if pick == 5: first_card.replace_out(first_card.striker,meta.last_man_allowed())
 		elif scored % 2 == 1: first_card.swap()
 		if ai_balls % 6 == 0: first_card.swap()
-	chase_ticker.text = "MONSOON STRIKERS %d/%d  %s  (need %d off %d)" % [ai_runs, ai_wickets, over_text(ai_balls), max(0, target - ai_runs), TOTAL_BALLS - ai_balls]
+	chase_ticker.text = "%s %d/%d  %s  (need %d off %d)" % [ui.match_team_name(true).to_upper(),ai_runs, ai_wickets, over_text(ai_balls), max(0, target - ai_runs), TOTAL_BALLS - ai_balls]
 	print("[chase] %s -> %d/%d %s (aggr=%.2f skill=%.2f)" % [note, ai_runs, ai_wickets, over_text(ai_balls), aggr, skill])
 	if ai_runs >= target or ai_balls >= TOTAL_BALLS or ai_wickets >= TOTAL_WICKETS:
 		finish_match()
@@ -4529,7 +4534,7 @@ func finish_match():
 	meta.on_match_end(win, false)
 	result_title.text = "VICTORY!" if win else "SO CLOSE!"
 	result_title.add_theme_color_override("font_color", COL.gold if win else COL.rust)
-	result_lines.text = "Sun Chasers %d/%d (%s)\nMonsoon Strikers %d/%d (%s)" % [runs, wickets, over_text(balls), ai_runs, ai_wickets, over_text(ai_balls)]
+	result_lines.text = "%s %d/%d (%s)\n%s %d/%d (%s)" % [ui.match_team_name(), runs, wickets, over_text(balls), ui.match_team_name(true), ai_runs, ai_wickets, over_text(ai_balls)]
 	result_lines.text += "\n" + result_margin(ai_runs,target,ai_wickets,ai_balls)
 	result_stats.text = "SIXES %d   FOURS %d   PERFECT %d   BEST HIT %dm\n" % [st_sixes, st_fours, st_perfect, int(st_best_dist)] + ex.scorecard_text()
 	# player of the match (#130): your bat and your wickets, weighed
@@ -4543,7 +4548,7 @@ func finish_match():
 	result_stats.text += "\nCAREER: %d MATCHES   BEST %d   STRIKE RATE %d" % [meta.stats.matches, meta.stats.best_score, int(100.0 * meta.stats.total_runs / cb)]
 	result_panel.visible = true
 	_pop_result(win)
-	ex.show_summary()
+	if flow.cup_match.is_empty(): ex.show_summary()
 	sfx("cheer", -4.0) if win else sfx("ooh", -8.0)
 	print("[result] %s you=%d/%d ai=%d/%d" % ["WIN" if win else "LOSS", runs, wickets, ai_runs, ai_wickets])
 	if win:
@@ -4570,12 +4575,12 @@ func finish_super_over_result():
 	chase_ticker.visible = false
 	result_title.text = "VICTORY!" if win else ("TIE!" if tie else "SO CLOSE!")
 	result_title.add_theme_color_override("font_color", COL.gold if win else COL.rust)
-	result_lines.text = "SUPER OVER %d\nSun Chasers %d/%d\nMonsoon Strikers %d/%d" % [flow.super_round,runs,wickets,ai_runs,ai_wickets]
+	result_lines.text = "SUPER OVER %d\n%s %d/%d\n%s %d/%d" % [flow.super_round,ui.match_team_name(),runs,wickets,ui.match_team_name(true),ai_runs,ai_wickets]
 	result_lines.text += "\n" + result_margin(ai_runs,runs+1,ai_wickets,ai_balls)
 	result_stats.text = ex.scorecard_text()
 	result_panel.visible = true
 	_pop_result(win)
-	ex.show_summary()
+	if flow.cup_match.is_empty(): ex.show_summary()
 	sfx("cheer", -4.0) if win else sfx("ooh", -8.0)
 	print("[result] SUPER OVER %s you=%d/%d ai=%d/%d" % ["WIN" if win else ("TIE" if tie else "LOSS"),runs,wickets,ai_runs,ai_wickets])
 	meta.on_match_end(win, tie, win)
@@ -4600,12 +4605,12 @@ func finish_user_chase():
 		return
 	meta.on_match_end(win, false)
 	result_title.text = "VICTORY!" if win else "SO CLOSE!"
-	result_lines.text = "Sun Chasers %d/%d (%s)\nMonsoon Strikers %d/%d (%s)\n%s" % [runs,wickets,over_text(balls),flow.ai_first_runs,flow.ai_first_wkts,over_text(flow.ai_first_balls),result_margin(runs,flow.chase_target,wickets,balls)]
+	result_lines.text = "%s %d/%d (%s)\n%s %d/%d (%s)\n%s" % [ui.match_team_name(),runs,wickets,over_text(balls),ui.match_team_name(true),flow.ai_first_runs,flow.ai_first_wkts,over_text(flow.ai_first_balls),result_margin(runs,flow.chase_target,wickets,balls)]
 	result_title.add_theme_color_override("font_color", COL.gold if win else COL.rust)
 	result_stats.text = "SIXES %d   FOURS %d   PERFECT %d   BEST HIT %dm\n" % [st_sixes, st_fours, st_perfect, int(st_best_dist)] + ex.scorecard_text()
 	result_panel.visible = true
 	_pop_result(win)
-	ex.show_summary()
+	if flow.cup_match.is_empty(): ex.show_summary()
 	sfx("cheer", -4.0) if win else sfx("ooh", -8.0)
 	print("[result] %s (chasing %d) you=%d/%d" % ["WIN" if win else "LOSS", flow.chase_target, runs, wickets])
 	if win:

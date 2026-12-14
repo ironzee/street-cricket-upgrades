@@ -547,6 +547,7 @@ func _draw_graph():
 	graph.draw_line(Vector2(10, 85), Vector2(195, 85), Color(0.10, 0.42, 0.42), 2.0)
 
 func hide_summary():
+	if graph: graph.hide()
 	if wheel:
 		wheel.visible = false
 		over_label.visible = false

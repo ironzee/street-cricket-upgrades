@@ -86,7 +86,7 @@ full-quota results.
 A chase wins at the target; a defense loses if the opponent reaches that same
 target. At the end of a regulation chase or defense, a score one below target
 is a tie. Survival requires reaching the legal-ball limit while retaining a
-wicket. Story chase settlement uses the shared model; normal Story still ships authored
+wicket. The objective helper is not wired into campaign Story; Story ships authored
 chases only. Defense needs the interactive bowling state to accept an authored
 checkpoint and return through Story settlement without advancing ordinary
 Tournament; survival needs separate authored fixtures and UI objectives.
