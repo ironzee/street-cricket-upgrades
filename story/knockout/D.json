@@ -1,0 +1,112 @@
+{
+  "id": "2011-d",
+  "title": "Sri Lanka: 19 off 78",
+  "chapter": "odi-world-cup",
+  "fixture": "D",
+  "stop": {
+    "city": "Colombo",
+    "venue": "R Premadasa Stadium, Colombo"
+  },
+  "match": {
+    "date": "2011-03-26",
+    "teams": [
+      "Sri Lanka",
+      "England"
+    ],
+    "event": "2011 World Cup",
+    "stage": "Quarter Final"
+  },
+  "start": {
+    "innings": 2,
+    "batting_team": "Sri Lanka",
+    "bowling_team": "England",
+    "score": 211,
+    "wickets": 0,
+    "overs_completed": 37,
+    "target": 230,
+    "batters": [
+      {
+        "name": "Tillakaratne",
+        "data_name": "TM Dilshan",
+        "runs": 101,
+        "balls": 108,
+        "on_strike": true
+      },
+      {
+        "name": "Upul",
+        "data_name": "WU Tharanga",
+        "runs": 91,
+        "balls": 114,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Upul",
+      "Tillakaratne",
+      "Kumar",
+      "Mahela",
+      "Thilan",
+      "Chamara",
+      "Angelo",
+      "Lasith",
+      "Rangana",
+      "Ajantha",
+      "Muttiah"
+    ],
+    "xi_data": [
+      "WU Tharanga",
+      "TM Dilshan",
+      "KC Sangakkara",
+      "DPMD Jayawardene",
+      "TT Samaraweera",
+      "LPC Silva",
+      "AD Mathews",
+      "SL Malinga",
+      "HMRKB Herath",
+      "BAW Mendis",
+      "M Muralitharan"
+    ],
+    "out": [],
+    "striker_index": 1,
+    "partner_index": 0
+  },
+  "historical": {
+    "outcome": "win",
+    "detail": "Sri Lanka finished at 231/0 (39.3 ov). Sri Lanka won by 10 wickets.",
+    "finish": {
+      "score": 231,
+      "wickets": 0,
+      "legal_balls": 237
+    }
+  },
+  "rules": {
+    "mode": "chase",
+    "legal_balls": 78,
+    "need_to_win": 19,
+    "need_to_tie": 18
+  },
+  "hud_team": "SL",
+  "remaining_bowlers": [
+    {
+      "over": 38,
+      "name": "Chris",
+      "data_name": "CT Tremlett"
+    },
+    {
+      "over": 39,
+      "name": "Graeme",
+      "data_name": "GP Swann"
+    },
+    {
+      "over": 40,
+      "name": "Chris",
+      "data_name": "CT Tremlett"
+    }
+  ],
+  "sources": {
+    "data": "cricsheet:433603",
+    "scorecard": "https://www.espncricinfo.com/icc_cricket_worldcup2011/engine/series/381449.html"
+  }
+}

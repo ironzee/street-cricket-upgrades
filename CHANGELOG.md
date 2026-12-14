@@ -1,5 +1,9 @@
 # Changelog (upgrade #231)
 
+## Authentic ODI replay prototype (local)
+
+- Five 2011 knockout chases can be tried from the official record, including two South Africa checkpoints for comparison. The replay uses the 50-over limit; any balls beyond the recorded finish are simulated and go to an unnamed bowler. Official records, the fictional Cup and the 200-level campaign do not change.
+
 ## Tournament history (staged)
 
 - The Cup screen links to a view-only record of the seven 2011 World Cup knockout matches. It does not change the fictional draw, unlock Story levels or award progress.

@@ -1,0 +1,143 @@
+{
+  "id": "2011-sf1",
+  "title": "Sri Lanka: 22 off 30",
+  "chapter": "odi-world-cup",
+  "fixture": "SF1",
+  "stop": {
+    "city": "Colombo",
+    "venue": "R Premadasa Stadium, Colombo"
+  },
+  "match": {
+    "date": "2011-03-29",
+    "teams": [
+      "Sri Lanka",
+      "New Zealand"
+    ],
+    "event": "2011 World Cup",
+    "stage": "Semi Final"
+  },
+  "start": {
+    "innings": 2,
+    "batting_team": "Sri Lanka",
+    "bowling_team": "New Zealand",
+    "score": 196,
+    "wickets": 5,
+    "overs_completed": 45,
+    "target": 218,
+    "batters": [
+      {
+        "name": "Angelo",
+        "data_name": "AD Mathews",
+        "runs": 1,
+        "balls": 6,
+        "on_strike": true
+      },
+      {
+        "name": "Thilan",
+        "data_name": "TT Samaraweera",
+        "runs": 17,
+        "balls": 33,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Upul",
+      "Tillakaratne",
+      "Kumar",
+      "Mahela",
+      "Thilan",
+      "Chamara",
+      "Angelo",
+      "Lasith",
+      "Rangana",
+      "Ajantha",
+      "Muttiah"
+    ],
+    "xi_data": [
+      "WU Tharanga",
+      "TM Dilshan",
+      "KC Sangakkara",
+      "DPMD Jayawardene",
+      "TT Samaraweera",
+      "LPC Silva",
+      "AD Mathews",
+      "SL Malinga",
+      "HMRKB Herath",
+      "BAW Mendis",
+      "M Muralitharan"
+    ],
+    "out": [
+      {
+        "name": "Upul",
+        "data_name": "WU Tharanga",
+        "runs": 30,
+        "balls": 31
+      },
+      {
+        "name": "Tillakaratne",
+        "data_name": "TM Dilshan",
+        "runs": 73,
+        "balls": 93
+      },
+      {
+        "name": "Mahela",
+        "data_name": "DPMD Jayawardene",
+        "runs": 1,
+        "balls": 3
+      },
+      {
+        "name": "Kumar",
+        "data_name": "KC Sangakkara",
+        "runs": 54,
+        "balls": 79
+      },
+      {
+        "name": "Chamara",
+        "data_name": "LPC Silva",
+        "runs": 13,
+        "balls": 25
+      }
+    ],
+    "striker_index": 6,
+    "partner_index": 4
+  },
+  "historical": {
+    "outcome": "win",
+    "detail": "Sri Lanka finished at 220/5 (47.5 ov). Sri Lanka won by five wickets.",
+    "finish": {
+      "score": 220,
+      "wickets": 5,
+      "legal_balls": 287
+    }
+  },
+  "rules": {
+    "mode": "chase",
+    "legal_balls": 30,
+    "need_to_win": 22,
+    "need_to_tie": 21
+  },
+  "hud_team": "SL",
+  "remaining_bowlers": [
+    {
+      "over": 46,
+      "name": "Andy",
+      "data_name": "AJ McKay"
+    },
+    {
+      "over": 47,
+      "name": "Tim",
+      "data_name": "TG Southee"
+    },
+    {
+      "over": 48,
+      "name": "Andy",
+      "data_name": "AJ McKay"
+    }
+  ],
+  "sources": {
+    "data": "cricsheet:433604",
+    "scorecard": "https://www.espncricinfo.com/icc_cricket_worldcup2011/engine/series/381449.html"
+  }
+}

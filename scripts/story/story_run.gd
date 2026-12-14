@@ -33,6 +33,7 @@ var snapshot := {}
 var active := false
 var historical := true
 var bonus_mode := ""
+var authentic_replay := false
 var settled := false
 var settle_t := -1.0
 var last_result: Dictionary = {}
@@ -148,6 +149,11 @@ func _show_card() -> void:
 	layer.visible = true
 	card_scroll.scroll_vertical = 0
 	_layout_card.call_deferred()
+	if authentic_replay:
+		# The shared credit card queues a size pass as its rows change.
+		# Center the replay again after that pass, not at the transient minimum.
+		await get_tree().process_frame
+		if authentic_replay and layer.visible: _layout_card()
 
 
 func _hide_card() -> void:
@@ -233,9 +239,35 @@ func _valid_gameplay_bowling(item: Dictionary, data: Dictionary) -> bool:
 	return slot.size() == 2 and slot.get("over") == 50 and slot.get("name") == "Simulated"
 
 func is_simulated_over(legal_balls: int) -> bool:
-	return active and level.get("id") == FINALE_ID and legal_balls >= SIMULATED_FROM
+	if not active: return false
+	if authentic_replay: return legal_balls >= int(level.historical.finish.legal_balls)
+	return level.get("id") == FINALE_ID and legal_balls >= SIMULATED_FROM
+
+func simulated_over_label() -> String:
+	return "SIMULATED BOWLING" if authentic_replay else "50TH OVER: SIMULATED"
+
+func start_authentic_replay(key: String) -> bool:
+	if active or key not in ["C", "E", "F-35", "F-41", "D", "SF1"]: return false
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://story/knockout/%s.json" % key))
+	if not data is Dictionary or data.get("fixture") != key or data.start.overs_completed * 6 + data.rules.legal_balls != 300:
+		return false
+	authentic_replay = true
+	bonus_mode = ""
+	level = data
+	entry = {"id":data.id, "historical":true, "chapter_id":"odi-world-cup"}
+	historical = true
+	_show_intro()
+	var venue := String(data.stop.venue).strip_edges()
+	var city := String(data.stop.city).strip_edges()
+	if not venue.to_lower().ends_with(city.to_lower()): venue += ", " + city
+	card_sub.text = "%s | %s" % [venue, data.match.date]
+	var batters: Array = data.start.batters
+	card_body.text = "%s %d/%d after %d overs. Target: %d.\n%s on strike; %s at the other end.\n\n50-over replay. Bowling after %s is simulated and unnamed.\nOfficial result, campaign and coins stay unchanged." % [data.hud_team, data.start.score, data.start.wickets, data.start.overs_completed, data.start.target, batters[0].name, batters[1].name, m.over_text(int(data.historical.finish.legal_balls))]
+	return true
 
 func start(scenario_id: String) -> bool:
+	if active and authentic_replay: return false
+	authentic_replay = false
 	bonus_mode = ""
 	var item := _manifest_entry(scenario_id)
 	var p := level_path(scenario_id)
@@ -281,7 +313,7 @@ func _show_match_credits(show_credits: bool) -> void:
 
 
 func _show_intro() -> void:
-	_show_match_credits(historical)
+	_show_match_credits(historical and not authentic_replay)
 	var st: Dictionary = level.start
 	var wk_left: int = level.batting_card.xi.size() - 1 - int(st.wickets)
 	card_title.text = level.get("title", level.id)
@@ -304,7 +336,7 @@ func _show_intro() -> void:
 		var finish: Variant = level.historical.get("finish")
 		if finish is Dictionary and finish.has_all(["score", "wickets", "legal_balls"]):
 			card_body.text += "\nReal chase finish: %d/%d (%s)." % [finish.score, finish.wickets, m.over_text(int(finish.legal_balls))]
-	if ui != null and ui.has_method("story_level_stats"):
+	if not authentic_replay and ui != null and ui.has_method("story_level_stats"):
 		var counts: Dictionary = ui.story_level_stats(level.id)
 		if not counts.is_empty() and int(counts.attempts) > 0:
 			card_body.text += "\nRecorded attempts: %d · Wins: %d · Retries: %d" % [counts.attempts, counts.wins, counts.retries]
@@ -326,10 +358,14 @@ func _play(retry := false) -> void:
 		_playing_bowlers.append(row.name)
 	for row in level.get("gameplay_only_bowlers", []):
 		_playing_bowlers.append(row.name)
-	# Play remains available when storage fails. A later successful result save
-	# records the pending attempt and win together, exactly once.
-	_attempt_retry = retry
-	_attempt_pending = ui == null or not ui.has_method("record_story_attempt") or not ui.record_story_attempt(level.id, retry)
+	if authentic_replay: _playing_bowlers.append("Simulated")
+	_attempt_retry = false
+	_attempt_pending = false
+	if not authentic_replay and bonus_mode.is_empty():
+		# Play remains available when storage fails. A later successful result save
+		# records the pending attempt and win together, exactly once.
+		_attempt_retry = retry
+		_attempt_pending = ui == null or not ui.has_method("record_story_attempt") or not ui.record_story_attempt(level.id, retry)
 	_hide_card()
 	m.flow.mode = "match"
 	m.flow.force_defaults(true)
@@ -368,6 +404,13 @@ func _play(retry := false) -> void:
 	m.ambient_cycle = false
 	m.set_time_of_day(entry.get("presentation", {}).get("time_of_day", "sunset"))
 	m.begin_innings()
+	if authentic_replay and ui != null:
+		if ui.banner_tw != null and ui.banner_tw.is_valid(): ui.banner_tw.kill()
+		ui.banner.hide()
+		ui.oc_t = 0.0
+		ui.bnd_t = 0.0
+		ui.oc_pill.hide()
+		ui.bnd_pill.hide()
 	cosmetics.apply(m, ui.equipped_story_cosmetics() if ui != null and ui.has_method("equipped_story_cosmetics") else {})
 	m.ball_look()
 	m.trial_pending = false  # no first-time tutorial inside a historical chase
@@ -449,6 +492,7 @@ func is_active() -> bool:
 
 
 func bowler_index(legal_before: int) -> int:
+	if authentic_replay and is_simulated_over(legal_before): return _playing_bowlers.size() - 1
 	return clampi(floori(legal_before / 6.0) - int(level.start.overs_completed), 0, _playing_bowlers.size() - 1)
 
 
@@ -477,6 +521,7 @@ func abort() -> void:
 	print("[story] session aborted without result")
 	_restore_rules()
 	active = false
+	authentic_replay = false
 	settled = false
 	level = {}
 	entry = {}
@@ -538,6 +583,10 @@ func _settle() -> void:
 		outcome = "win"
 	elif m.runs == st.target - 1:
 		outcome = "tie"
+	last_result = {"scenario_id": level.id, "outcome": outcome}
+	if authentic_replay:
+		_settle_authentic_replay(outcome)
+		return
 	last_result = {"scenario_id": level.id, "outcome": outcome,
 		"completed_attempt": true, "attempt_pending": _attempt_pending, "retry": _attempt_retry,
 		"legal_balls_spare": maxi(0, m.TOTAL_BALLS - m.balls)}
@@ -574,8 +623,21 @@ func _settle_bonus() -> void:
 	btn_row.add_child(_mk_btn("CHALLENGES", Color(0.13, 0.62, 0.60), func(): _return({})))
 	_show_card()
 
+func _settle_authentic_replay(outcome: String) -> void:
+	card_title.text = {"win":"TARGET CHASED", "tie":"REPLAY TIED", "loss":"FELL SHORT"}[outcome]
+	card_sub.text = "Authentic ODI replay | Regulation finish"
+	var note: String = "" if not is_simulated_over(int(m.balls)) or (m.balls == int(level.historical.finish.legal_balls) and m.match_card.figures[-1].r == 0 and m.match_card.figures[-1].w == 0) else "\nBowling after the recorded finish was simulated."
+	card_body.text = "Your replay: %d/%d (%s).%s\n\nOfficial result: %s\nNo campaign progress or coins changed." % [m.runs, m.wickets, m.over_text(m.balls), note, level.historical.detail]
+	_clear_buttons()
+	btn_row.add_child(_mk_btn("RETRY", Color(0.45, 0.45, 0.50), _retry))
+	btn_row.add_child(_mk_btn("BRACKET", Color(0.13, 0.62, 0.60), func(): _return({})))
+	_show_card()
+
+func is_authentic_replay() -> bool:
+	return authentic_replay
+
 func _save_result() -> void:
-	if result_saved or last_result.is_empty():
+	if authentic_replay or not bonus_mode.is_empty() or result_saved or last_result.is_empty():
 		return
 	result_saved = ui != null and ui.has_method("record_story_result") and ui.record_story_result(last_result)
 	_clear_buttons()
@@ -612,6 +674,10 @@ func _return(result: Dictionary) -> void:
 	# defensive restore; flow._apply_limits() also resets these on every
 	# normal launch, so regular matches are never affected
 	_restore_rules()
+	if authentic_replay:
+		authentic_replay = false
+		ui.open_tournament_history()
+		return
 	if not bonus_mode.is_empty() and ui != null:
 		bonus_mode = ""
 		ui.open_tournament()

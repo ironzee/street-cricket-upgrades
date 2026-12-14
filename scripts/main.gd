@@ -4597,6 +4597,7 @@ func finish_user_chase():
 		# (a historical tie clears the level; the outro says what really happened).
 		state = RESULT
 		chase_ticker.visible = false
+		if story.is_authentic_replay(): clear_authentic_replay_callouts()
 		print("[story] regulation finish: %d/%d chasing %d" % [runs, wickets, flow.chase_target])
 		return
 	var win = runs >= flow.chase_target
@@ -6890,6 +6891,13 @@ func spawn_reaction(text: String):
 	tw.chain().tween_callback(l.queue_free)
 
 # fielder calls (#32): a quick "MINE!" bubble over the fielder going for it
+func clear_authentic_replay_callouts() -> void:
+	if bark_tw and bark_tw.is_valid(): bark_tw.kill()
+	if field_bark: field_bark.hide()
+	if hud_callout: hud_callout.modulate.a = 0.0
+	for bubble in get_tree().get_nodes_in_group("field_callout_3d"):
+		bubble.hide()
+
 func spawn_call(f: Node3D, text: String):
 	if f == null or not is_instance_valid(f):
 		return
@@ -6903,6 +6911,7 @@ func spawn_call(f: Node3D, text: String):
 	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	l.position = f.position + Vector3(0, 2.2, 0)
 	add_child(l)
+	l.add_to_group("field_callout_3d")
 	var tw2 = create_tween().set_parallel(true)
 	tw2.tween_property(l, "position:y", l.position.y + 0.8, 1.0).set_trans(Tween.TRANS_SINE)
 	tw2.tween_property(l, "modulate:a", 0.0, 1.0)
