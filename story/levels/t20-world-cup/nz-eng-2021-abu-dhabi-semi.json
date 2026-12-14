@@ -1,0 +1,148 @@
+{
+  "id": "nz-eng-2021-abu-dhabi-semi",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Abu Dhabi, UAE",
+    "venue": "Sheikh Zayed Stadium"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2021",
+    "stage": "Semi-Final 1",
+    "date": "2021-11-10",
+    "teams": [
+      "England",
+      "New Zealand"
+    ]
+  },
+  "title": "34 off 18 in Abu Dhabi",
+  "start": {
+    "innings": 2,
+    "batting_team": "New Zealand",
+    "bowling_team": "England",
+    "score": 133,
+    "wickets": 4,
+    "overs_completed": 17,
+    "target": 167,
+    "batters": [
+      {
+        "name": "James",
+        "data_name": "JDS Neesham",
+        "runs": 20,
+        "balls": 7,
+        "on_strike": true
+      },
+      {
+        "name": "Daryl",
+        "data_name": "DJ Mitchell",
+        "runs": 46,
+        "balls": 40,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Martin",
+      "Daryl",
+      "Kane",
+      "Devon",
+      "Glenn",
+      "James",
+      "Mitchell",
+      "Adam",
+      "Tim",
+      "Ish",
+      "Trent"
+    ],
+    "xi_full": [
+      "Martin Guptill",
+      "Daryl Mitchell",
+      "Kane Williamson",
+      "Devon Conway",
+      "Glenn Phillips",
+      "James Neesham",
+      "Mitchell Santner",
+      "Adam Milne",
+      "Tim Southee",
+      "Ish Sodhi",
+      "Trent Boult"
+    ],
+    "out": [
+      {
+        "name": "Martin",
+        "data_name": "MJ Guptill",
+        "runs": 4,
+        "balls": 3
+      },
+      {
+        "name": "Kane",
+        "data_name": "KS Williamson",
+        "runs": 5,
+        "balls": 11
+      },
+      {
+        "name": "Devon",
+        "data_name": "DP Conway",
+        "runs": 46,
+        "balls": 37
+      },
+      {
+        "name": "Glenn",
+        "data_name": "GD Phillips",
+        "runs": 2,
+        "balls": 4
+      }
+    ],
+    "striker_index": 5,
+    "partner_index": 1
+  },
+  "bowling_xi": [
+    "Jos",
+    "Jonny",
+    "Dawid",
+    "Moeen",
+    "Liam",
+    "Eoin",
+    "Sam",
+    "Chris",
+    "Jordan",
+    "Adil",
+    "Mark"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 34,
+    "need_to_tie": 33,
+    "legal_balls": 18
+  },
+  "historical": {
+    "outcome": "win",
+    "detail": "New Zealand finished 167/5 in 19 overs and won the semi-final by five wickets.",
+    "rewrite_history": false,
+    "finish": {
+      "score": 167,
+      "wickets": 5,
+      "legal_balls": 114
+    }
+  },
+  "hud_team": "NZ",
+  "remaining_bowlers": [
+    {
+      "over": 18,
+      "name": "Adil",
+      "data_name": "AU Rashid",
+      "full_name": "Adil Rashid"
+    },
+    {
+      "over": 19,
+      "name": "Chris",
+      "data_name": "CR Woakes",
+      "full_name": "Chris Woakes"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2021-22-1267897/england-vs-new-zealand-1st-semi-final-1273754/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2021-22-1267897/england-vs-new-zealand-1st-semi-final-1273754/ball-by-ball-commentary",
+    "data": "cricsheet:1273754"
+  }
+}

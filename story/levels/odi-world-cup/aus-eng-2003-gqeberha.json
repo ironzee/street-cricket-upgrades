@@ -1,0 +1,173 @@
+{
+  "id": "aus-eng-2003-gqeberha",
+  "chapter": "odi-world-cup",
+  "stop": {
+    "city": "Gqeberha, South Africa",
+    "venue": "St George's Park"
+  },
+  "match": {
+    "event": "ICC Men’s Cricket World Cup 2003",
+    "stage": "Match 37, Group A",
+    "date": "2003-03-02",
+    "teams": [
+      "England",
+      "Australia"
+    ]
+  },
+  "title": "14 off 12 in Gqeberha",
+  "start": {
+    "innings": 2,
+    "batting_team": "Australia",
+    "bowling_team": "England",
+    "score": 191,
+    "wickets": 8,
+    "overs_completed": 48,
+    "target": 205,
+    "batters": [
+      {
+        "name": "Michael",
+        "data_name": "MG Bevan",
+        "runs": 69,
+        "balls": 121,
+        "on_strike": true
+      },
+      {
+        "name": "Andy",
+        "data_name": "AJ Bichel",
+        "runs": 22,
+        "balls": 30,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Adam",
+      "Matthew",
+      "Ricky",
+      "Damien",
+      "Darren",
+      "Michael",
+      "Andrew",
+      "Brad",
+      "Brett",
+      "Andy",
+      "Glenn"
+    ],
+    "xi_full": [
+      "AC Gilchrist",
+      "ML Hayden",
+      "RT Ponting",
+      "DR Martyn",
+      "DS Lehmann",
+      "MG Bevan",
+      "A Symonds",
+      "GB Hogg",
+      "B Lee",
+      "AJ Bichel",
+      "GD McGrath"
+    ],
+    "out": [
+      {
+        "name": "Matthew",
+        "data_name": "ML Hayden",
+        "runs": 1,
+        "balls": 4
+      },
+      {
+        "name": "Adam",
+        "data_name": "AC Gilchrist",
+        "runs": 22,
+        "balls": 16
+      },
+      {
+        "name": "Damien",
+        "data_name": "DR Martyn",
+        "runs": 0,
+        "balls": 3
+      },
+      {
+        "name": "Ricky",
+        "data_name": "RT Ponting",
+        "runs": 18,
+        "balls": 21
+      },
+      {
+        "name": "Darren",
+        "data_name": "DS Lehmann",
+        "runs": 37,
+        "balls": 62
+      },
+      {
+        "name": "Andrew",
+        "data_name": "A Symonds",
+        "runs": 0,
+        "balls": 5
+      },
+      {
+        "name": "Brad",
+        "data_name": "GB Hogg",
+        "runs": 1,
+        "balls": 3
+      },
+      {
+        "name": "Brett",
+        "data_name": "B Lee",
+        "runs": 6,
+        "balls": 23
+      }
+    ],
+    "striker_index": 5,
+    "partner_index": 9
+  },
+  "bowling_xi": [
+    "Marcus",
+    "Nick",
+    "Michael",
+    "Nasser",
+    "Alec",
+    "Paul",
+    "Andrew",
+    "Craig",
+    "Ashley",
+    "Andy",
+    "James"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 14,
+    "need_to_tie": 13,
+    "legal_balls": 12
+  },
+  "historical": {
+    "outcome": "win",
+    "detail": "Australia finished 208/8 in 49.4 overs and won by two wickets.",
+    "rewrite_history": false,
+    "finish": {
+      "score": 208,
+      "wickets": 8,
+      "legal_balls": 298
+    }
+  },
+  "hud_team": "AUS",
+  "remaining_bowlers": [
+    {
+      "over": 49,
+      "name": "James",
+      "data_name": "JM Anderson",
+      "full_name": "James Anderson"
+    },
+    {
+      "over": 50,
+      "name": "Andrew",
+      "data_name": "A Flintoff",
+      "full_name": "Andrew Flintoff"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-world-cup-2002-03-61124/australia-vs-england-37th-match-65269/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-world-cup-2002-03-61124/australia-vs-england-37th-match-65269/ball-by-ball-commentary",
+    "data": "cricsheet:65269",
+    "venue_location": "https://www.espncricinfo.com/cricket-grounds/st-george-s-park-gqeberha-59159"
+  }
+}

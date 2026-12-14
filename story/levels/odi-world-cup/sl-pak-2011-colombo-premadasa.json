@@ -1,0 +1,178 @@
+{
+  "id": "sl-pak-2011-colombo-premadasa",
+  "chapter": "odi-world-cup",
+  "stop": {
+    "city": "Colombo, Sri Lanka",
+    "venue": "R Premadasa Stadium"
+  },
+  "match": {
+    "event": "ICC Men’s Cricket World Cup 2011",
+    "stage": "Match 10, Group A",
+    "date": "2011-02-26",
+    "teams": [
+      "Sri Lanka",
+      "Pakistan"
+    ]
+  },
+  "title": "46 off 24 in Colombo",
+  "start": {
+    "innings": 2,
+    "batting_team": "Sri Lanka",
+    "bowling_team": "Pakistan",
+    "score": 232,
+    "wickets": 7,
+    "overs_completed": 46,
+    "target": 278,
+    "batters": [
+      {
+        "name": "Chamara",
+        "data_name": "LPC Silva",
+        "runs": 57,
+        "balls": 78,
+        "on_strike": true
+      },
+      {
+        "name": "Nuwan",
+        "data_name": "KMDN Kulasekara",
+        "runs": 0,
+        "balls": 1,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Upul",
+      "Tillakaratne",
+      "Kumar",
+      "Mahela",
+      "Thilan",
+      "Chamara",
+      "Angelo",
+      "Thisara",
+      "Nuwan",
+      "Rangana",
+      "Muttiah"
+    ],
+    "xi_full": [
+      "WU Tharanga",
+      "TM Dilshan",
+      "KC Sangakkara",
+      "DPMD Jayawardene",
+      "TT Samaraweera",
+      "LPC Silva",
+      "AD Mathews",
+      "NLTC Perera",
+      "KMDN Kulasekara",
+      "HMRKB Herath",
+      "M Muralitharan"
+    ],
+    "out": [
+      {
+        "name": "Upul",
+        "data_name": "WU Tharanga",
+        "runs": 33,
+        "balls": 43
+      },
+      {
+        "name": "Tillakaratne",
+        "data_name": "TM Dilshan",
+        "runs": 41,
+        "balls": 54
+      },
+      {
+        "name": "Mahela",
+        "data_name": "DPMD Jayawardene",
+        "runs": 2,
+        "balls": 10
+      },
+      {
+        "name": "Thilan",
+        "data_name": "TT Samaraweera",
+        "runs": 1,
+        "balls": 4
+      },
+      {
+        "name": "Kumar",
+        "data_name": "KC Sangakkara",
+        "runs": 49,
+        "balls": 60
+      },
+      {
+        "name": "Angelo",
+        "data_name": "AD Mathews",
+        "runs": 18,
+        "balls": 20
+      },
+      {
+        "name": "Thisara",
+        "data_name": "NLTC Perera",
+        "runs": 8,
+        "balls": 6
+      }
+    ],
+    "striker_index": 5,
+    "partner_index": 8
+  },
+  "bowling_xi": [
+    "Ahmed",
+    "Mohammad",
+    "Kamran",
+    "Younis",
+    "Misbah",
+    "Akmal",
+    "Shahid",
+    "Razzaq",
+    "Umar",
+    "Abdur",
+    "Shoaib"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 46,
+    "need_to_tie": 45,
+    "legal_balls": 24
+  },
+  "historical": {
+    "outcome": "loss",
+    "detail": "Sri Lanka finished 266/9 in 50 overs. Pakistan won by 11 runs.",
+    "rewrite_history": true,
+    "finish": {
+      "score": 266,
+      "wickets": 9,
+      "legal_balls": 300
+    }
+  },
+  "hud_team": "SL",
+  "remaining_bowlers": [
+    {
+      "over": 47,
+      "name": "Abdur",
+      "data_name": "Abdur Rehman",
+      "full_name": "Abdur Rehman"
+    },
+    {
+      "over": 48,
+      "name": "Shoaib",
+      "data_name": "Shoaib Akhtar",
+      "full_name": "Shoaib Akhtar"
+    },
+    {
+      "over": 49,
+      "name": "Mohammad",
+      "data_name": "Mohammad Hafeez",
+      "full_name": "Mohammad Hafeez"
+    },
+    {
+      "over": 50,
+      "name": "Umar",
+      "data_name": "Umar Gul",
+      "full_name": "Umar Gul"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-cricket-world-cup-2010-11-381449/sri-lanka-vs-pakistan-10th-match-group-a-433567/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-cricket-world-cup-2010-11-381449/sri-lanka-vs-pakistan-10th-match-group-a-433567/ball-by-ball-commentary",
+    "data": "cricsheet:433567"
+  }
+}

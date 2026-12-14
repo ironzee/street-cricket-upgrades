@@ -1,0 +1,161 @@
+{
+  "id": "aus-sco-2024-gros-islet",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Gros Islet, Saint Lucia",
+    "venue": "Daren Sammy National Cricket Stadium"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2024",
+    "stage": "Match 35, Group B",
+    "date": "2024-06-15",
+    "teams": [
+      "Scotland",
+      "Australia"
+    ]
+  },
+  "title": "36 off 24 in Gros Islet",
+  "start": {
+    "innings": 2,
+    "batting_team": "Australia",
+    "bowling_team": "Scotland",
+    "score": 145,
+    "wickets": 4,
+    "overs_completed": 16,
+    "target": 181,
+    "batters": [
+      {
+        "name": "Tim",
+        "data_name": "TH David",
+        "runs": 1,
+        "balls": 1,
+        "on_strike": true
+      },
+      {
+        "name": "Marcus",
+        "data_name": "MP Stoinis",
+        "runs": 51,
+        "balls": 25,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Travis",
+      "David",
+      "Mitchell",
+      "Glenn",
+      "Marcus",
+      "Tim",
+      "Matthew",
+      "Ashton",
+      "Starc",
+      "Nathan",
+      "Adam"
+    ],
+    "xi_full": [
+      "TM Head",
+      "DA Warner",
+      "MR Marsh",
+      "GJ Maxwell",
+      "MP Stoinis",
+      "TH David",
+      "MS Wade",
+      "AC Agar",
+      "MA Starc",
+      "NT Ellis",
+      "A Zampa"
+    ],
+    "out": [
+      {
+        "name": "David",
+        "data_name": "DA Warner",
+        "runs": 1,
+        "balls": 4
+      },
+      {
+        "name": "Mitchell",
+        "data_name": "MR Marsh",
+        "runs": 8,
+        "balls": 9
+      },
+      {
+        "name": "Glenn",
+        "data_name": "GJ Maxwell",
+        "runs": 11,
+        "balls": 8
+      },
+      {
+        "name": "Travis",
+        "data_name": "TM Head",
+        "runs": 68,
+        "balls": 49
+      }
+    ],
+    "striker_index": 5,
+    "partner_index": 4
+  },
+  "bowling_xi": [
+    "George",
+    "Michael",
+    "Brandon",
+    "Richie",
+    "Matthew",
+    "Leask",
+    "Chris",
+    "Mark",
+    "Christopher",
+    "Brad",
+    "Safyaan"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 36,
+    "need_to_tie": 35,
+    "legal_balls": 24
+  },
+  "historical": {
+    "outcome": "win",
+    "detail": "Australia finished 186/5 in 19.4 overs and won by five wickets.",
+    "rewrite_history": false,
+    "finish": {
+      "score": 186,
+      "wickets": 5,
+      "legal_balls": 118
+    }
+  },
+  "hud_team": "AUS",
+  "remaining_bowlers": [
+    {
+      "over": 17,
+      "name": "Mark",
+      "data_name": "MRJ Watt",
+      "full_name": "Mark Watt"
+    },
+    {
+      "over": 18,
+      "name": "Brad",
+      "data_name": "BTJ Wheal",
+      "full_name": "Brad Wheal"
+    },
+    {
+      "over": 19,
+      "name": "Safyaan",
+      "data_name": "SM Sharif",
+      "full_name": "Safyaan Sharif"
+    },
+    {
+      "over": 20,
+      "name": "Brad",
+      "data_name": "BTJ Wheal",
+      "full_name": "Brad Wheal"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2024-1411166/australia-vs-scotland-35th-match-group-b-1415735/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2024-1411166/australia-vs-scotland-35th-match-group-b-1415735/ball-by-ball-commentary",
+    "data": "cricsheet:1415735",
+    "venue_location": "https://www.icc-cricket.com/tournaments/t20cricketworldcup/fans/venues/daren-sammy-cricket-ground"
+  }
+}

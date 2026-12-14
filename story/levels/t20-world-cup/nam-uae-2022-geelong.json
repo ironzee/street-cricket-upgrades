@@ -1,0 +1,172 @@
+{
+  "id": "nam-uae-2022-geelong",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Geelong, Australia",
+    "venue": "GMHBA Stadium"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2022",
+    "stage": "Match 10, First Round Group A",
+    "date": "2022-10-20",
+    "teams": [
+      "United Arab Emirates",
+      "Namibia"
+    ]
+  },
+  "title": "36 off 18 in Geelong",
+  "start": {
+    "innings": 2,
+    "batting_team": "Namibia",
+    "bowling_team": "United Arab Emirates",
+    "score": 113,
+    "wickets": 7,
+    "overs_completed": 17,
+    "target": 149,
+    "batters": [
+      {
+        "name": "Ruben",
+        "data_name": "R Trumpelmann",
+        "runs": 19,
+        "balls": 16,
+        "on_strike": true
+      },
+      {
+        "name": "David",
+        "data_name": "D Wiese",
+        "runs": 35,
+        "balls": 25,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Michael",
+      "Stephan",
+      "Jan",
+      "Gerhard",
+      "Frylinck",
+      "Smit",
+      "David",
+      "Zane",
+      "Ruben",
+      "Bernard",
+      "Ben"
+    ],
+    "xi_full": [
+      "M van Lingen",
+      "SJ Baard",
+      "JN Loftie-Eaton",
+      "MG Erasmus",
+      "JN Frylinck",
+      "JJ Smit",
+      "D Wiese",
+      "ZE Green",
+      "R Trumpelmann",
+      "BM Scholtz",
+      "B Shikongo"
+    ],
+    "out": [
+      {
+        "name": "Stephan",
+        "data_name": "SJ Baard",
+        "runs": 4,
+        "balls": 6
+      },
+      {
+        "name": "Michael",
+        "data_name": "M van Lingen",
+        "runs": 10,
+        "balls": 8
+      },
+      {
+        "name": "Jan",
+        "data_name": "JN Loftie-Eaton",
+        "runs": 1,
+        "balls": 6
+      },
+      {
+        "name": "Gerhard",
+        "data_name": "MG Erasmus",
+        "runs": 16,
+        "balls": 18
+      },
+      {
+        "name": "Smit",
+        "data_name": "JJ Smit",
+        "runs": 3,
+        "balls": 3
+      },
+      {
+        "name": "Frylinck",
+        "data_name": "JN Frylinck",
+        "runs": 14,
+        "balls": 17
+      },
+      {
+        "name": "Zane",
+        "data_name": "ZE Green",
+        "runs": 2,
+        "balls": 3
+      }
+    ],
+    "striker_index": 8,
+    "partner_index": 6
+  },
+  "bowling_xi": [
+    "Muhammad",
+    "Vriitya",
+    "Chundangapoyil",
+    "Alishan",
+    "Basil",
+    "Aayan",
+    "Fahad",
+    "Karthik",
+    "Ahmed",
+    "Junaid",
+    "Zahoor"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 36,
+    "need_to_tie": 35,
+    "legal_balls": 18
+  },
+  "historical": {
+    "outcome": "loss",
+    "detail": "Namibia finished 141/8 in 20 overs. The United Arab Emirates won by seven runs.",
+    "rewrite_history": true,
+    "finish": {
+      "score": 141,
+      "wickets": 8,
+      "legal_balls": 120
+    }
+  },
+  "hud_team": "NAM",
+  "remaining_bowlers": [
+    {
+      "over": 18,
+      "name": "Junaid",
+      "data_name": "Junaid Siddique",
+      "full_name": "Junaid Siddique"
+    },
+    {
+      "over": 19,
+      "name": "Zahoor",
+      "data_name": "Zahoor Khan",
+      "full_name": "Zahoor Khan"
+    },
+    {
+      "over": 20,
+      "name": "Muhammad",
+      "data_name": "Waseem Muhammad",
+      "full_name": "Muhammad Waseem"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2022-23-1298134/namibia-vs-united-arab-emirates-10th-match-first-round-group-a-1298144/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2022-23-1298134/namibia-vs-united-arab-emirates-10th-match-first-round-group-a-1298144/ball-by-ball-commentary",
+    "data": "cricsheet:1298144"
+  }
+}

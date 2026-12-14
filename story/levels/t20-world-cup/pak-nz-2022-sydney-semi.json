@@ -1,0 +1,142 @@
+{
+  "id": "pak-nz-2022-sydney-semi",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Sydney, Australia",
+    "venue": "Sydney Cricket Ground"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2022",
+    "stage": "Semi-Final 1",
+    "date": "2022-11-09",
+    "teams": [
+      "New Zealand",
+      "Pakistan"
+    ]
+  },
+  "title": "21 off 18 in Sydney",
+  "start": {
+    "innings": 2,
+    "batting_team": "Pakistan",
+    "bowling_team": "New Zealand",
+    "score": 132,
+    "wickets": 2,
+    "overs_completed": 17,
+    "target": 153,
+    "batters": [
+      {
+        "name": "Haris",
+        "data_name": "Mohammad Haris",
+        "runs": 17,
+        "balls": 17,
+        "on_strike": true
+      },
+      {
+        "name": "Shan",
+        "data_name": "Shan Masood",
+        "runs": 0,
+        "balls": 0,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Rizwan",
+      "Babar",
+      "Haris",
+      "Shan",
+      "Iftikhar",
+      "Nawaz",
+      "Shadab",
+      "Wasim",
+      "Naseem",
+      "Rauf",
+      "Shaheen"
+    ],
+    "xi_full": [
+      "Mohammad Rizwan",
+      "Babar Azam",
+      "Mohammad Haris",
+      "Shan Masood",
+      "Iftikhar Ahmed",
+      "Mohammad Nawaz",
+      "Shadab Khan",
+      "Mohammad Wasim",
+      "Naseem Shah",
+      "Haris Rauf",
+      "Shaheen Shah Afridi"
+    ],
+    "out": [
+      {
+        "name": "Babar",
+        "data_name": "Babar Azam",
+        "runs": 53,
+        "balls": 42
+      },
+      {
+        "name": "Rizwan",
+        "data_name": "Mohammad Rizwan",
+        "runs": 57,
+        "balls": 43
+      }
+    ],
+    "striker_index": 2,
+    "partner_index": 3
+  },
+  "bowling_xi": [
+    "Finn",
+    "Devon",
+    "Kane",
+    "Glenn",
+    "Daryl",
+    "James",
+    "Mitchell",
+    "Tim",
+    "Ish",
+    "Lockie",
+    "Trent"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 21,
+    "need_to_tie": 20,
+    "legal_balls": 18
+  },
+  "historical": {
+    "outcome": "win",
+    "detail": "Pakistan finished 153/3 in 19.1 overs and won by seven wickets.",
+    "rewrite_history": false,
+    "finish": {
+      "score": 153,
+      "wickets": 3,
+      "legal_balls": 115
+    }
+  },
+  "hud_team": "PAK",
+  "remaining_bowlers": [
+    {
+      "over": 18,
+      "name": "Lockie",
+      "data_name": "LH Ferguson",
+      "full_name": "Lockie Ferguson"
+    },
+    {
+      "over": 19,
+      "name": "Mitchell",
+      "data_name": "MJ Santner",
+      "full_name": "Mitchell Santner"
+    },
+    {
+      "over": 20,
+      "name": "Tim",
+      "data_name": "TG Southee",
+      "full_name": "Tim Southee"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2022-23-1298134/new-zealand-vs-pakistan-1st-semi-final-1298177/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2022-23-1298134/new-zealand-vs-pakistan-1st-semi-final-1298177/ball-by-ball-commentary",
+    "data": "cricsheet:1298177"
+  }
+}

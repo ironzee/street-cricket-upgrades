@@ -1,0 +1,154 @@
+{
+  "id": "ire-ban-2009-nottingham",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Nottingham, England",
+    "venue": "Trent Bridge"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2009",
+    "stage": "Match 7, Group A",
+    "date": "2009-06-08",
+    "teams": [
+      "Bangladesh",
+      "Ireland"
+    ]
+  },
+  "title": "33 off 24 in Nottingham",
+  "start": {
+    "innings": 2,
+    "batting_team": "Ireland",
+    "bowling_team": "Bangladesh",
+    "score": 105,
+    "wickets": 4,
+    "overs_completed": 16,
+    "target": 138,
+    "batters": [
+      {
+        "name": "Kevin",
+        "data_name": "KJ O'Brien",
+        "runs": 14,
+        "balls": 7,
+        "on_strike": true
+      },
+      {
+        "name": "John",
+        "data_name": "JF Mooney",
+        "runs": 11,
+        "balls": 10,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Jeremy",
+      "William",
+      "Niall",
+      "Gary",
+      "John",
+      "Kevin",
+      "Trent",
+      "Alex",
+      "Kyle",
+      "Regan",
+      "Boyd"
+    ],
+    "xi_full": [
+      "Jeremy Bray",
+      "William Porterfield",
+      "Niall O'Brien",
+      "Gary Wilson",
+      "John Mooney",
+      "Kevin O'Brien",
+      "Trent Johnston",
+      "Alex Cusack",
+      "Kyle McCallan",
+      "Regan West",
+      "Boyd Rankin"
+    ],
+    "out": [
+      {
+        "name": "Jeremy",
+        "data_name": "JP Bray",
+        "runs": 2,
+        "balls": 10
+      },
+      {
+        "name": "Niall",
+        "data_name": "NJ O'Brien",
+        "runs": 40,
+        "balls": 25
+      },
+      {
+        "name": "William",
+        "data_name": "WTS Porterfield",
+        "runs": 23,
+        "balls": 29
+      },
+      {
+        "name": "Gary",
+        "data_name": "GC Wilson",
+        "runs": 10,
+        "balls": 15
+      }
+    ],
+    "striker_index": 5,
+    "partner_index": 4
+  },
+  "bowling_xi": [
+    "Tamim",
+    "Junaid",
+    "Mohammad",
+    "Shakib",
+    "Mahmudullah",
+    "Raqibul",
+    "Mushfiqur",
+    "Mashrafe",
+    "Naeem",
+    "Abdur",
+    "Rubel"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 33,
+    "need_to_tie": 32,
+    "legal_balls": 24
+  },
+  "historical": {
+    "outcome": "win",
+    "detail": "Ireland reached 138/4 in 18.2 overs and won by six wickets. Kevin O'Brien finished 39 not out and hit the winning four in the 19th over.",
+    "rewrite_history": false,
+    "finish": {
+      "score": 138,
+      "wickets": 4,
+      "legal_balls": 110
+    }
+  },
+  "hud_team": "IRE",
+  "remaining_bowlers": [
+    {
+      "over": 17,
+      "name": "Rubel",
+      "data_name": "Rubel Hossain",
+      "full_name": "Rubel Hossain"
+    },
+    {
+      "over": 18,
+      "name": "Shakib",
+      "data_name": "Shakib Al Hasan",
+      "full_name": "Shakib Al Hasan"
+    },
+    {
+      "over": 19,
+      "name": "Rubel",
+      "data_name": "Rubel Hossain",
+      "full_name": "Rubel Hossain"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-world-twenty20-2009-335113/bangladesh-vs-ireland-7th-match-group-a-355997/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-world-twenty20-2009-335113/bangladesh-vs-ireland-7th-match-group-a-355997/ball-by-ball-commentary",
+    "data": "cricsheet:355997"
+  }
+}

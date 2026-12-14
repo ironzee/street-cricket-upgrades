@@ -1,0 +1,160 @@
+{
+  "id": "aus-sa-2021-abu-dhabi",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Abu Dhabi, United Arab Emirates",
+    "venue": "Sheikh Zayed Stadium"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2021",
+    "stage": "Match 13, Super 12 Group 1",
+    "date": "2021-10-23",
+    "teams": [
+      "South Africa",
+      "Australia"
+    ]
+  },
+  "title": "25 off 18 in Abu Dhabi",
+  "start": {
+    "innings": 2,
+    "batting_team": "Australia",
+    "bowling_team": "South Africa",
+    "score": 94,
+    "wickets": 5,
+    "overs_completed": 17,
+    "target": 119,
+    "batters": [
+      {
+        "name": "Marcus",
+        "data_name": "MP Stoinis",
+        "runs": 3,
+        "balls": 5,
+        "on_strike": true
+      },
+      {
+        "name": "Matthew",
+        "data_name": "MS Wade",
+        "runs": 10,
+        "balls": 5,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "David",
+      "Aaron",
+      "Mitchell",
+      "Steve",
+      "Glenn",
+      "Marcus",
+      "Matthew",
+      "Pat",
+      "Starc",
+      "Adam",
+      "Josh"
+    ],
+    "xi_full": [
+      "DA Warner",
+      "AJ Finch",
+      "MR Marsh",
+      "SPD Smith",
+      "GJ Maxwell",
+      "MP Stoinis",
+      "MS Wade",
+      "PJ Cummins",
+      "MA Starc",
+      "A Zampa",
+      "JR Hazlewood"
+    ],
+    "out": [
+      {
+        "name": "Aaron",
+        "data_name": "AJ Finch",
+        "runs": 0,
+        "balls": 5
+      },
+      {
+        "name": "David",
+        "data_name": "DA Warner",
+        "runs": 14,
+        "balls": 15
+      },
+      {
+        "name": "Mitchell",
+        "data_name": "MR Marsh",
+        "runs": 11,
+        "balls": 17
+      },
+      {
+        "name": "Steve",
+        "data_name": "SPD Smith",
+        "runs": 35,
+        "balls": 34
+      },
+      {
+        "name": "Glenn",
+        "data_name": "GJ Maxwell",
+        "runs": 18,
+        "balls": 21
+      }
+    ],
+    "striker_index": 5,
+    "partner_index": 6
+  },
+  "bowling_xi": [
+    "Temba",
+    "Quinton",
+    "Rassie",
+    "Aiden",
+    "Heinrich",
+    "David",
+    "Dwaine",
+    "Keshav",
+    "Kagiso",
+    "Anrich",
+    "Tabraiz"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 25,
+    "need_to_tie": 24,
+    "legal_balls": 18
+  },
+  "historical": {
+    "outcome": "win",
+    "detail": "Australia finished 121/5 in 19.4 overs and won by five wickets.",
+    "rewrite_history": false,
+    "finish": {
+      "score": 121,
+      "wickets": 5,
+      "legal_balls": 118
+    }
+  },
+  "hud_team": "AUS",
+  "remaining_bowlers": [
+    {
+      "over": 18,
+      "name": "Dwaine",
+      "data_name": "D Pretorius",
+      "full_name": "Dwaine Pretorius"
+    },
+    {
+      "over": 19,
+      "name": "Anrich",
+      "data_name": "A Nortje",
+      "full_name": "Anrich Nortje"
+    },
+    {
+      "over": 20,
+      "name": "Dwaine",
+      "data_name": "D Pretorius",
+      "full_name": "Dwaine Pretorius"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2021-22-1267897/australia-vs-south-africa-13th-match-group-1-1273724/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2021-22-1267897/australia-vs-south-africa-13th-match-group-1-1273724/ball-by-ball-commentary",
+    "data": "cricsheet:1273724"
+  }
+}

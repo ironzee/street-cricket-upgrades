@@ -1,0 +1,88 @@
+{
+  "id": "exhibition-id-boise",
+  "title": "23 off 18 in Boise",
+  "exhibition": {
+    "home": "Foothill Comets",
+    "away": "Cinder Swifts"
+  },
+  "hud_team": "COM",
+  "start": {
+    "score": 128,
+    "wickets": 4,
+    "overs_completed": 17,
+    "target": 151,
+    "batters": [
+      {
+        "name": "Orvel",
+        "runs": 25,
+        "balls": 21,
+        "on_strike": true
+      },
+      {
+        "name": "Yevric",
+        "runs": 8,
+        "balls": 8,
+        "on_strike": false
+      }
+    ]
+  },
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 23,
+    "need_to_tie": 22,
+    "legal_balls": 18
+  },
+  "batting_card": {
+    "xi": [
+      "Tazrel",
+      "Nolvic",
+      "Vairen",
+      "Kezzik",
+      "Orvel",
+      "Yevric",
+      "Monzel",
+      "Tavix",
+      "Zovren",
+      "Hadrel",
+      "Skorvi"
+    ],
+    "out": [
+      {
+        "name": "Tazrel",
+        "runs": 23,
+        "balls": 19
+      },
+      {
+        "name": "Nolvic",
+        "runs": 23,
+        "balls": 18
+      },
+      {
+        "name": "Vairen",
+        "runs": 22,
+        "balls": 18
+      },
+      {
+        "name": "Kezzik",
+        "runs": 22,
+        "balls": 18
+      }
+    ],
+    "striker_index": 4,
+    "partner_index": 5
+  },
+  "remaining_bowlers": [
+    {
+      "over": 18,
+      "name": "Varkel"
+    },
+    {
+      "over": 19,
+      "name": "Yezzin"
+    },
+    {
+      "over": 20,
+      "name": "Orvax"
+    }
+  ]
+}

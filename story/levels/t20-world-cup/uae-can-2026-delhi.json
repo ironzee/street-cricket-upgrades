@@ -1,0 +1,154 @@
+{
+  "id": "uae-can-2026-delhi",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Delhi, India",
+    "venue": "Arun Jaitley Stadium"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2026",
+    "stage": "Match 20, Group D",
+    "date": "2026-02-13",
+    "teams": [
+      "Canada",
+      "United Arab Emirates"
+    ]
+  },
+  "title": "39 off 18 in Delhi",
+  "start": {
+    "innings": 2,
+    "batting_team": "United Arab Emirates",
+    "bowling_team": "Canada",
+    "score": 112,
+    "wickets": 4,
+    "overs_completed": 17,
+    "target": 151,
+    "batters": [
+      {
+        "name": "Shoaib",
+        "data_name": "Shoaib Khan",
+        "runs": 33,
+        "balls": 19,
+        "on_strike": true
+      },
+      {
+        "name": "Aryansh",
+        "data_name": "A Sharma",
+        "runs": 56,
+        "balls": 47,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Aryansh",
+      "Waseem",
+      "Sharafu",
+      "Rahul",
+      "Harshit",
+      "Shoaib",
+      "Arfan",
+      "Farooq",
+      "Haider",
+      "Junaid",
+      "Jawadullah"
+    ],
+    "xi_full": [
+      "A Sharma",
+      "Waseem Muhammad",
+      "A Sharafu",
+      "MR Kumar",
+      "H Kaushik",
+      "Shoaib Khan",
+      "Muhammad Arfan",
+      "Muhammad Farooq",
+      "Haider Ali",
+      "Junaid Siddique",
+      "Muhammad Jawadullah"
+    ],
+    "out": [
+      {
+        "name": "Waseem",
+        "data_name": "Waseem Muhammad",
+        "runs": 4,
+        "balls": 8
+      },
+      {
+        "name": "Sharafu",
+        "data_name": "A Sharafu",
+        "runs": 5,
+        "balls": 13
+      },
+      {
+        "name": "Rahul",
+        "data_name": "MR Kumar",
+        "runs": 4,
+        "balls": 6
+      },
+      {
+        "name": "Harshit",
+        "data_name": "H Kaushik",
+        "runs": 5,
+        "balls": 9
+      }
+    ],
+    "striker_index": 5,
+    "partner_index": 0
+  },
+  "bowling_xi": [
+    "Yuvraj",
+    "Dilpreet",
+    "Navneet",
+    "Nicholas",
+    "Harsh",
+    "Shreyas",
+    "Jaskaran",
+    "Saad",
+    "Dillon",
+    "Kaleem",
+    "Ansh"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 39,
+    "need_to_tie": 38,
+    "legal_balls": 18
+  },
+  "historical": {
+    "outcome": "win",
+    "detail": "U.A.E. finished 151/5 in 19.4 overs and won by five wickets. Aryansh finished unbeaten on 74.",
+    "rewrite_history": false,
+    "finish": {
+      "score": 151,
+      "wickets": 5,
+      "legal_balls": 118
+    }
+  },
+  "hud_team": "UAE",
+  "remaining_bowlers": [
+    {
+      "over": 18,
+      "name": "Jaskaran",
+      "data_name": "Jaskaran Singh",
+      "full_name": "Jaskaran Singh"
+    },
+    {
+      "over": 19,
+      "name": "Kaleem",
+      "data_name": "Kaleem Sana",
+      "full_name": "Kaleem Sana"
+    },
+    {
+      "over": 20,
+      "name": "Jaskaran",
+      "data_name": "Jaskaran Singh",
+      "full_name": "Jaskaran Singh"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2025-26-1502138/canada-vs-united-arab-emirates-20th-match-group-d-1512738/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2025-26-1502138/canada-vs-united-arab-emirates-20th-match-group-d-1512738/ball-by-ball-commentary",
+    "data": "cricsheet:1512738"
+  }
+}

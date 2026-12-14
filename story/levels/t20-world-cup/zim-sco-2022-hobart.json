@@ -1,0 +1,154 @@
+{
+  "id": "zim-sco-2022-hobart",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Hobart, Australia",
+    "venue": "Bellerive Oval"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2022",
+    "stage": "Match 12, First Round Group B",
+    "date": "2022-10-21",
+    "teams": [
+      "Scotland",
+      "Zimbabwe"
+    ]
+  },
+  "title": "17 off 24 in Hobart",
+  "start": {
+    "innings": 2,
+    "batting_team": "Zimbabwe",
+    "bowling_team": "Scotland",
+    "score": 116,
+    "wickets": 4,
+    "overs_completed": 16,
+    "target": 133,
+    "batters": [
+      {
+        "name": "Milton",
+        "data_name": "M Shumba",
+        "runs": 4,
+        "balls": 3,
+        "on_strike": true
+      },
+      {
+        "name": "Craig",
+        "data_name": "CR Ervine",
+        "runs": 57,
+        "balls": 50,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Regis",
+      "Craig",
+      "Wessly",
+      "Sean",
+      "Sikandar",
+      "Milton",
+      "Ryan",
+      "Luke",
+      "Richard",
+      "Tendai",
+      "Blessing"
+    ],
+    "xi_full": [
+      "Regis Chakabva",
+      "Craig Ervine",
+      "Wessly Madhevere",
+      "Sean Williams",
+      "Sikandar Raza",
+      "Milton Shumba",
+      "Ryan Burl",
+      "Luke Jongwe",
+      "Richard Ngarava",
+      "Tendai Chatara",
+      "Blessing Muzarabani"
+    ],
+    "out": [
+      {
+        "name": "Regis",
+        "data_name": "RW Chakabva",
+        "runs": 4,
+        "balls": 3
+      },
+      {
+        "name": "Wessly",
+        "data_name": "W Madhevere",
+        "runs": 0,
+        "balls": 5
+      },
+      {
+        "name": "Sean",
+        "data_name": "SC Williams",
+        "runs": 7,
+        "balls": 12
+      },
+      {
+        "name": "Sikandar",
+        "data_name": "Sikandar Raza",
+        "runs": 40,
+        "balls": 23
+      }
+    ],
+    "striker_index": 5,
+    "partner_index": 1
+  },
+  "bowling_xi": [
+    "George",
+    "Jones",
+    "Matthew",
+    "Richie",
+    "Calum",
+    "Michael",
+    "Chris",
+    "Josh",
+    "Mark",
+    "Safyaan",
+    "Brad"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 17,
+    "need_to_tie": 16,
+    "legal_balls": 24
+  },
+  "historical": {
+    "outcome": "win",
+    "detail": "Zimbabwe reached 133/5 in 18.3 overs and won by five wickets. Ryan hit the winning four over mid-on.",
+    "rewrite_history": false,
+    "finish": {
+      "score": 133,
+      "wickets": 5,
+      "legal_balls": 111
+    }
+  },
+  "hud_team": "ZIM",
+  "remaining_bowlers": [
+    {
+      "over": 17,
+      "name": "Mark",
+      "data_name": "MRJ Watt",
+      "full_name": "Mark Watt"
+    },
+    {
+      "over": 18,
+      "name": "Michael",
+      "data_name": "MA Leask",
+      "full_name": "Michael Leask"
+    },
+    {
+      "over": 19,
+      "name": "Safyaan",
+      "data_name": "SM Sharif",
+      "full_name": "Safyaan Sharif"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2022-23-1298134/scotland-vs-zimbabwe-12th-match-first-round-group-b-1298146/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2022-23-1298134/scotland-vs-zimbabwe-12th-match-first-round-group-b-1298146/ball-by-ball-commentary",
+    "data": "cricsheet:1298146"
+  }
+}

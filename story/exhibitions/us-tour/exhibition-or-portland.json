@@ -1,0 +1,86 @@
+{
+  "id": "exhibition-or-portland",
+  "title": "36 off 30 in Portland",
+  "exhibition": {
+    "home": "Rainwheel Martens",
+    "away": "Mossglass Sparks"
+  },
+  "hud_team": "MAR",
+  "start": {
+    "score": 114,
+    "wickets": 2,
+    "overs_completed": 15,
+    "target": 150,
+    "batters": [
+      {
+        "name": "Osmarik",
+        "runs": 44,
+        "balls": 34,
+        "on_strike": true
+      },
+      {
+        "name": "Velzor",
+        "runs": 8,
+        "balls": 10,
+        "on_strike": false
+      }
+    ]
+  },
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 36,
+    "need_to_tie": 35,
+    "legal_balls": 30
+  },
+  "batting_card": {
+    "xi": [
+      "Avron",
+      "Brelvix",
+      "Osmarik",
+      "Velzor",
+      "Craxen",
+      "Yervik",
+      "Zerov",
+      "Ulnix",
+      "Skarven",
+      "Orevix",
+      "Wazren"
+    ],
+    "out": [
+      {
+        "name": "Avron",
+        "runs": 17,
+        "balls": 15
+      },
+      {
+        "name": "Brelvix",
+        "runs": 39,
+        "balls": 31
+      }
+    ],
+    "striker_index": 2,
+    "partner_index": 3
+  },
+  "remaining_bowlers": [
+    {
+      "over": 16,
+      "name": "Onzrek"
+    },
+    {
+      "over": 17,
+      "name": "Talvek"
+    },
+    {
+      "over": 18,
+      "name": "Vorzun"
+    },
+    {
+      "over": 19,
+      "name": "Revenix"
+    },
+    {
+      "over": 20,
+      "name": "Golvyn"
+    }
+  ]
+}

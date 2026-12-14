@@ -1,0 +1,172 @@
+{
+  "id": "sa-ban-2019-london-oval",
+  "chapter": "odi-world-cup",
+  "stop": {
+    "city": "London, England",
+    "venue": "The Oval"
+  },
+  "match": {
+    "event": "ICC Men’s Cricket World Cup 2019",
+    "stage": "Match 5",
+    "date": "2019-06-02",
+    "teams": [
+      "Bangladesh",
+      "South Africa"
+    ]
+  },
+  "title": "44 off 18 in London",
+  "start": {
+    "innings": 2,
+    "batting_team": "South Africa",
+    "bowling_team": "Bangladesh",
+    "score": 287,
+    "wickets": 7,
+    "overs_completed": 47,
+    "target": 331,
+    "batters": [
+      {
+        "name": "JP",
+        "data_name": "JP Duminy",
+        "runs": 45,
+        "balls": 36,
+        "on_strike": true
+      },
+      {
+        "name": "Kagiso",
+        "data_name": "K Rabada",
+        "runs": 1,
+        "balls": 2,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Quinton",
+      "Aiden",
+      "Faf",
+      "David",
+      "Rassie",
+      "JP",
+      "Andile",
+      "Chris",
+      "Kagiso",
+      "Imran",
+      "Lungi"
+    ],
+    "xi_full": [
+      "Q de Kock",
+      "AK Markram",
+      "F du Plessis",
+      "DA Miller",
+      "HE van der Dussen",
+      "JP Duminy",
+      "AL Phehlukwayo",
+      "CH Morris",
+      "K Rabada",
+      "Imran Tahir",
+      "L Ngidi"
+    ],
+    "out": [
+      {
+        "name": "Quinton",
+        "data_name": "Q de Kock",
+        "runs": 23,
+        "balls": 32
+      },
+      {
+        "name": "Aiden",
+        "data_name": "AK Markram",
+        "runs": 45,
+        "balls": 56
+      },
+      {
+        "name": "Faf",
+        "data_name": "F du Plessis",
+        "runs": 62,
+        "balls": 53
+      },
+      {
+        "name": "David",
+        "data_name": "DA Miller",
+        "runs": 38,
+        "balls": 43
+      },
+      {
+        "name": "Rassie",
+        "data_name": "HE van der Dussen",
+        "runs": 41,
+        "balls": 38
+      },
+      {
+        "name": "Andile",
+        "data_name": "AL Phehlukwayo",
+        "runs": 8,
+        "balls": 13
+      },
+      {
+        "name": "Chris",
+        "data_name": "CH Morris",
+        "runs": 10,
+        "balls": 9
+      }
+    ],
+    "striker_index": 5,
+    "partner_index": 8
+  },
+  "bowling_xi": [
+    "Tamim",
+    "Soumya",
+    "Shakib",
+    "Mushfiqur",
+    "Mithun",
+    "Mahmudullah",
+    "Mosaddek",
+    "Mehedi",
+    "Mohammad",
+    "Mashrafe",
+    "Mustafizur"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 44,
+    "need_to_tie": 43,
+    "legal_balls": 18
+  },
+  "historical": {
+    "outcome": "loss",
+    "detail": "South Africa finished 309/8 in 50 overs. Bangladesh won by 21 runs.",
+    "rewrite_history": true,
+    "finish": {
+      "score": 309,
+      "wickets": 8,
+      "legal_balls": 300
+    }
+  },
+  "hud_team": "SA",
+  "remaining_bowlers": [
+    {
+      "over": 48,
+      "name": "Mustafizur",
+      "data_name": "Mustafizur Rahman",
+      "full_name": "Mustafizur Rahman"
+    },
+    {
+      "over": 49,
+      "name": "Mohammad",
+      "data_name": "Mohammad Saifuddin",
+      "full_name": "Mohammad Saifuddin"
+    },
+    {
+      "over": 50,
+      "name": "Mustafizur",
+      "data_name": "Mustafizur Rahman",
+      "full_name": "Mustafizur Rahman"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-cricket-world-cup-2019-1144415/bangladesh-vs-south-africa-5th-match-1144487/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-cricket-world-cup-2019-1144415/bangladesh-vs-south-africa-5th-match-1144487/ball-by-ball-commentary",
+    "data": "cricsheet:1144487"
+  }
+}

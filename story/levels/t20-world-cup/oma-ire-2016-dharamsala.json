@@ -1,0 +1,154 @@
+{
+  "id": "oma-ire-2016-dharamsala",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Dharamsala, India",
+    "venue": "Himachal Pradesh Cricket Association Stadium"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2016",
+    "stage": "Match 4, First Round Group A",
+    "date": "2016-03-09",
+    "teams": [
+      "Ireland",
+      "Oman"
+    ]
+  },
+  "title": "18 off 12 in Dharamsala",
+  "start": {
+    "innings": 2,
+    "batting_team": "Oman",
+    "bowling_team": "Ireland",
+    "score": 137,
+    "wickets": 5,
+    "overs_completed": 18,
+    "target": 155,
+    "batters": [
+      {
+        "name": "Jatinder",
+        "data_name": "Jatinder Singh",
+        "runs": 24,
+        "balls": 24,
+        "on_strike": true
+      },
+      {
+        "name": "Amir",
+        "data_name": "Amir Ali",
+        "runs": 26,
+        "balls": 12,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Zeeshan",
+      "Khawar",
+      "Jatinder",
+      "Adnan",
+      "Mehran",
+      "Aamir",
+      "Amir",
+      "Sultan",
+      "Ajay",
+      "Munis",
+      "Bilal"
+    ],
+    "xi_full": [
+      "Zeeshan Maqsood",
+      "Khawar Ali",
+      "Jatinder Singh",
+      "Adnan Ilyas",
+      "Mehran Khan",
+      "Aamir Kaleem",
+      "Amir Ali",
+      "Sultan Ahmed",
+      "AV Lalcheta",
+      "M Ansari",
+      "Bilal Khan"
+    ],
+    "out": [
+      {
+        "name": "Khawar",
+        "data_name": "Khawar Ali",
+        "runs": 34,
+        "balls": 26
+      },
+      {
+        "name": "Zeeshan",
+        "data_name": "Zeeshan Maqsood",
+        "runs": 38,
+        "balls": 33
+      },
+      {
+        "name": "Adnan",
+        "data_name": "Adnan Ilyas",
+        "runs": 4,
+        "balls": 7
+      },
+      {
+        "name": "Mehran",
+        "data_name": "Mehran Khan",
+        "runs": 2,
+        "balls": 4
+      },
+      {
+        "name": "Aamir",
+        "data_name": "Aamir Kaleem",
+        "runs": 0,
+        "balls": 2
+      }
+    ],
+    "striker_index": 2,
+    "partner_index": 6
+  },
+  "bowling_xi": [
+    "William",
+    "Paul",
+    "Gary",
+    "Niall",
+    "Kevin",
+    "Andrew",
+    "Andy",
+    "Max",
+    "Tim",
+    "Boyd",
+    "Craig"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 18,
+    "need_to_tie": 17,
+    "legal_balls": 12
+  },
+  "historical": {
+    "outcome": "win",
+    "detail": "Oman finished 157/8 in 19.4 overs and won by two wickets.",
+    "rewrite_history": false,
+    "finish": {
+      "score": 157,
+      "wickets": 8,
+      "legal_balls": 118
+    }
+  },
+  "hud_team": "OMA",
+  "remaining_bowlers": [
+    {
+      "over": 19,
+      "name": "Boyd",
+      "data_name": "WB Rankin",
+      "full_name": "Boyd Rankin"
+    },
+    {
+      "over": 20,
+      "name": "Max",
+      "data_name": "MC Sorensen",
+      "full_name": "Max Sorensen"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/world-t20-2015-16-901359/ireland-vs-oman-4th-match-first-round-group-a-951311/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/world-t20-2015-16-901359/ireland-vs-oman-4th-match-first-round-group-a-951311/ball-by-ball-commentary",
+    "data": "cricsheet:951311"
+  }
+}

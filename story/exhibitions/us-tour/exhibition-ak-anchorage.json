@@ -1,0 +1,96 @@
+{
+  "id": "exhibition-ak-anchorage",
+  "title": "39 off 30 in Anchorage",
+  "exhibition": {
+    "home": "Glaciercoil Ravens",
+    "away": "Snowquartz Hares"
+  },
+  "hud_team": "GCR",
+  "start": {
+    "score": 127,
+    "wickets": 4,
+    "overs_completed": 15,
+    "target": 166,
+    "batters": [
+      {
+        "name": "Solvarix",
+        "runs": 43,
+        "balls": 28,
+        "on_strike": true
+      },
+      {
+        "name": "Nethvaron",
+        "runs": 10,
+        "balls": 7,
+        "on_strike": false
+      }
+    ]
+  },
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 39,
+    "need_to_tie": 38,
+    "legal_balls": 30
+  },
+  "batting_card": {
+    "xi": [
+      "Vexorlin",
+      "Orelvorn",
+      "Zinqaril",
+      "Krelvash",
+      "Solvarix",
+      "Nethvaron",
+      "Bravolir",
+      "Ralvoren",
+      "Alqorim",
+      "Dezvoryn",
+      "Zovarelix"
+    ],
+    "out": [
+      {
+        "name": "Vexorlin",
+        "runs": 19,
+        "balls": 15
+      },
+      {
+        "name": "Orelvorn",
+        "runs": 22,
+        "balls": 17
+      },
+      {
+        "name": "Zinqaril",
+        "runs": 16,
+        "balls": 13
+      },
+      {
+        "name": "Krelvash",
+        "runs": 11,
+        "balls": 10
+      }
+    ],
+    "striker_index": 4,
+    "partner_index": 5
+  },
+  "remaining_bowlers": [
+    {
+      "over": 16,
+      "name": "Qolvarin"
+    },
+    {
+      "over": 17,
+      "name": "Trenvorek"
+    },
+    {
+      "over": 18,
+      "name": "Ulqavori"
+    },
+    {
+      "over": 19,
+      "name": "Pravoxel"
+    },
+    {
+      "over": 20,
+      "name": "Marqezin"
+    }
+  ]
+}

@@ -1,0 +1,154 @@
+{
+  "id": "nep-eng-2026-mumbai",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Mumbai, India",
+    "venue": "Wankhede Stadium"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2026",
+    "stage": "Match 5, Group C",
+    "date": "2026-02-08",
+    "teams": [
+      "England",
+      "Nepal"
+    ]
+  },
+  "title": "46 off 18 in Mumbai",
+  "start": {
+    "innings": 2,
+    "batting_team": "Nepal",
+    "bowling_team": "England",
+    "score": 139,
+    "wickets": 4,
+    "overs_completed": 17,
+    "target": 185,
+    "batters": [
+      {
+        "name": "Aarif",
+        "data_name": "Aarif Sheikh",
+        "runs": 4,
+        "balls": 6,
+        "on_strike": true
+      },
+      {
+        "name": "Lokesh",
+        "data_name": "Lokesh Bam",
+        "runs": 11,
+        "balls": 7,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Bhurtel",
+      "Aasif",
+      "Rohit",
+      "Dipendra",
+      "Aarif",
+      "Lokesh",
+      "Gulsan",
+      "Karan",
+      "Malla",
+      "Nandan",
+      "Sandeep"
+    ],
+    "xi_full": [
+      "K Bhurtel",
+      "Aasif Sheikh",
+      "RK Paudel",
+      "DS Airee",
+      "Aarif Sheikh",
+      "Lokesh Bam",
+      "Gulsan Jha",
+      "Karan KC",
+      "S Malla",
+      "NK Yadav",
+      "S Lamichhane"
+    ],
+    "out": [
+      {
+        "name": "Aasif",
+        "data_name": "Aasif Sheikh",
+        "runs": 7,
+        "balls": 9
+      },
+      {
+        "name": "Bhurtel",
+        "data_name": "K Bhurtel",
+        "runs": 29,
+        "balls": 17
+      },
+      {
+        "name": "Dipendra",
+        "data_name": "DS Airee",
+        "runs": 44,
+        "balls": 29
+      },
+      {
+        "name": "Rohit",
+        "data_name": "RK Paudel",
+        "runs": 39,
+        "balls": 34
+      }
+    ],
+    "striker_index": 4,
+    "partner_index": 5
+  },
+  "bowling_xi": [
+    "Phil",
+    "Jos",
+    "Jacob",
+    "Tom",
+    "Harry",
+    "Sam",
+    "Will",
+    "Jofra",
+    "Liam",
+    "Adil",
+    "Luke"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 46,
+    "need_to_tie": 45,
+    "legal_balls": 18
+  },
+  "historical": {
+    "outcome": "loss",
+    "detail": "Nepal finished 180/6 in 20 overs. England won by four runs. Lokesh finished unbeaten on 39.",
+    "rewrite_history": true,
+    "finish": {
+      "score": 180,
+      "wickets": 6,
+      "legal_balls": 120
+    }
+  },
+  "hud_team": "NEP",
+  "remaining_bowlers": [
+    {
+      "over": 18,
+      "name": "Jofra",
+      "data_name": "JC Archer",
+      "full_name": "Jofra Archer"
+    },
+    {
+      "over": 19,
+      "name": "Luke",
+      "data_name": "L Wood",
+      "full_name": "Luke Wood"
+    },
+    {
+      "over": 20,
+      "name": "Sam",
+      "data_name": "SM Curran",
+      "full_name": "Sam Curran"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2025-26-1502138/england-vs-nepal-5th-match-group-c-1512723/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2025-26-1502138/england-vs-nepal-5th-match-group-c-1512723/ball-by-ball-commentary",
+    "data": "cricsheet:1512723"
+  }
+}

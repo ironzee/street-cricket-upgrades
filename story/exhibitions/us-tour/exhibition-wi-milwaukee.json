@@ -1,0 +1,85 @@
+{
+  "id": "exhibition-wi-milwaukee",
+  "title": "14 off 6 in Milwaukee",
+  "exhibition": {
+    "home": "Glowwheel Grebes",
+    "away": "Snowglass Otters"
+  },
+  "hud_team": "GWG",
+  "start": {
+    "score": 157,
+    "wickets": 5,
+    "overs_completed": 19,
+    "target": 171,
+    "batters": [
+      {
+        "name": "Braxelon",
+        "runs": 48,
+        "balls": 27,
+        "on_strike": true
+      },
+      {
+        "name": "Clevarn",
+        "runs": 6,
+        "balls": 8,
+        "on_strike": false
+      }
+    ]
+  },
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 14,
+    "need_to_tie": 13,
+    "legal_balls": 6
+  },
+  "batting_card": {
+    "xi": [
+      "Drizvar",
+      "Khyvoren",
+      "Levzari",
+      "Ormikel",
+      "Sazuvo",
+      "Braxelon",
+      "Clevarn",
+      "Nymzor",
+      "Vyrtalo",
+      "Korlazin",
+      "Xevnori"
+    ],
+    "out": [
+      {
+        "name": "Drizvar",
+        "runs": 14,
+        "balls": 14
+      },
+      {
+        "name": "Khyvoren",
+        "runs": 29,
+        "balls": 19
+      },
+      {
+        "name": "Levzari",
+        "runs": 17,
+        "balls": 13
+      },
+      {
+        "name": "Ormikel",
+        "runs": 25,
+        "balls": 18
+      },
+      {
+        "name": "Sazuvo",
+        "runs": 13,
+        "balls": 15
+      }
+    ],
+    "striker_index": 5,
+    "partner_index": 6
+  },
+  "remaining_bowlers": [
+    {
+      "over": 20,
+      "name": "Zarqev"
+    }
+  ]
+}

@@ -1,0 +1,142 @@
+{
+  "id": "usa-can-2024-dallas",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Dallas, TX",
+    "venue": "Grand Prairie Stadium"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2024",
+    "stage": "Match 1, Group A",
+    "date": "2024-06-01",
+    "teams": [
+      "Canada",
+      "United States of America"
+    ]
+  },
+  "title": "21 off 24 in Dallas",
+  "start": {
+    "innings": 2,
+    "batting_team": "United States of America",
+    "bowling_team": "Canada",
+    "score": 174,
+    "wickets": 3,
+    "overs_completed": 16,
+    "target": 195,
+    "batters": [
+      {
+        "name": "Corey",
+        "data_name": "CJ Anderson",
+        "runs": 1,
+        "balls": 2,
+        "on_strike": true
+      },
+      {
+        "name": "Aaron",
+        "data_name": "Aaron Jones",
+        "runs": 76,
+        "balls": 33,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Steven",
+      "Monank",
+      "Andries",
+      "Aaron",
+      "Corey",
+      "Nitish",
+      "Harmeet",
+      "Shadley",
+      "Jasdeep",
+      "Saurabh",
+      "Ali"
+    ],
+    "xi_full": [
+      "Steven Taylor",
+      "Monank Patel",
+      "Andries Gous",
+      "Aaron Jones",
+      "Corey Anderson",
+      "Nitish Kumar",
+      "Harmeet Singh",
+      "Shadley van Schalkwyk",
+      "Jasdeep Singh",
+      "Saurabh Netravalkar",
+      "Ali Khan"
+    ],
+    "out": [
+      {
+        "name": "Steven",
+        "data_name": "SR Taylor",
+        "runs": 0,
+        "balls": 2
+      },
+      {
+        "name": "Monank",
+        "data_name": "MD Patel",
+        "runs": 16,
+        "balls": 16
+      },
+      {
+        "name": "Andries",
+        "data_name": "AGS Gous",
+        "runs": 65,
+        "balls": 43
+      }
+    ],
+    "striker_index": 4,
+    "partner_index": 3
+  },
+  "bowling_xi": [
+    "Aaron",
+    "Navneet",
+    "Pargat",
+    "Nicholas",
+    "Shreyas",
+    "Dilpreet",
+    "Dilon",
+    "Saad",
+    "Nikhil",
+    "Kaleem",
+    "Jeremy"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 21,
+    "need_to_tie": 20,
+    "legal_balls": 24
+  },
+  "historical": {
+    "outcome": "win",
+    "detail": "USA reached 197/3 in 17.4 overs and won by seven wickets. Aaron hit the winning six and finished 94 not out off 40 balls.",
+    "rewrite_history": false,
+    "finish": {
+      "score": 197,
+      "wickets": 3,
+      "legal_balls": 106
+    }
+  },
+  "hud_team": "USA",
+  "remaining_bowlers": [
+    {
+      "over": 17,
+      "name": "Kaleem",
+      "data_name": "Kaleem Sana",
+      "full_name": "Kaleem Sana"
+    },
+    {
+      "over": 18,
+      "name": "Nikhil",
+      "data_name": "N Dutta",
+      "full_name": "Nikhil Dutta"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2024-1411166/united-states-of-america-vs-canada-1st-match-group-a-1415701/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2024-1411166/united-states-of-america-vs-canada-1st-match-group-a-1415701/ball-by-ball-commentary",
+    "data": "cricsheet:1415701"
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "id": "exhibition-nh-manchester",
+  "title": "32 off 18 in Manchester",
+  "exhibition": {
+    "home": "Granitewake Owls",
+    "away": "Whorlstone Foxes"
+  },
+  "hud_team": "GWO",
+  "start": {
+    "score": 138,
+    "wickets": 7,
+    "overs_completed": 17,
+    "target": 170,
+    "batters": [
+      {
+        "name": "Korilvek",
+        "runs": 23,
+        "balls": 17,
+        "on_strike": true
+      },
+      {
+        "name": "Varnolix",
+        "runs": 7,
+        "balls": 7,
+        "on_strike": false
+      }
+    ]
+  },
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 32,
+    "need_to_tie": 31,
+    "legal_balls": 18
+  },
+  "batting_card": {
+    "xi": [
+      "Drelvazor",
+      "Xavronel",
+      "Velqazir",
+      "Garvelon",
+      "Laqvorix",
+      "Jorvanex",
+      "Nexavorn",
+      "Korilvek",
+      "Varnolix",
+      "Sylqaren",
+      "Zentarvik"
+    ],
+    "out": [
+      {
+        "name": "Drelvazor",
+        "runs": 19,
+        "balls": 13
+      },
+      {
+        "name": "Xavronel",
+        "runs": 22,
+        "balls": 17
+      },
+      {
+        "name": "Velqazir",
+        "runs": 18,
+        "balls": 14
+      },
+      {
+        "name": "Garvelon",
+        "runs": 17,
+        "balls": 13
+      },
+      {
+        "name": "Laqvorix",
+        "runs": 10,
+        "balls": 8
+      },
+      {
+        "name": "Jorvanex",
+        "runs": 8,
+        "balls": 6
+      },
+      {
+        "name": "Nexavorn",
+        "runs": 9,
+        "balls": 7
+      }
+    ],
+    "striker_index": 7,
+    "partner_index": 8
+  },
+  "remaining_bowlers": [
+    {
+      "over": 18,
+      "name": "Calvorix"
+    },
+    {
+      "over": 19,
+      "name": "Denzavik"
+    },
+    {
+      "over": 20,
+      "name": "Olqvern"
+    }
+  ]
+}

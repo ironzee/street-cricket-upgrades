@@ -1,0 +1,160 @@
+{
+  "id": "wi-png-2024-providence",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Providence, Guyana",
+    "venue": "Providence Stadium"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2024",
+    "stage": "Match 2, Group C",
+    "date": "2024-06-02",
+    "teams": [
+      "Papua New Guinea",
+      "West Indies"
+    ]
+  },
+  "title": "40 off 24 in Providence",
+  "start": {
+    "innings": 2,
+    "batting_team": "West Indies",
+    "bowling_team": "Papua New Guinea",
+    "score": 97,
+    "wickets": 5,
+    "overs_completed": 16,
+    "target": 137,
+    "batters": [
+      {
+        "name": "Roston",
+        "data_name": "RL Chase",
+        "runs": 17,
+        "balls": 18,
+        "on_strike": true
+      },
+      {
+        "name": "Andre",
+        "data_name": "AD Russell",
+        "runs": 0,
+        "balls": 0,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Brandon",
+      "Johnson",
+      "Nicholas",
+      "Roston",
+      "Rovman",
+      "Sherfane",
+      "Andre",
+      "Romario",
+      "Akeal",
+      "Alzarri",
+      "Gudakesh"
+    ],
+    "xi_full": [
+      "Brandon King",
+      "Johnson Charles",
+      "Nicholas Pooran",
+      "Roston Chase",
+      "Rovman Powell",
+      "Sherfane Rutherford",
+      "Andre Russell",
+      "Romario Shepherd",
+      "Akeal Hosein",
+      "Alzarri Joseph",
+      "Gudakesh Motie"
+    ],
+    "out": [
+      {
+        "name": "Johnson",
+        "data_name": "J Charles",
+        "runs": 0,
+        "balls": 1
+      },
+      {
+        "name": "Nicholas",
+        "data_name": "N Pooran",
+        "runs": 27,
+        "balls": 27
+      },
+      {
+        "name": "Brandon",
+        "data_name": "BA King",
+        "runs": 34,
+        "balls": 29
+      },
+      {
+        "name": "Rovman",
+        "data_name": "R Powell",
+        "runs": 15,
+        "balls": 14
+      },
+      {
+        "name": "Sherfane",
+        "data_name": "SE Rutherford",
+        "runs": 2,
+        "balls": 7
+      }
+    ],
+    "striker_index": 3,
+    "partner_index": 6
+  },
+  "bowling_xi": [
+    "Tony",
+    "Assad",
+    "Lega",
+    "Sese",
+    "Hiri",
+    "Charles",
+    "Kiplin",
+    "Chad",
+    "Alei",
+    "Kabua",
+    "John"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 40,
+    "need_to_tie": 39,
+    "legal_balls": 24
+  },
+  "historical": {
+    "outcome": "win",
+    "detail": "West Indies finished 137/5 in 19 overs and won by five wickets. Roston finished on 42 not out.",
+    "rewrite_history": false,
+    "finish": {
+      "score": 137,
+      "wickets": 5,
+      "legal_balls": 114
+    }
+  },
+  "hud_team": "WI",
+  "remaining_bowlers": [
+    {
+      "over": 17,
+      "name": "John",
+      "data_name": "J Kariko",
+      "full_name": "John Kariko"
+    },
+    {
+      "over": 18,
+      "name": "Assad",
+      "data_name": "A Vala",
+      "full_name": "Assad Vala"
+    },
+    {
+      "over": 19,
+      "name": "Kabua",
+      "data_name": "KV Morea",
+      "full_name": "Kabua Morea"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2024-1411166/west-indies-vs-papua-new-guinea-2nd-match-group-c-1415702/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2024-1411166/west-indies-vs-papua-new-guinea-2nd-match-group-c-1415702/ball-by-ball-commentary",
+    "data": "cricsheet:1415702"
+  }
+}

@@ -1,0 +1,142 @@
+{
+  "id": "pak-nz-2019-birmingham",
+  "chapter": "odi-world-cup",
+  "stop": {
+    "city": "Birmingham, England",
+    "venue": "Edgbaston"
+  },
+  "match": {
+    "event": "ICC Men’s Cricket World Cup 2019",
+    "stage": "Match 33",
+    "date": "2019-06-26",
+    "teams": [
+      "New Zealand",
+      "Pakistan"
+    ]
+  },
+  "title": "1 off 6 in Birmingham",
+  "start": {
+    "innings": 2,
+    "batting_team": "Pakistan",
+    "bowling_team": "New Zealand",
+    "score": 237,
+    "wickets": 4,
+    "overs_completed": 49,
+    "target": 238,
+    "batters": [
+      {
+        "name": "Sarfaraz",
+        "data_name": "Sarfraz Ahmed",
+        "runs": 1,
+        "balls": 2,
+        "on_strike": true
+      },
+      {
+        "name": "Babar",
+        "data_name": "Babar Azam",
+        "runs": 101,
+        "balls": 127,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Imam",
+      "Fakhar",
+      "Babar",
+      "Hafeez",
+      "Haris",
+      "Sarfaraz",
+      "Imad",
+      "Wahab",
+      "Shadab",
+      "Amir",
+      "Shaheen"
+    ],
+    "xi_full": [
+      "Imam-ul-Haq",
+      "Fakhar Zaman",
+      "Babar Azam",
+      "Mohammad Hafeez",
+      "Haris Sohail",
+      "Sarfraz Ahmed",
+      "Imad Wasim",
+      "Wahab Riaz",
+      "Shadab Khan",
+      "Mohammad Amir",
+      "Shaheen Shah Afridi"
+    ],
+    "out": [
+      {
+        "name": "Fakhar",
+        "data_name": "Fakhar Zaman",
+        "runs": 9,
+        "balls": 10
+      },
+      {
+        "name": "Imam",
+        "data_name": "Imam-ul-Haq",
+        "runs": 19,
+        "balls": 29
+      },
+      {
+        "name": "Hafeez",
+        "data_name": "Mohammad Hafeez",
+        "runs": 32,
+        "balls": 50
+      },
+      {
+        "name": "Haris",
+        "data_name": "Haris Sohail",
+        "runs": 68,
+        "balls": 76
+      }
+    ],
+    "striker_index": 5,
+    "partner_index": 2
+  },
+  "bowling_xi": [
+    "Martin",
+    "Munro",
+    "Kane",
+    "Ross",
+    "Tom",
+    "James",
+    "Colin",
+    "Mitchell",
+    "Matt",
+    "Lockie",
+    "Trent"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 1,
+    "need_to_tie": 0,
+    "legal_balls": 6
+  },
+  "historical": {
+    "outcome": "win",
+    "detail": "Pakistan finished 241/4 in 49.1 overs and won by six wickets.",
+    "rewrite_history": false,
+    "finish": {
+      "score": 241,
+      "wickets": 4,
+      "legal_balls": 295
+    }
+  },
+  "hud_team": "PAK",
+  "remaining_bowlers": [
+    {
+      "over": 50,
+      "name": "Lockie",
+      "data_name": "LH Ferguson",
+      "full_name": "Lockie Ferguson"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-cricket-world-cup-2019-1144415/new-zealand-vs-pakistan-33rd-match-1144515/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-cricket-world-cup-2019-1144415/new-zealand-vs-pakistan-33rd-match-1144515/ball-by-ball-commentary",
+    "data": "cricsheet:1144515"
+  }
+}

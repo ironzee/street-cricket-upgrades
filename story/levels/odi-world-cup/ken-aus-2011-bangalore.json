@@ -1,0 +1,160 @@
+{
+  "id": "ken-aus-2011-bangalore",
+  "chapter": "odi-world-cup",
+  "stop": {
+    "city": "Bangalore, India",
+    "venue": "M Chinnaswamy Stadium"
+  },
+  "match": {
+    "event": "ICC Men’s Cricket World Cup 2011",
+    "stage": "Match 31, Group A",
+    "date": "2011-03-13",
+    "teams": [
+      "Australia",
+      "Kenya"
+    ]
+  },
+  "title": "85 off 24 in Bangalore",
+  "start": {
+    "innings": 2,
+    "batting_team": "Kenya",
+    "bowling_team": "Australia",
+    "score": 240,
+    "wickets": 4,
+    "overs_completed": 46,
+    "target": 325,
+    "batters": [
+      {
+        "name": "Thomas",
+        "data_name": "TM Odoyo",
+        "runs": 32,
+        "balls": 33,
+        "on_strike": true
+      },
+      {
+        "name": "Collins",
+        "data_name": "CO Obuya",
+        "runs": 83,
+        "balls": 115,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Maurice",
+      "Alex",
+      "Collins",
+      "David",
+      "Tanmay",
+      "Thomas",
+      "Rakep",
+      "Jimmy",
+      "Nehemiah",
+      "Elijah",
+      "James"
+    ],
+    "xi_full": [
+      "Maurice Ouma",
+      "Alex Obanda",
+      "Collins Obuya",
+      "David Obuya",
+      "Tanmay Mishra",
+      "Thomas Odoyo",
+      "Rakep Patel",
+      "Jimmy Kamande",
+      "Nehemiah Odhiambo",
+      "Elijah Otieno",
+      "James Ngoche"
+    ],
+    "out": [
+      {
+        "name": "Maurice",
+        "data_name": "MA Ouma",
+        "runs": 4,
+        "balls": 13
+      },
+      {
+        "name": "Alex",
+        "data_name": "AA Obanda",
+        "runs": 14,
+        "balls": 10
+      },
+      {
+        "name": "David",
+        "data_name": "DO Obuya",
+        "runs": 12,
+        "balls": 16
+      },
+      {
+        "name": "Tanmay",
+        "data_name": "T Mishra",
+        "runs": 72,
+        "balls": 89
+      }
+    ],
+    "striker_index": 5,
+    "partner_index": 2
+  },
+  "bowling_xi": [
+    "Shane",
+    "Brad",
+    "Ricky",
+    "Michael",
+    "Cameron",
+    "Mike",
+    "Steve",
+    "Mitchell",
+    "Brett",
+    "Jason",
+    "Shaun"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 85,
+    "need_to_tie": 84,
+    "legal_balls": 24
+  },
+  "historical": {
+    "outcome": "loss",
+    "detail": "Kenya finished 264/6 in 50 overs. Australia won by 60 runs, and Collins finished 98 not out.",
+    "rewrite_history": true,
+    "finish": {
+      "score": 264,
+      "wickets": 6,
+      "legal_balls": 300
+    }
+  },
+  "hud_team": "KEN",
+  "remaining_bowlers": [
+    {
+      "over": 47,
+      "name": "Mitchell",
+      "data_name": "MG Johnson",
+      "full_name": "Mitchell Johnson"
+    },
+    {
+      "over": 48,
+      "name": "Shaun",
+      "data_name": "SW Tait",
+      "full_name": "Shaun Tait"
+    },
+    {
+      "over": 49,
+      "name": "Mitchell",
+      "data_name": "MG Johnson",
+      "full_name": "Mitchell Johnson"
+    },
+    {
+      "over": 50,
+      "name": "Shaun",
+      "data_name": "SW Tait",
+      "full_name": "Shaun Tait"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-cricket-world-cup-2010-11-381449/australia-vs-kenya-31st-match-group-a-433588/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-cricket-world-cup-2010-11-381449/australia-vs-kenya-31st-match-group-a-433588/ball-by-ball-commentary",
+    "data": "cricsheet:433588"
+  }
+}

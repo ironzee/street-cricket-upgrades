@@ -1,0 +1,160 @@
+{
+  "id": "pak-aus-2007-johannesburg",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Johannesburg, South Africa",
+    "venue": "Wanderers Stadium"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2007",
+    "stage": "Match 18, Group F",
+    "date": "2007-09-18",
+    "teams": [
+      "Pakistan",
+      "Australia"
+    ]
+  },
+  "title": "27 off 24 in Johannesburg",
+  "start": {
+    "innings": 2,
+    "batting_team": "Pakistan",
+    "bowling_team": "Australia",
+    "score": 138,
+    "wickets": 4,
+    "overs_completed": 16,
+    "target": 165,
+    "batters": [
+      {
+        "name": "Shoaib",
+        "data_name": "Shoaib Malik",
+        "runs": 44,
+        "balls": 27,
+        "on_strike": true
+      },
+      {
+        "name": "Misbah",
+        "data_name": "Misbah-ul-Haq",
+        "runs": 49,
+        "balls": 33,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Imran",
+      "Hafeez",
+      "Salman",
+      "Younis",
+      "Shoaib",
+      "Misbah",
+      "Shahid",
+      "Kamran",
+      "Asif",
+      "Umar",
+      "Sohail"
+    ],
+    "xi_full": [
+      "Imran Nazir",
+      "Mohammad Hafeez",
+      "Salman Butt",
+      "Younis Khan",
+      "Shoaib Malik",
+      "Misbah-ul-Haq",
+      "Shahid Afridi",
+      "Kamran Akmal",
+      "Mohammad Asif",
+      "Umar Gul",
+      "Sohail Tanvir"
+    ],
+    "out": [
+      {
+        "name": "Imran",
+        "data_name": "Imran Nazir",
+        "runs": 10,
+        "balls": 10
+      },
+      {
+        "name": "Hafeez",
+        "data_name": "Mohammad Hafeez",
+        "runs": 15,
+        "balls": 11
+      },
+      {
+        "name": "Younis",
+        "data_name": "Younis Khan",
+        "runs": 4,
+        "balls": 3
+      },
+      {
+        "name": "Salman",
+        "data_name": "Salman Butt",
+        "runs": 11,
+        "balls": 12
+      }
+    ],
+    "striker_index": 4,
+    "partner_index": 5
+  },
+  "bowling_xi": [
+    "Adam",
+    "Matthew",
+    "Ricky",
+    "Andrew",
+    "Mike",
+    "Brad",
+    "Michael",
+    "Brett",
+    "Mitchell",
+    "Nathan",
+    "Stuart"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 27,
+    "need_to_tie": 26,
+    "legal_balls": 24
+  },
+  "historical": {
+    "outcome": "win",
+    "detail": "Pakistan reached 165 for four in 19.1 overs and won by six wickets. Misbah-ul-Haq made 66 not out and Shoaib Malik 52 not out. Andrew Symonds bowled the winning wide with five legal balls left.",
+    "rewrite_history": false,
+    "finish": {
+      "score": 165,
+      "wickets": 4,
+      "legal_balls": 115
+    }
+  },
+  "hud_team": "PAK",
+  "remaining_bowlers": [
+    {
+      "over": 17,
+      "name": "Brett",
+      "data_name": "B Lee",
+      "full_name": "Brett Lee"
+    },
+    {
+      "over": 18,
+      "name": "Mitchell",
+      "data_name": "MG Johnson",
+      "full_name": "Mitchell Johnson"
+    },
+    {
+      "over": 19,
+      "name": "Nathan",
+      "data_name": "NW Bracken",
+      "full_name": "Nathan Bracken"
+    },
+    {
+      "over": 20,
+      "name": "Andrew",
+      "data_name": "A Symonds",
+      "full_name": "Andrew Symonds"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-world-twenty20-2007-08-286109/australia-vs-pakistan-18th-match-group-f-287870/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-world-twenty20-2007-08-286109/australia-vs-pakistan-18th-match-group-f-287870/ball-by-ball-commentary",
+    "data": "cricsheet:287870"
+  }
+}

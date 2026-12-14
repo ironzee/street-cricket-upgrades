@@ -1,0 +1,154 @@
+{
+  "id": "aus-pak-2021-dubai-semi",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Dubai, UAE",
+    "venue": "Dubai International Cricket Stadium"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2021",
+    "stage": "Semi-Final 2",
+    "date": "2021-11-11",
+    "teams": [
+      "Pakistan",
+      "Australia"
+    ]
+  },
+  "title": "37 off 18 in Dubai",
+  "start": {
+    "innings": 2,
+    "batting_team": "Australia",
+    "bowling_team": "Pakistan",
+    "score": 140,
+    "wickets": 5,
+    "overs_completed": 17,
+    "target": 177,
+    "batters": [
+      {
+        "name": "Marcus",
+        "data_name": "MP Stoinis",
+        "runs": 38,
+        "balls": 26,
+        "on_strike": true
+      },
+      {
+        "name": "Matthew",
+        "data_name": "MS Wade",
+        "runs": 8,
+        "balls": 9,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "David",
+      "Aaron",
+      "Mitch",
+      "Steven",
+      "Glenn",
+      "Marcus",
+      "Matthew",
+      "Pat",
+      "Mitchell",
+      "Adam",
+      "Josh"
+    ],
+    "xi_full": [
+      "David Warner",
+      "Aaron Finch",
+      "Mitchell Marsh",
+      "Steven Smith",
+      "Glenn Maxwell",
+      "Marcus Stoinis",
+      "Matthew Wade",
+      "Pat Cummins",
+      "Mitchell Starc",
+      "Adam Zampa",
+      "Josh Hazlewood"
+    ],
+    "out": [
+      {
+        "name": "Aaron",
+        "data_name": "AJ Finch",
+        "runs": 0,
+        "balls": 1
+      },
+      {
+        "name": "Mitch",
+        "data_name": "MR Marsh",
+        "runs": 28,
+        "balls": 22
+      },
+      {
+        "name": "Steven",
+        "data_name": "SPD Smith",
+        "runs": 5,
+        "balls": 6
+      },
+      {
+        "name": "David",
+        "data_name": "DA Warner",
+        "runs": 49,
+        "balls": 28
+      },
+      {
+        "name": "Glenn",
+        "data_name": "GJ Maxwell",
+        "runs": 7,
+        "balls": 10
+      }
+    ],
+    "striker_index": 5,
+    "partner_index": 6
+  },
+  "bowling_xi": [
+    "Rizwan",
+    "Babar",
+    "Fakhar",
+    "Asif",
+    "Shoaib",
+    "Hafeez",
+    "Shadab",
+    "Imad",
+    "Hasan",
+    "Haris",
+    "Shaheen"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 37,
+    "need_to_tie": 36,
+    "legal_balls": 18
+  },
+  "historical": {
+    "outcome": "win",
+    "detail": "Australia finished 177/5 in 19 overs and won the semi-final by five wickets.",
+    "rewrite_history": false,
+    "finish": {
+      "score": 177,
+      "wickets": 5,
+      "legal_balls": 114
+    }
+  },
+  "hud_team": "AUS",
+  "remaining_bowlers": [
+    {
+      "over": 18,
+      "name": "Hasan",
+      "data_name": "Hasan Ali",
+      "full_name": "Hasan Ali"
+    },
+    {
+      "over": 19,
+      "name": "Shaheen",
+      "data_name": "Shaheen Shah Afridi",
+      "full_name": "Shaheen Shah Afridi"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2021-22-1267897/australia-vs-pakistan-2nd-semi-final-1273755/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2021-22-1267897/australia-vs-pakistan-2nd-semi-final-1273755/ball-by-ball-commentary",
+    "data": "cricsheet:1273755"
+  }
+}

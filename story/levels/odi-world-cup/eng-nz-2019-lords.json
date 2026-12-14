@@ -1,0 +1,175 @@
+{
+  "id": "eng-nz-2019-lords",
+  "chapter": "odi-world-cup",
+  "stop": {
+    "city": "London, England",
+    "venue": "Lord's"
+  },
+  "match": {
+    "event": "ICC Men’s Cricket World Cup 2019",
+    "stage": "Final",
+    "date": "2019-07-14",
+    "teams": [
+      "England",
+      "New Zealand"
+    ]
+  },
+  "title": "15 off 6 at Lord's",
+  "start": {
+    "innings": 2,
+    "batting_team": "England",
+    "bowling_team": "New Zealand",
+    "score": 227,
+    "wickets": 8,
+    "overs_completed": 49,
+    "target": 242,
+    "batters": [
+      {
+        "name": "Ben",
+        "data_name": "BA Stokes",
+        "runs": 70,
+        "balls": 92,
+        "on_strike": true
+      },
+      {
+        "name": "Adil",
+        "data_name": "AU Rashid",
+        "runs": 0,
+        "balls": 0,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Jason",
+      "Jonny",
+      "Joe",
+      "Eoin",
+      "Ben",
+      "Jos",
+      "Chris",
+      "Liam",
+      "Jofra",
+      "Adil",
+      "Mark"
+    ],
+    "xi_full": [
+      "JJ Roy",
+      "JM Bairstow",
+      "JE Root",
+      "EJG Morgan",
+      "BA Stokes",
+      "JC Buttler",
+      "CR Woakes",
+      "LE Plunkett",
+      "JC Archer",
+      "AU Rashid",
+      "MA Wood"
+    ],
+    "out": [
+      {
+        "name": "Jason",
+        "data_name": "JJ Roy",
+        "runs": 17,
+        "balls": 20
+      },
+      {
+        "name": "Joe",
+        "data_name": "JE Root",
+        "runs": 7,
+        "balls": 30
+      },
+      {
+        "name": "Jonny",
+        "data_name": "JM Bairstow",
+        "runs": 36,
+        "balls": 55
+      },
+      {
+        "name": "Eoin",
+        "data_name": "EJG Morgan",
+        "runs": 9,
+        "balls": 22
+      },
+      {
+        "name": "Jos",
+        "data_name": "JC Buttler",
+        "runs": 59,
+        "balls": 60
+      },
+      {
+        "name": "Chris",
+        "data_name": "CR Woakes",
+        "runs": 2,
+        "balls": 4
+      },
+      {
+        "name": "Liam",
+        "data_name": "LE Plunkett",
+        "runs": 10,
+        "balls": 10
+      },
+      {
+        "name": "Jofra",
+        "data_name": "JC Archer",
+        "runs": 0,
+        "balls": 1
+      }
+    ],
+    "striker_index": 4,
+    "partner_index": 9
+  },
+  "bowling_xi": [
+    "Martin",
+    "Henry",
+    "Kane",
+    "Ross",
+    "Tom",
+    "James",
+    "Colin",
+    "Mitchell",
+    "Matt",
+    "Trent",
+    "Lockie"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 15,
+    "need_to_tie": 14,
+    "legal_balls": 6
+  },
+  "historical": {
+    "outcome": "tied",
+    "detail": "England finished 241 all out in 50 overs, tying New Zealand’s 241. The Super Over also tied, 15 apiece. England won the title on the boundary countback then in use.",
+    "rewrite_history": true,
+    "finish": {
+      "score": 241,
+      "wickets": 10,
+      "legal_balls": 300
+    },
+    "eliminator": {
+      "method": "boundary_countback",
+      "winner": "England",
+      "super_over_scores": {
+        "England": 15,
+        "New Zealand": 15
+      },
+      "source": "https://www.icc-cricket.com/tournaments/cricketworldcup/news/england-win-maiden-mens-world-cup-title-at-lords"
+    }
+  },
+  "hud_team": "ENG",
+  "remaining_bowlers": [
+    {
+      "over": 50,
+      "name": "Trent",
+      "data_name": "TA Boult",
+      "full_name": "Trent Boult"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-cricket-world-cup-2019-1144415/england-vs-new-zealand-final-1144530/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-cricket-world-cup-2019-1144415/england-vs-new-zealand-final-1144530/ball-by-ball-commentary",
+    "data": "cricsheet:1144530"
+  }
+}

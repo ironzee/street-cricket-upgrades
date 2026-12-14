@@ -1,0 +1,166 @@
+{
+  "id": "nep-ban-2024-kingstown",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Kingstown, St. Vincent and the Grenadines",
+    "venue": "Arnos Vale Ground"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2024",
+    "stage": "Match 37, Group D",
+    "date": "2024-06-16",
+    "teams": [
+      "Bangladesh",
+      "Nepal"
+    ]
+  },
+  "title": "29 off 18 in Kingstown",
+  "start": {
+    "innings": 2,
+    "batting_team": "Nepal",
+    "bowling_team": "Bangladesh",
+    "score": 78,
+    "wickets": 6,
+    "overs_completed": 17,
+    "target": 107,
+    "batters": [
+      {
+        "name": "Dipendra",
+        "data_name": "DS Airee",
+        "runs": 18,
+        "balls": 22,
+        "on_strike": true
+      },
+      {
+        "name": "Gulsan",
+        "data_name": "Gulsan Jha",
+        "runs": 0,
+        "balls": 2,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Bhurtel",
+      "Aasif",
+      "Anil",
+      "Rohit",
+      "Sundeep",
+      "Kushal",
+      "Dipendra",
+      "Gulsan",
+      "Sompal",
+      "Sandeep",
+      "Abinash"
+    ],
+    "xi_full": [
+      "K Bhurtel",
+      "Aasif Sheikh",
+      "AK Sah",
+      "RK Paudel",
+      "S Jora",
+      "Kushal Malla",
+      "DS Airee",
+      "Gulsan Jha",
+      "Sompal Kami",
+      "S Lamichhane",
+      "A Bohara"
+    ],
+    "out": [
+      {
+        "name": "Bhurtel",
+        "data_name": "K Bhurtel",
+        "runs": 4,
+        "balls": 8
+      },
+      {
+        "name": "Anil",
+        "data_name": "AK Sah",
+        "runs": 0,
+        "balls": 2
+      },
+      {
+        "name": "Rohit",
+        "data_name": "RK Paudel",
+        "runs": 1,
+        "balls": 6
+      },
+      {
+        "name": "Aasif",
+        "data_name": "Aasif Sheikh",
+        "runs": 17,
+        "balls": 14
+      },
+      {
+        "name": "Sundeep",
+        "data_name": "S Jora",
+        "runs": 1,
+        "balls": 8
+      },
+      {
+        "name": "Kushal",
+        "data_name": "Kushal Malla",
+        "runs": 27,
+        "balls": 40
+      }
+    ],
+    "striker_index": 6,
+    "partner_index": 7
+  },
+  "bowling_xi": [
+    "Tanzid",
+    "Litton",
+    "Shanto",
+    "Shakib",
+    "Towhid",
+    "Mahmudullah",
+    "Jaker",
+    "Tanzim",
+    "Rishad",
+    "Taskin",
+    "Mustafizur"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 29,
+    "need_to_tie": 28,
+    "legal_balls": 18
+  },
+  "historical": {
+    "outcome": "loss",
+    "detail": "Nepal were all out for 85 in 19.2 overs. Bangladesh won by 21 runs.",
+    "rewrite_history": true,
+    "finish": {
+      "score": 85,
+      "wickets": 10,
+      "legal_balls": 116
+    }
+  },
+  "hud_team": "NEP",
+  "remaining_bowlers": [
+    {
+      "over": 18,
+      "name": "Taskin",
+      "data_name": "Taskin Ahmed",
+      "full_name": "Taskin Ahmed"
+    },
+    {
+      "over": 19,
+      "name": "Mustafizur",
+      "data_name": "Mustafizur Rahman",
+      "full_name": "Mustafizur Rahman"
+    },
+    {
+      "over": 20,
+      "name": "Shakib",
+      "data_name": "Shakib Al Hasan",
+      "full_name": "Shakib Al Hasan"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2024-1411166/bangladesh-vs-nepal-37th-match-group-d-1415737/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2024-1411166/bangladesh-vs-nepal-37th-match-group-d-1415737/ball-by-ball-commentary",
+    "data": "cricsheet:1415737"
+  }
+}

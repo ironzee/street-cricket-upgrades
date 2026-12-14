@@ -1,0 +1,100 @@
+{
+  "id": "exhibition-mn-minneapolis",
+  "title": "10 off 6 in Minneapolis",
+  "exhibition": {
+    "home": "Frostglass Owls",
+    "away": "Northlight Moths"
+  },
+  "hud_team": "OWL",
+  "start": {
+    "score": 154,
+    "wickets": 8,
+    "overs_completed": 19,
+    "target": 164,
+    "batters": [
+      {
+        "name": "Hexren",
+        "runs": 8,
+        "balls": 6,
+        "on_strike": true
+      },
+      {
+        "name": "Davric",
+        "runs": 1,
+        "balls": 2,
+        "on_strike": false
+      }
+    ]
+  },
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 10,
+    "need_to_tie": 9,
+    "legal_balls": 6
+  },
+  "batting_card": {
+    "xi": [
+      "Fennor",
+      "Loxren",
+      "Kelmix",
+      "Varzon",
+      "Drevik",
+      "Norex",
+      "Shavren",
+      "Yarlix",
+      "Hexren",
+      "Davric",
+      "Voskel"
+    ],
+    "out": [
+      {
+        "name": "Fennor",
+        "runs": 4,
+        "balls": 9
+      },
+      {
+        "name": "Loxren",
+        "runs": 30,
+        "balls": 18
+      },
+      {
+        "name": "Kelmix",
+        "runs": 23,
+        "balls": 15
+      },
+      {
+        "name": "Varzon",
+        "runs": 18,
+        "balls": 14
+      },
+      {
+        "name": "Drevik",
+        "runs": 42,
+        "balls": 22
+      },
+      {
+        "name": "Norex",
+        "runs": 12,
+        "balls": 12
+      },
+      {
+        "name": "Shavren",
+        "runs": 6,
+        "balls": 8
+      },
+      {
+        "name": "Yarlix",
+        "runs": 5,
+        "balls": 8
+      }
+    ],
+    "striker_index": 8,
+    "partner_index": 9
+  },
+  "remaining_bowlers": [
+    {
+      "over": 20,
+      "name": "Belnix"
+    }
+  ]
+}

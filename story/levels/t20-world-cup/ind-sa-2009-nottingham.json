@@ -1,0 +1,166 @@
+{
+  "id": "ind-sa-2009-nottingham",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Nottingham, England",
+    "venue": "Trent Bridge"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2009",
+    "stage": "Match 24, Group E",
+    "date": "2009-06-16",
+    "teams": [
+      "India",
+      "South Africa"
+    ]
+  },
+  "title": "41 off 24 in Nottingham",
+  "start": {
+    "innings": 2,
+    "batting_team": "India",
+    "bowling_team": "South Africa",
+    "score": 90,
+    "wickets": 5,
+    "overs_completed": 16,
+    "target": 131,
+    "batters": [
+      {
+        "name": "Yuvraj",
+        "data_name": "Yuvraj Singh",
+        "runs": 18,
+        "balls": 18,
+        "on_strike": true
+      },
+      {
+        "name": "Harbhajan",
+        "data_name": "Harbhajan Singh",
+        "runs": 7,
+        "balls": 9,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Gautam",
+      "Rohit",
+      "Suresh",
+      "Yuvraj",
+      "MS",
+      "Yusuf",
+      "Harbhajan",
+      "Ravindra",
+      "Zaheer",
+      "RP",
+      "Ishant"
+    ],
+    "xi_full": [
+      "Gautam Gambhir",
+      "Rohit Sharma",
+      "Suresh Raina",
+      "Yuvraj Singh",
+      "MS Dhoni",
+      "Yusuf Pathan",
+      "Harbhajan Singh",
+      "Ravindra Jadeja",
+      "Zaheer Khan",
+      "RP Singh",
+      "Ishant Sharma"
+    ],
+    "out": [
+      {
+        "name": "Gautam",
+        "data_name": "G Gambhir",
+        "runs": 21,
+        "balls": 19
+      },
+      {
+        "name": "Suresh",
+        "data_name": "SK Raina",
+        "runs": 3,
+        "balls": 8
+      },
+      {
+        "name": "Rohit",
+        "data_name": "RG Sharma",
+        "runs": 29,
+        "balls": 28
+      },
+      {
+        "name": "MS",
+        "data_name": "MS Dhoni",
+        "runs": 5,
+        "balls": 12
+      },
+      {
+        "name": "Yusuf",
+        "data_name": "YK Pathan",
+        "runs": 0,
+        "balls": 2
+      }
+    ],
+    "striker_index": 3,
+    "partner_index": 6
+  },
+  "bowling_xi": [
+    "Graeme",
+    "Herschelle",
+    "AB",
+    "JP",
+    "Mark",
+    "Albie",
+    "Johan",
+    "Roelof",
+    "Wayne",
+    "Morne",
+    "Dale"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 41,
+    "need_to_tie": 40,
+    "legal_balls": 24
+  },
+  "historical": {
+    "outcome": "loss",
+    "detail": "India reached 118 for eight in 20 overs and lost by 12 runs. Yuvraj Singh made 25, but Johan Botha took three for 16 and Dale Steyn removed Yuvraj and Zaheer Khan in the 19th over as South Africa defended 130.",
+    "rewrite_history": true,
+    "finish": {
+      "score": 118,
+      "wickets": 8,
+      "legal_balls": 120
+    }
+  },
+  "hud_team": "IND",
+  "remaining_bowlers": [
+    {
+      "over": 17,
+      "name": "Morne",
+      "data_name": "M Morkel",
+      "full_name": "Morne Morkel"
+    },
+    {
+      "over": 18,
+      "name": "Johan",
+      "data_name": "J Botha",
+      "full_name": "Johan Botha"
+    },
+    {
+      "over": 19,
+      "name": "Dale",
+      "data_name": "DW Steyn",
+      "full_name": "Dale Steyn"
+    },
+    {
+      "over": 20,
+      "name": "Wayne",
+      "data_name": "WD Parnell",
+      "full_name": "Wayne Parnell"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-world-twenty20-2009-335113/india-vs-south-africa-24th-match-group-e-356014/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-world-twenty20-2009-335113/india-vs-south-africa-24th-match-group-e-356014/ball-by-ball-commentary",
+    "data": "cricsheet:356014"
+  }
+}

@@ -1,0 +1,154 @@
+{
+  "id": "sa-pak-2009-nottingham",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Nottingham, England",
+    "venue": "Trent Bridge"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2009",
+    "stage": "Semi-Final 1",
+    "date": "2009-06-18",
+    "teams": [
+      "Pakistan",
+      "South Africa"
+    ]
+  },
+  "title": "45 off 24 in Nottingham",
+  "start": {
+    "innings": 2,
+    "batting_team": "South Africa",
+    "bowling_team": "Pakistan",
+    "score": 105,
+    "wickets": 3,
+    "overs_completed": 16,
+    "target": 150,
+    "batters": [
+      {
+        "name": "JP",
+        "data_name": "JP Duminy",
+        "runs": 20,
+        "balls": 23,
+        "on_strike": true
+      },
+      {
+        "name": "Jacques",
+        "data_name": "JH Kallis",
+        "runs": 60,
+        "balls": 50,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Jacques",
+      "Graeme",
+      "Herschelle",
+      "AB",
+      "JP",
+      "Albie",
+      "Mark",
+      "Roelof",
+      "Wayne",
+      "Johan",
+      "Dale"
+    ],
+    "xi_full": [
+      "Jacques Kallis",
+      "Graeme Smith",
+      "Herschelle Gibbs",
+      "AB de Villiers",
+      "Jean-Paul Duminy",
+      "Albie Morkel",
+      "Mark Boucher",
+      "Roelof van der Merwe",
+      "Wayne Parnell",
+      "Johan Botha",
+      "Dale Steyn"
+    ],
+    "out": [
+      {
+        "name": "Graeme",
+        "data_name": "GC Smith",
+        "runs": 10,
+        "balls": 14
+      },
+      {
+        "name": "Herschelle",
+        "data_name": "HH Gibbs",
+        "runs": 5,
+        "balls": 4
+      },
+      {
+        "name": "AB",
+        "data_name": "AB de Villiers",
+        "runs": 1,
+        "balls": 5
+      }
+    ],
+    "striker_index": 4,
+    "partner_index": 0
+  },
+  "bowling_xi": [
+    "Kamran",
+    "Shahzaib",
+    "Shahid",
+    "Shoaib",
+    "Younis",
+    "Abdul",
+    "Misbah",
+    "Fawad",
+    "Umar",
+    "Saeed",
+    "Mohammad"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 45,
+    "need_to_tie": 44,
+    "legal_balls": 24
+  },
+  "historical": {
+    "outcome": "loss",
+    "detail": "South Africa finished 142/5 in 20 overs. Pakistan won by seven runs and reached the final after Saeed removed Jacques with the first ball of the 18th over.",
+    "rewrite_history": true,
+    "finish": {
+      "score": 142,
+      "wickets": 5,
+      "legal_balls": 120
+    }
+  },
+  "hud_team": "SA",
+  "remaining_bowlers": [
+    {
+      "over": 17,
+      "name": "Umar",
+      "data_name": "Umar Gul",
+      "full_name": "Umar Gul"
+    },
+    {
+      "over": 18,
+      "name": "Saeed",
+      "data_name": "Saeed Ajmal",
+      "full_name": "Saeed Ajmal"
+    },
+    {
+      "over": 19,
+      "name": "Umar",
+      "data_name": "Umar Gul",
+      "full_name": "Umar Gul"
+    },
+    {
+      "over": 20,
+      "name": "Mohammad",
+      "data_name": "Mohammad Amir",
+      "full_name": "Mohammad Amir"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-world-twenty20-2009-335113/pakistan-vs-south-africa-1st-semi-final-356015/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-world-twenty20-2009-335113/pakistan-vs-south-africa-1st-semi-final-356015/ball-by-ball-commentary",
+    "data": "cricsheet:356015"
+  }
+}

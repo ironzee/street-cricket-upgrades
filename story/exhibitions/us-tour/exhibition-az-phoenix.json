@@ -1,0 +1,92 @@
+{
+  "id": "exhibition-az-phoenix",
+  "title": "30 off 24 in Phoenix",
+  "exhibition": {
+    "home": "Sunspoke Rooks",
+    "away": "Cobalt Skimmers"
+  },
+  "hud_team": "ROK",
+  "start": {
+    "score": 110,
+    "wickets": 4,
+    "overs_completed": 16,
+    "target": 140,
+    "batters": [
+      {
+        "name": "Osvak",
+        "runs": 28,
+        "balls": 19,
+        "on_strike": true
+      },
+      {
+        "name": "Zelvik",
+        "runs": 4,
+        "balls": 8,
+        "on_strike": false
+      }
+    ]
+  },
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 30,
+    "need_to_tie": 29,
+    "legal_balls": 24
+  },
+  "batting_card": {
+    "xi": [
+      "Kairvyn",
+      "Bravok",
+      "Xelmir",
+      "Tervun",
+      "Osvak",
+      "Zelvik",
+      "Lorsen",
+      "Vamrix",
+      "Nivrek",
+      "Calvek",
+      "Jevran"
+    ],
+    "out": [
+      {
+        "name": "Kairvyn",
+        "runs": 18,
+        "balls": 18
+      },
+      {
+        "name": "Bravok",
+        "runs": 28,
+        "balls": 21
+      },
+      {
+        "name": "Xelmir",
+        "runs": 11,
+        "balls": 12
+      },
+      {
+        "name": "Tervun",
+        "runs": 16,
+        "balls": 18
+      }
+    ],
+    "striker_index": 4,
+    "partner_index": 5
+  },
+  "remaining_bowlers": [
+    {
+      "over": 17,
+      "name": "Darvix"
+    },
+    {
+      "over": 18,
+      "name": "Kenzor"
+    },
+    {
+      "over": 19,
+      "name": "Wixrel"
+    },
+    {
+      "over": 20,
+      "name": "Morven"
+    }
+  ]
+}

@@ -1,0 +1,166 @@
+{
+  "id": "wi-sa-2016-nagpur",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Nagpur, India",
+    "venue": "Vidarbha Cricket Association Stadium"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2016",
+    "stage": "Match 27, Super 10 Group 1",
+    "date": "2016-03-25",
+    "teams": [
+      "South Africa",
+      "West Indies"
+    ]
+  },
+  "title": "23 off 18 in Nagpur",
+  "start": {
+    "innings": 2,
+    "batting_team": "West Indies",
+    "bowling_team": "South Africa",
+    "score": 100,
+    "wickets": 6,
+    "overs_completed": 17,
+    "target": 123,
+    "batters": [
+      {
+        "name": "Marlon",
+        "data_name": "MN Samuels",
+        "runs": 32,
+        "balls": 38,
+        "on_strike": true
+      },
+      {
+        "name": "Carlos",
+        "data_name": "CR Brathwaite",
+        "runs": 0,
+        "balls": 1,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Johnson",
+      "Chris",
+      "Fletcher",
+      "Marlon",
+      "Dwayne",
+      "Russell",
+      "Darren",
+      "Carlos",
+      "Denesh",
+      "Sulieman",
+      "Samuel"
+    ],
+    "xi_full": [
+      "Johnson Charles",
+      "Chris Gayle",
+      "Andre Fletcher",
+      "Marlon Samuels",
+      "Dwayne Bravo",
+      "Andre Russell",
+      "Darren Sammy",
+      "Carlos Brathwaite",
+      "Denesh Ramdin",
+      "Sulieman Benn",
+      "Samuel Badree"
+    ],
+    "out": [
+      {
+        "name": "Chris",
+        "data_name": "CH Gayle",
+        "runs": 4,
+        "balls": 2
+      },
+      {
+        "name": "Fletcher",
+        "data_name": "ADS Fletcher",
+        "runs": 11,
+        "balls": 11
+      },
+      {
+        "name": "Johnson",
+        "data_name": "J Charles",
+        "runs": 32,
+        "balls": 35
+      },
+      {
+        "name": "Dwayne",
+        "data_name": "DJ Bravo",
+        "runs": 8,
+        "balls": 6
+      },
+      {
+        "name": "Russell",
+        "data_name": "AD Russell",
+        "runs": 4,
+        "balls": 8
+      },
+      {
+        "name": "Darren",
+        "data_name": "DJG Sammy",
+        "runs": 0,
+        "balls": 1
+      }
+    ],
+    "striker_index": 3,
+    "partner_index": 7
+  },
+  "bowling_xi": [
+    "Hashim",
+    "Quinton",
+    "Faf",
+    "Rilee",
+    "AB",
+    "Miller",
+    "Wiese",
+    "Chris",
+    "Aaron",
+    "Kagiso",
+    "Imran"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 23,
+    "need_to_tie": 22,
+    "legal_balls": 18
+  },
+  "historical": {
+    "outcome": "win",
+    "detail": "West Indies finished 123/7 in 19.4 overs and won by three wickets.",
+    "rewrite_history": false,
+    "finish": {
+      "score": 123,
+      "wickets": 7,
+      "legal_balls": 118
+    }
+  },
+  "hud_team": "WI",
+  "remaining_bowlers": [
+    {
+      "over": 18,
+      "name": "David",
+      "data_name": "D Wiese",
+      "full_name": "David Wiese"
+    },
+    {
+      "over": 19,
+      "name": "Chris",
+      "data_name": "CH Morris",
+      "full_name": "Chris Morris"
+    },
+    {
+      "over": 20,
+      "name": "Kagiso",
+      "data_name": "K Rabada",
+      "full_name": "Kagiso Rabada"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/world-t20-2015-16-901359/south-africa-vs-west-indies-27th-match-super-10-group-1-951357/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/world-t20-2015-16-901359/south-africa-vs-west-indies-27th-match-super-10-group-1-951357/ball-by-ball-commentary",
+    "data": "cricsheet:951357"
+  }
+}

@@ -1,0 +1,154 @@
+{
+  "id": "sl-aus-2009-nottingham",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Nottingham, England",
+    "venue": "Trent Bridge"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2009",
+    "stage": "Match 8, Group C",
+    "date": "2009-06-08",
+    "teams": [
+      "Sri Lanka",
+      "Australia"
+    ]
+  },
+  "title": "33 off 24 in Nottingham",
+  "start": {
+    "innings": 2,
+    "batting_team": "Sri Lanka",
+    "bowling_team": "Australia",
+    "score": 127,
+    "wickets": 3,
+    "overs_completed": 16,
+    "target": 160,
+    "batters": [
+      {
+        "name": "Chamara",
+        "data_name": "LPC Silva",
+        "runs": 11,
+        "balls": 10,
+        "on_strike": true
+      },
+      {
+        "name": "Kumar",
+        "data_name": "KC Sangakkara",
+        "runs": 47,
+        "balls": 36,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Dilshan",
+      "Sanath",
+      "Kumar",
+      "Mahela",
+      "Chamara",
+      "Jehan",
+      "Angelo",
+      "Isuru",
+      "Ajantha",
+      "Lasith",
+      "Muttiah"
+    ],
+    "xi_full": [
+      "Tillakaratne Dilshan",
+      "Sanath Jayasuriya",
+      "Kumar Sangakkara",
+      "Mahela Jayawardene",
+      "Chamara Silva",
+      "Jehan Mubarak",
+      "Angelo Mathews",
+      "Isuru Udana",
+      "Ajantha Mendis",
+      "Lasith Malinga",
+      "Muttiah Muralitharan"
+    ],
+    "out": [
+      {
+        "name": "Sanath",
+        "data_name": "ST Jayasuriya",
+        "runs": 2,
+        "balls": 7
+      },
+      {
+        "name": "Dilshan",
+        "data_name": "TM Dilshan",
+        "runs": 53,
+        "balls": 31
+      },
+      {
+        "name": "Mahela",
+        "data_name": "DPMD Jayawardene",
+        "runs": 9,
+        "balls": 12
+      }
+    ],
+    "striker_index": 4,
+    "partner_index": 2
+  },
+  "bowling_xi": [
+    "Shane",
+    "David",
+    "Ricky",
+    "Brad",
+    "Michael",
+    "Hussey",
+    "Mike",
+    "Mitchell",
+    "Brett",
+    "Hauritz",
+    "Bracken"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 33,
+    "need_to_tie": 32,
+    "legal_balls": 24
+  },
+  "historical": {
+    "outcome": "win",
+    "detail": "Sri Lanka reached 160 for four in 19 overs and won by six wickets. Kumar Sangakkara finished 55 not out and Jehan Mubarak 21 not out, the winning run coming off a Mitchell Johnson wide after Tillakaratne Dilshan's 53.",
+    "rewrite_history": false,
+    "finish": {
+      "score": 160,
+      "wickets": 4,
+      "legal_balls": 114
+    }
+  },
+  "hud_team": "SL",
+  "remaining_bowlers": [
+    {
+      "over": 17,
+      "name": "Brett",
+      "data_name": "B Lee",
+      "full_name": "Brett Lee"
+    },
+    {
+      "over": 18,
+      "name": "Nathan",
+      "data_name": "NW Bracken",
+      "full_name": "Nathan Bracken"
+    },
+    {
+      "over": 19,
+      "name": "Brett",
+      "data_name": "B Lee",
+      "full_name": "Brett Lee"
+    },
+    {
+      "over": 20,
+      "name": "Mitchell",
+      "data_name": "MG Johnson",
+      "full_name": "Mitchell Johnson"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-world-twenty20-2009-335113/australia-vs-sri-lanka-8th-match-group-c-355998/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-world-twenty20-2009-335113/australia-vs-sri-lanka-8th-match-group-c-355998/ball-by-ball-commentary",
+    "data": "cricsheet:355998"
+  }
+}

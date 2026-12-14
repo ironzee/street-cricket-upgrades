@@ -1,0 +1,99 @@
+{
+  "id": "exhibition-ri-providence",
+  "title": "21 off 12 in Providence",
+  "exhibition": {
+    "home": "Breakwater Rails",
+    "away": "Slateberry Stoats"
+  },
+  "hud_team": "BWR",
+  "start": {
+    "score": 151,
+    "wickets": 7,
+    "overs_completed": 18,
+    "target": 172,
+    "batters": [
+      {
+        "name": "Terravox",
+        "runs": 23,
+        "balls": 15,
+        "on_strike": true
+      },
+      {
+        "name": "Vornexal",
+        "runs": 8,
+        "balls": 4,
+        "on_strike": false
+      }
+    ]
+  },
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 21,
+    "need_to_tie": 20,
+    "legal_balls": 12
+  },
+  "batting_card": {
+    "xi": [
+      "Xavoril",
+      "Delzoren",
+      "Malqivar",
+      "Yorzanel",
+      "Pemzarek",
+      "Olqavor",
+      "Blazenvik",
+      "Terravox",
+      "Vornexal",
+      "Zalvarin",
+      "Norzavel"
+    ],
+    "out": [
+      {
+        "name": "Xavoril",
+        "runs": 24,
+        "balls": 19
+      },
+      {
+        "name": "Delzoren",
+        "runs": 17,
+        "balls": 15
+      },
+      {
+        "name": "Malqivar",
+        "runs": 20,
+        "balls": 16
+      },
+      {
+        "name": "Yorzanel",
+        "runs": 11,
+        "balls": 9
+      },
+      {
+        "name": "Pemzarek",
+        "runs": 10,
+        "balls": 8
+      },
+      {
+        "name": "Olqavor",
+        "runs": 19,
+        "balls": 13
+      },
+      {
+        "name": "Blazenvik",
+        "runs": 13,
+        "balls": 9
+      }
+    ],
+    "striker_index": 7,
+    "partner_index": 8
+  },
+  "remaining_bowlers": [
+    {
+      "over": 19,
+      "name": "Elnovar"
+    },
+    {
+      "over": 20,
+      "name": "Jaxvelir"
+    }
+  ]
+}

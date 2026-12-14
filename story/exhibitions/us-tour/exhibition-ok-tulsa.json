@@ -1,0 +1,94 @@
+{
+  "id": "exhibition-ok-tulsa",
+  "title": "17 off 12 in Tulsa",
+  "exhibition": {
+    "home": "Windspool Bison",
+    "away": "Cindercoil Hawks"
+  },
+  "hud_team": "WSB",
+  "start": {
+    "score": 130,
+    "wickets": 6,
+    "overs_completed": 18,
+    "target": 147,
+    "batters": [
+      {
+        "name": "Pyzren",
+        "runs": 32,
+        "balls": 18,
+        "on_strike": true
+      },
+      {
+        "name": "Galdrev",
+        "runs": 3,
+        "balls": 4,
+        "on_strike": false
+      }
+    ]
+  },
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 17,
+    "need_to_tie": 16,
+    "legal_balls": 12
+  },
+  "batting_card": {
+    "xi": [
+      "Zemriko",
+      "Vaskelor",
+      "Melzavi",
+      "Rhenzor",
+      "Kryvane",
+      "Olmator",
+      "Pyzren",
+      "Galdrev",
+      "Yulvex",
+      "Quinvar",
+      "Jexorin"
+    ],
+    "out": [
+      {
+        "name": "Zemriko",
+        "runs": 12,
+        "balls": 14
+      },
+      {
+        "name": "Vaskelor",
+        "runs": 25,
+        "balls": 19
+      },
+      {
+        "name": "Melzavi",
+        "runs": 15,
+        "balls": 13
+      },
+      {
+        "name": "Rhenzor",
+        "runs": 21,
+        "balls": 17
+      },
+      {
+        "name": "Kryvane",
+        "runs": 8,
+        "balls": 11
+      },
+      {
+        "name": "Olmator",
+        "runs": 9,
+        "balls": 12
+      }
+    ],
+    "striker_index": 6,
+    "partner_index": 7
+  },
+  "remaining_bowlers": [
+    {
+      "over": 19,
+      "name": "Selqor"
+    },
+    {
+      "over": 20,
+      "name": "Nyzavel"
+    }
+  ]
+}

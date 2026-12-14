@@ -1,0 +1,104 @@
+{
+  "id": "exhibition-pa-pittsburgh",
+  "title": "19 off 12 in Pittsburgh",
+  "exhibition": {
+    "home": "Rivetlight Badgers",
+    "away": "Spireglass Voles"
+  },
+  "hud_team": "RLB",
+  "start": {
+    "score": 139,
+    "wickets": 8,
+    "overs_completed": 18,
+    "target": 158,
+    "batters": [
+      {
+        "name": "Nayvex",
+        "runs": 20,
+        "balls": 14,
+        "on_strike": true
+      },
+      {
+        "name": "Jorlen",
+        "runs": 3,
+        "balls": 2,
+        "on_strike": false
+      }
+    ]
+  },
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 19,
+    "need_to_tie": 18,
+    "legal_balls": 12
+  },
+  "batting_card": {
+    "xi": [
+      "Wyrven",
+      "Zelkrin",
+      "Pravor",
+      "Morlix",
+      "Kasvyn",
+      "Evrin",
+      "Zornek",
+      "Vekran",
+      "Nayvex",
+      "Jorlen",
+      "Ivrik"
+    ],
+    "out": [
+      {
+        "name": "Wyrven",
+        "runs": 10,
+        "balls": 11
+      },
+      {
+        "name": "Zelkrin",
+        "runs": 24,
+        "balls": 16
+      },
+      {
+        "name": "Pravor",
+        "runs": 15,
+        "balls": 13
+      },
+      {
+        "name": "Morlix",
+        "runs": 19,
+        "balls": 14
+      },
+      {
+        "name": "Kasvyn",
+        "runs": 12,
+        "balls": 11
+      },
+      {
+        "name": "Evrin",
+        "runs": 8,
+        "balls": 9
+      },
+      {
+        "name": "Zornek",
+        "runs": 13,
+        "balls": 10
+      },
+      {
+        "name": "Vekran",
+        "runs": 7,
+        "balls": 8
+      }
+    ],
+    "striker_index": 8,
+    "partner_index": 9
+  },
+  "remaining_bowlers": [
+    {
+      "over": 19,
+      "name": "Orzvik"
+    },
+    {
+      "over": 20,
+      "name": "Telvorn"
+    }
+  ]
+}

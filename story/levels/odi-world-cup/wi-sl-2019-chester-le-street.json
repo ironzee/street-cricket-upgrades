@@ -1,0 +1,172 @@
+{
+  "id": "wi-sl-2019-chester-le-street",
+  "chapter": "odi-world-cup",
+  "stop": {
+    "city": "Chester-le-Street, England",
+    "venue": "Riverside Ground"
+  },
+  "match": {
+    "event": "ICC Men’s Cricket World Cup 2019",
+    "stage": "Match 39",
+    "date": "2019-07-01",
+    "teams": [
+      "Sri Lanka",
+      "West Indies"
+    ]
+  },
+  "title": "31 off 18 in Chester-le-Street",
+  "start": {
+    "innings": 2,
+    "batting_team": "West Indies",
+    "bowling_team": "Sri Lanka",
+    "score": 308,
+    "wickets": 7,
+    "overs_completed": 47,
+    "target": 339,
+    "batters": [
+      {
+        "name": "Nicholas",
+        "data_name": "N Pooran",
+        "runs": 118,
+        "balls": 102,
+        "on_strike": true
+      },
+      {
+        "name": "Sheldon",
+        "data_name": "SS Cottrell",
+        "runs": 4,
+        "balls": 6,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Chris",
+      "Sunil",
+      "Shai",
+      "Shimron",
+      "Nicholas",
+      "Jason",
+      "Carlos",
+      "Fabian",
+      "Sheldon",
+      "Oshane",
+      "Shannon"
+    ],
+    "xi_full": [
+      "CH Gayle",
+      "SW Ambris",
+      "SD Hope",
+      "SO Hetmyer",
+      "N Pooran",
+      "JO Holder",
+      "CR Brathwaite",
+      "FA Allen",
+      "SS Cottrell",
+      "O Thomas",
+      "ST Gabriel"
+    ],
+    "out": [
+      {
+        "name": "Sunil",
+        "data_name": "SW Ambris",
+        "runs": 5,
+        "balls": 6
+      },
+      {
+        "name": "Shai",
+        "data_name": "SD Hope",
+        "runs": 5,
+        "balls": 10
+      },
+      {
+        "name": "Chris",
+        "data_name": "CH Gayle",
+        "runs": 35,
+        "balls": 48
+      },
+      {
+        "name": "Shimron",
+        "data_name": "SO Hetmyer",
+        "runs": 29,
+        "balls": 38
+      },
+      {
+        "name": "Jason",
+        "data_name": "JO Holder",
+        "runs": 26,
+        "balls": 26
+      },
+      {
+        "name": "Carlos",
+        "data_name": "CR Brathwaite",
+        "runs": 8,
+        "balls": 14
+      },
+      {
+        "name": "Fabian",
+        "data_name": "FA Allen",
+        "runs": 51,
+        "balls": 32
+      }
+    ],
+    "striker_index": 4,
+    "partner_index": 8
+  },
+  "bowling_xi": [
+    "Dimuth",
+    "Kusal",
+    "Avishka",
+    "Mendis",
+    "Angelo",
+    "Lahiru",
+    "Isuru",
+    "Dhananjaya",
+    "Jeffrey",
+    "Kasun",
+    "Lasith"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 31,
+    "need_to_tie": 30,
+    "legal_balls": 18
+  },
+  "historical": {
+    "outcome": "loss",
+    "detail": "West Indies finished 315/9 in 50 overs. Sri Lanka won by 23 runs. Nicholas made 118.",
+    "rewrite_history": true,
+    "finish": {
+      "score": 315,
+      "wickets": 9,
+      "legal_balls": 300
+    }
+  },
+  "hud_team": "WI",
+  "remaining_bowlers": [
+    {
+      "over": 48,
+      "name": "Angelo",
+      "data_name": "AD Mathews",
+      "full_name": "Angelo Mathews"
+    },
+    {
+      "over": 49,
+      "name": "Lasith",
+      "data_name": "SL Malinga",
+      "full_name": "Lasith Malinga"
+    },
+    {
+      "over": 50,
+      "name": "Angelo",
+      "data_name": "AD Mathews",
+      "full_name": "Angelo Mathews"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-cricket-world-cup-2019-1144415/sri-lanka-vs-west-indies-39th-match-1144521/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-cricket-world-cup-2019-1144415/sri-lanka-vs-west-indies-39th-match-1144521/ball-by-ball-commentary",
+    "data": "cricsheet:1144521"
+  }
+}

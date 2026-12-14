@@ -1,0 +1,166 @@
+{
+  "id": "ned-eng-2009-london",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "London, England",
+    "venue": "Lord's"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2009",
+    "stage": "Match 1, Group B",
+    "date": "2009-06-05",
+    "teams": [
+      "England",
+      "Netherlands"
+    ]
+  },
+  "title": "30 off 24 in London",
+  "start": {
+    "innings": 2,
+    "batting_team": "Netherlands",
+    "bowling_team": "England",
+    "score": 133,
+    "wickets": 5,
+    "overs_completed": 16,
+    "target": 163,
+    "batters": [
+      {
+        "name": "Daan",
+        "data_name": "DLS van Bunge",
+        "runs": 0,
+        "balls": 0,
+        "on_strike": true
+      },
+      {
+        "name": "Ryan",
+        "data_name": "RN ten Doeschate",
+        "runs": 9,
+        "balls": 8,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Alexei",
+      "Darron",
+      "Bas",
+      "Tom",
+      "Peter",
+      "Ryan",
+      "Daan",
+      "Edgar",
+      "Jeroen",
+      "Pieter",
+      "Dirk"
+    ],
+    "xi_full": [
+      "Alexei Kervezee",
+      "Darron Reekers",
+      "Bas Zuiderent",
+      "Tom de Grooth",
+      "Peter Borren",
+      "Ryan ten Doeschate",
+      "Daan van Bunge",
+      "Edgar Schiferli",
+      "Jeroen Smits",
+      "Pieter Seelaar",
+      "Dirk Nannes"
+    ],
+    "out": [
+      {
+        "name": "Alexei",
+        "data_name": "AN Kervezee",
+        "runs": 1,
+        "balls": 4
+      },
+      {
+        "name": "Darron",
+        "data_name": "DJ Reekers",
+        "runs": 20,
+        "balls": 13
+      },
+      {
+        "name": "Bas",
+        "data_name": "B Zuiderent",
+        "runs": 12,
+        "balls": 16
+      },
+      {
+        "name": "Tom",
+        "data_name": "TN de Grooth",
+        "runs": 49,
+        "balls": 30
+      },
+      {
+        "name": "Peter",
+        "data_name": "PW Borren",
+        "runs": 30,
+        "balls": 25
+      }
+    ],
+    "striker_index": 6,
+    "partner_index": 5
+  },
+  "bowling_xi": [
+    "Ravi",
+    "Luke",
+    "Owais",
+    "Eoin",
+    "Paul",
+    "Rob",
+    "Foster",
+    "Adil",
+    "Stuart",
+    "James",
+    "Sidebottom"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 30,
+    "need_to_tie": 29,
+    "legal_balls": 24
+  },
+  "historical": {
+    "outcome": "win",
+    "detail": "The Netherlands reached 163/6 in 20 overs and won by four wickets. Edgar hit the winning two off the final ball.",
+    "rewrite_history": false,
+    "finish": {
+      "score": 163,
+      "wickets": 6,
+      "legal_balls": 120
+    }
+  },
+  "hud_team": "NED",
+  "remaining_bowlers": [
+    {
+      "over": 17,
+      "name": "Adil",
+      "data_name": "AU Rashid",
+      "full_name": "Adil Rashid"
+    },
+    {
+      "over": 18,
+      "name": "James",
+      "data_name": "JM Anderson",
+      "full_name": "James Anderson"
+    },
+    {
+      "over": 19,
+      "name": "Sidebottom",
+      "data_name": "RJ Sidebottom",
+      "full_name": "Ryan Sidebottom"
+    },
+    {
+      "over": 20,
+      "name": "Stuart",
+      "data_name": "SCJ Broad",
+      "full_name": "Stuart Broad"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-world-twenty20-2009-335113/england-vs-netherlands-1st-match-group-b-355991/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-world-twenty20-2009-335113/england-vs-netherlands-1st-match-group-b-355991/ball-by-ball-commentary",
+    "data": "cricsheet:355991"
+  }
+}

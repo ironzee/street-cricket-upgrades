@@ -1,0 +1,166 @@
+{
+  "id": "eng-sa-2007-cape-town",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Cape Town, South Africa",
+    "venue": "Newlands"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2007",
+    "stage": "Match 15, Group E",
+    "date": "2007-09-16",
+    "teams": [
+      "England",
+      "South Africa"
+    ]
+  },
+  "title": "48 off 24 in Cape Town",
+  "start": {
+    "innings": 2,
+    "batting_team": "England",
+    "bowling_team": "South Africa",
+    "score": 107,
+    "wickets": 5,
+    "overs_completed": 16,
+    "target": 155,
+    "batters": [
+      {
+        "name": "Andrew",
+        "data_name": "A Flintoff",
+        "runs": 13,
+        "balls": 9,
+        "on_strike": true
+      },
+      {
+        "name": "Jeremy",
+        "data_name": "JN Snape",
+        "runs": 6,
+        "balls": 6,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Luke",
+      "Matt",
+      "Kevin",
+      "Paul",
+      "Owais",
+      "Andrew",
+      "Jeremy",
+      "Dimitri",
+      "Chris",
+      "Stuart",
+      "James"
+    ],
+    "xi_full": [
+      "Luke Wright",
+      "Matt Prior",
+      "Kevin Pietersen",
+      "Paul Collingwood",
+      "Owais Shah",
+      "Andrew Flintoff",
+      "Jeremy Snape",
+      "Dimitri Mascarenhas",
+      "Chris Schofield",
+      "Stuart Broad",
+      "James Anderson"
+    ],
+    "out": [
+      {
+        "name": "Luke",
+        "data_name": "LJ Wright",
+        "runs": 0,
+        "balls": 4
+      },
+      {
+        "name": "Kevin",
+        "data_name": "KP Pietersen",
+        "runs": 15,
+        "balls": 14
+      },
+      {
+        "name": "Paul",
+        "data_name": "PD Collingwood",
+        "runs": 0,
+        "balls": 1
+      },
+      {
+        "name": "Matt",
+        "data_name": "MJ Prior",
+        "runs": 32,
+        "balls": 31
+      },
+      {
+        "name": "Owais",
+        "data_name": "OA Shah",
+        "runs": 36,
+        "balls": 31
+      }
+    ],
+    "striker_index": 5,
+    "partner_index": 6
+  },
+  "bowling_xi": [
+    "Graeme",
+    "JP",
+    "AB",
+    "Justin",
+    "Mark",
+    "Shaun",
+    "Albie",
+    "Vernon",
+    "Johan",
+    "Morne",
+    "Makhaya"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 48,
+    "need_to_tie": 47,
+    "legal_balls": 24
+  },
+  "historical": {
+    "outcome": "loss",
+    "detail": "England finished 135/7 in 20 overs. South Africa won by 19 runs after Johan bowled Andrew in the 19th over.",
+    "rewrite_history": true,
+    "finish": {
+      "score": 135,
+      "wickets": 7,
+      "legal_balls": 120
+    }
+  },
+  "hud_team": "ENG",
+  "remaining_bowlers": [
+    {
+      "over": 17,
+      "name": "Johan",
+      "data_name": "JJ van der Wath",
+      "full_name": "Johan van der Wath"
+    },
+    {
+      "over": 18,
+      "name": "Morne",
+      "data_name": "M Morkel",
+      "full_name": "Morne Morkel"
+    },
+    {
+      "over": 19,
+      "name": "Johan",
+      "data_name": "JJ van der Wath",
+      "full_name": "Johan van der Wath"
+    },
+    {
+      "over": 20,
+      "name": "Morne",
+      "data_name": "M Morkel",
+      "full_name": "Morne Morkel"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-world-twenty20-2007-08-286109/south-africa-vs-england-15th-match-group-e-287867/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-world-twenty20-2007-08-286109/south-africa-vs-england-15th-match-group-e-287867/ball-by-ball-commentary",
+    "data": "cricsheet:287867"
+  }
+}

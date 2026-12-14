@@ -1,0 +1,92 @@
+{
+  "id": "exhibition-ct-hartford",
+  "title": "28 off 24 in Hartford",
+  "exhibition": {
+    "home": "Emberbrook Voles",
+    "away": "Spindlewood Cranes"
+  },
+  "hud_team": "EBV",
+  "start": {
+    "score": 132,
+    "wickets": 4,
+    "overs_completed": 16,
+    "target": 160,
+    "batters": [
+      {
+        "name": "Qeltravin",
+        "runs": 44,
+        "balls": 31,
+        "on_strike": true
+      },
+      {
+        "name": "Brezovar",
+        "runs": 11,
+        "balls": 8,
+        "on_strike": false
+      }
+    ]
+  },
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 28,
+    "need_to_tie": 27,
+    "legal_balls": 24
+  },
+  "batting_card": {
+    "xi": [
+      "Jorqavel",
+      "Zarnavel",
+      "Olvashik",
+      "Drazovek",
+      "Qeltravin",
+      "Brezovar",
+      "Velnorex",
+      "Kyrtravil",
+      "Tarnavel",
+      "Delqorix",
+      "Vaznorel"
+    ],
+    "out": [
+      {
+        "name": "Jorqavel",
+        "runs": 17,
+        "balls": 13
+      },
+      {
+        "name": "Zarnavel",
+        "runs": 24,
+        "balls": 19
+      },
+      {
+        "name": "Olvashik",
+        "runs": 20,
+        "balls": 15
+      },
+      {
+        "name": "Drazovek",
+        "runs": 11,
+        "balls": 10
+      }
+    ],
+    "striker_index": 4,
+    "partner_index": 5
+  },
+  "remaining_bowlers": [
+    {
+      "over": 17,
+      "name": "Xolvarin"
+    },
+    {
+      "over": 18,
+      "name": "Renvorax"
+    },
+    {
+      "over": 19,
+      "name": "Nethvorel"
+    },
+    {
+      "over": 20,
+      "name": "Klazqorin"
+    }
+  ]
+}

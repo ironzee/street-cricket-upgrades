@@ -1,0 +1,154 @@
+{
+  "id": "ire-sco-2022-hobart",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Hobart, Australia",
+    "venue": "Bellerive Oval"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2022",
+    "stage": "Match 7, First Round Group B",
+    "date": "2022-10-19",
+    "teams": [
+      "Scotland",
+      "Ireland"
+    ]
+  },
+  "title": "35 off 24 in Hobart",
+  "start": {
+    "innings": 2,
+    "batting_team": "Ireland",
+    "bowling_team": "Scotland",
+    "score": 142,
+    "wickets": 4,
+    "overs_completed": 16,
+    "target": 177,
+    "batters": [
+      {
+        "name": "George",
+        "data_name": "GH Dockrell",
+        "runs": 34,
+        "balls": 21,
+        "on_strike": true
+      },
+      {
+        "name": "Curtis",
+        "data_name": "C Campher",
+        "runs": 42,
+        "balls": 20,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Paul",
+      "Andrew",
+      "Lorcan",
+      "Harry",
+      "Curtis",
+      "George",
+      "Gareth",
+      "Mark",
+      "Simi",
+      "Barry",
+      "Josh"
+    ],
+    "xi_full": [
+      "Paul Stirling",
+      "Andrew Balbirnie",
+      "Lorcan Tucker",
+      "Harry Tector",
+      "Curtis Campher",
+      "George Dockrell",
+      "Gareth Delany",
+      "Mark Adair",
+      "Simi Singh",
+      "Barry McCarthy",
+      "Josh Little"
+    ],
+    "out": [
+      {
+        "name": "Andrew",
+        "data_name": "A Balbirnie",
+        "runs": 14,
+        "balls": 12
+      },
+      {
+        "name": "Paul",
+        "data_name": "PR Stirling",
+        "runs": 8,
+        "balls": 10
+      },
+      {
+        "name": "Lorcan",
+        "data_name": "L Tucker",
+        "runs": 20,
+        "balls": 17
+      },
+      {
+        "name": "Harry",
+        "data_name": "HT Tector",
+        "runs": 14,
+        "balls": 16
+      }
+    ],
+    "striker_index": 5,
+    "partner_index": 4
+  },
+  "bowling_xi": [
+    "George",
+    "Michael",
+    "Matthew",
+    "Richie",
+    "Leask",
+    "Calum",
+    "Chris",
+    "Mark",
+    "Josh",
+    "Safyaan",
+    "Brad"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 35,
+    "need_to_tie": 34,
+    "legal_balls": 24
+  },
+  "historical": {
+    "outcome": "win",
+    "detail": "Ireland reached 180/4 in 19 overs and won by six wickets. Curtis hit three straight fours to finish on 72 not out, with George on 39 not out.",
+    "rewrite_history": false,
+    "finish": {
+      "score": 180,
+      "wickets": 4,
+      "legal_balls": 114
+    }
+  },
+  "hud_team": "IRE",
+  "remaining_bowlers": [
+    {
+      "over": 17,
+      "name": "Mark",
+      "data_name": "MRJ Watt",
+      "full_name": "Mark Watt"
+    },
+    {
+      "over": 18,
+      "name": "Safyaan",
+      "data_name": "SM Sharif",
+      "full_name": "Safyaan Sharif"
+    },
+    {
+      "over": 19,
+      "name": "Josh",
+      "data_name": "JH Davey",
+      "full_name": "Josh Davey"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2022-23-1298134/ireland-vs-scotland-7th-match-first-round-group-b-1298141/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2022-23-1298134/ireland-vs-scotland-7th-match-first-round-group-b-1298141/ball-by-ball-commentary",
+    "data": "cricsheet:1298141"
+  }
+}

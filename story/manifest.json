@@ -1,0 +1,4481 @@
+{
+  "version": 1,
+  "chapters": [
+    {
+      "id": "us-tour",
+      "title": "U.S. Tour",
+      "kind": "map_chapter",
+      "levels": [
+        {
+          "id": "usa-pak-2024-dallas",
+          "stop": "Dallas, TX",
+          "title": "21 off 12 to shock Pakistan",
+          "difficulty": "normal",
+          "gates": [],
+          "campaign_level": 1,
+          "historical": true,
+          "tie_clears": true,
+          "map": {
+            "state": "TX",
+            "state_name": "Texas",
+            "pin": [
+              479.34,
+              441.18
+            ],
+            "prompt": "21 off 12 to win. A tie clears."
+          },
+          "matchup": "USA vs Pakistan",
+          "venue": "Grand Prairie Stadium",
+          "event": "2024 T20 World Cup",
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "clear_coins": 100
+        },
+        {
+          "id": "lakr-seo-2024-morrisville",
+          "stop": "Morrisville, NC",
+          "title": "13 off 12 in Morrisville",
+          "gates": [
+            "usa-pak-2024-dallas"
+          ],
+          "campaign_level": 2,
+          "historical": true,
+          "tie_clears": false,
+          "map": {
+            "state": "NC",
+            "state_name": "North Carolina",
+            "pin": [
+              808.98,
+              342.29
+            ],
+            "prompt": "13 off 12 to win. Win to clear."
+          },
+          "matchup": "Los Angeles vs Seattle",
+          "venue": "Church Street Park",
+          "event": "2024 Major League Cricket",
+          "presentation": {
+            "time_of_day": "sunset"
+          },
+          "clear_coins": 120
+        },
+        {
+          "id": "miny-tsk-2025-oakland",
+          "stop": "Oakland, CA",
+          "title": "9 off 6 in Oakland",
+          "gates": [
+            "lakr-seo-2024-morrisville"
+          ],
+          "campaign_level": 3,
+          "historical": true,
+          "tie_clears": false,
+          "map": {
+            "state": "CA",
+            "state_name": "California",
+            "pin": [
+              38.44,
+              263.01
+            ],
+            "prompt": "9 off 6 to win, 2 wickets in hand."
+          },
+          "matchup": "New York vs Texas",
+          "venue": "Oakland Coliseum",
+          "event": "2025 Major League Cricket",
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "clear_coins": 140
+        },
+        {
+          "id": "ban-sa-2024-nassau",
+          "stop": "Nassau County, NY",
+          "title": "18 off 12 in Nassau County",
+          "gates": [
+            "miny-tsk-2025-oakland"
+          ],
+          "campaign_level": 4,
+          "reward_tier": "standard",
+          "historical": true,
+          "tie_clears": false,
+          "map": {
+            "state": "NY",
+            "state_name": "New York",
+            "pin": [
+              876.77,
+              213.66
+            ],
+            "prompt": "18 off 12 to win. Win to clear."
+          },
+          "matchup": "Bangladesh vs South Africa",
+          "venue": "Nassau County International Cricket Stadium",
+          "event": "2024 T20 World Cup",
+          "presentation": {
+            "time_of_day": "golden"
+          }
+        },
+        {
+          "id": "wi-pak-2025-lauderhill",
+          "stop": "Lauderhill, FL",
+          "title": "8 off 6 in Lauderhill",
+          "gates": [
+            "ban-sa-2024-nassau"
+          ],
+          "campaign_level": 5,
+          "reward_tier": "harder",
+          "historical": true,
+          "tie_clears": false,
+          "map": {
+            "state": "FL",
+            "state_name": "Florida",
+            "pin": [
+              821.19,
+              564.18
+            ],
+            "prompt": "8 off 6 to win. Win to clear."
+          },
+          "matchup": "West Indies vs Pakistan",
+          "venue": "Central Broward Regional Park Stadium",
+          "event": "2025 T20I Series",
+          "presentation": {
+            "time_of_day": "dusk"
+          }
+        },
+        {
+          "id": "wf-miny-2025-grand-prairie-final",
+          "stop": "Dallas, TX",
+          "title": "12 off 6 for the title",
+          "gates": ["wi-pak-2025-lauderhill"],
+          "campaign_level": 6,
+          "reward_tier": "final",
+          "historical": true,
+          "tie_clears": false,
+          "map": {
+            "state": "TX",
+            "state_name": "Texas",
+            "pin": [479.34, 441.18],
+            "prompt": "12 off 6 to win. Win to clear."
+          },
+          "matchup": "Washington vs New York",
+          "venue": "Grand Prairie Stadium",
+          "event": "2025 Major League Cricket Final",
+          "presentation": {"time_of_day": "night"}
+        },
+        {
+          "id": "exhibition-wa-seattle",
+          "stop": "Seattle, WA",
+          "title": "10 off 6 in Seattle",
+          "gates": ["wf-miny-2025-grand-prairie-final"],
+          "campaign_level": 7,
+          "reward_tier": "standard",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "WA",
+            "state_name": "Washington",
+            "pin": [97.63, 46.32],
+            "prompt": "10 off 6 to win. Win to clear."
+          },
+          "matchup": "Sound Lanterns vs Cloud Kestrels",
+          "presentation": {"time_of_day": "day"}
+        },
+        {
+          "id": "exhibition-id-boise",
+          "stop": "Boise, ID",
+          "title": "23 off 18 in Boise",
+          "gates": [
+            "wi-eng-2016-kolkata-final"
+          ],
+          "campaign_level": 11,
+          "reward_tier": "standard",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "ID",
+            "state_name": "Idaho",
+            "pin": [
+              170.09,
+              157.69
+            ],
+            "prompt": "23 off 18 to win. Win to clear."
+          },
+          "matchup": "Foothill Comets vs Cinder Swifts",
+          "presentation": {
+            "time_of_day": "golden"
+          }
+        },
+        {
+          "id": "exhibition-il-chicago",
+          "stop": "Chicago, IL",
+          "title": "12 off 6 in Chicago",
+          "gates": [
+            "exhibition-id-boise"
+          ],
+          "campaign_level": 12,
+          "reward_tier": "harder",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "IL",
+            "state_name": "Illinois",
+            "pin": [
+              637.94,
+              226.78
+            ],
+            "prompt": "12 off 6 to win. Win to clear."
+          },
+          "matchup": "Lakefront Foundry vs Prism Foxes",
+          "presentation": {
+            "time_of_day": "night"
+          }
+        },
+        {
+          "id": "exhibition-ga-atlanta",
+          "stop": "Atlanta, GA",
+          "title": "17 off 12 in Atlanta",
+          "gates": [
+            "exhibition-il-chicago"
+          ],
+          "campaign_level": 13,
+          "reward_tier": "harder",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "GA",
+            "state_name": "Georgia",
+            "pin": [
+              714.97,
+              405.12
+            ],
+            "prompt": "17 off 12 to win. Win to clear."
+          },
+          "matchup": "Peachline Arrows vs Ember Cranes",
+          "presentation": {
+            "time_of_day": "sunset"
+          }
+        },
+        {
+          "id": "exhibition-co-denver",
+          "stop": "Denver, CO",
+          "title": "19 off 18 in Denver",
+          "gates": [
+            "exhibition-ga-atlanta"
+          ],
+          "campaign_level": 14,
+          "reward_tier": "standard",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "CO",
+            "state_name": "Colorado",
+            "pin": [
+              342.94,
+              273.89
+            ],
+            "prompt": "19 off 18 to win. Win to clear."
+          },
+          "matchup": "Ridgeline Kites vs Quartz Jackals",
+          "presentation": {
+            "time_of_day": "day"
+          }
+        },
+        {
+          "id": "exhibition-mn-minneapolis",
+          "stop": "Minneapolis, MN",
+          "title": "10 off 6 in Minneapolis",
+          "gates": [
+            "exhibition-co-denver"
+          ],
+          "campaign_level": 15,
+          "reward_tier": "harder",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "MN",
+            "state_name": "Minnesota",
+            "pin": [
+              541.87,
+              160.95
+            ],
+            "prompt": "10 off 6 to win. Win to clear."
+          },
+          "matchup": "Frostglass Owls vs Northlight Moths",
+          "presentation": {
+            "time_of_day": "dusk"
+          }
+        },
+        {
+          "id": "exhibition-ma-boston",
+          "stop": "Boston, MA",
+          "title": "16 off 12 in Boston",
+          "gates": [
+            "exhibition-mn-minneapolis"
+          ],
+          "campaign_level": 16,
+          "reward_tier": "harder",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "MA",
+            "state_name": "Massachusetts",
+            "pin": [
+              908.67,
+              167.13
+            ],
+            "prompt": "16 off 12 to win. Win to clear."
+          },
+          "matchup": "Harbor Ciphers vs Copper Terns",
+          "presentation": {
+            "time_of_day": "golden"
+          }
+        },
+        {
+          "id": "exhibition-az-phoenix",
+          "stop": "Phoenix, AZ",
+          "title": "30 off 24 in Phoenix",
+          "gates": [
+            "exhibition-ma-boston"
+          ],
+          "campaign_level": 17,
+          "reward_tier": "standard",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "AZ",
+            "state_name": "Arizona",
+            "pin": [
+              197.24,
+              399.76
+            ],
+            "prompt": "30 off 24 to win. Win to clear."
+          },
+          "matchup": "Sunspoke Rooks vs Cobalt Skimmers",
+          "presentation": {
+            "time_of_day": "day"
+          }
+        },
+        {
+          "id": "exhibition-mo-kansas-city",
+          "stop": "Kansas City, MO",
+          "title": "7 off 6 in Kansas City",
+          "gates": [
+            "exhibition-az-phoenix"
+          ],
+          "campaign_level": 18,
+          "reward_tier": "harder",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "MO",
+            "state_name": "Missouri",
+            "pin": [
+              522.81,
+              295.69
+            ],
+            "prompt": "7 off 6. Last wicket."
+          },
+          "matchup": "Crosswind Weavers vs Indigo Sails",
+          "presentation": {
+            "time_of_day": "night"
+          }
+        },
+        {
+          "id": "exhibition-la-new-orleans",
+          "stop": "New Orleans, LA",
+          "title": "15 off 12 in New Orleans",
+          "gates": [
+            "exhibition-mo-kansas-city"
+          ],
+          "campaign_level": 19,
+          "reward_tier": "standard",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "LA",
+            "state_name": "Louisiana",
+            "pin": [
+              614.31,
+              501.24
+            ],
+            "prompt": "15 off 12 to win. Win to clear."
+          },
+          "matchup": "Riverglass Herons vs Lantern Tides",
+          "presentation": {
+            "time_of_day": "sunset"
+          }
+        },
+        {
+          "id": "exhibition-or-portland",
+          "stop": "Portland, OR",
+          "title": "36 off 30 in Portland",
+          "gates": [
+            "exhibition-la-new-orleans"
+          ],
+          "campaign_level": 20,
+          "reward_tier": "standard",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "OR",
+            "state_name": "Oregon",
+            "pin": [
+              79.48,
+              90.12
+            ],
+            "prompt": "36 off 30 to win. Win to clear."
+          },
+          "matchup": "Rainwheel Martens vs Mossglass Sparks",
+          "presentation": {
+            "time_of_day": "sunset"
+          }
+        },
+        {
+          "id": "exhibition-ut-salt-lake-city",
+          "stop": "Salt Lake City, UT",
+          "title": "20 off 12 in Salt Lake City",
+          "gates": [
+            "exhibition-or-portland"
+          ],
+          "campaign_level": 21,
+          "reward_tier": "harder",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "UT",
+            "state_name": "Utah",
+            "pin": [
+              228.5,
+              235.26
+            ],
+            "prompt": "20 off 12 to win. Win to clear."
+          },
+          "matchup": "Saltloom Vipers vs Sunstone Bells",
+          "presentation": {
+            "time_of_day": "day"
+          }
+        },
+        {
+          "id": "exhibition-mi-detroit",
+          "stop": "Detroit, MI",
+          "title": "8 off 6 in Detroit",
+          "gates": [
+            "exhibition-ut-salt-lake-city"
+          ],
+          "campaign_level": 22,
+          "reward_tier": "harder",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "MI",
+            "state_name": "Michigan",
+            "pin": [
+              713.2,
+              207.25
+            ],
+            "prompt": "8 off 6 to win. Win to clear."
+          },
+          "matchup": "Gearlight Owlets vs Arcstrand Drakes",
+          "presentation": {
+            "time_of_day": "night"
+          }
+        },
+        {
+          "id": "exhibition-nm-albuquerque",
+          "stop": "Albuquerque, NM",
+          "title": "26 off 24 in Albuquerque",
+          "gates": [
+            "exhibition-mi-detroit"
+          ],
+          "campaign_level": 23,
+          "reward_tier": "standard",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "NM",
+            "state_name": "New Mexico",
+            "pin": [
+              302.37,
+              376.87
+            ],
+            "prompt": "26 off 24 to win. Win to clear."
+          },
+          "matchup": "Sandglass Crickets vs Mirage Larks",
+          "presentation": {
+            "time_of_day": "golden"
+          }
+        },
+        {
+          "id": "exhibition-pa-pittsburgh",
+          "stop": "Pittsburgh, PA",
+          "title": "19 off 12 in Pittsburgh",
+          "gates": [
+            "exhibition-nm-albuquerque"
+          ],
+          "campaign_level": 24,
+          "reward_tier": "harder",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "PA",
+            "state_name": "Pennsylvania",
+            "pin": [
+              770.68,
+              242.16
+            ],
+            "prompt": "19 off 12. Two wickets left."
+          },
+          "matchup": "Rivetlight Badgers vs Spireglass Voles",
+          "presentation": {
+            "time_of_day": "dusk"
+          }
+        },
+        {
+          "id": "exhibition-ky-louisville",
+          "stop": "Louisville, KY",
+          "title": "10 off 6 in Louisville",
+          "gates": [
+            "exhibition-pa-pittsburgh"
+          ],
+          "campaign_level": 25,
+          "reward_tier": "standard",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "KY",
+            "state_name": "Kentucky",
+            "pin": [
+              678.36,
+              305.52
+            ],
+            "prompt": "10 off 6 to win. Win to clear."
+          },
+          "matchup": "Bluecoil Wrens vs Thunderloom Minks",
+          "presentation": {
+            "time_of_day": "day"
+          }
+        },
+        {
+          "id": "exhibition-mt-billings",
+          "stop": "Billings, MT",
+          "title": "30 off 30 in Billings",
+          "gates": [
+            "exhibition-ky-louisville"
+          ],
+          "campaign_level": 26,
+          "reward_tier": "standard",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "MT",
+            "state_name": "Montana",
+            "pin": [
+              300.64,
+              130.35
+            ],
+            "prompt": "30 off 30 to win. Win to clear."
+          },
+          "matchup": "Skyforge Pikas vs Flintglass Shrikes",
+          "presentation": {
+            "time_of_day": "golden"
+          }
+        },
+        {
+          "id": "exhibition-ok-tulsa",
+          "stop": "Tulsa, OK",
+          "title": "17 off 12 in Tulsa",
+          "gates": [
+            "exhibition-mt-billings"
+          ],
+          "campaign_level": 27,
+          "reward_tier": "standard",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "OK",
+            "state_name": "Oklahoma",
+            "pin": [
+              498.15,
+              363.36
+            ],
+            "prompt": "17 off 12 to win. Win to clear."
+          },
+          "matchup": "Windspool Bison vs Cindercoil Hawks",
+          "presentation": {
+            "time_of_day": "sunset"
+          }
+        },
+        {
+          "id": "exhibition-wi-milwaukee",
+          "stop": "Milwaukee, WI",
+          "title": "14 off 6 in Milwaukee",
+          "gates": [
+            "exhibition-ok-tulsa"
+          ],
+          "campaign_level": 28,
+          "reward_tier": "harder",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "WI",
+            "state_name": "Wisconsin",
+            "pin": [
+              631.34,
+              200.1
+            ],
+            "prompt": "14 off 6 to win. Win to clear."
+          },
+          "matchup": "Glowwheel Grebes vs Snowglass Otters",
+          "presentation": {
+            "time_of_day": "night"
+          }
+        },
+        {
+          "id": "exhibition-nv-reno",
+          "stop": "Reno, NV",
+          "title": "29 off 24 in Reno",
+          "gates": [
+            "exhibition-wi-milwaukee"
+          ],
+          "campaign_level": 29,
+          "reward_tier": "standard",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "NV",
+            "state_name": "Nevada",
+            "pin": [
+              89.48,
+              234.58
+            ],
+            "prompt": "29 off 24 to win. Win to clear."
+          },
+          "matchup": "Silverloop Jackrabbits vs Mirage Spindles",
+          "presentation": {
+            "time_of_day": "day"
+          }
+        },
+        {
+          "id": "exhibition-ia-des-moines",
+          "stop": "Des Moines, IA",
+          "title": "13 off 12 in Des Moines",
+          "gates": [
+            "exhibition-nv-reno"
+          ],
+          "campaign_level": 30,
+          "reward_tier": "standard",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "IA",
+            "state_name": "Iowa",
+            "pin": [
+              538.28,
+              238.13
+            ],
+            "prompt": "13 off 12 to win. Win to clear."
+          },
+          "matchup": "Prairieloom Cranes vs Amberwhorl Finches",
+          "presentation": {
+            "time_of_day": "dusk"
+          }
+        },
+        {
+          "id": "exhibition-va-richmond",
+          "stop": "Richmond, VA",
+          "title": "11 off 6 in Richmond",
+          "gates": [
+            "exhibition-ia-des-moines"
+          ],
+          "campaign_level": 31,
+          "reward_tier": "harder",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "VA",
+            "state_name": "Virginia",
+            "pin": [
+              826.18,
+              299.19
+            ],
+            "prompt": "11 off 6 to win. Win to clear."
+          },
+          "matchup": "Riverwheel Kestrels vs Violet Meanders",
+          "presentation": {
+            "time_of_day": "golden"
+          }
+        },
+        {
+          "id": "exhibition-ar-little-rock",
+          "stop": "Little Rock, AR",
+          "title": "37 off 30 in Little Rock",
+          "gates": [
+            "exhibition-va-richmond"
+          ],
+          "campaign_level": 32,
+          "reward_tier": "standard",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "AR",
+            "state_name": "Arkansas",
+            "pin": [
+              566.61,
+              394.24
+            ],
+            "prompt": "37 off 30 to win. Win to clear."
+          },
+          "matchup": "Quartzloom Coyotes vs Flintwake Geckos",
+          "presentation": {
+            "time_of_day": "dusk"
+          }
+        },
+        {
+          "id": "exhibition-ne-omaha",
+          "stop": "Omaha, NE",
+          "title": "11 off 12 in Omaha",
+          "gates": [
+            "exhibition-ar-little-rock"
+          ],
+          "campaign_level": 33,
+          "reward_tier": "standard",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "NE",
+            "state_name": "Nebraska",
+            "pin": [
+              499.03,
+              246.51
+            ],
+            "prompt": "11 off 12 to win. Win to clear."
+          },
+          "matchup": "Fieldglass Rooks vs Cloudthread Wasps",
+          "presentation": {
+            "time_of_day": "day"
+          }
+        },
+        {
+          "id": "exhibition-in-indianapolis",
+          "stop": "Indianapolis, IN",
+          "title": "10 off 6 in Indianapolis",
+          "gates": [
+            "exhibition-ne-omaha"
+          ],
+          "campaign_level": 34,
+          "reward_tier": "harder",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "IN",
+            "state_name": "Indiana",
+            "pin": [
+              667.78,
+              271.76
+            ],
+            "prompt": "10 off 6 to win. Win to clear."
+          },
+          "matchup": "Axlelight Stoats vs Copperwake Swifts",
+          "presentation": {
+            "time_of_day": "sunset"
+          }
+        },
+        {
+          "id": "exhibition-wy-cheyenne",
+          "stop": "Cheyenne, WY",
+          "title": "18 off 18 in Cheyenne",
+          "gates": [
+            "exhibition-in-indianapolis"
+          ],
+          "campaign_level": 35,
+          "reward_tier": "standard",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "WY",
+            "state_name": "Wyoming",
+            "pin": [
+              348.74,
+              242.24
+            ],
+            "prompt": "18 off 18 to win. Win to clear."
+          },
+          "matchup": "Highcoil Ibex vs Crossglass Vultures",
+          "presentation": {
+            "time_of_day": "day"
+          }
+        },
+        {
+          "id": "exhibition-oh-columbus",
+          "stop": "Columbus, OH",
+          "title": "38 off 24 in Columbus",
+          "gates": [
+            "exhibition-wy-cheyenne"
+          ],
+          "campaign_level": 36,
+          "reward_tier": "harder",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "OH",
+            "state_name": "Ohio",
+            "pin": [
+              721.37,
+              260.85
+            ],
+            "prompt": "38 off 24 to win. Win to clear."
+          },
+          "matchup": "Stonewire Mantises vs Cindervane Gulls",
+          "presentation": {
+            "time_of_day": "night"
+          }
+        },
+        {
+          "id": "exhibition-ms-jackson",
+          "stop": "Jackson, MS",
+          "title": "4 off 6 in Jackson",
+          "gates": [
+            "exhibition-oh-columbus"
+          ],
+          "campaign_level": 37,
+          "reward_tier": "standard",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "MS",
+            "state_name": "Mississippi",
+            "pin": [
+              608.89,
+              448.11
+            ],
+            "prompt": "4 off 6 to win. Win to clear."
+          },
+          "matchup": "Rivercoil Toads vs Ivorywing Bats",
+          "presentation": {
+            "time_of_day": "golden"
+          }
+        },
+        {
+          "id": "exhibition-sd-sioux-falls",
+          "stop": "Sioux Falls, SD",
+          "title": "27 off 24 in Sioux Falls",
+          "gates": [
+            "exhibition-ms-jackson"
+          ],
+          "campaign_level": 38,
+          "reward_tier": "standard",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "SD",
+            "state_name": "South Dakota",
+            "pin": [
+              486.1,
+              194.23
+            ],
+            "prompt": "27 off 24 to win. Win to clear."
+          },
+          "matchup": "Prairiecoil Lynxes vs Flintbar Swallows",
+          "presentation": {
+            "time_of_day": "day"
+          }
+        },
+        {
+          "id": "exhibition-tn-nashville",
+          "stop": "Nashville, TN",
+          "title": "22 off 12 in Nashville",
+          "gates": [
+            "exhibition-sd-sioux-falls"
+          ],
+          "campaign_level": 39,
+          "reward_tier": "harder",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "TN",
+            "state_name": "Tennessee",
+            "pin": [
+              665.0,
+              354.99
+            ],
+            "prompt": "22 off 12 to win. Win to clear."
+          },
+          "matchup": "Chordglass Buntings vs Velvet Mantas",
+          "presentation": {
+            "time_of_day": "night"
+          }
+        },
+        {
+          "id": "exhibition-sc-greenville",
+          "stop": "Greenville, SC",
+          "title": "8 off 6 in Greenville",
+          "gates": [
+            "exhibition-tn-nashville"
+          ],
+          "campaign_level": 40,
+          "reward_tier": "standard",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "SC",
+            "state_name": "South Carolina",
+            "pin": [
+              748.38,
+              375.2
+            ],
+            "prompt": "8 off 6 to win. Win to clear."
+          },
+          "matchup": "Meridian Newts vs Bramblewheel Hawks",
+          "presentation": {
+            "time_of_day": "golden"
+          }
+        },
+        {
+          "id": "exhibition-nd-fargo",
+          "stop": "Fargo, ND",
+          "title": "36 off 30 in Fargo",
+          "gates": [
+            "exhibition-sc-greenville"
+          ],
+          "campaign_level": 41,
+          "reward_tier": "standard",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "ND",
+            "state_name": "North Dakota",
+            "pin": [
+              485.72,
+              118.54
+            ],
+            "prompt": "36 off 30 to win. Win to clear."
+          },
+          "matchup": "Frostglass Ermines vs Wickerfin Terns",
+          "presentation": {
+            "time_of_day": "day"
+          }
+        },
+        {
+          "id": "exhibition-ks-wichita",
+          "stop": "Wichita, KS",
+          "title": "13 off 12 in Wichita",
+          "gates": [
+            "exhibition-nd-fargo"
+          ],
+          "campaign_level": 42,
+          "reward_tier": "harder",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "KS",
+            "state_name": "Kansas",
+            "pin": [
+              474.24,
+              327.96
+            ],
+            "prompt": "13 off 12 to win. Win to clear."
+          },
+          "matchup": "Windspindle Harriers vs Copperfen Salamanders",
+          "presentation": {
+            "time_of_day": "golden"
+          }
+        },
+        {
+          "id": "exhibition-al-birmingham",
+          "stop": "Birmingham, AL",
+          "title": "33 off 18 in Birmingham",
+          "gates": [
+            "exhibition-ks-wichita"
+          ],
+          "campaign_level": 43,
+          "reward_tier": "harder",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "AL",
+            "state_name": "Alabama",
+            "pin": [
+              670.52,
+              415.25
+            ],
+            "prompt": "33 off 18 to win. Win to clear."
+          },
+          "matchup": "Ironfern Kites vs Mossquartz Geckos",
+          "presentation": {
+            "time_of_day": "night"
+          }
+        },
+        {
+          "id": "exhibition-wv-charleston",
+          "stop": "Charleston, WV",
+          "title": "41 off 36 in Charleston",
+          "gates": [
+            "exhibition-al-birmingham"
+          ],
+          "campaign_level": 44,
+          "reward_tier": "standard",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "WV",
+            "state_name": "West Virginia",
+            "pin": [
+              750.23,
+              293.96
+            ],
+            "prompt": "41 off 36 to win. Win to clear."
+          },
+          "matchup": "Gorgeglass Wrens vs Quartzfern Foxes",
+          "presentation": {
+            "time_of_day": "day"
+          }
+        },
+        {
+          "id": "exhibition-md-baltimore",
+          "stop": "Baltimore, MD",
+          "title": "26 off 18 in Baltimore",
+          "gates": [
+            "exhibition-wv-charleston"
+          ],
+          "campaign_level": 45,
+          "reward_tier": "harder",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "MD",
+            "state_name": "Maryland",
+            "pin": [
+              832.93,
+              257.23
+            ],
+            "prompt": "26 off 18 to win. Win to clear."
+          },
+          "matchup": "Harborcoil Cormorants vs Tideglass Martens",
+          "presentation": {
+            "time_of_day": "night"
+          }
+        },
+        {
+          "id": "exhibition-de-dover",
+          "stop": "Dover, DE",
+          "title": "16 off 12 in Dover",
+          "gates": [
+            "exhibition-md-baltimore"
+          ],
+          "campaign_level": 46,
+          "reward_tier": "standard",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "DE",
+            "state_name": "Delaware",
+            "pin": [
+              852.08,
+              256.25
+            ],
+            "prompt": "16 off 12 to win. Win to clear."
+          },
+          "matchup": "Reedwhorl Otters vs Glassbank Kestrels",
+          "presentation": {
+            "time_of_day": "golden"
+          }
+        },
+        {
+          "id": "exhibition-nj-newark",
+          "stop": "Newark, NJ",
+          "title": "28 off 24 in Newark",
+          "gates": [
+            "exhibition-de-dover"
+          ],
+          "campaign_level": 47,
+          "reward_tier": "standard",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "NJ",
+            "state_name": "New Jersey",
+            "pin": [
+              866.84,
+              215.88
+            ],
+            "prompt": "28 off 24 to win. Win to clear."
+          },
+          "matchup": "Cinderfern Ibex vs Bronzewake Crows",
+          "presentation": {
+            "time_of_day": "night"
+          }
+        },
+        {
+          "id": "exhibition-ri-providence",
+          "stop": "Providence, RI",
+          "title": "21 off 12 in Providence",
+          "gates": [
+            "exhibition-nj-newark"
+          ],
+          "campaign_level": 48,
+          "reward_tier": "harder",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "RI",
+            "state_name": "Rhode Island",
+            "pin": [
+              906.11,
+              180.44
+            ],
+            "prompt": "21 off 12 to win. Win to clear."
+          },
+          "matchup": "Breakwater Rails vs Slateberry Stoats",
+          "presentation": {
+            "time_of_day": "golden"
+          }
+        },
+        {
+          "id": "exhibition-vt-burlington",
+          "stop": "Burlington, VT",
+          "title": "20 off 18 in Burlington",
+          "gates": [
+            "exhibition-ri-providence"
+          ],
+          "campaign_level": 49,
+          "reward_tier": "standard",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "VT",
+            "state_name": "Vermont",
+            "pin": [
+              862.48,
+              129.14
+            ],
+            "prompt": "20 off 18 to win. Win to clear."
+          },
+          "matchup": "Maplequartz Pikas vs Ridgetide Herons",
+          "presentation": {
+            "time_of_day": "day"
+          }
+        },
+        {
+          "id": "exhibition-ct-hartford",
+          "stop": "Hartford, CT",
+          "title": "28 off 24 in Hartford",
+          "gates": [
+            "exhibition-vt-burlington"
+          ],
+          "campaign_level": 50,
+          "reward_tier": "standard",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "CT",
+            "state_name": "Connecticut",
+            "pin": [
+              885.78,
+              187.05
+            ],
+            "prompt": "28 off 24 to win. Win to clear."
+          },
+          "matchup": "Emberbrook Voles vs Spindlewood Cranes",
+          "presentation": {
+            "time_of_day": "day"
+          }
+        },
+        {
+          "id": "exhibition-nh-manchester",
+          "stop": "Manchester, NH",
+          "title": "32 off 18 in Manchester",
+          "gates": [
+            "exhibition-ct-hartford"
+          ],
+          "campaign_level": 51,
+          "reward_tier": "harder",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "NH",
+            "state_name": "New Hampshire",
+            "pin": [
+              898.6,
+              154.75
+            ],
+            "prompt": "32 off 18 to win. Win to clear."
+          },
+          "matchup": "Granitewake Owls vs Whorlstone Foxes",
+          "presentation": {
+            "time_of_day": "night"
+          }
+        },
+        {
+          "id": "exhibition-me-portland",
+          "stop": "Portland, ME",
+          "title": "11 off 6 in Portland",
+          "gates": [
+            "exhibition-nh-manchester"
+          ],
+          "campaign_level": 52,
+          "reward_tier": "standard",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "ME",
+            "state_name": "Maine",
+            "pin": [
+              913.61,
+              135.06
+            ],
+            "prompt": "11 off 6 to win. Win to clear."
+          },
+          "matchup": "Spruceglass Puffins vs Ridgequill Lynxes",
+          "presentation": {
+            "time_of_day": "golden"
+          }
+        },
+        {
+          "id": "exhibition-ak-anchorage",
+          "stop": "Anchorage, AK",
+          "title": "39 off 30 in Anchorage",
+          "gates": [
+            "exhibition-me-portland"
+          ],
+          "campaign_level": 53,
+          "reward_tier": "standard",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "AK",
+            "state_name": "Alaska",
+            "pin": [
+              112.28,
+              544.28
+            ],
+            "prompt": "39 off 30 to win. Win to clear."
+          },
+          "matchup": "Glaciercoil Ravens vs Snowquartz Hares",
+          "presentation": {
+            "time_of_day": "day"
+          }
+        },
+        {
+          "id": "exhibition-hi-honolulu",
+          "stop": "Honolulu, HI",
+          "title": "32 off 18 in Honolulu",
+          "gates": [
+            "exhibition-ak-anchorage"
+          ],
+          "campaign_level": 54,
+          "reward_tier": "harder",
+          "historical": false,
+          "tie_clears": false,
+          "map": {
+            "state": "HI",
+            "state_name": "Hawaii",
+            "pin": [
+              266.96,
+              549.19
+            ],
+            "prompt": "32 off 18 to win. Win to clear."
+          },
+          "matchup": "Reefglass Frigatebirds vs Cloudreef Mantas",
+          "presentation": {
+            "time_of_day": "golden"
+          }
+        }
+      ]
+    },
+    {
+      "id": "t20-world-cup",
+      "title": "T20 World Cup",
+      "kind": "stage_list",
+      "levels": [
+        {
+          "id": "nep-sa-2024-kingstown",
+          "stop": "Kingstown, St. Vincent and the Grenadines",
+          "title": "8 off 6 in Kingstown",
+          "matchup": "Nepal vs South Africa",
+          "venue": "Arnos Vale Ground",
+          "event": "2024 T20 World Cup",
+          "stage": "Match 31, Group D",
+          "year": 2024,
+          "presentation": {
+            "time_of_day": "dusk"
+          },
+          "historical": true,
+          "campaign_level": 8,
+          "gates": [
+            "exhibition-wa-seattle"
+          ],
+          "reward_tier": "standard",
+          "tie_clears": false,
+          "prompt": "8 off 6 to win. Win to clear."
+        },
+        {
+          "id": "sa-ind-2024-bridgetown-final",
+          "stop": "Bridgetown, Barbados",
+          "title": "16 off 6 in Bridgetown",
+          "matchup": "South Africa vs India",
+          "venue": "Kensington Oval",
+          "event": "2024 T20 World Cup",
+          "stage": "Final",
+          "year": 2024,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 9,
+          "gates": [
+            "nep-sa-2024-kingstown"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "16 off 6 to win. Win to clear."
+        },
+        {
+          "id": "wi-eng-2016-kolkata-final",
+          "stop": "Kolkata, India",
+          "title": "19 off 6 in Kolkata",
+          "matchup": "West Indies vs England",
+          "venue": "Eden Gardens",
+          "event": "2016 World Twenty20",
+          "stage": "Final",
+          "year": 2016,
+          "presentation": {
+            "time_of_day": "golden"
+          },
+          "historical": true,
+          "campaign_level": 10,
+          "gates": [
+            "sa-ind-2024-bridgetown-final"
+          ],
+          "reward_tier": "final",
+          "tie_clears": false,
+          "prompt": "19 off 6 to win. Win to clear."
+        },
+        {
+          "id": "eng-sl-2022-sydney",
+          "stop": "Sydney, Australia",
+          "title": "5 off 6 in Sydney",
+          "matchup": "England vs Sri Lanka",
+          "venue": "Sydney Cricket Ground",
+          "event": "ICC Men’s T20 World Cup 2022",
+          "stage": "Match 39, Super 12 Group 1",
+          "year": 2022,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 59,
+          "gates": [
+            "sa-ind-2011-nagpur"
+          ],
+          "reward_tier": "standard",
+          "tie_clears": false,
+          "prompt": "5 off 6 to win. Win to clear."
+        },
+        {
+          "id": "pak-ind-2007-johannesburg",
+          "stop": "Johannesburg, South Africa",
+          "title": "13 off 6 in Johannesburg",
+          "matchup": "Pakistan vs India",
+          "venue": "Wanderers Stadium",
+          "event": "ICC Men’s T20 World Cup 2007",
+          "stage": "Final",
+          "year": 2007,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 60,
+          "gates": [
+            "eng-sl-2022-sydney"
+          ],
+          "reward_tier": "final",
+          "tie_clears": false,
+          "prompt": "13 off 6 to win. Win to clear."
+        },
+        {
+          "id": "wi-ind-2016-mumbai",
+          "stop": "Mumbai, India",
+          "title": "8 off 6 in Mumbai",
+          "matchup": "West Indies vs India",
+          "venue": "Wankhede Stadium",
+          "event": "ICC Men’s T20 World Cup 2016",
+          "stage": "Second Semifinal",
+          "year": 2016,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 61,
+          "gates": [
+            "pak-ind-2007-johannesburg"
+          ],
+          "reward_tier": "standard",
+          "tie_clears": false,
+          "prompt": "8 off 6 to win in regulation."
+        },
+        {
+          "id": "aus-sa-2021-abu-dhabi",
+          "stop": "Abu Dhabi, United Arab Emirates",
+          "title": "25 off 18 in Abu Dhabi",
+          "matchup": "Australia vs South Africa",
+          "venue": "Sheikh Zayed Stadium",
+          "event": "ICC Men’s T20 World Cup 2021",
+          "stage": "Match 13, Super 12 Group 1",
+          "year": 2021,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 64,
+          "gates": [
+            "eng-wi-2007-bridgetown"
+          ],
+          "reward_tier": "standard",
+          "tie_clears": false,
+          "prompt": "25 off 18 to win in regulation."
+        },
+        {
+          "id": "nam-uae-2022-geelong",
+          "stop": "Geelong, Australia",
+          "title": "36 off 18 in Geelong",
+          "matchup": "Namibia vs United Arab Emirates",
+          "venue": "GMHBA Stadium",
+          "event": "ICC Men’s T20 World Cup 2022",
+          "stage": "Match 10, First Round Group A",
+          "year": 2022,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 66,
+          "gates": [
+            "nz-aus-2023-dharamsala"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "36 off 18 to win in regulation."
+        },
+        {
+          "id": "pak-zim-2022-perth",
+          "stop": "Perth, Australia",
+          "title": "11 off 6 in Perth",
+          "matchup": "Pakistan vs Zimbabwe",
+          "venue": "Perth Stadium",
+          "event": "ICC Men’s T20 World Cup 2022",
+          "stage": "Match 24, Super 12 Group 2",
+          "year": 2022,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 68,
+          "gates": [
+            "eng-ind-2011-bangalore"
+          ],
+          "reward_tier": "standard",
+          "tie_clears": false,
+          "prompt": "11 off 6 to win in regulation."
+        },
+        {
+          "id": "usa-sa-2024-north-sound",
+          "stop": "North Sound, Antigua and Barbuda",
+          "title": "28 off 12 in North Sound",
+          "matchup": "USA vs South Africa",
+          "venue": "Sir Vivian Richards Stadium",
+          "event": "ICC Men’s T20 World Cup 2024",
+          "stage": "Match 41, Super Eights Group 2",
+          "year": 2024,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 70,
+          "gates": [
+            "aus-eng-2003-gqeberha"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "28 off 12 to win in regulation."
+        },
+        {
+          "id": "sa-sl-2021-sharjah",
+          "stop": "Sharjah, United Arab Emirates",
+          "title": "31 off 18 in Sharjah",
+          "matchup": "South Africa vs Sri Lanka",
+          "venue": "Sharjah Cricket Stadium",
+          "event": "ICC Men’s T20 World Cup 2021",
+          "stage": "Match 25, Super 12 Group 1",
+          "year": 2021,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 72,
+          "gates": [
+            "zim-ire-2015-hobart"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "31 off 18 to win in regulation."
+        },
+        {
+          "id": "oma-ire-2016-dharamsala",
+          "stop": "Dharamsala, India",
+          "title": "18 off 12 in Dharamsala",
+          "matchup": "Oman vs Ireland",
+          "venue": "Himachal Pradesh Cricket Association Stadium",
+          "event": "ICC Men’s T20 World Cup 2016",
+          "stage": "Match 4, First Round Group A",
+          "year": 2016,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 73,
+          "gates": [
+            "sa-sl-2021-sharjah"
+          ],
+          "reward_tier": "standard",
+          "tie_clears": false,
+          "prompt": "18 off 12 to win in regulation."
+        },
+        {
+          "id": "ind-pak-2022-melbourne",
+          "stop": "Melbourne, Australia",
+          "title": "31 off 12 in Melbourne",
+          "matchup": "India vs Pakistan",
+          "venue": "Melbourne Cricket Ground",
+          "event": "ICC Men’s T20 World Cup 2022",
+          "stage": "Match 16, Super 12 Group 2",
+          "year": 2022,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 75,
+          "gates": [
+            "ire-uae-2015-brisbane"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "31 off 12 to win in regulation."
+        },
+        {
+          "id": "eng-sa-2016-mumbai",
+          "stop": "Mumbai, India",
+          "title": "28 off 18 in Mumbai",
+          "matchup": "England vs South Africa",
+          "venue": "Wankhede Stadium",
+          "event": "ICC Men’s T20 World Cup 2016",
+          "stage": "Match 18, Super 10 Group 1",
+          "year": 2016,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 76,
+          "gates": [
+            "ind-pak-2022-melbourne"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "28 off 18 to win in regulation."
+        },
+        {
+          "id": "ind-wi-2026-kolkata",
+          "stop": "Kolkata, India",
+          "title": "17 off 12 in Kolkata",
+          "matchup": "India vs West Indies",
+          "venue": "Eden Gardens",
+          "event": "ICC Men’s T20 World Cup 2026",
+          "stage": "Match 52, Super Eights Group 1",
+          "year": 2026,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 78,
+          "gates": [
+            "wi-aus-2019-nottingham"
+          ],
+          "reward_tier": "standard",
+          "tie_clears": false,
+          "prompt": "17 off 12 to win in regulation."
+        },
+        {
+          "id": "pak-nz-2022-sydney-semi",
+          "stop": "Sydney, Australia",
+          "title": "21 off 18 in Sydney",
+          "matchup": "Pakistan vs New Zealand",
+          "venue": "Sydney Cricket Ground",
+          "event": "ICC Men’s T20 World Cup 2022",
+          "stage": "Semi-Final 1",
+          "year": 2022,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 79,
+          "gates": [
+            "ind-wi-2026-kolkata"
+          ],
+          "reward_tier": "standard",
+          "tie_clears": false,
+          "prompt": "21 off 18 to win in regulation."
+        },
+        {
+          "id": "aus-ind-2007-durban-semi",
+          "stop": "Durban, South Africa",
+          "title": "30 off 18 in Durban",
+          "matchup": "Australia vs India",
+          "venue": "Kingsmead",
+          "event": "ICC Men’s T20 World Cup 2007",
+          "stage": "Semi-Final 2",
+          "year": 2007,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 81,
+          "gates": [
+            "pak-ind-2011-mohali-semi"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "30 off 18 to win in regulation."
+        },
+        {
+          "id": "aus-sco-2024-gros-islet",
+          "stop": "Gros Islet, Saint Lucia",
+          "title": "36 off 24 in Gros Islet",
+          "matchup": "Australia vs Scotland",
+          "venue": "Daren Sammy National Cricket Stadium",
+          "event": "ICC Men’s T20 World Cup 2024",
+          "stage": "Match 35, Group B",
+          "year": 2024,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 82,
+          "gates": [
+            "aus-ind-2007-durban-semi"
+          ],
+          "reward_tier": "standard",
+          "tie_clears": false,
+          "prompt": "36 off 24 to win in regulation."
+        },
+        {
+          "id": "nep-ban-2024-kingstown",
+          "stop": "Kingstown, St. Vincent and the Grenadines",
+          "title": "29 off 18 in Kingstown",
+          "matchup": "Nepal vs Bangladesh",
+          "venue": "Arnos Vale Ground",
+          "event": "ICC Men’s T20 World Cup 2024",
+          "stage": "Match 37, Group D",
+          "year": 2024,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 84,
+          "gates": [
+            "wi-sl-2019-chester-le-street"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "29 off 18 to win in regulation."
+        },
+        {
+          "id": "eng-sa-2024-gros-islet",
+          "stop": "Gros Islet, Saint Lucia",
+          "title": "46 off 24 in Gros Islet",
+          "matchup": "England vs South Africa",
+          "venue": "Daren Sammy National Cricket Stadium",
+          "event": "ICC Men’s T20 World Cup 2024",
+          "stage": "Match 45, Super Eights Group 2",
+          "year": 2024,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 85,
+          "gates": [
+            "nep-ban-2024-kingstown"
+          ],
+          "reward_tier": "standard",
+          "tie_clears": false,
+          "prompt": "46 off 24 to win in regulation."
+        },
+        {
+          "id": "ind-aus-2016-mohali",
+          "stop": "Chandigarh, India",
+          "title": "39 off 18 in Mohali",
+          "matchup": "India vs Australia",
+          "venue": "Punjab Cricket Association IS Bindra Stadium, Mohali",
+          "event": "ICC Men’s T20 World Cup 2016",
+          "stage": "Match 31, Super 10 Group 2",
+          "year": 2016,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 87,
+          "gates": [
+            "wi-sl-2003-cape-town"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "39 off 18 to win in regulation."
+        },
+        {
+          "id": "pak-ned-2026-colombo-ssc",
+          "stop": "Colombo, Sri Lanka",
+          "title": "33 off 18 in Colombo",
+          "matchup": "Pakistan vs Netherlands",
+          "venue": "Sinhalese Sports Club Ground",
+          "event": "ICC Men’s T20 World Cup 2026",
+          "stage": "Match 1, Group A",
+          "year": 2026,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 88,
+          "gates": [
+            "ind-aus-2016-mohali"
+          ],
+          "reward_tier": "standard",
+          "tie_clears": false,
+          "prompt": "33 off 18 to win in regulation."
+        },
+        {
+          "id": "sa-ned-2022-adelaide",
+          "stop": "Adelaide, Australia",
+          "title": "41 off 18 in Adelaide",
+          "matchup": "South Africa vs Netherlands",
+          "venue": "Adelaide Oval",
+          "event": "ICC Men’s T20 World Cup 2022",
+          "stage": "Match 40, Group 2",
+          "year": 2022,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 90,
+          "gates": [
+            "sl-pak-2011-colombo-premadasa"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "41 off 18 to win in regulation."
+        },
+        {
+          "id": "nep-sco-2026-mumbai",
+          "stop": "Mumbai, India",
+          "title": "28 off 18 in Mumbai",
+          "matchup": "Nepal vs Scotland",
+          "venue": "Wankhede Stadium",
+          "event": "ICC Men’s T20 World Cup 2026",
+          "stage": "Match 33, Group C",
+          "year": 2026,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 91,
+          "gates": [
+            "sa-ned-2022-adelaide"
+          ],
+          "reward_tier": "standard",
+          "tie_clears": false,
+          "prompt": "28 off 18 to win in regulation."
+        },
+        {
+          "id": "zim-ban-2022-brisbane",
+          "stop": "Brisbane, Australia",
+          "title": "40 off 18 in Brisbane",
+          "matchup": "Zimbabwe vs Bangladesh",
+          "venue": "Brisbane Cricket Ground",
+          "event": "ICC Men’s T20 World Cup 2022",
+          "stage": "Match 28, Super 12 Group 2",
+          "year": 2022,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 93,
+          "gates": [
+            "eng-pak-2019-nottingham"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "40 off 18 to win in regulation."
+        },
+        {
+          "id": "eng-ind-2026-mumbai-semi",
+          "stop": "Mumbai, India",
+          "title": "45 off 18 in Mumbai",
+          "matchup": "England vs India",
+          "venue": "Wankhede Stadium",
+          "event": "ICC Men’s T20 World Cup 2026",
+          "stage": "Semi-Final 2",
+          "year": 2026,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 94,
+          "gates": [
+            "zim-ban-2022-brisbane"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "45 off 18 to win in regulation."
+        },
+        {
+          "id": "sa-ind-2022-perth",
+          "stop": "Perth, Australia",
+          "title": "25 off 18 in Perth",
+          "matchup": "South Africa vs India",
+          "venue": "Perth Stadium",
+          "event": "ICC Men’s T20 World Cup 2022",
+          "stage": "Match 30, Super 12 Group 2",
+          "year": 2022,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 96,
+          "gates": [
+            "wi-nz-2003-gqeberha"
+          ],
+          "reward_tier": "standard",
+          "tie_clears": false,
+          "prompt": "25 off 18 to win in regulation."
+        },
+        {
+          "id": "uae-can-2026-delhi",
+          "stop": "Delhi, India",
+          "title": "39 off 18 in Delhi",
+          "matchup": "United Arab Emirates vs Canada",
+          "venue": "Arun Jaitley Stadium",
+          "event": "ICC Men’s T20 World Cup 2026",
+          "stage": "Match 20, Group D",
+          "year": 2026,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 97,
+          "gates": [
+            "sa-ind-2022-perth"
+          ],
+          "reward_tier": "standard",
+          "tie_clears": false,
+          "prompt": "39 off 18 to win in regulation."
+        },
+        {
+          "id": "nep-eng-2026-mumbai",
+          "stop": "Mumbai, India",
+          "title": "46 off 18 in Mumbai",
+          "matchup": "Nepal vs England",
+          "venue": "Wankhede Stadium",
+          "event": "ICC Men’s T20 World Cup 2026",
+          "stage": "Match 5, Group C",
+          "year": 2026,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 99,
+          "gates": [
+            "aus-sa-2019-manchester"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "46 off 18 to win in regulation."
+        },
+        {
+          "id": "ban-ind-2016-bangalore-one-run",
+          "stop": "Bangalore, India",
+          "title": "27 off 18 in Bangalore",
+          "matchup": "Bangladesh vs India",
+          "venue": "M Chinnaswamy Stadium",
+          "event": "ICC Men’s T20 World Cup 2016",
+          "stage": "Match 25, Super 10 Group 2",
+          "year": 2016,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 100,
+          "gates": [
+            "nep-eng-2026-mumbai"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "27 off 18 to win in regulation."
+        },
+        {
+          "id": "sl-eng-2016-delhi",
+          "stop": "Delhi, India",
+          "title": "34 off 18 in Delhi",
+          "matchup": "Sri Lanka vs England",
+          "venue": "Feroz Shah Kotla",
+          "event": "ICC Men’s T20 World Cup 2016",
+          "stage": "Match 29, Super 10 Group 1",
+          "year": 2016,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 102,
+          "gates": [
+            "sa-ban-2019-london-oval"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "34 off 18 to win in regulation."
+        },
+        {
+          "id": "wi-sa-2016-nagpur",
+          "stop": "Nagpur, India",
+          "title": "23 off 18 in Nagpur",
+          "matchup": "West Indies vs South Africa",
+          "venue": "Vidarbha Cricket Association Stadium",
+          "event": "ICC Men’s T20 World Cup 2016",
+          "stage": "Match 27, Super 10 Group 1",
+          "year": 2016,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 103,
+          "gates": [
+            "sl-eng-2016-delhi"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "23 off 18 to win in regulation."
+        },
+        {
+          "id": "aus-pak-2021-dubai-semi",
+          "stop": "Dubai, UAE",
+          "title": "37 off 18 in Dubai",
+          "matchup": "Australia vs Pakistan",
+          "venue": "Dubai International Cricket Stadium",
+          "event": "ICC Men’s T20 World Cup 2021",
+          "stage": "Semi-Final 2",
+          "year": 2021,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 105,
+          "gates": [
+            "zim-pak-2015-brisbane"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "37 off 18 to win in regulation."
+        },
+        {
+          "id": "nz-eng-2021-abu-dhabi-semi",
+          "stop": "Abu Dhabi, UAE",
+          "title": "34 off 18 in Abu Dhabi",
+          "matchup": "New Zealand vs England",
+          "venue": "Sheikh Zayed Stadium",
+          "event": "ICC Men’s T20 World Cup 2021",
+          "stage": "Semi-Final 1",
+          "year": 2021,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 106,
+          "gates": [
+            "aus-pak-2021-dubai-semi"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "34 off 18 to win in regulation."
+        },
+        {
+          "id": "ita-eng-2026-kolkata",
+          "stop": "Kolkata, India",
+          "title": "64 off 24 in Kolkata",
+          "matchup": "Italy vs England",
+          "venue": "Eden Gardens",
+          "event": "ICC Men’s T20 World Cup 2026",
+          "stage": "Match 29, Group C",
+          "year": 2026,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 107,
+          "gates": [
+            "nz-eng-2021-abu-dhabi-semi"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "64 off 24 to win in regulation."
+        },
+        {
+          "id": "pak-sl-2026-kandy",
+          "stop": "Kandy, Sri Lanka",
+          "title": "52 off 18 in Kandy",
+          "matchup": "Sri Lanka vs Pakistan",
+          "venue": "Pallekele International Cricket Stadium",
+          "event": "ICC Men’s T20 World Cup 2026",
+          "stage": "Match 50, Super 8 Group 2",
+          "year": 2026,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 108,
+          "gates": [
+            "ita-eng-2026-kolkata"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "52 off 18 to win in regulation."
+        },
+        {
+          "id": "hk-ban-2014-chittagong",
+          "stop": "Chittagong, Bangladesh",
+          "title": "26 off 24 in Chittagong",
+          "matchup": "Hong Kong vs Bangladesh",
+          "venue": "Zahur Ahmed Chowdhury Stadium",
+          "event": "ICC Men’s T20 World Cup 2014",
+          "stage": "Match 10, First Round Group A",
+          "year": 2014,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 109,
+          "gates": [
+            "pak-sl-2026-kandy"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "26 off 24 to win in regulation."
+        },
+        {
+          "id": "wi-png-2024-providence",
+          "stop": "Providence, Guyana",
+          "title": "40 off 24 in Providence",
+          "matchup": "West Indies vs Papua New Guinea",
+          "venue": "Providence Stadium",
+          "event": "ICC Men’s T20 World Cup 2024",
+          "stage": "Match 2, Group C",
+          "year": 2024,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 111,
+          "gates": [
+            "ind-eng-2019-birmingham"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "40 off 24 to win in regulation."
+        },
+        {
+          "id": "sl-ind-2014-mirpur-final",
+          "stop": "Mirpur, Bangladesh",
+          "title": "27 off 24 in Mirpur",
+          "matchup": "Sri Lanka vs India",
+          "venue": "Shere Bangla National Stadium",
+          "event": "ICC Men’s T20 World Cup 2014",
+          "stage": "Final",
+          "year": 2014,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 112,
+          "gates": [
+            "wi-png-2024-providence"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "27 off 24 to win in regulation."
+        },
+        {
+          "id": "ban-sco-2021-al-amarat",
+          "stop": "Al Amarat, Oman",
+          "title": "49 off 24 in Al Amarat",
+          "matchup": "Bangladesh vs Scotland",
+          "venue": "Al Amerat Cricket Ground",
+          "event": "ICC Men’s T20 World Cup 2021",
+          "stage": "Match 2, First Round Group B",
+          "year": 2021,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 114,
+          "gates": [
+            "aus-ind-2019-london-oval"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "49 off 24 to win in regulation."
+        },
+        {
+          "id": "ned-sa-2014-chittagong",
+          "stop": "Chittagong, Bangladesh",
+          "title": "18 off 24 in Chittagong",
+          "matchup": "Netherlands vs South Africa",
+          "venue": "Zahur Ahmed Chowdhury Stadium",
+          "event": "ICC Men’s T20 World Cup 2014",
+          "stage": "Match 21, Super 10 Group 1",
+          "year": 2014,
+          "presentation": {
+            "time_of_day": "dusk"
+          },
+          "historical": true,
+          "campaign_level": 115,
+          "gates": [
+            "ban-sco-2021-al-amarat"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "18 off 24 to win in regulation."
+        },
+        {
+          "id": "sa-nz-2026-ahmedabad",
+          "stop": "Ahmedabad, India",
+          "title": "28 off 30 in Ahmedabad",
+          "matchup": "South Africa vs New Zealand",
+          "venue": "Narendra Modi Stadium",
+          "event": "ICC Men’s T20 World Cup 2026",
+          "stage": "Match 24, Group D",
+          "year": 2026,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 116,
+          "gates": [
+            "ned-sa-2014-chittagong"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "28 off 30 to win in regulation."
+        },
+        {
+          "id": "eng-pak-2022-melbourne-final",
+          "stop": "Melbourne, Australia",
+          "title": "28 off 24 in Melbourne",
+          "matchup": "England vs Pakistan",
+          "venue": "Melbourne Cricket Ground",
+          "event": "ICC Men’s T20 World Cup 2022",
+          "stage": "Final",
+          "year": 2022,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 117,
+          "gates": [
+            "sa-nz-2026-ahmedabad"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "28 off 24 to win in regulation."
+        },
+        {
+          "id": "nam-usa-2026-chennai",
+          "stop": "Chennai, India",
+          "title": "51 off 12 in Chennai",
+          "matchup": "Namibia vs United States of America",
+          "venue": "MA Chidambaram Stadium",
+          "event": "ICC Men’s T20 World Cup 2026",
+          "stage": "Match 26, Group A",
+          "year": 2026,
+          "presentation": {
+            "time_of_day": "dusk"
+          },
+          "historical": true,
+          "campaign_level": 118,
+          "gates": [
+            "eng-pak-2022-melbourne-final"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "51 off 12 to win in regulation."
+        },
+        {
+          "id": "eng-pak-2026-kandy",
+          "stop": "Kandy, Sri Lanka",
+          "title": "27 off 24 in Kandy",
+          "matchup": "England vs Pakistan",
+          "venue": "Pallekele International Cricket Stadium",
+          "event": "ICC Men’s T20 World Cup 2026",
+          "stage": "Match 45, Super 8 Group 2",
+          "year": 2026,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 119,
+          "gates": [
+            "nam-usa-2026-chennai"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "27 off 24 to win in regulation."
+        },
+        {
+          "id": "ind-sa-2014-mirpur-semi",
+          "stop": "Mirpur, Bangladesh",
+          "title": "40 off 24 in Mirpur",
+          "matchup": "India vs South Africa",
+          "venue": "Shere Bangla National Stadium",
+          "event": "ICC Men’s T20 World Cup 2014",
+          "stage": "Semi-Final 2",
+          "year": 2014,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 120,
+          "gates": [
+            "eng-pak-2026-kandy"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "40 off 24 to win in regulation."
+        },
+        {
+          "id": "nz-uae-2026-chennai",
+          "stop": "Chennai, India",
+          "title": "12 off 36 in Chennai",
+          "matchup": "New Zealand vs United Arab Emirates",
+          "venue": "MA Chidambaram Stadium",
+          "event": "ICC Men’s T20 World Cup 2026",
+          "stage": "Match 11, Group D",
+          "year": 2026,
+          "presentation": {
+            "time_of_day": "dusk"
+          },
+          "historical": true,
+          "campaign_level": 121,
+          "gates": [
+            "ind-sa-2014-mirpur-semi"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "12 off 36 to win in regulation."
+        },
+        {
+          "id": "zim-sl-2026-colombo-premadasa",
+          "stop": "Colombo, Sri Lanka",
+          "title": "33 off 24 in Colombo",
+          "matchup": "Zimbabwe vs Sri Lanka",
+          "venue": "R Premadasa Stadium",
+          "event": "ICC Men’s T20 World Cup 2026",
+          "stage": "Match 38, Group B",
+          "year": 2026,
+          "presentation": {
+            "time_of_day": "dusk"
+          },
+          "historical": true,
+          "campaign_level": 122,
+          "gates": [
+            "nz-uae-2026-chennai"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "33 off 24 to win in regulation."
+        },
+        {
+          "id": "pak-ire-2024-lauderhill",
+          "stop": "Lauderhill, FL",
+          "title": "17 off 24 in Lauderhill",
+          "matchup": "Pakistan vs Ireland",
+          "venue": "Central Broward Regional Park Stadium",
+          "event": "ICC Men’s T20 World Cup 2024",
+          "stage": "Match 36, Group A",
+          "year": 2024,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 123,
+          "gates": [
+            "zim-sl-2026-colombo-premadasa"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "17 off 24 to win in regulation."
+        },
+        {
+          "id": "nz-ned-2014-chittagong",
+          "stop": "Chittagong, Bangladesh",
+          "title": "29 off 24 in Chittagong",
+          "matchup": "New Zealand vs Netherlands",
+          "venue": "Zahur Ahmed Chowdhury Stadium",
+          "event": "ICC Men’s T20 World Cup 2014",
+          "stage": "Match 25, Super 10 Group 1",
+          "year": 2014,
+          "presentation": {
+            "time_of_day": "dusk"
+          },
+          "historical": true,
+          "campaign_level": 124,
+          "gates": [
+            "pak-ire-2024-lauderhill"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "29 off 24 to win in regulation."
+        },
+        {
+          "id": "ned-ind-2026-ahmedabad",
+          "stop": "Ahmedabad, India",
+          "title": "58 off 18 in Ahmedabad",
+          "matchup": "Netherlands vs India",
+          "venue": "Narendra Modi Stadium",
+          "event": "ICC Men’s T20 World Cup 2026",
+          "stage": "Match 36, Group A",
+          "year": 2026,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 125,
+          "gates": [
+            "nz-ned-2014-chittagong"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "58 off 18 to win in regulation."
+        },
+        {
+          "id": "eng-nz-2026-colombo-premadasa",
+          "stop": "Colombo, Sri Lanka",
+          "title": "46 off 24 in Colombo",
+          "matchup": "England vs New Zealand",
+          "venue": "R Premadasa Stadium",
+          "event": "ICC Men’s T20 World Cup 2026",
+          "stage": "Match 49, Super 8 Group 2",
+          "year": 2026,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 126,
+          "gates": [
+            "ned-ind-2026-ahmedabad"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "46 off 24 to win in regulation."
+        },
+        {
+          "id": "nz-wi-2024-tarouba",
+          "stop": "Tarouba, Trinidad and Tobago",
+          "title": "50 off 18 in Tarouba",
+          "matchup": "New Zealand vs West Indies",
+          "venue": "Brian Lara Stadium",
+          "event": "ICC Men’s T20 World Cup 2024",
+          "stage": "Match 26, Group C",
+          "year": 2024,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 128,
+          "gates": [
+            "ken-aus-2011-bangalore"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "50 off 18 to win in regulation."
+        },
+        {
+          "id": "eng-wi-2024-gros-islet",
+          "stop": "Gros Islet, Saint Lucia",
+          "title": "40 off 30 in Gros Islet",
+          "matchup": "England vs West Indies",
+          "venue": "Daren Sammy National Cricket Stadium",
+          "event": "ICC Men’s T20 World Cup 2024",
+          "stage": "Match 42, Super Eights Group 2",
+          "year": 2024,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 129,
+          "gates": [
+            "nz-wi-2024-tarouba"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "40 off 30 to win in regulation."
+        },
+        {
+          "id": "oma-ban-2021-al-amarat",
+          "stop": "Al Amarat, Oman",
+          "title": "50 off 24 in Al Amarat",
+          "matchup": "Oman vs Bangladesh",
+          "venue": "Al Amerat Cricket Ground",
+          "event": "ICC Men’s T20 World Cup 2021",
+          "stage": "Match 6, First Round Group B",
+          "year": 2021,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 130,
+          "gates": [
+            "eng-wi-2024-gros-islet"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "50 off 24 to win in regulation."
+        },
+        {
+          "id": "pak-nz-2021-sharjah",
+          "stop": "Sharjah, United Arab Emirates",
+          "title": "37 off 24 in Sharjah",
+          "matchup": "Pakistan vs New Zealand",
+          "venue": "Sharjah Cricket Stadium",
+          "event": "ICC Men’s T20 World Cup 2021",
+          "stage": "Match 19, Super 12 Group 2",
+          "year": 2021,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 131,
+          "gates": [
+            "oma-ban-2021-al-amarat"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "37 off 24 to win in regulation."
+        },
+        {
+          "id": "aus-nz-2021-dubai-final",
+          "stop": "Dubai, UAE",
+          "title": "24 off 24 in Dubai",
+          "matchup": "Australia vs New Zealand",
+          "venue": "Dubai International Cricket Stadium",
+          "event": "ICC Men’s T20 World Cup 2021",
+          "stage": "Final",
+          "year": 2021,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 132,
+          "gates": [
+            "pak-nz-2021-sharjah"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "24 off 24 to win in regulation."
+        },
+        {
+          "id": "ire-can-2024-nassau",
+          "stop": "New York, NY",
+          "title": "50 off 24 in New York",
+          "matchup": "Ireland vs Canada",
+          "venue": "Nassau County International Cricket Stadium",
+          "event": "ICC Men’s T20 World Cup 2024",
+          "stage": "Match 13, Group A",
+          "year": 2024,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 133,
+          "gates": [
+            "aus-nz-2021-dubai-final"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "50 off 24 to win in regulation."
+        },
+        {
+          "id": "ire-sco-2022-hobart",
+          "stop": "Hobart, Australia",
+          "title": "35 off 24 in Hobart",
+          "matchup": "Ireland vs Scotland",
+          "venue": "Bellerive Oval",
+          "event": "ICC Men’s T20 World Cup 2022",
+          "stage": "Match 7, First Round Group B",
+          "year": 2022,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 134,
+          "gates": [
+            "ire-can-2024-nassau"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "35 off 24 to win in regulation."
+        },
+        {
+          "id": "sl-aus-2026-kandy",
+          "stop": "Kandy, Sri Lanka",
+          "title": "31 off 24 in Kandy",
+          "matchup": "Sri Lanka vs Australia",
+          "venue": "Pallekele International Cricket Stadium",
+          "event": "ICC Men’s T20 World Cup 2026",
+          "stage": "Match 30, Group B",
+          "year": 2026,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 135,
+          "gates": [
+            "ire-sco-2022-hobart"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "31 off 24 to win in regulation."
+        },
+        {
+          "id": "ned-ban-2024-kingstown",
+          "stop": "Kingstown, St. Vincent and the Grenadines",
+          "title": "44 off 24 in Kingstown",
+          "matchup": "Netherlands vs Bangladesh",
+          "venue": "Arnos Vale Ground",
+          "event": "ICC Men’s T20 World Cup 2024",
+          "stage": "Match 27, Group D",
+          "year": 2024,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 136,
+          "gates": [
+            "sl-aus-2026-kandy"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "44 off 24 to win in regulation."
+        },
+        {
+          "id": "ned-uae-2022-geelong",
+          "stop": "Geelong, Australia",
+          "title": "26 off 24 in Geelong",
+          "matchup": "Netherlands vs United Arab Emirates",
+          "venue": "GMHBA Stadium",
+          "event": "ICC Men’s T20 World Cup 2022",
+          "stage": "Match 2, First Round Group A",
+          "year": 2022,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 137,
+          "gates": [
+            "ned-ban-2024-kingstown"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "26 off 24 to win in regulation."
+        },
+        {
+          "id": "sa-zim-2026-delhi",
+          "stop": "Delhi, India",
+          "title": "16 off 24 in Delhi",
+          "matchup": "South Africa vs Zimbabwe",
+          "venue": "Arun Jaitley Stadium",
+          "event": "ICC Men’s T20 World Cup 2026",
+          "stage": "Match 51, Super 8 Group 1",
+          "year": 2026,
+          "presentation": {
+            "time_of_day": "golden"
+          },
+          "historical": true,
+          "campaign_level": 138,
+          "gates": [
+            "ned-uae-2022-geelong"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "16 off 24 to win in regulation."
+        },
+        {
+          "id": "ban-wi-2021-sharjah",
+          "stop": "Sharjah, United Arab Emirates",
+          "title": "33 off 24 in Sharjah",
+          "matchup": "Bangladesh vs West Indies",
+          "venue": "Sharjah Cricket Stadium",
+          "event": "ICC Men’s T20 World Cup 2021",
+          "stage": "Match 23, Super 12 Group 1",
+          "year": 2021,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 139,
+          "gates": [
+            "sa-zim-2026-delhi"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "33 off 24 to win in regulation."
+        },
+        {
+          "id": "eng-nz-2016-delhi-semi",
+          "stop": "Delhi, India",
+          "title": "23 off 24 in Delhi",
+          "matchup": "England vs New Zealand",
+          "venue": "Feroz Shah Kotla",
+          "event": "ICC Men’s T20 World Cup 2016",
+          "stage": "First Semifinal",
+          "year": 2016,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 140,
+          "gates": [
+            "ban-wi-2021-sharjah"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "23 off 24 to win in regulation."
+        },
+        {
+          "id": "usa-can-2024-dallas",
+          "stop": "Dallas, TX",
+          "title": "21 off 24 in Dallas",
+          "matchup": "United States of America vs Canada",
+          "venue": "Grand Prairie Stadium",
+          "event": "ICC Men’s T20 World Cup 2024",
+          "stage": "Match 1, Group A",
+          "year": 2024,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 141,
+          "gates": [
+            "eng-nz-2016-delhi-semi"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "21 off 24 to win in regulation."
+        },
+        {
+          "id": "aus-zim-2026-colombo-premadasa",
+          "stop": "Colombo, Sri Lanka",
+          "title": "48 off 24 in Colombo",
+          "matchup": "Australia vs Zimbabwe",
+          "venue": "R Premadasa Stadium",
+          "event": "ICC Men’s T20 World Cup 2026",
+          "stage": "Match 19, Group B",
+          "year": 2026,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 142,
+          "gates": [
+            "usa-can-2024-dallas"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "48 off 24 to win in regulation."
+        },
+        {
+          "id": "nam-ned-2021-abu-dhabi",
+          "stop": "Abu Dhabi, United Arab Emirates",
+          "title": "30 off 24 in Abu Dhabi",
+          "matchup": "Namibia vs Netherlands",
+          "venue": "Sheikh Zayed Stadium",
+          "event": "ICC Men’s T20 World Cup 2021",
+          "stage": "Match 7, First Round Group A",
+          "year": 2021,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 143,
+          "gates": [
+            "aus-zim-2026-colombo-premadasa"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "30 off 24 to win in regulation."
+        },
+        {
+          "id": "sa-ned-2024-nassau",
+          "stop": "New York, NY",
+          "title": "29 off 24 in New York",
+          "matchup": "South Africa vs Netherlands",
+          "venue": "Nassau County International Cricket Stadium",
+          "event": "ICC Men’s T20 World Cup 2024",
+          "stage": "Match 16, Group D",
+          "year": 2024,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 144,
+          "gates": [
+            "nam-ned-2021-abu-dhabi"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "29 off 24 to win in regulation."
+        },
+        {
+          "id": "ita-wi-2026-kolkata",
+          "stop": "Kolkata, India",
+          "title": "51 off 24 in Kolkata",
+          "matchup": "Italy vs West Indies",
+          "venue": "Eden Gardens",
+          "event": "ICC Men’s T20 World Cup 2026",
+          "stage": "Match 37, Group C",
+          "year": 2026,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 145,
+          "gates": [
+            "sa-ned-2024-nassau"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "51 off 24 to win in regulation."
+        },
+        {
+          "id": "sco-nam-2024-bridgetown",
+          "stop": "Bridgetown, Barbados",
+          "title": "40 off 24 in Bridgetown",
+          "matchup": "Scotland vs Namibia",
+          "venue": "Kensington Oval",
+          "event": "ICC Men’s T20 World Cup 2024",
+          "stage": "Match 12, Group B",
+          "year": 2024,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 146,
+          "gates": [
+            "ita-wi-2026-kolkata"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "40 off 24 to win in regulation."
+        },
+        {
+          "id": "pak-ind-2021-dubai",
+          "stop": "Dubai, UAE",
+          "title": "24 off 24 in Dubai",
+          "matchup": "Pakistan vs India",
+          "venue": "Dubai International Cricket Stadium",
+          "event": "ICC Men’s T20 World Cup 2021",
+          "stage": "Match 16, Super 12 Group 2",
+          "year": 2021,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 147,
+          "gates": [
+            "sco-nam-2024-bridgetown"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "24 off 24 to win in regulation."
+        },
+        {
+          "id": "sl-ban-2021-sharjah",
+          "stop": "Sharjah, United Arab Emirates",
+          "title": "24 off 24 in Sharjah",
+          "matchup": "Sri Lanka vs Bangladesh",
+          "venue": "Sharjah Cricket Stadium",
+          "event": "ICC Men’s T20 World Cup 2021",
+          "stage": "Match 15, Super 12 Group 1",
+          "year": 2021,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 149,
+          "gates": [
+            "can-eng-2007-gros-islet"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "24 off 24 to win in regulation."
+        },
+        {
+          "id": "eng-sco-2026-kolkata",
+          "stop": "Kolkata, India",
+          "title": "21 off 24 in Kolkata",
+          "matchup": "England vs Scotland",
+          "venue": "Eden Gardens",
+          "event": "ICC Men’s T20 World Cup 2026",
+          "stage": "Match 23, Group C",
+          "year": 2026,
+          "presentation": {
+            "time_of_day": "dusk"
+          },
+          "historical": true,
+          "campaign_level": 150,
+          "gates": [
+            "sl-ban-2021-sharjah"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "21 off 24 to win in regulation."
+        },
+        {
+          "id": "aus-nz-2016-dharamsala",
+          "stop": "Dharamsala, India",
+          "title": "42 off 24 in Dharamsala",
+          "matchup": "Australia vs New Zealand",
+          "venue": "Himachal Pradesh Cricket Association Stadium",
+          "event": "ICC Men’s T20 World Cup 2016",
+          "stage": "Match 17, Super 10 Group 2",
+          "year": 2016,
+          "presentation": {
+            "time_of_day": "golden"
+          },
+          "historical": true,
+          "campaign_level": 151,
+          "gates": [
+            "eng-sco-2026-kolkata"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "42 off 24 to win in regulation."
+        },
+        {
+          "id": "ned-nam-2026-delhi",
+          "stop": "Delhi, India",
+          "title": "26 off 24 in Delhi",
+          "matchup": "Netherlands vs Namibia",
+          "venue": "Arun Jaitley Stadium",
+          "event": "ICC Men’s T20 World Cup 2026",
+          "stage": "Match 10, Group A",
+          "year": 2026,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 152,
+          "gates": [
+            "aus-nz-2016-dharamsala"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "26 off 24 to win in regulation."
+        },
+        {
+          "id": "nam-sco-2021-abu-dhabi",
+          "stop": "Abu Dhabi, United Arab Emirates",
+          "title": "17 off 24 in Abu Dhabi",
+          "matchup": "Namibia vs Scotland",
+          "venue": "Sheikh Zayed Stadium",
+          "event": "ICC Men’s T20 World Cup 2021",
+          "stage": "Match 21, Super 12 Group 2",
+          "year": 2021,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 153,
+          "gates": [
+            "ned-nam-2026-delhi"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "17 off 24 to win in regulation."
+        },
+        {
+          "id": "usa-ind-2026-mumbai",
+          "stop": "Mumbai, India",
+          "title": "62 off 24 in Mumbai",
+          "matchup": "United States of America vs India",
+          "venue": "Wankhede Stadium",
+          "event": "ICC Men’s T20 World Cup 2026",
+          "stage": "Match 3, Group A",
+          "year": 2026,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 154,
+          "gates": [
+            "nam-sco-2021-abu-dhabi"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "62 off 24 to win in regulation."
+        },
+        {
+          "id": "zim-sco-2022-hobart",
+          "stop": "Hobart, Australia",
+          "title": "17 off 24 in Hobart",
+          "matchup": "Zimbabwe vs Scotland",
+          "venue": "Bellerive Oval",
+          "event": "ICC Men’s T20 World Cup 2022",
+          "stage": "Match 12, First Round Group B",
+          "year": 2022,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 155,
+          "gates": [
+            "usa-ind-2026-mumbai"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "17 off 24 to win in regulation."
+        },
+        {
+          "id": "wi-sl-2016-bangalore",
+          "stop": "Bangalore, India",
+          "title": "24 off 24 in Bangalore",
+          "matchup": "West Indies vs Sri Lanka",
+          "venue": "M Chinnaswamy Stadium",
+          "event": "ICC Men’s T20 World Cup 2016",
+          "stage": "Match 21, Super 10 Group 1",
+          "year": 2016,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 156,
+          "gates": [
+            "zim-sco-2022-hobart"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "24 off 24 to win in regulation."
+        },
+        {
+          "id": "pak-ind-2024-new-york",
+          "stop": "New York, United States",
+          "title": "35 off 24 in New York",
+          "matchup": "Pakistan vs India",
+          "venue": "Nassau County International Cricket Stadium",
+          "event": "ICC Men’s T20 World Cup 2024",
+          "stage": "Match 19, Group A",
+          "year": 2024,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 157,
+          "gates": [
+            "wi-sl-2016-bangalore"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "35 off 24 to win in regulation."
+        },
+        {
+          "id": "ned-eng-2009-london",
+          "stop": "London, England",
+          "title": "30 off 24 in London",
+          "matchup": "Netherlands vs England",
+          "venue": "Lord's",
+          "event": "ICC Men’s T20 World Cup 2009",
+          "stage": "Match 1, Group B",
+          "year": 2009,
+          "presentation": {
+            "time_of_day": "golden"
+          },
+          "historical": true,
+          "campaign_level": 158,
+          "gates": [
+            "pak-ind-2024-new-york"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "30 off 24 to win in regulation."
+        },
+        {
+          "id": "sa-wi-2007-johannesburg",
+          "stop": "Johannesburg, South Africa",
+          "title": "26 off 24 in Johannesburg",
+          "matchup": "South Africa vs West Indies",
+          "venue": "Wanderers Stadium",
+          "event": "ICC Men’s T20 World Cup 2007",
+          "stage": "Match 1, Group A",
+          "year": 2007,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 159,
+          "gates": [
+            "ned-eng-2009-london"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "26 off 24 to win in regulation."
+        },
+        {
+          "id": "sa-ind-2012-colombo",
+          "stop": "Colombo, Sri Lanka",
+          "title": "40 off 24 in Colombo",
+          "matchup": "South Africa vs India",
+          "venue": "R Premadasa Stadium",
+          "event": "ICC Men’s T20 World Cup 2012",
+          "stage": "Match 24, Group 2",
+          "year": 2012,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 160,
+          "gates": [
+            "sa-wi-2007-johannesburg"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "40 off 24 to win in regulation."
+        },
+        {
+          "id": "eng-nz-2010-gros-islet",
+          "stop": "Gros Islet, Saint Lucia",
+          "title": "27 off 24 in Gros Islet",
+          "matchup": "England vs New Zealand",
+          "venue": "Beausejour Stadium",
+          "event": "ICC Men’s T20 World Cup 2010",
+          "stage": "Match 22, Group E",
+          "year": 2010,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 161,
+          "gates": [
+            "sa-ind-2012-colombo"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "27 off 24 to win in regulation."
+        },
+        {
+          "id": "wi-ind-2009-london",
+          "stop": "London, England",
+          "title": "39 off 24 in London",
+          "matchup": "West Indies vs India",
+          "venue": "Lord's",
+          "event": "ICC Men’s T20 World Cup 2009",
+          "stage": "Match 16, Group E",
+          "year": 2009,
+          "presentation": {
+            "time_of_day": "golden"
+          },
+          "historical": true,
+          "campaign_level": 162,
+          "gates": [
+            "eng-nz-2010-gros-islet"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "39 off 24 to win in regulation."
+        },
+        {
+          "id": "eng-sa-2007-cape-town",
+          "stop": "Cape Town, South Africa",
+          "title": "48 off 24 in Cape Town",
+          "matchup": "England vs South Africa",
+          "venue": "Newlands",
+          "event": "ICC Men’s T20 World Cup 2007",
+          "stage": "Match 15, Group E",
+          "year": 2007,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 163,
+          "gates": [
+            "wi-ind-2009-london"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "48 off 24 to win in regulation."
+        },
+        {
+          "id": "pak-ban-2022-adelaide",
+          "stop": "Adelaide, Australia",
+          "title": "18 off 24 in Adelaide",
+          "matchup": "Pakistan vs Bangladesh",
+          "venue": "Adelaide Oval",
+          "event": "ICC Men’s T20 World Cup 2022",
+          "stage": "Match 41, Group 2",
+          "year": 2022,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 164,
+          "gates": [
+            "eng-sa-2007-cape-town"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "18 off 24 to win in regulation."
+        },
+        {
+          "id": "nam-ire-2021-sharjah",
+          "stop": "Sharjah, United Arab Emirates",
+          "title": "26 off 24 in Sharjah",
+          "matchup": "Namibia vs Ireland",
+          "venue": "Sharjah Cricket Stadium",
+          "event": "ICC Men’s T20 World Cup 2021",
+          "stage": "Match 11, First Round Group A",
+          "year": 2021,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 165,
+          "gates": [
+            "pak-ban-2022-adelaide"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "26 off 24 to win in regulation."
+        },
+        {
+          "id": "sa-pak-2009-nottingham",
+          "stop": "Nottingham, England",
+          "title": "45 off 24 in Nottingham",
+          "matchup": "South Africa vs Pakistan",
+          "venue": "Trent Bridge",
+          "event": "ICC Men’s T20 World Cup 2009",
+          "stage": "Semi-Final 1",
+          "year": 2009,
+          "presentation": {
+            "time_of_day": "golden"
+          },
+          "historical": true,
+          "campaign_level": 166,
+          "gates": [
+            "nam-ire-2021-sharjah"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "45 off 24 to win in regulation."
+        },
+        {
+          "id": "ban-sl-2024-dallas",
+          "stop": "Dallas, United States",
+          "title": "17 off 24 in Dallas",
+          "matchup": "Bangladesh vs Sri Lanka",
+          "venue": "Grand Prairie Stadium",
+          "event": "ICC Men’s T20 World Cup 2024",
+          "stage": "Match 15, Group D",
+          "year": 2024,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 167,
+          "gates": [
+            "sa-pak-2009-nottingham"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "17 off 24 to win in regulation."
+        },
+        {
+          "id": "wi-eng-2016-mumbai",
+          "stop": "Mumbai, India",
+          "title": "14 off 24 in Mumbai",
+          "matchup": "West Indies vs England",
+          "venue": "Wankhede Stadium",
+          "event": "ICC Men’s T20 World Cup 2016",
+          "stage": "Match 15, Super 10 Group 1",
+          "year": 2016,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 168,
+          "gates": [
+            "ban-sl-2024-dallas"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "14 off 24 to win in regulation."
+        },
+        {
+          "id": "zim-aus-2007-cape-town",
+          "stop": "Cape Town, South Africa",
+          "title": "29 off 24 in Cape Town",
+          "matchup": "Zimbabwe vs Australia",
+          "venue": "Newlands",
+          "event": "ICC Men’s T20 World Cup 2007",
+          "stage": "Match 4, Group B",
+          "year": 2007,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 169,
+          "gates": [
+            "wi-eng-2016-mumbai"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "29 off 24 to win in regulation."
+        },
+        {
+          "id": "pak-nz-2010-barbados",
+          "stop": "Bridgetown, Barbados",
+          "title": "33 off 24 in Bridgetown",
+          "matchup": "Pakistan vs New Zealand",
+          "venue": "Kensington Oval",
+          "event": "ICC Men’s T20 World Cup 2010",
+          "stage": "Match 17, Group E",
+          "year": 2010,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 170,
+          "gates": [
+            "zim-aus-2007-cape-town"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "33 off 24 to win in regulation."
+        },
+        {
+          "id": "pak-sa-2012-colombo",
+          "stop": "Colombo, Sri Lanka",
+          "title": "42 off 24 in Colombo",
+          "matchup": "Pakistan vs South Africa",
+          "venue": "R Premadasa Stadium",
+          "event": "ICC Men’s T20 World Cup 2012",
+          "stage": "Match 15, Group 2",
+          "year": 2012,
+          "presentation": {
+            "time_of_day": "dusk"
+          },
+          "historical": true,
+          "campaign_level": 171,
+          "gates": [
+            "pak-nz-2010-barbados"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "42 off 24 to win in regulation."
+        },
+        {
+          "id": "sco-zim-2016-nagpur",
+          "stop": "Nagpur, India",
+          "title": "48 off 24 in Nagpur",
+          "matchup": "Scotland vs Zimbabwe",
+          "venue": "Vidarbha Cricket Association Stadium",
+          "event": "ICC Men’s T20 World Cup 2016",
+          "stage": "Match 5, First Round Group B",
+          "year": 2016,
+          "presentation": {
+            "time_of_day": "dusk"
+          },
+          "historical": true,
+          "campaign_level": 172,
+          "gates": [
+            "pak-sa-2012-colombo"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "48 off 24 to win in regulation."
+        },
+        {
+          "id": "ire-ban-2009-nottingham",
+          "stop": "Nottingham, England",
+          "title": "33 off 24 in Nottingham",
+          "matchup": "Ireland vs Bangladesh",
+          "venue": "Trent Bridge",
+          "event": "ICC Men’s T20 World Cup 2009",
+          "stage": "Match 7, Group A",
+          "year": 2009,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 173,
+          "gates": [
+            "sco-zim-2016-nagpur"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "33 off 24 to win in regulation."
+        },
+        {
+          "id": "ind-usa-2024-new-york",
+          "stop": "New York, United States",
+          "title": "24 off 24 in New York",
+          "matchup": "India vs United States of America",
+          "venue": "Nassau County International Cricket Stadium",
+          "event": "ICC Men’s T20 World Cup 2024",
+          "stage": "Match 25, Group A",
+          "year": 2024,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 174,
+          "gates": [
+            "ire-ban-2009-nottingham"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "24 off 24 to win in regulation."
+        },
+        {
+          "id": "eng-nz-2007-durban",
+          "stop": "Durban, South Africa",
+          "title": "39 off 24 in Durban",
+          "matchup": "England vs New Zealand",
+          "venue": "Kingsmead",
+          "event": "ICC Men’s T20 World Cup 2007",
+          "stage": "Match 17, Group E",
+          "year": 2007,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 175,
+          "gates": [
+            "ind-usa-2024-new-york"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "39 off 24 to win in regulation."
+        },
+        {
+          "id": "aus-sl-2026-kandy",
+          "stop": "Kandy, Sri Lanka",
+          "title": "31 off 24 in Kandy",
+          "matchup": "Sri Lanka vs Australia",
+          "venue": "Pallekele International Cricket Stadium",
+          "event": "ICC Men’s T20 World Cup 2026",
+          "stage": "Match 30, Group B",
+          "year": 2026,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 176,
+          "gates": [
+            "eng-nz-2007-durban"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "31 off 24 to win in regulation."
+        },
+        {
+          "id": "pak-eng-2026-kandy",
+          "stop": "Kandy, Sri Lanka",
+          "title": "27 off 24 in Kandy",
+          "matchup": "England vs Pakistan",
+          "venue": "Pallekele International Cricket Stadium",
+          "event": "ICC Men’s T20 World Cup 2026",
+          "stage": "Match 45, Super Eights Group 2",
+          "year": 2026,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 177,
+          "gates": [
+            "aus-sl-2026-kandy"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "27 off 24 to win in regulation."
+        },
+        {
+          "id": "nz-sa-2009-london",
+          "stop": "London, England",
+          "title": "40 off 24 in London",
+          "matchup": "New Zealand vs South Africa",
+          "venue": "Lord's",
+          "event": "ICC Men’s T20 World Cup 2009",
+          "stage": "Match 10, Group D",
+          "year": 2009,
+          "presentation": {
+            "time_of_day": "golden"
+          },
+          "historical": true,
+          "campaign_level": 178,
+          "gates": [
+            "pak-eng-2026-kandy"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "40 off 24 to win in regulation."
+        },
+        {
+          "id": "nz-sl-2010-providence",
+          "stop": "Providence, Guyana",
+          "title": "41 off 24 in Providence",
+          "matchup": "New Zealand vs Sri Lanka",
+          "venue": "Providence Stadium",
+          "event": "ICC Men’s T20 World Cup 2010",
+          "stage": "Match 1, Group B",
+          "year": 2010,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 179,
+          "gates": [
+            "nz-sa-2009-london"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "41 off 24 to win in regulation."
+        },
+        {
+          "id": "nam-ned-2022-geelong",
+          "stop": "Geelong, Australia",
+          "title": "20 off 24 in Geelong",
+          "matchup": "Netherlands vs Namibia",
+          "venue": "GMHBA Stadium",
+          "event": "ICC Men’s T20 World Cup 2022",
+          "stage": "Match 5, First Round Group A",
+          "year": 2022,
+          "presentation": {
+            "time_of_day": "dusk"
+          },
+          "historical": true,
+          "campaign_level": 180,
+          "gates": [
+            "nz-sl-2010-providence"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "20 off 24 to win in regulation."
+        },
+        {
+          "id": "eng-ind-2009-london",
+          "stop": "London, England",
+          "title": "50 off 24 in London",
+          "matchup": "India vs England",
+          "venue": "Lord's",
+          "event": "ICC Men’s T20 World Cup 2009",
+          "stage": "Match 20, Group E",
+          "year": 2009,
+          "presentation": {
+            "time_of_day": "golden"
+          },
+          "historical": true,
+          "campaign_level": 181,
+          "gates": [
+            "nam-ned-2022-geelong"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "50 off 24 to win in regulation."
+        },
+        {
+          "id": "sa-nz-2007-durban",
+          "stop": "Durban, South Africa",
+          "title": "41 off 24 in Durban",
+          "matchup": "South Africa vs New Zealand",
+          "venue": "Kingsmead",
+          "event": "ICC Men’s T20 World Cup 2007",
+          "stage": "Match 20, Group E",
+          "year": 2007,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 182,
+          "gates": [
+            "eng-ind-2009-london"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "41 off 24 to win in regulation."
+        },
+        {
+          "id": "nz-pak-2007-cape-town-semi",
+          "stop": "Cape Town, South Africa",
+          "title": "25 off 24 in Cape Town",
+          "matchup": "Pakistan vs New Zealand",
+          "venue": "Newlands",
+          "event": "ICC Men’s T20 World Cup 2007",
+          "stage": "First semifinal",
+          "year": 2007,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 183,
+          "gates": [
+            "sa-nz-2007-durban"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "25 off 24 to win in regulation."
+        },
+        {
+          "id": "sl-wi-2012-colombo-final",
+          "stop": "Colombo, Sri Lanka",
+          "title": "44 off 24 in Colombo",
+          "matchup": "Sri Lanka vs West Indies",
+          "venue": "R Premadasa Stadium",
+          "event": "ICC Men’s T20 World Cup 2012",
+          "stage": "Final",
+          "year": 2012,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 184,
+          "gates": [
+            "nz-pak-2007-cape-town-semi"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "44 off 24 to win in regulation."
+        },
+        {
+          "id": "pak-sl-2009-london-final",
+          "stop": "London, England",
+          "title": "33 off 24 in London",
+          "matchup": "Pakistan vs Sri Lanka",
+          "venue": "Lord's",
+          "event": "ICC Men’s T20 World Cup 2009",
+          "stage": "Final",
+          "year": 2009,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 185,
+          "gates": [
+            "sl-wi-2012-colombo-final"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "33 off 24 to win in regulation."
+        },
+        {
+          "id": "aus-sa-2012-colombo",
+          "stop": "Colombo, Sri Lanka",
+          "title": "22 off 24 in Colombo",
+          "matchup": "Australia vs South Africa",
+          "venue": "R Premadasa Stadium",
+          "event": "ICC Men’s T20 World Cup 2012",
+          "stage": "Match 19, Group 2",
+          "year": 2012,
+          "presentation": {
+            "time_of_day": "dusk"
+          },
+          "historical": true,
+          "campaign_level": 186,
+          "gates": [
+            "pak-sl-2009-london-final"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "22 off 24 to win in regulation."
+        },
+        {
+          "id": "ban-pak-2010-gros-islet",
+          "stop": "Gros Islet, Saint Lucia",
+          "title": "50 off 24 in Gros Islet",
+          "matchup": "Bangladesh vs Pakistan",
+          "venue": "Beausejour Stadium",
+          "event": "ICC Men’s T20 World Cup 2010",
+          "stage": "Match 4, Group A",
+          "year": 2010,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 187,
+          "gates": [
+            "aus-sa-2012-colombo"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "50 off 24 to win in regulation."
+        },
+        {
+          "id": "eng-pak-2010-bridgetown",
+          "stop": "Bridgetown, Barbados",
+          "title": "23 off 24 in Bridgetown",
+          "matchup": "England vs Pakistan",
+          "venue": "Kensington Oval",
+          "event": "ICC Men’s T20 World Cup 2010",
+          "stage": "Match 13, Group E",
+          "year": 2010,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 188,
+          "gates": [
+            "ban-pak-2010-gros-islet"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "23 off 24 to win in regulation."
+        },
+        {
+          "id": "sa-wi-2021-dubai",
+          "stop": "Dubai, United Arab Emirates",
+          "title": "23 off 24 in Dubai",
+          "matchup": "South Africa vs West Indies",
+          "venue": "Dubai International Cricket Stadium",
+          "event": "ICC Men’s T20 World Cup 2021",
+          "stage": "Match 18, Super 12 Group 1",
+          "year": 2021,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 189,
+          "gates": [
+            "eng-pak-2010-bridgetown"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "23 off 24 to win in regulation."
+        },
+        {
+          "id": "png-sco-2021-al-amarat",
+          "stop": "Al Amarat, Oman",
+          "title": "46 off 24 in Al Amarat",
+          "matchup": "Papua New Guinea vs Scotland",
+          "venue": "Al Amerat Cricket Ground",
+          "event": "ICC Men’s T20 World Cup 2021",
+          "stage": "Match 5, Group B",
+          "year": 2021,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 190,
+          "gates": [
+            "sa-wi-2021-dubai"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "46 off 24 to win in regulation."
+        },
+        {
+          "id": "sl-aus-2009-nottingham",
+          "stop": "Nottingham, England",
+          "title": "33 off 24 in Nottingham",
+          "matchup": "Sri Lanka vs Australia",
+          "venue": "Trent Bridge",
+          "event": "ICC Men’s T20 World Cup 2009",
+          "stage": "Match 8, Group C",
+          "year": 2009,
+          "presentation": {
+            "time_of_day": "golden"
+          },
+          "historical": true,
+          "campaign_level": 191,
+          "gates": [
+            "png-sco-2021-al-amarat"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "33 off 24 to win in regulation."
+        },
+        {
+          "id": "ned-nep-2024-dallas",
+          "stop": "Dallas, TX",
+          "title": "23 off 24 in Dallas",
+          "matchup": "Netherlands vs Nepal",
+          "venue": "Grand Prairie Stadium",
+          "event": "ICC Men’s T20 World Cup 2024",
+          "stage": "Match 7, Group D",
+          "year": 2024,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 192,
+          "gates": [
+            "sl-aus-2009-nottingham"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "23 off 24 to win in regulation."
+        },
+        {
+          "id": "ind-sa-2009-nottingham",
+          "stop": "Nottingham, England",
+          "title": "41 off 24 in Nottingham",
+          "matchup": "India vs South Africa",
+          "venue": "Trent Bridge",
+          "event": "ICC Men’s T20 World Cup 2009",
+          "stage": "Match 24, Group E",
+          "year": 2009,
+          "presentation": {
+            "time_of_day": "golden"
+          },
+          "historical": true,
+          "campaign_level": 193,
+          "gates": [
+            "ned-nep-2024-dallas"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "41 off 24 to win in regulation."
+        },
+        {
+          "id": "pak-aus-2007-johannesburg",
+          "stop": "Johannesburg, South Africa",
+          "title": "27 off 24 in Johannesburg",
+          "matchup": "Pakistan vs Australia",
+          "venue": "Wanderers Stadium",
+          "event": "ICC Men’s T20 World Cup 2007",
+          "stage": "Match 18, Group F",
+          "year": 2007,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 194,
+          "gates": [
+            "ind-sa-2009-nottingham"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "27 off 24 to win in regulation."
+        },
+        {
+          "id": "aus-sl-2021-dubai",
+          "stop": "Dubai, United Arab Emirates",
+          "title": "15 off 24 in Dubai",
+          "matchup": "Australia vs Sri Lanka",
+          "venue": "Dubai International Cricket Stadium",
+          "event": "ICC Men’s T20 World Cup 2021",
+          "stage": "Match 22, Super 12 Group 1",
+          "year": 2021,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 195,
+          "gates": [
+            "pak-aus-2007-johannesburg"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "15 off 24 to win in regulation."
+        },
+        {
+          "id": "pak-sl-2012-colombo-semi",
+          "stop": "Colombo, Sri Lanka",
+          "title": "39 off 24 in Colombo",
+          "matchup": "Pakistan vs Sri Lanka",
+          "venue": "R Premadasa Stadium",
+          "event": "ICC Men’s T20 World Cup 2012",
+          "stage": "1st Semi Final",
+          "year": 2012,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 196,
+          "gates": [
+            "aus-sl-2021-dubai"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "39 off 24 to win in regulation."
+        },
+        {
+          "id": "eng-nz-2012-pallekele",
+          "stop": "Pallekele, Sri Lanka",
+          "title": "23 off 24 in Pallekele",
+          "matchup": "England vs New Zealand",
+          "venue": "Pallekele International Cricket Stadium",
+          "event": "ICC Men’s T20 World Cup 2012",
+          "stage": "Match 17, Group 1",
+          "year": 2012,
+          "presentation": {
+            "time_of_day": "dusk"
+          },
+          "historical": true,
+          "campaign_level": 197,
+          "gates": [
+            "pak-sl-2012-colombo-semi"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "23 off 24 to win in regulation."
+        },
+        {
+          "id": "pak-ban-2012-pallekele",
+          "stop": "Pallekele, Sri Lanka",
+          "title": "26 off 24 in Pallekele",
+          "matchup": "Pakistan vs Bangladesh",
+          "venue": "Pallekele International Cricket Stadium",
+          "event": "ICC Men’s T20 World Cup 2012",
+          "stage": "Match 12, Group D",
+          "year": 2012,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 198,
+          "gates": [
+            "eng-nz-2012-pallekele"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "26 off 24 to win in regulation."
+        },
+        {
+          "id": "eng-aus-2010-bridgetown-final",
+          "stop": "Bridgetown, Barbados",
+          "title": "14 off 24 in Bridgetown",
+          "matchup": "England vs Australia",
+          "venue": "Kensington Oval",
+          "event": "ICC Men’s T20 World Cup 2010",
+          "stage": "Final",
+          "year": 2010,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 199,
+          "gates": [
+            "pak-ban-2012-pallekele"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "14 off 24 to win in regulation."
+        }
+      ]
+    },
+    {
+      "id": "odi-world-cup",
+      "title": "ODI World Cup",
+      "kind": "stage_list",
+      "levels": [
+        {
+          "id": "ire-eng-2011-bangalore",
+          "stop": "Bangalore, India",
+          "title": "3 off 6 in Bangalore",
+          "matchup": "Ireland vs England",
+          "venue": "M Chinnaswamy Stadium",
+          "event": "ICC Men’s Cricket World Cup 2011",
+          "stage": "Match 15, Group B",
+          "year": 2011,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 55,
+          "gates": [
+            "exhibition-hi-honolulu"
+          ],
+          "reward_tier": "standard",
+          "tie_clears": false,
+          "prompt": "3 off 6 to win in regulation."
+        },
+        {
+          "id": "ind-nz-2019-manchester",
+          "stop": "Manchester, England",
+          "title": "31 off 12 in Manchester",
+          "matchup": "India vs New Zealand",
+          "venue": "Old Trafford",
+          "event": "ICC Men’s Cricket World Cup 2019",
+          "stage": "First semifinal",
+          "year": 2019,
+          "presentation": {
+            "time_of_day": "dusk"
+          },
+          "historical": true,
+          "campaign_level": 56,
+          "gates": [
+            "ire-eng-2011-bangalore"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "31 off 12 to win in regulation."
+        },
+        {
+          "id": "eng-nz-2019-lords",
+          "stop": "London, England",
+          "title": "15 off 6 at Lord's",
+          "matchup": "England vs New Zealand",
+          "venue": "Lord's",
+          "event": "ICC Men’s Cricket World Cup 2019",
+          "stage": "Final",
+          "year": 2019,
+          "presentation": {
+            "time_of_day": "golden"
+          },
+          "historical": true,
+          "campaign_level": 57,
+          "gates": [
+            "ind-nz-2019-manchester"
+          ],
+          "reward_tier": "final",
+          "tie_clears": false,
+          "prompt": "15 off 6 to win in regulation."
+        },
+        {
+          "id": "sa-ind-2011-nagpur",
+          "stop": "Nagpur, India",
+          "title": "13 off 6 in Nagpur",
+          "matchup": "South Africa vs India",
+          "venue": "Vidarbha Cricket Association Stadium, Jamtha",
+          "event": "ICC Men’s Cricket World Cup 2011",
+          "stage": "Match 29, Group B",
+          "year": 2011,
+          "presentation": {
+            "time_of_day": "dusk"
+          },
+          "historical": true,
+          "campaign_level": 58,
+          "gates": [
+            "eng-nz-2019-lords"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "13 off 6 to win in regulation."
+        },
+        {
+          "id": "pak-nz-2019-birmingham",
+          "stop": "Birmingham, England",
+          "title": "1 off 6 in Birmingham",
+          "matchup": "Pakistan vs New Zealand",
+          "venue": "Edgbaston",
+          "event": "ICC Men’s Cricket World Cup 2019",
+          "stage": "Match 33",
+          "year": 2019,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 62,
+          "gates": [
+            "wi-ind-2016-mumbai"
+          ],
+          "reward_tier": "standard",
+          "tie_clears": false,
+          "prompt": "1 off 6 to win in regulation."
+        },
+        {
+          "id": "eng-wi-2007-bridgetown",
+          "stop": "Bridgetown, Barbados",
+          "title": "4 off 6 in Bridgetown",
+          "matchup": "England vs West Indies",
+          "venue": "Kensington Oval",
+          "event": "ICC Men’s Cricket World Cup 2007",
+          "stage": "Match 48, Super Eights",
+          "year": 2007,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 63,
+          "gates": [
+            "pak-nz-2019-birmingham"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "4 off 6 to win in regulation."
+        },
+        {
+          "id": "nz-aus-2023-dharamsala",
+          "stop": "Dharamsala, India",
+          "title": "43 off 18 in Dharamsala",
+          "matchup": "New Zealand vs Australia",
+          "venue": "Himachal Pradesh Cricket Association Stadium",
+          "event": "ICC Men’s Cricket World Cup 2023",
+          "stage": "Match 27",
+          "year": 2023,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 65,
+          "gates": [
+            "aus-sa-2021-abu-dhabi"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "43 off 18 to win in regulation."
+        },
+        {
+          "id": "eng-ind-2011-bangalore",
+          "stop": "Bangalore, India",
+          "title": "14 off 6 in Bangalore",
+          "matchup": "England vs India",
+          "venue": "M Chinnaswamy Stadium",
+          "event": "ICC Men’s Cricket World Cup 2011",
+          "stage": "Match 11, Group B",
+          "year": 2011,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 67,
+          "gates": [
+            "nam-uae-2022-geelong"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "14 off 6 to win in regulation."
+        },
+        {
+          "id": "aus-eng-2003-gqeberha",
+          "stop": "Gqeberha, South Africa",
+          "title": "14 off 12 in Gqeberha",
+          "matchup": "Australia vs England",
+          "venue": "St George's Park",
+          "event": "ICC Men’s Cricket World Cup 2003",
+          "stage": "Match 37, Group A",
+          "year": 2003,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 69,
+          "gates": [
+            "pak-zim-2022-perth"
+          ],
+          "reward_tier": "standard",
+          "tie_clears": false,
+          "prompt": "14 off 12 to win in regulation."
+        },
+        {
+          "id": "zim-ire-2015-hobart",
+          "stop": "Hobart, Australia",
+          "title": "26 off 12 in Hobart",
+          "matchup": "Zimbabwe vs Ireland",
+          "venue": "Bellerive Oval",
+          "event": "ICC Men’s Cricket World Cup 2015",
+          "stage": "Match 30, Pool B",
+          "year": 2015,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 71,
+          "gates": [
+            "usa-sa-2024-north-sound"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "26 off 12 to win in regulation."
+        },
+        {
+          "id": "ire-uae-2015-brisbane",
+          "stop": "Brisbane, Australia",
+          "title": "20 off 18 in Brisbane",
+          "matchup": "Ireland vs United Arab Emirates",
+          "venue": "Brisbane Cricket Ground",
+          "event": "ICC Men’s Cricket World Cup 2015",
+          "stage": "Match 16, Pool B",
+          "year": 2015,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 74,
+          "gates": [
+            "oma-ire-2016-dharamsala"
+          ],
+          "reward_tier": "standard",
+          "tie_clears": false,
+          "prompt": "20 off 18 to win in regulation."
+        },
+        {
+          "id": "wi-aus-2019-nottingham",
+          "stop": "Nottingham, England",
+          "title": "34 off 18 in Nottingham",
+          "matchup": "West Indies vs Australia",
+          "venue": "Trent Bridge",
+          "event": "ICC Men’s Cricket World Cup 2019",
+          "stage": "Match 10",
+          "year": 2019,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 77,
+          "gates": [
+            "eng-sa-2016-mumbai"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "34 off 18 to win in regulation."
+        },
+        {
+          "id": "pak-ind-2011-mohali-semi",
+          "stop": "Chandigarh, India",
+          "title": "51 off 18 in Mohali",
+          "matchup": "Pakistan vs India",
+          "venue": "Punjab Cricket Association Stadium, Mohali",
+          "event": "ICC Men’s Cricket World Cup 2011",
+          "stage": "Semi-Final 2",
+          "year": 2011,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 80,
+          "gates": [
+            "pak-nz-2022-sydney-semi"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "51 off 18 to win in regulation."
+        },
+        {
+          "id": "wi-sl-2019-chester-le-street",
+          "stop": "Chester-le-Street, England",
+          "title": "31 off 18 in Chester-le-Street",
+          "matchup": "West Indies vs Sri Lanka",
+          "venue": "Riverside Ground",
+          "event": "ICC Men’s Cricket World Cup 2019",
+          "stage": "Match 39",
+          "year": 2019,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 83,
+          "gates": [
+            "aus-sco-2024-gros-islet"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "31 off 18 to win in regulation."
+        },
+        {
+          "id": "wi-sl-2003-cape-town",
+          "stop": "Cape Town, South Africa",
+          "title": "29 off 18 in Cape Town",
+          "matchup": "West Indies vs Sri Lanka",
+          "venue": "Newlands",
+          "event": "ICC Men’s Cricket World Cup 2003",
+          "stage": "Match 34, Group B",
+          "year": 2003,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 86,
+          "gates": [
+            "eng-sa-2024-gros-islet"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "29 off 18 to win in regulation."
+        },
+        {
+          "id": "sl-pak-2011-colombo-premadasa",
+          "stop": "Colombo, Sri Lanka",
+          "title": "46 off 24 in Colombo",
+          "matchup": "Sri Lanka vs Pakistan",
+          "venue": "R Premadasa Stadium",
+          "event": "ICC Men’s Cricket World Cup 2011",
+          "stage": "Match 10, Group A",
+          "year": 2011,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 89,
+          "gates": [
+            "pak-ned-2026-colombo-ssc"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "46 off 24 to win in regulation."
+        },
+        {
+          "id": "eng-pak-2019-nottingham",
+          "stop": "Nottingham, England",
+          "title": "53 off 24 in Nottingham",
+          "matchup": "England vs Pakistan",
+          "venue": "Trent Bridge",
+          "event": "ICC Men’s Cricket World Cup 2019",
+          "stage": "Match 6",
+          "year": 2019,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 92,
+          "gates": [
+            "nep-sco-2026-mumbai"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "53 off 24 to win in regulation."
+        },
+        {
+          "id": "wi-nz-2003-gqeberha",
+          "stop": "Gqeberha, South Africa",
+          "title": "42 off 18 in Gqeberha",
+          "matchup": "West Indies vs New Zealand",
+          "venue": "St George's Park",
+          "event": "ICC Men’s Cricket World Cup 2003",
+          "stage": "Match 9, Group B",
+          "year": 2003,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 95,
+          "gates": [
+            "eng-ind-2026-mumbai-semi"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "42 off 18 to win in regulation."
+        },
+        {
+          "id": "aus-sa-2019-manchester",
+          "stop": "Manchester, England",
+          "title": "42 off 18 in Manchester",
+          "matchup": "Australia vs South Africa",
+          "venue": "Old Trafford",
+          "event": "ICC Men’s Cricket World Cup 2019",
+          "stage": "Match 45",
+          "year": 2019,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 98,
+          "gates": [
+            "uae-can-2026-delhi"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "42 off 18 to win in regulation."
+        },
+        {
+          "id": "sa-ban-2019-london-oval",
+          "stop": "London, England",
+          "title": "44 off 18 in London",
+          "matchup": "South Africa vs Bangladesh",
+          "venue": "The Oval",
+          "event": "ICC Men’s Cricket World Cup 2019",
+          "stage": "Match 5",
+          "year": 2019,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 101,
+          "gates": [
+            "ban-ind-2016-bangalore-one-run"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "44 off 18 to win in regulation."
+        },
+        {
+          "id": "zim-pak-2015-brisbane",
+          "stop": "Brisbane, Australia",
+          "title": "34 off 18 in Brisbane",
+          "matchup": "Zimbabwe vs Pakistan",
+          "venue": "Brisbane Cricket Ground",
+          "event": "ICC Men’s Cricket World Cup 2015",
+          "stage": "Match 23, Pool B",
+          "year": 2015,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 104,
+          "gates": [
+            "wi-sa-2016-nagpur"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "34 off 18 to win in regulation."
+        },
+        {
+          "id": "ind-eng-2019-birmingham",
+          "stop": "Birmingham, England",
+          "title": "62 off 24 in Birmingham",
+          "matchup": "India vs England",
+          "venue": "Edgbaston",
+          "event": "ICC Men’s Cricket World Cup 2019",
+          "stage": "Match 38",
+          "year": 2019,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 110,
+          "gates": [
+            "hk-ban-2014-chittagong"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "62 off 24 to win in regulation."
+        },
+        {
+          "id": "aus-ind-2019-london-oval",
+          "stop": "London, England",
+          "title": "62 off 24 in London",
+          "matchup": "Australia vs India",
+          "venue": "The Oval",
+          "event": "ICC Men’s Cricket World Cup 2019",
+          "stage": "Match 14",
+          "year": 2019,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 113,
+          "gates": [
+            "sl-ind-2014-mirpur-final"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "62 off 24 to win in regulation."
+        },
+        {
+          "id": "ken-aus-2011-bangalore",
+          "stop": "Bangalore, India",
+          "title": "85 off 24 in Bangalore",
+          "matchup": "Kenya vs Australia",
+          "venue": "M Chinnaswamy Stadium",
+          "event": "ICC Men’s Cricket World Cup 2011",
+          "stage": "Match 31, Group A",
+          "year": 2011,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 127,
+          "gates": [
+            "eng-nz-2026-colombo-premadasa"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "85 off 24 to win in regulation."
+        },
+        {
+          "id": "can-eng-2007-gros-islet",
+          "stop": "Gros Islet, Saint Lucia",
+          "title": "73 off 24 in Gros Islet",
+          "matchup": "Canada vs England",
+          "venue": "Beausejour Stadium",
+          "event": "ICC Men’s Cricket World Cup 2007",
+          "stage": "Match 11, Group C",
+          "year": 2007,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 148,
+          "gates": [
+            "pak-ind-2021-dubai"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "73 off 24 to win in regulation."
+        },
+        {
+          "id": "ind-sl-2011-mumbai-final",
+          "stop": "Mumbai, India",
+          "title": "27 off 24 in Mumbai",
+          "matchup": "India vs Sri Lanka",
+          "venue": "Wankhede Stadium",
+          "event": "ICC Men’s Cricket World Cup 2011",
+          "stage": "Final",
+          "year": 2011,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 200,
+          "gates": [
+            "eng-aus-2010-bridgetown-final"
+          ],
+          "reward_tier": "final",
+          "tie_clears": false,
+          "prompt": "27 off 24 to win in regulation."
+        }
+      ]
+    }
+  ],
+  "economy_enabled": true,
+  "coin_progression": {
+    "from_level": 4,
+    "steps": {
+      "standard": 2,
+      "harder": 5,
+      "final": 10
+    }
+  },
+  "retroactive_dallas_clear": true,
+  "shop_catalog": [
+    {
+      "id": "coppergrain",
+      "kind": "bat",
+      "label": "Coppergrain",
+      "price": 100,
+      "tint": "#BC642A"
+    },
+    {
+      "id": "violet-blade",
+      "kind": "bat",
+      "label": "Violet Blade",
+      "price": 160,
+      "tint": "#804AD2"
+    },
+    {
+      "id": "chalk-white",
+      "kind": "ball",
+      "label": "Chalk White",
+      "price": 60,
+      "tint": "#F2EFE0"
+    },
+    {
+      "id": "ember-orange",
+      "kind": "ball",
+      "label": "Ember Orange",
+      "price": 90,
+      "tint": "#F16021"
+    },
+    {
+      "id": "rooftop-teal",
+      "kind": "kit",
+      "label": "Rooftop Teal",
+      "price": 120,
+      "tint": "#249B9D"
+    },
+    {
+      "id": "midnight-trim",
+      "kind": "kit",
+      "label": "Midnight Trim",
+      "price": 180,
+      "tint": "#303B79"
+    }
+  ]
+}

@@ -1,0 +1,178 @@
+{
+  "id": "nz-aus-2023-dharamsala",
+  "chapter": "odi-world-cup",
+  "stop": {
+    "city": "Dharamsala, India",
+    "venue": "Himachal Pradesh Cricket Association Stadium"
+  },
+  "match": {
+    "event": "ICC Men’s Cricket World Cup 2023",
+    "stage": "Match 27",
+    "date": "2023-10-28",
+    "teams": [
+      "Australia",
+      "New Zealand"
+    ]
+  },
+  "title": "43 off 18 in Dharamsala",
+  "start": {
+    "innings": 2,
+    "batting_team": "New Zealand",
+    "bowling_team": "Australia",
+    "score": 346,
+    "wickets": 8,
+    "overs_completed": 47,
+    "target": 389,
+    "batters": [
+      {
+        "name": "James",
+        "data_name": "JDS Neesham",
+        "runs": 37,
+        "balls": 28,
+        "on_strike": true
+      },
+      {
+        "name": "Trent",
+        "data_name": "TA Boult",
+        "runs": 0,
+        "balls": 2,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Devon",
+      "Will",
+      "Rachin",
+      "Daryl",
+      "Tom",
+      "Glenn",
+      "James",
+      "Mitch",
+      "Matt",
+      "Trent",
+      "Lockie"
+    ],
+    "xi_full": [
+      "DP Conway",
+      "WA Young",
+      "R Ravindra",
+      "DJ Mitchell",
+      "TWM Latham",
+      "GD Phillips",
+      "JDS Neesham",
+      "MJ Santner",
+      "MJ Henry",
+      "TA Boult",
+      "LH Ferguson"
+    ],
+    "out": [
+      {
+        "name": "Devon",
+        "data_name": "DP Conway",
+        "runs": 28,
+        "balls": 17
+      },
+      {
+        "name": "Will",
+        "data_name": "WA Young",
+        "runs": 32,
+        "balls": 37
+      },
+      {
+        "name": "Daryl",
+        "data_name": "DJ Mitchell",
+        "runs": 54,
+        "balls": 51
+      },
+      {
+        "name": "Tom",
+        "data_name": "TWM Latham",
+        "runs": 21,
+        "balls": 22
+      },
+      {
+        "name": "Glenn",
+        "data_name": "GD Phillips",
+        "runs": 12,
+        "balls": 16
+      },
+      {
+        "name": "Rachin",
+        "data_name": "R Ravindra",
+        "runs": 116,
+        "balls": 89
+      },
+      {
+        "name": "Mitch",
+        "data_name": "MJ Santner",
+        "runs": 17,
+        "balls": 12
+      },
+      {
+        "name": "Matt",
+        "data_name": "MJ Henry",
+        "runs": 9,
+        "balls": 8
+      }
+    ],
+    "striker_index": 6,
+    "partner_index": 9
+  },
+  "bowling_xi": [
+    "David",
+    "Travis",
+    "Marsh",
+    "Steve",
+    "Marnus",
+    "Glenn",
+    "Inglis",
+    "Pat",
+    "Mitchell",
+    "Adam",
+    "Josh"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 43,
+    "need_to_tie": 42,
+    "legal_balls": 18
+  },
+  "historical": {
+    "outcome": "loss",
+    "detail": "New Zealand finished 383/9 in 50 overs. Australia won by five runs.",
+    "rewrite_history": true,
+    "finish": {
+      "score": 383,
+      "wickets": 9,
+      "legal_balls": 300
+    }
+  },
+  "hud_team": "NZ",
+  "remaining_bowlers": [
+    {
+      "over": 48,
+      "name": "Mitchell",
+      "data_name": "MA Starc",
+      "full_name": "Mitchell Starc"
+    },
+    {
+      "over": 49,
+      "name": "Josh",
+      "data_name": "JR Hazlewood",
+      "full_name": "Josh Hazlewood"
+    },
+    {
+      "over": 50,
+      "name": "Mitchell",
+      "data_name": "MA Starc",
+      "full_name": "Mitchell Starc"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-cricket-world-cup-2023-24-1367856/australia-vs-new-zealand-27th-match-1384418/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-cricket-world-cup-2023-24-1367856/australia-vs-new-zealand-27th-match-1384418/ball-by-ball-commentary",
+    "data": "cricsheet:1384418"
+  }
+}

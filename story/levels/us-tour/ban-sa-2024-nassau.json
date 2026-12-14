@@ -1,0 +1,154 @@
+{
+  "id": "ban-sa-2024-nassau",
+  "chapter": "us-tour",
+  "stop": {
+    "city": "New York, NY",
+    "venue": "Nassau County International Cricket Stadium"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2024",
+    "stage": "Match 21, Group D",
+    "date": "2024-06-10",
+    "teams": [
+      "South Africa",
+      "Bangladesh"
+    ]
+  },
+  "title": "18 off 12 in Nassau County",
+  "start": {
+    "innings": 2,
+    "batting_team": "Bangladesh",
+    "bowling_team": "South Africa",
+    "score": 96,
+    "wickets": 5,
+    "overs_completed": 18,
+    "target": 114,
+    "batters": [
+      {
+        "name": "Mahmudullah",
+        "data_name": "Mahmudullah",
+        "runs": 17,
+        "balls": 22,
+        "on_strike": true
+      },
+      {
+        "name": "Jaker",
+        "data_name": "Jaker Ali",
+        "runs": 1,
+        "balls": 4,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Tanzid",
+      "Nazmul",
+      "Liton",
+      "Shakib",
+      "Towhid",
+      "Mahmudullah",
+      "Jaker",
+      "Rishad",
+      "Taskin",
+      "Tanzim",
+      "Mustafizur"
+    ],
+    "xi_full": [
+      "Tanzid Hasan",
+      "Nazmul Hossain Shanto",
+      "Liton Das",
+      "Shakib Al Hasan",
+      "Towhid Hridoy",
+      "Mahmudullah",
+      "Jaker Ali",
+      "Rishad Hossain",
+      "Taskin Ahmed",
+      "Tanzim Hasan Sakib",
+      "Mustafizur Rahman"
+    ],
+    "out": [
+      {
+        "name": "Tanzid",
+        "data_name": "Tanzid Hasan",
+        "runs": 9,
+        "balls": 9
+      },
+      {
+        "name": "Liton",
+        "data_name": "Liton Das",
+        "runs": 9,
+        "balls": 13
+      },
+      {
+        "name": "Shakib",
+        "data_name": "Shakib Al Hasan",
+        "runs": 3,
+        "balls": 4
+      },
+      {
+        "name": "Nazmul",
+        "data_name": "Nazmul Hossain Shanto",
+        "runs": 14,
+        "balls": 23
+      },
+      {
+        "name": "Towhid",
+        "data_name": "Towhid Hridoy",
+        "runs": 37,
+        "balls": 33
+      }
+    ],
+    "striker_index": 5,
+    "partner_index": 6
+  },
+  "bowling_xi": [
+    "Reeza",
+    "Quinton",
+    "Aiden",
+    "Tristan",
+    "Heinrich",
+    "David",
+    "Marco",
+    "Keshav",
+    "Kagiso",
+    "Anrich",
+    "Ottneil"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 18,
+    "need_to_tie": 17,
+    "legal_balls": 12
+  },
+  "historical": {
+    "outcome": "loss",
+    "detail": "Bangladesh finished at 109/7 in 20 overs. South Africa won by four runs.",
+    "rewrite_history": true,
+    "finish": {
+      "score": 109,
+      "wickets": 7,
+      "legal_balls": 120
+    }
+  },
+  "hud_team": "BAN",
+  "remaining_bowlers": [
+    {
+      "over": 19,
+      "name": "Ottneil",
+      "data_name": "OEG Baartman",
+      "full_name": "Ottneil Baartman"
+    },
+    {
+      "over": 20,
+      "name": "Keshav",
+      "data_name": "KA Maharaj",
+      "full_name": "Keshav Maharaj"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2024-1411166/bangladesh-vs-south-africa-21st-match-group-d-1415721/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2024-1411166/bangladesh-vs-south-africa-21st-match-group-d-1415721/ball-by-ball-commentary",
+    "data": "cricsheet:1415721"
+  }
+}

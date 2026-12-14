@@ -1,0 +1,154 @@
+{
+  "id": "sa-ind-2022-perth",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Perth, Australia",
+    "venue": "Perth Stadium"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2022",
+    "stage": "Match 30, Super 12 Group 2",
+    "date": "2022-10-30",
+    "teams": [
+      "India",
+      "South Africa"
+    ]
+  },
+  "title": "25 off 18 in Perth",
+  "start": {
+    "innings": 2,
+    "batting_team": "South Africa",
+    "bowling_team": "India",
+    "score": 109,
+    "wickets": 4,
+    "overs_completed": 17,
+    "target": 134,
+    "batters": [
+      {
+        "name": "David",
+        "data_name": "DA Miller",
+        "runs": 34,
+        "balls": 36,
+        "on_strike": true
+      },
+      {
+        "name": "Tristan",
+        "data_name": "T Stubbs",
+        "runs": 6,
+        "balls": 5,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Quinton",
+      "Temba",
+      "Rilee",
+      "Aiden",
+      "David",
+      "Tristan",
+      "Wayne",
+      "Keshav",
+      "Kagiso",
+      "Anrich",
+      "Lungi"
+    ],
+    "xi_full": [
+      "Q de Kock",
+      "T Bavuma",
+      "RR Rossouw",
+      "AK Markram",
+      "DA Miller",
+      "T Stubbs",
+      "WD Parnell",
+      "KA Maharaj",
+      "K Rabada",
+      "A Nortje",
+      "L Ngidi"
+    ],
+    "out": [
+      {
+        "name": "Quinton",
+        "data_name": "Q de Kock",
+        "runs": 1,
+        "balls": 3
+      },
+      {
+        "name": "Rilee",
+        "data_name": "RR Rossouw",
+        "runs": 0,
+        "balls": 2
+      },
+      {
+        "name": "Temba",
+        "data_name": "T Bavuma",
+        "runs": 10,
+        "balls": 15
+      },
+      {
+        "name": "Aiden",
+        "data_name": "AK Markram",
+        "runs": 52,
+        "balls": 41
+      }
+    ],
+    "striker_index": 4,
+    "partner_index": 5
+  },
+  "bowling_xi": [
+    "Rahul",
+    "Rohit",
+    "Virat",
+    "Suryakumar",
+    "Deepak",
+    "Hardik",
+    "Dinesh",
+    "Ravichandran",
+    "Bhuvneshwar",
+    "Mohammed",
+    "Arshdeep"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 25,
+    "need_to_tie": 24,
+    "legal_balls": 18
+  },
+  "historical": {
+    "outcome": "win",
+    "detail": "South Africa finished 137/5 in 19.4 overs and won by five wickets. David finished unbeaten on 59.",
+    "rewrite_history": false,
+    "finish": {
+      "score": 137,
+      "wickets": 5,
+      "legal_balls": 118
+    }
+  },
+  "hud_team": "SA",
+  "remaining_bowlers": [
+    {
+      "over": 18,
+      "name": "Ravichandran",
+      "data_name": "R Ashwin",
+      "full_name": "Ravichandran Ashwin"
+    },
+    {
+      "over": 19,
+      "name": "Mohammed",
+      "data_name": "Mohammed Shami",
+      "full_name": "Mohammed Shami"
+    },
+    {
+      "over": 20,
+      "name": "Bhuvneshwar",
+      "data_name": "B Kumar",
+      "full_name": "Bhuvneshwar Kumar"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2022-23-1298134/india-vs-south-africa-30th-match-group-2-1298164/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2022-23-1298134/india-vs-south-africa-30th-match-group-2-1298164/ball-by-ball-commentary",
+    "data": "cricsheet:1298164"
+  }
+}

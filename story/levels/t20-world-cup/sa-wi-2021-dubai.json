@@ -1,0 +1,142 @@
+{
+  "id": "sa-wi-2021-dubai",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Dubai, United Arab Emirates",
+    "venue": "Dubai International Cricket Stadium"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2021",
+    "stage": "Match 18, Super 12 Group 1",
+    "date": "2021-10-26",
+    "teams": [
+      "South Africa",
+      "West Indies"
+    ]
+  },
+  "title": "23 off 24 in Dubai",
+  "start": {
+    "innings": 2,
+    "batting_team": "South Africa",
+    "bowling_team": "West Indies",
+    "score": 121,
+    "wickets": 2,
+    "overs_completed": 16,
+    "target": 144,
+    "batters": [
+      {
+        "name": "Aiden",
+        "data_name": "AK Markram",
+        "runs": 32,
+        "balls": 18,
+        "on_strike": true
+      },
+      {
+        "name": "Rassie",
+        "data_name": "HE van der Dussen",
+        "runs": 39,
+        "balls": 45,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Temba",
+      "Reeza",
+      "Rassie",
+      "Aiden",
+      "David",
+      "Heinrich",
+      "Dwaine",
+      "Kagiso",
+      "Keshav",
+      "Anrich",
+      "Tabraiz"
+    ],
+    "xi_full": [
+      "Temba Bavuma",
+      "Reeza Hendricks",
+      "Rassie van der Dussen",
+      "Aiden Markram",
+      "David Miller",
+      "Heinrich Klaasen",
+      "Dwaine Pretorius",
+      "Kagiso Rabada",
+      "Keshav Maharaj",
+      "Anrich Nortje",
+      "Tabraiz Shamsi"
+    ],
+    "out": [
+      {
+        "name": "Temba",
+        "data_name": "T Bavuma",
+        "runs": 2,
+        "balls": 3
+      },
+      {
+        "name": "Reeza",
+        "data_name": "RR Hendricks",
+        "runs": 39,
+        "balls": 30
+      }
+    ],
+    "striker_index": 3,
+    "partner_index": 2
+  },
+  "bowling_xi": [
+    "Lendl",
+    "Evin",
+    "Nicholas",
+    "Chris",
+    "Kieron",
+    "Andre",
+    "Shimron",
+    "Dwayne",
+    "Hayden",
+    "Akeal",
+    "Ravi"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 23,
+    "need_to_tie": 22,
+    "legal_balls": 24
+  },
+  "historical": {
+    "outcome": "win",
+    "detail": "South Africa reached 144 for two in 18.2 overs and won by eight wickets. Aiden Markram finished 51 not out and Rassie van der Dussen 43 not out, Markram's six and single off Andre Russell closing it out after Reeza Hendricks' 39.",
+    "rewrite_history": false,
+    "finish": {
+      "score": 144,
+      "wickets": 2,
+      "legal_balls": 110
+    }
+  },
+  "hud_team": "SA",
+  "remaining_bowlers": [
+    {
+      "over": 17,
+      "name": "Andre",
+      "data_name": "AD Russell",
+      "full_name": "Andre Russell"
+    },
+    {
+      "over": 18,
+      "name": "Dwayne",
+      "data_name": "DJ Bravo",
+      "full_name": "Dwayne Bravo"
+    },
+    {
+      "over": 19,
+      "name": "Andre",
+      "data_name": "AD Russell",
+      "full_name": "Andre Russell"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2021-22-1267897/west-indies-vs-south-africa-18th-match-group-1-1273729/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2021-22-1267897/west-indies-vs-south-africa-18th-match-group-1-1273729/ball-by-ball-commentary",
+    "data": "cricsheet:1273729"
+  }
+}

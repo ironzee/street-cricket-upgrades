@@ -1,0 +1,75 @@
+{
+  "id": "exhibition-ms-jackson",
+  "title": "4 off 6 in Jackson",
+  "exhibition": {
+    "home": "Rivercoil Toads",
+    "away": "Ivorywing Bats"
+  },
+  "hud_team": "RCT",
+  "start": {
+    "score": 176,
+    "wickets": 3,
+    "overs_completed": 19,
+    "target": 180,
+    "batters": [
+      {
+        "name": "Navrilo",
+        "runs": 99,
+        "balls": 56,
+        "on_strike": true
+      },
+      {
+        "name": "Tazrevon",
+        "runs": 11,
+        "balls": 13,
+        "on_strike": false
+      }
+    ]
+  },
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 4,
+    "need_to_tie": 3,
+    "legal_balls": 6
+  },
+  "batting_card": {
+    "xi": [
+      "Jorvexo",
+      "Ondravik",
+      "Selnqor",
+      "Navrilo",
+      "Tazrevon",
+      "Kelzivo",
+      "Pyrvorn",
+      "Velqari",
+      "Azralon",
+      "Ulnorik",
+      "Rhexavi"
+    ],
+    "out": [
+      {
+        "name": "Jorvexo",
+        "runs": 16,
+        "balls": 13
+      },
+      {
+        "name": "Ondravik",
+        "runs": 22,
+        "balls": 17
+      },
+      {
+        "name": "Selnqor",
+        "runs": 21,
+        "balls": 15
+      }
+    ],
+    "striker_index": 3,
+    "partner_index": 4
+  },
+  "remaining_bowlers": [
+    {
+      "over": 20,
+      "name": "Felorix"
+    }
+  ]
+}

@@ -1,0 +1,166 @@
+{
+  "id": "miny-tsk-2025-oakland",
+  "chapter": "us-tour",
+  "stop": {
+    "city": "Oakland, CA",
+    "venue": "Oakland Coliseum"
+  },
+  "match": {
+    "event": "Major League Cricket 2025",
+    "stage": "Match 2",
+    "date": "2025-06-13",
+    "teams": [
+      "Texas Super Kings",
+      "MI New York"
+    ]
+  },
+  "title": "9 off 6 in Oakland",
+  "start": {
+    "innings": 2,
+    "batting_team": "MI New York",
+    "bowling_team": "Texas Super Kings",
+    "score": 177,
+    "wickets": 8,
+    "overs_completed": 19,
+    "target": 186,
+    "batters": [
+      {
+        "name": "Tajinder",
+        "data_name": "Tajinder Singh",
+        "runs": 10,
+        "balls": 7,
+        "on_strike": true
+      },
+      {
+        "name": "Naveen",
+        "data_name": "Naveen-ul-Haq",
+        "runs": 1,
+        "balls": 1,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Agni",
+      "Quinton",
+      "Monank",
+      "Nicholas",
+      "Michael",
+      "Kieron",
+      "Tajinder",
+      "Sunny",
+      "Trent",
+      "Naveen",
+      "Ehsan"
+    ],
+    "xi_full": [
+      "Agni Chopra",
+      "Quinton de Kock",
+      "Monank Patel",
+      "Nicholas Pooran",
+      "Michael Bracewell",
+      "Kieron Pollard",
+      "Tajinder Singh",
+      "Sunny Patel",
+      "Trent Boult",
+      "Naveen-ul-Haq",
+      "Ehsan Adil"
+    ],
+    "out": [
+      {
+        "name": "Agni",
+        "data_name": "AD Chopra",
+        "runs": 5,
+        "balls": 7
+      },
+      {
+        "name": "Quinton",
+        "data_name": "Q de Kock",
+        "runs": 8,
+        "balls": 8
+      },
+      {
+        "name": "Nicholas",
+        "data_name": "N Pooran",
+        "runs": 6,
+        "balls": 6
+      },
+      {
+        "name": "Michael",
+        "data_name": "MG Bracewell",
+        "runs": 38,
+        "balls": 21
+      },
+      {
+        "name": "Kieron",
+        "data_name": "KA Pollard",
+        "runs": 32,
+        "balls": 16
+      },
+      {
+        "name": "Monank",
+        "data_name": "MD Patel",
+        "runs": 62,
+        "balls": 44
+      },
+      {
+        "name": "Sunny",
+        "data_name": "Sunny Patel",
+        "runs": 0,
+        "balls": 1
+      },
+      {
+        "name": "Trent",
+        "data_name": "TA Boult",
+        "runs": 6,
+        "balls": 3
+      }
+    ],
+    "striker_index": 6,
+    "partner_index": 9
+  },
+  "bowling_xi": [
+    "Devon",
+    "Faf",
+    "Saiteja",
+    "Daryl",
+    "Milind",
+    "Donovan",
+    "Calvin",
+    "Mohammad",
+    "Adam",
+    "Noor",
+    "Zia"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 9,
+    "need_to_tie": 8,
+    "legal_balls": 6
+  },
+  "historical": {
+    "outcome": "loss",
+    "detail": "New York finished on 182/8 in 20 overs. Texas won by three runs.",
+    "rewrite_history": true,
+    "finish": {
+      "score": 182,
+      "wickets": 8,
+      "legal_balls": 120
+    }
+  },
+  "hud_team": "NY",
+  "remaining_bowlers": [
+    {
+      "over": 20,
+      "name": "Daryl",
+      "data_name": "DJ Mitchell",
+      "full_name": "Daryl Mitchell"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/major-league-cricket-2025-1481991/mi-new-york-vs-texas-super-kings-2nd-match-1481993/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/major-league-cricket-2025-1481991/mi-new-york-vs-texas-super-kings-2nd-match-1481993/ball-by-ball-commentary",
+    "data": "cricsheet:1481993"
+  }
+}

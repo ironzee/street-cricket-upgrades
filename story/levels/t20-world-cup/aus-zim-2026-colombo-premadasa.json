@@ -1,0 +1,172 @@
+{
+  "id": "aus-zim-2026-colombo-premadasa",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Colombo, Sri Lanka",
+    "venue": "R Premadasa Stadium"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2026",
+    "stage": "Match 19, Group B",
+    "date": "2026-02-13",
+    "teams": [
+      "Zimbabwe",
+      "Australia"
+    ]
+  },
+  "title": "48 off 24 in Colombo",
+  "start": {
+    "innings": 2,
+    "batting_team": "Australia",
+    "bowling_team": "Zimbabwe",
+    "score": 122,
+    "wickets": 6,
+    "overs_completed": 16,
+    "target": 170,
+    "batters": [
+      {
+        "name": "Ben",
+        "data_name": "BJ Dwarshuis",
+        "runs": 1,
+        "balls": 1,
+        "on_strike": true
+      },
+      {
+        "name": "Matt",
+        "data_name": "MT Renshaw",
+        "runs": 55,
+        "balls": 36,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Josh",
+      "Travis",
+      "Cameron",
+      "Tim",
+      "Glenn",
+      "Matt",
+      "Marcus",
+      "Ben",
+      "Nathan",
+      "Adam",
+      "Matthew"
+    ],
+    "xi_full": [
+      "Josh Inglis",
+      "Travis Head",
+      "Cameron Green",
+      "Tim David",
+      "Glenn Maxwell",
+      "Matt Renshaw",
+      "Marcus Stoinis",
+      "Ben Dwarshuis",
+      "Nathan Ellis",
+      "Adam Zampa",
+      "Matthew Kuhnemann"
+    ],
+    "out": [
+      {
+        "name": "Josh",
+        "data_name": "JP Inglis",
+        "runs": 8,
+        "balls": 4
+      },
+      {
+        "name": "Cameron",
+        "data_name": "C Green",
+        "runs": 0,
+        "balls": 2
+      },
+      {
+        "name": "Tim",
+        "data_name": "TH David",
+        "runs": 0,
+        "balls": 2
+      },
+      {
+        "name": "Travis",
+        "data_name": "TM Head",
+        "runs": 17,
+        "balls": 15
+      },
+      {
+        "name": "Glenn",
+        "data_name": "GJ Maxwell",
+        "runs": 31,
+        "balls": 32
+      },
+      {
+        "name": "Marcus",
+        "data_name": "MP Stoinis",
+        "runs": 6,
+        "balls": 4
+      }
+    ],
+    "striker_index": 7,
+    "partner_index": 5
+  },
+  "bowling_xi": [
+    "Brian",
+    "Tadiwanashe",
+    "Ryan",
+    "Sikandar",
+    "Dion",
+    "Tony",
+    "Tashinga",
+    "Brad",
+    "Wellington",
+    "Graeme",
+    "Blessing"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 48,
+    "need_to_tie": 47,
+    "legal_balls": 24
+  },
+  "historical": {
+    "outcome": "loss",
+    "detail": "Australia were all out for 146 in 19.3 overs. Zimbabwe won by 23 runs after Brad ran out Matthew. Matt top-scored for Australia with 65.",
+    "rewrite_history": true,
+    "finish": {
+      "score": 146,
+      "wickets": 10,
+      "legal_balls": 117
+    }
+  },
+  "hud_team": "AUS",
+  "remaining_bowlers": [
+    {
+      "over": 17,
+      "name": "Graeme",
+      "data_name": "AG Cremer",
+      "full_name": "Graeme Cremer"
+    },
+    {
+      "over": 18,
+      "name": "Brad",
+      "data_name": "B Evans",
+      "full_name": "Brad Evans"
+    },
+    {
+      "over": 19,
+      "name": "Blessing",
+      "data_name": "B Muzarabani",
+      "full_name": "Blessing Muzarabani"
+    },
+    {
+      "over": 20,
+      "name": "Brad",
+      "data_name": "B Evans",
+      "full_name": "Brad Evans"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2025-26-1502138/australia-vs-zimbabwe-19th-match-group-b-1512737/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2025-26-1502138/australia-vs-zimbabwe-19th-match-group-b-1512737/ball-by-ball-commentary",
+    "data": "cricsheet:1512737"
+  }
+}

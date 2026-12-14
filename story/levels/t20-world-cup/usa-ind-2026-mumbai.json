@@ -1,0 +1,172 @@
+{
+  "id": "usa-ind-2026-mumbai",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Mumbai, India",
+    "venue": "Wankhede Stadium"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2026",
+    "stage": "Match 3, Group A",
+    "date": "2026-02-07",
+    "teams": [
+      "India",
+      "United States of America"
+    ]
+  },
+  "title": "62 off 24 in Mumbai",
+  "start": {
+    "innings": 2,
+    "batting_team": "United States of America",
+    "bowling_team": "India",
+    "score": 100,
+    "wickets": 6,
+    "overs_completed": 16,
+    "target": 162,
+    "batters": [
+      {
+        "name": "Shubham",
+        "data_name": "Shubham Ranjane",
+        "runs": 15,
+        "balls": 10,
+        "on_strike": true
+      },
+      {
+        "name": "Mohammad",
+        "data_name": "Mohammad Mohsin",
+        "runs": 1,
+        "balls": 2,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Andries",
+      "Saiteja",
+      "Monank",
+      "Milind",
+      "Sanjay",
+      "Shubham",
+      "Harmeet",
+      "Mohammad",
+      "Shadley",
+      "Ali",
+      "Saurabh"
+    ],
+    "xi_full": [
+      "Andries Gous",
+      "Saiteja Mukkamalla",
+      "Monank Patel",
+      "Milind Kumar",
+      "Sanjay Krishnamurthi",
+      "Shubham Ranjane",
+      "Harmeet Singh",
+      "Mohammad Mohsin",
+      "Shadley van Schalkwyk",
+      "Ali Khan",
+      "Saurabh Netravalkar"
+    ],
+    "out": [
+      {
+        "name": "Andries",
+        "data_name": "AGS Gous",
+        "runs": 6,
+        "balls": 9
+      },
+      {
+        "name": "Monank",
+        "data_name": "MD Patel",
+        "runs": 0,
+        "balls": 2
+      },
+      {
+        "name": "Saiteja",
+        "data_name": "SR Mukkamalla",
+        "runs": 2,
+        "balls": 7
+      },
+      {
+        "name": "Milind",
+        "data_name": "Milind Kumar",
+        "runs": 34,
+        "balls": 34
+      },
+      {
+        "name": "Sanjay",
+        "data_name": "SP Krishnamurthi",
+        "runs": 37,
+        "balls": 31
+      },
+      {
+        "name": "Harmeet",
+        "data_name": "Harmeet Singh",
+        "runs": 0,
+        "balls": 1
+      }
+    ],
+    "striker_index": 5,
+    "partner_index": 7
+  },
+  "bowling_xi": [
+    "Ishan",
+    "Abhishek",
+    "Tilak",
+    "Suryakumar",
+    "Shivam",
+    "Rinku",
+    "Hardik",
+    "Axar",
+    "Arshdeep",
+    "Varun",
+    "Mohammed"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 62,
+    "need_to_tie": 61,
+    "legal_balls": 24
+  },
+  "historical": {
+    "outcome": "loss",
+    "detail": "The United States finished 132/8 in 20 overs. India won by 29 runs after Mohammed trapped Shubham lbw with the final ball.",
+    "rewrite_history": true,
+    "finish": {
+      "score": 132,
+      "wickets": 8,
+      "legal_balls": 120
+    }
+  },
+  "hud_team": "USA",
+  "remaining_bowlers": [
+    {
+      "over": 17,
+      "name": "Hardik",
+      "data_name": "HH Pandya",
+      "full_name": "Hardik Pandya"
+    },
+    {
+      "over": 18,
+      "name": "Arshdeep",
+      "data_name": "Arshdeep Singh",
+      "full_name": "Arshdeep Singh"
+    },
+    {
+      "over": 19,
+      "name": "Hardik",
+      "data_name": "HH Pandya",
+      "full_name": "Hardik Pandya"
+    },
+    {
+      "over": 20,
+      "name": "Mohammed",
+      "data_name": "Mohammed Siraj",
+      "full_name": "Mohammed Siraj"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2025-26-1502138/india-vs-united-states-of-america-3rd-match-group-a-1512721/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2025-26-1502138/india-vs-united-states-of-america-3rd-match-group-a-1512721/ball-by-ball-commentary",
+    "data": "cricsheet:1512721"
+  }
+}

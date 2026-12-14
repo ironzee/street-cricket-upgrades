@@ -1,0 +1,85 @@
+{
+  "id": "exhibition-wa-seattle",
+  "title": "10 off 6 in Seattle",
+  "exhibition": {
+    "home": "Sound Lanterns",
+    "away": "Cloud Kestrels"
+  },
+  "hud_team": "SND",
+  "start": {
+    "score": 146,
+    "wickets": 5,
+    "overs_completed": 19,
+    "target": 156,
+    "batters": [
+      {
+        "name": "Ryxel",
+        "runs": 27,
+        "balls": 21,
+        "on_strike": true
+      },
+      {
+        "name": "Mavren",
+        "runs": 5,
+        "balls": 6,
+        "on_strike": false
+      }
+    ]
+  },
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 10,
+    "need_to_tie": 9,
+    "legal_balls": 6
+  },
+  "batting_card": {
+    "xi": [
+      "Veylo",
+      "Tavren",
+      "Orlith",
+      "Zevri",
+      "Kaivon",
+      "Ryxel",
+      "Mavren",
+      "Noreli",
+      "Sovael",
+      "Nivren",
+      "Talrix"
+    ],
+    "out": [
+      {
+        "name": "Veylo",
+        "runs": 25,
+        "balls": 21
+      },
+      {
+        "name": "Tavren",
+        "runs": 24,
+        "balls": 18
+      },
+      {
+        "name": "Orlith",
+        "runs": 21,
+        "balls": 18
+      },
+      {
+        "name": "Zevri",
+        "runs": 18,
+        "balls": 15
+      },
+      {
+        "name": "Kaivon",
+        "runs": 16,
+        "balls": 15
+      }
+    ],
+    "striker_index": 5,
+    "partner_index": 6
+  },
+  "remaining_bowlers": [
+    {
+      "over": 20,
+      "name": "Zyrel"
+    }
+  ]
+}

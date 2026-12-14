@@ -1,0 +1,160 @@
+{
+  "id": "pak-sl-2026-kandy",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Kandy, Sri Lanka",
+    "venue": "Pallekele International Cricket Stadium"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2026",
+    "stage": "Match 50, Super 8 Group 2",
+    "date": "2026-02-28",
+    "teams": [
+      "Pakistan",
+      "Sri Lanka"
+    ]
+  },
+  "title": "52 off 18 in Kandy",
+  "start": {
+    "innings": 2,
+    "batting_team": "Sri Lanka",
+    "bowling_team": "Pakistan",
+    "score": 161,
+    "wickets": 5,
+    "overs_completed": 17,
+    "target": 213,
+    "batters": [
+      {
+        "name": "Dasun",
+        "data_name": "MD Shanaka",
+        "runs": 34,
+        "balls": 18,
+        "on_strike": true
+      },
+      {
+        "name": "Pavan",
+        "data_name": "P Rathnayake",
+        "runs": 58,
+        "balls": 35,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Pathum",
+      "Kamil",
+      "Charith",
+      "Pavan",
+      "Kamindu",
+      "Janith",
+      "Dasun",
+      "Dunith",
+      "Maheesh",
+      "Dushmantha",
+      "Dilshan"
+    ],
+    "xi_full": [
+      "Pathum Nissanka",
+      "Kamil Mishara",
+      "Charith Asalanka",
+      "Pavan Rathnayake",
+      "Kamindu Mendis",
+      "Janith Liyanage",
+      "Dasun Shanaka",
+      "Dunith Wellalage",
+      "Maheesh Theekshana",
+      "Dushmantha Chameera",
+      "Dilshan Madushanka"
+    ],
+    "out": [
+      {
+        "name": "Pathum",
+        "data_name": "P Nissanka",
+        "runs": 3,
+        "balls": 7
+      },
+      {
+        "name": "Kamil",
+        "data_name": "K Mishara",
+        "runs": 26,
+        "balls": 15
+      },
+      {
+        "name": "Charith",
+        "data_name": "KIC Asalanka",
+        "runs": 25,
+        "balls": 18
+      },
+      {
+        "name": "Kamindu",
+        "data_name": "PHKD Mendis",
+        "runs": 3,
+        "balls": 6
+      },
+      {
+        "name": "Janith",
+        "data_name": "J Liyanage",
+        "runs": 5,
+        "balls": 3
+      }
+    ],
+    "striker_index": 6,
+    "partner_index": 3
+  },
+  "bowling_xi": [
+    "Sahibzada",
+    "Fakhar",
+    "Khawaja",
+    "Shadab",
+    "Mohammad",
+    "Salman",
+    "Usman",
+    "Shaheen",
+    "Naseem",
+    "Abrar",
+    "Tariq"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 52,
+    "need_to_tie": 51,
+    "legal_balls": 18
+  },
+  "historical": {
+    "outcome": "loss",
+    "detail": "Sri Lanka finished 207/6 in 20 overs. Pakistan won by five runs despite Dasun hitting 4, 6, 6 and 6 in the last over.",
+    "rewrite_history": true,
+    "finish": {
+      "score": 207,
+      "wickets": 6,
+      "legal_balls": 120
+    }
+  },
+  "hud_team": "SL",
+  "remaining_bowlers": [
+    {
+      "over": 18,
+      "name": "Shaheen",
+      "data_name": "Shaheen Shah Afridi",
+      "full_name": "Shaheen Shah Afridi"
+    },
+    {
+      "over": 19,
+      "name": "Shadab",
+      "data_name": "Shadab Khan",
+      "full_name": "Shadab Khan"
+    },
+    {
+      "over": 20,
+      "name": "Shaheen",
+      "data_name": "Shaheen Shah Afridi",
+      "full_name": "Shaheen Shah Afridi"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2025-26-1502138/sri-lanka-vs-pakistan-50th-match-super-eights-group-2-1512768/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2025-26-1502138/sri-lanka-vs-pakistan-50th-match-super-eights-group-2-1512768/ball-by-ball-commentary",
+    "data": "cricsheet:1512768"
+  }
+}

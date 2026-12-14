@@ -1,0 +1,178 @@
+{
+  "id": "sco-zim-2016-nagpur",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Nagpur, India",
+    "venue": "Vidarbha Cricket Association Stadium"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2016",
+    "stage": "Match 5, First Round Group B",
+    "date": "2016-03-10",
+    "teams": [
+      "Scotland",
+      "Zimbabwe"
+    ]
+  },
+  "title": "48 off 24 in Nagpur",
+  "start": {
+    "innings": 2,
+    "batting_team": "Scotland",
+    "bowling_team": "Zimbabwe",
+    "score": 100,
+    "wickets": 7,
+    "overs_completed": 16,
+    "target": 148,
+    "batters": [
+      {
+        "name": "Richie",
+        "data_name": "RD Berrington",
+        "runs": 34,
+        "balls": 34,
+        "on_strike": true
+      },
+      {
+        "name": "Josh",
+        "data_name": "JH Davey",
+        "runs": 2,
+        "balls": 2,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "George",
+      "Kyle",
+      "Matthew",
+      "Matt",
+      "Richie",
+      "Michael",
+      "Preston",
+      "Safyaan",
+      "Josh",
+      "Mark",
+      "Alasdair"
+    ],
+    "xi_full": [
+      "George Munsey",
+      "Kyle Coetzer",
+      "Matthew Cross",
+      "Matt Machan",
+      "Richie Berrington",
+      "Michael Leask",
+      "Preston Mommsen",
+      "Safyaan Sharif",
+      "Josh Davey",
+      "Mark Watt",
+      "Alasdair Evans"
+    ],
+    "out": [
+      {
+        "name": "George",
+        "data_name": "HG Munsey",
+        "runs": 8,
+        "balls": 6
+      },
+      {
+        "name": "Matthew",
+        "data_name": "MH Cross",
+        "runs": 0,
+        "balls": 1
+      },
+      {
+        "name": "Matt",
+        "data_name": "MW Machan",
+        "runs": 9,
+        "balls": 6
+      },
+      {
+        "name": "Kyle",
+        "data_name": "KJ Coetzer",
+        "runs": 3,
+        "balls": 4
+      },
+      {
+        "name": "Michael",
+        "data_name": "MA Leask",
+        "runs": 9,
+        "balls": 13
+      },
+      {
+        "name": "Preston",
+        "data_name": "PL Mommsen",
+        "runs": 31,
+        "balls": 27
+      },
+      {
+        "name": "Safyaan",
+        "data_name": "SM Sharif",
+        "runs": 1,
+        "balls": 3
+      }
+    ],
+    "striker_index": 4,
+    "partner_index": 8
+  },
+  "bowling_xi": [
+    "Vusi",
+    "Hamilton",
+    "Richmond",
+    "Sean",
+    "Sikandar",
+    "Malcolm",
+    "Elton",
+    "Wellington",
+    "Donald",
+    "Tinashe",
+    "Tendai"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 48,
+    "need_to_tie": 47,
+    "legal_balls": 24
+  },
+  "historical": {
+    "outcome": "loss",
+    "detail": "Scotland were bowled out for 136 in 19.4 overs. Zimbabwe won by 11 runs as Wellington Masakadza's four wickets strangled the chase and Donald Tiripano bowled Alasdair Evans to end it.",
+    "rewrite_history": true,
+    "finish": {
+      "score": 136,
+      "wickets": 10,
+      "legal_balls": 118
+    }
+  },
+  "hud_team": "SCO",
+  "remaining_bowlers": [
+    {
+      "over": 17,
+      "name": "Tendai",
+      "data_name": "TL Chatara",
+      "full_name": "Tendai Chatara"
+    },
+    {
+      "over": 18,
+      "name": "Donald",
+      "data_name": "DT Tiripano",
+      "full_name": "Donald Tiripano"
+    },
+    {
+      "over": 19,
+      "name": "Tinashe",
+      "data_name": "T Panyangara",
+      "full_name": "Tinashe Panyangara"
+    },
+    {
+      "over": 20,
+      "name": "Donald",
+      "data_name": "DT Tiripano",
+      "full_name": "Donald Tiripano"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/world-t20-2015-16-901359/scotland-vs-zimbabwe-5th-match-first-round-group-b-951313/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/world-t20-2015-16-901359/scotland-vs-zimbabwe-5th-match-first-round-group-b-951313/ball-by-ball-commentary",
+    "data": "cricsheet:951313"
+  }
+}

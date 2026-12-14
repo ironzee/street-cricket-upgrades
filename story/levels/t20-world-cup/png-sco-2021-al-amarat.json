@@ -1,0 +1,172 @@
+{
+  "id": "png-sco-2021-al-amarat",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Al Amarat, Oman",
+    "venue": "Al Amerat Cricket Ground"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2021",
+    "stage": "Match 5, Group B",
+    "date": "2021-10-19",
+    "teams": [
+      "Papua New Guinea",
+      "Scotland"
+    ]
+  },
+  "title": "46 off 24 in Al Amarat",
+  "start": {
+    "innings": 2,
+    "batting_team": "Papua New Guinea",
+    "bowling_team": "Scotland",
+    "score": 120,
+    "wickets": 6,
+    "overs_completed": 16,
+    "target": 166,
+    "batters": [
+      {
+        "name": "Kiplin",
+        "data_name": "K Doriga",
+        "runs": 18,
+        "balls": 9,
+        "on_strike": true
+      },
+      {
+        "name": "Norman",
+        "data_name": "N Vanua",
+        "runs": 43,
+        "balls": 31,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Tony",
+      "Lega",
+      "Assad",
+      "Charles",
+      "Sese",
+      "Simon",
+      "Norman",
+      "Kiplin",
+      "Chad",
+      "Nosaina",
+      "Kabua"
+    ],
+    "xi_full": [
+      "Tony Ura",
+      "Lega Siaka",
+      "Assad Vala",
+      "Charles Amini",
+      "Sese Bau",
+      "Simon Atai",
+      "Norman Vanua",
+      "Kiplin Doriga",
+      "Chad Soper",
+      "Nosaina Pokana",
+      "Kabua Morea"
+    ],
+    "out": [
+      {
+        "name": "Tony",
+        "data_name": "TP Ura",
+        "runs": 2,
+        "balls": 3
+      },
+      {
+        "name": "Lega",
+        "data_name": "L Siaka",
+        "runs": 9,
+        "balls": 13
+      },
+      {
+        "name": "Assad",
+        "data_name": "A Vala",
+        "runs": 18,
+        "balls": 11
+      },
+      {
+        "name": "Charles",
+        "data_name": "CJA Amini",
+        "runs": 1,
+        "balls": 3
+      },
+      {
+        "name": "Sese",
+        "data_name": "S Bau",
+        "runs": 24,
+        "balls": 23
+      },
+      {
+        "name": "Simon",
+        "data_name": "SK Atai",
+        "runs": 2,
+        "balls": 3
+      }
+    ],
+    "striker_index": 7,
+    "partner_index": 6
+  },
+  "bowling_xi": [
+    "George",
+    "Kyle",
+    "Matthew",
+    "Richie",
+    "Calum",
+    "Michael",
+    "Chris",
+    "Mark",
+    "Josh",
+    "Alasdair",
+    "Brad"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 46,
+    "need_to_tie": 45,
+    "legal_balls": 24
+  },
+  "historical": {
+    "outcome": "loss",
+    "detail": "Papua New Guinea were bowled out for 148 in 19.3 overs and lost by 17 runs. Norman Vanua's 47 and late hitting from Chad Soper were not enough as Josh Davey took four for 18 and Scotland defended 165.",
+    "rewrite_history": true,
+    "finish": {
+      "score": 148,
+      "wickets": 10,
+      "legal_balls": 117
+    }
+  },
+  "hud_team": "PNG",
+  "remaining_bowlers": [
+    {
+      "over": 17,
+      "name": "Mark",
+      "data_name": "MRJ Watt",
+      "full_name": "Mark Watt"
+    },
+    {
+      "over": 18,
+      "name": "Josh",
+      "data_name": "JH Davey",
+      "full_name": "Josh Davey"
+    },
+    {
+      "over": 19,
+      "name": "Brad",
+      "data_name": "BTJ Wheal",
+      "full_name": "Brad Wheal"
+    },
+    {
+      "over": 20,
+      "name": "Josh",
+      "data_name": "JH Davey",
+      "full_name": "Josh Davey"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2021-22-1267897/scotland-vs-papua-new-guinea-5th-match-group-b-1273716/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2021-22-1267897/scotland-vs-papua-new-guinea-5th-match-group-b-1273716/ball-by-ball-commentary",
+    "data": "cricsheet:1273716"
+  }
+}

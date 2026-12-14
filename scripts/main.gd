@@ -318,6 +318,8 @@ var btn_loft: Button
 var title_panel: Control
 var ui_root: Control = null
 var ui = null  # ui-mockup: UI skin module (scripts/ui_skin.gd)
+var story = null  # Story Play runtime (scripts/story/story_run.gd), Batch 2 seam
+var force_calm_weather := false  # story sessions pin neutral weather; normal matches never set this
 var result_panel: Control
 var result_title: Label
 var result_lines: Label
@@ -653,6 +655,20 @@ func _ready():
 	add_child(meta)
 	meta.setup(self)
 	ui.refresh_rules()
+	# Story Play (Batch 2): runtime bootstrap + launch seam. ui_skin emits
+	# story_launch(scenario_id); the runtime returns via ui.open_story_map.
+	story = load("res://scripts/story/story_run.gd").new()
+	story.setup(self)
+	add_child(story)
+	story.hook(ui)
+	var story_test := ""
+	if OS.has_feature("web"):
+		story_test = str(JavaScriptBridge.eval("new URLSearchParams(location.search).get('storytest') || ''"))
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--story="):
+			story_test = a.get_slice("=", 1)
+	if story_test != "":
+		story.start(story_test)
 	cam_rig = load("res://scripts/camera_rig.gd").new()
 	add_child(cam_rig)
 	cam_rig.setup(self)
@@ -2675,7 +2691,7 @@ func begin_innings():
 	ph.wx_grip = 1.0
 	ph.wx_swing = 1.0
 	ph.wx_turn = 1.0
-	weather_name = ["DEW", "WIND", "DRY", "CALM"][rng.randi_range(0, 3)]
+	weather_name = "CALM" if force_calm_weather else ["DEW", "WIND", "DRY", "CALM"][rng.randi_range(0, 3)]
 	match weather_name:
 		"DEW": ph.wx_grip = 0.9
 		"WIND": ph.wx_swing = 1.7
@@ -2686,7 +2702,7 @@ func begin_innings():
 	if daily_on:
 		apply_daily()
 	meta.apply_volumes()
-	if season_label != "":
+	if season_label != "" and not force_calm_weather:
 		show_callout("SEASON: " + season_label, COL.teal)
 	venue_i = (venue_i + 1) % VENUES.size()  # #161
 	apply_venue()
@@ -2795,7 +2811,9 @@ func squad_refresh():
 	var you = squad_batting_you()
 	var outs = wickets if you else ai_wickets
 	var active_card: RefCounted = match_card if you else (bowl.card if bowl and bowl.active else null)
-	ui.squad_update(SQUAD_YOU if you else SQUAD_OPP, outs, you, active_card)
+	# story sessions carry an 11-name real card; the lineup strip must follow
+	# the card's names, not the 6-name squad constants (same values normally)
+	ui.squad_update(active_card.names if active_card else (SQUAD_YOU if you else SQUAD_OPP), outs, you, active_card)
 
 func update_score_hud():
 	squad_refresh()
@@ -3529,7 +3547,10 @@ func ball_look():
 	if cb_ball:
 		ball.material_override = mat(Color(1.0, 0.95, 0.10), true, false)
 	else:
-		ball.material_override = mat(COL.ball.darkened(ball_scuff), false, false)
+		var tint: Color = COL.ball
+		if story != null and story.cosmetics.ball_color is Color:
+			tint = story.cosmetics.ball_color
+		ball.material_override = mat(tint.darkened(ball_scuff), false, false)
 
 func set_cb_ball(on: bool):
 	cb_ball = on
@@ -3877,7 +3898,8 @@ func end_ball(r: int, wicket: bool, note: String):
 				personal_mark = mark
 				break
 		var charged := extra + (r if run_extra in ["", "W"] else 0)
-		match_card.record_bowl(match_card.ordered_bowler(balls-int(legal)), charged, legal, wicket and not run_out)
+		var bowler_index: int = story.bowler_index(balls-int(legal)) if story and story.is_active() else match_card.ordered_bowler(balls-int(legal))
+		match_card.record_bowl(bowler_index, charged, legal, wicket and not run_out)
 		if rule.wide: match_card.extras.W += extra
 		if rule.no_ball: match_card.extras.NB += extra
 		if run_extra in ["B","LB","W"]: match_card.extras[run_extra] += r
@@ -3903,7 +3925,8 @@ func end_ball(r: int, wicket: bool, note: String):
 	if qa_log: print("  -> %s (+%d, wk=%s) score %d/%d %s" % [note, r, str(wicket), runs, wickets, over_text(balls)])
 	update_score_hud()
 	flow.on_ball_end(r, wicket)
-	meta.on_ball(bat_runs, wicket)
+	if not story or not story.is_active():
+		meta.on_ball(bat_runs, wicket)
 	state = BETWEEN
 	between_t = 0.0
 	if waiting_for_guard and flow.innings_done():
@@ -4006,7 +4029,9 @@ func end_ball(r: int, wicket: bool, note: String):
 		var run_line := "%d RUN%s" % [r, "S" if r > 1 else ""]
 		if not run_extra.is_empty(): run_line = running_extra_label(r, run_extra, rule.no_ball)
 		elif cur_noball: run_line = "NB +%d" % (r + 1)
-		show_callout(run_line, run_cols[mini(r,3)])
+		# Keep the batting milestone banner visible instead of replacing it with the run count.
+		if personal_mark == 0 or wicket or flow.mode != "match" or not run_extra.is_empty() or cur_noball:
+			show_callout(run_line, run_cols[mini(r,3)])
 		if off_throw > 0: show_timing("%d RUNS • %d ON THE OVERTHROW" % [r,off_throw])
 		sfx("cheer", -16.0, 1.3)
 		if runs_started:
@@ -4561,6 +4586,14 @@ func finish_super_over_result():
 		get_tree().quit()
 
 func finish_user_chase():
+	if story and story.is_active():
+		# Story Play: regulation win/tie/loss settles in the story runtime.
+		# No standard Super Over, no career stats, no fictional-team result card
+		# (a historical tie clears the level; the outro says what really happened).
+		state = RESULT
+		chase_ticker.visible = false
+		print("[story] regulation finish: %d/%d chasing %d" % [runs, wickets, flow.chase_target])
+		return
 	var win = runs >= flow.chase_target
 	if not win and runs == flow.chase_target - 1:
 		flow.start_super_over()
@@ -7972,7 +8005,7 @@ func set_time_of_day(tod: String):
 		for wn in win_nodes:
 			var w2 = wn
 			w2.visible = false
-			get_tree().create_timer(0.15 + wi * 0.12).timeout.connect(func(): if is_instance_valid(w2): w2.visible = true)
+			get_tree().create_timer(0.15 + wi * 0.12).timeout.connect(func(): if is_instance_valid(w2) and tod_name == tod: w2.visible = true)
 			wi += 1
 	else:
 		for wn in win_nodes:

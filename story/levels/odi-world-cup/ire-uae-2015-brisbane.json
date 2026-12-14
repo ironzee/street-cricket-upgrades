@@ -1,0 +1,172 @@
+{
+  "id": "ire-uae-2015-brisbane",
+  "chapter": "odi-world-cup",
+  "stop": {
+    "city": "Brisbane, Australia",
+    "venue": "Brisbane Cricket Ground"
+  },
+  "match": {
+    "event": "ICC Men’s Cricket World Cup 2015",
+    "stage": "Match 16, Pool B",
+    "date": "2015-02-25",
+    "teams": [
+      "Ireland",
+      "United Arab Emirates"
+    ]
+  },
+  "title": "20 off 18 in Brisbane",
+  "start": {
+    "innings": 2,
+    "batting_team": "Ireland",
+    "bowling_team": "United Arab Emirates",
+    "score": 259,
+    "wickets": 7,
+    "overs_completed": 47,
+    "target": 279,
+    "batters": [
+      {
+        "name": "Gary",
+        "data_name": "GC Wilson",
+        "runs": 72,
+        "balls": 65,
+        "on_strike": true
+      },
+      {
+        "name": "Alex",
+        "data_name": "AR Cusack",
+        "runs": 0,
+        "balls": 0,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "William",
+      "Paul",
+      "Ed",
+      "Niall",
+      "Andy",
+      "Gary",
+      "Kevin",
+      "John",
+      "Alex",
+      "George",
+      "Max"
+    ],
+    "xi_full": [
+      "WTS Porterfield",
+      "PR Stirling",
+      "EC Joyce",
+      "NJ O'Brien",
+      "A Balbirnie",
+      "GC Wilson",
+      "KJ O'Brien",
+      "JF Mooney",
+      "AR Cusack",
+      "GH Dockrell",
+      "MC Sorensen"
+    ],
+    "out": [
+      {
+        "name": "Paul",
+        "data_name": "PR Stirling",
+        "runs": 3,
+        "balls": 9
+      },
+      {
+        "name": "Ed",
+        "data_name": "EC Joyce",
+        "runs": 37,
+        "balls": 49
+      },
+      {
+        "name": "William",
+        "data_name": "WTS Porterfield",
+        "runs": 37,
+        "balls": 64
+      },
+      {
+        "name": "Niall",
+        "data_name": "NJ O'Brien",
+        "runs": 17,
+        "balls": 24
+      },
+      {
+        "name": "Andy",
+        "data_name": "A Balbirnie",
+        "runs": 30,
+        "balls": 41
+      },
+      {
+        "name": "Kevin",
+        "data_name": "KJ O'Brien",
+        "runs": 50,
+        "balls": 24
+      },
+      {
+        "name": "John",
+        "data_name": "JF Mooney",
+        "runs": 2,
+        "balls": 6
+      }
+    ],
+    "striker_index": 5,
+    "partner_index": 8
+  },
+  "bowling_xi": [
+    "Ali",
+    "Andri",
+    "Krishna",
+    "Khurram",
+    "Swapnil",
+    "Shaiman",
+    "Rohan",
+    "Amjad",
+    "Mohammad",
+    "Tauqir",
+    "Manjula"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 20,
+    "need_to_tie": 19,
+    "legal_balls": 18
+  },
+  "historical": {
+    "outcome": "win",
+    "detail": "Ireland finished 279/8 in 49.2 overs and won by two wickets.",
+    "rewrite_history": false,
+    "finish": {
+      "score": 279,
+      "wickets": 8,
+      "legal_balls": 296
+    }
+  },
+  "hud_team": "IRE",
+  "remaining_bowlers": [
+    {
+      "over": 48,
+      "name": "Mohammad",
+      "data_name": "Mohammad Naveed",
+      "full_name": "Mohammad Naveed"
+    },
+    {
+      "over": 49,
+      "name": "Amjad",
+      "data_name": "Amjad Javed",
+      "full_name": "Amjad Javed"
+    },
+    {
+      "over": 50,
+      "name": "Mohammad",
+      "data_name": "Mohammad Naveed",
+      "full_name": "Mohammad Naveed"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-cricket-world-cup-2014-15-509587/ireland-vs-united-arab-emirates-16th-match-pool-b-656429/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-cricket-world-cup-2014-15-509587/ireland-vs-united-arab-emirates-16th-match-pool-b-656429/ball-by-ball-commentary",
+    "data": "cricsheet:656429"
+  }
+}

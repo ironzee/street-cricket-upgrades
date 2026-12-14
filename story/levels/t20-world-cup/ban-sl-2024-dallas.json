@@ -1,0 +1,160 @@
+{
+  "id": "ban-sl-2024-dallas",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Dallas, United States",
+    "venue": "Grand Prairie Stadium"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2024",
+    "stage": "Match 15, Group D",
+    "date": "2024-06-07",
+    "teams": [
+      "Bangladesh",
+      "Sri Lanka"
+    ]
+  },
+  "title": "17 off 24 in Dallas",
+  "start": {
+    "innings": 2,
+    "batting_team": "Bangladesh",
+    "bowling_team": "Sri Lanka",
+    "score": 108,
+    "wickets": 5,
+    "overs_completed": 16,
+    "target": 125,
+    "batters": [
+      {
+        "name": "Mahmudullah",
+        "data_name": "Mahmudullah",
+        "runs": 4,
+        "balls": 4,
+        "on_strike": true
+      },
+      {
+        "name": "Shakib",
+        "data_name": "Shakib Al Hasan",
+        "runs": 8,
+        "balls": 13,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Tanzid",
+      "Soumya",
+      "Litton",
+      "Najmul",
+      "Towhid",
+      "Shakib",
+      "Mahmudullah",
+      "Rishad",
+      "Taskin",
+      "Tanzim",
+      "Mustafizur"
+    ],
+    "xi_full": [
+      "Tanzid Hasan",
+      "Soumya Sarkar",
+      "Litton Das",
+      "Najmul Hossain Shanto",
+      "Towhid Hridoy",
+      "Shakib Al Hasan",
+      "Mahmudullah",
+      "Rishad Hossain",
+      "Taskin Ahmed",
+      "Tanzim Hasan Sakib",
+      "Mustafizur Rahman"
+    ],
+    "out": [
+      {
+        "name": "Soumya",
+        "data_name": "Soumya Sarkar",
+        "runs": 0,
+        "balls": 2
+      },
+      {
+        "name": "Tanzid",
+        "data_name": "Tanzid Hasan",
+        "runs": 3,
+        "balls": 6
+      },
+      {
+        "name": "Najmul",
+        "data_name": "Nazmul Hossain Shanto",
+        "runs": 7,
+        "balls": 13
+      },
+      {
+        "name": "Towhid",
+        "data_name": "Towhid Hridoy",
+        "runs": 40,
+        "balls": 20
+      },
+      {
+        "name": "Litton",
+        "data_name": "Liton Das",
+        "runs": 36,
+        "balls": 38
+      }
+    ],
+    "striker_index": 6,
+    "partner_index": 5
+  },
+  "bowling_xi": [
+    "Pathum",
+    "Kusal",
+    "Kamindu",
+    "Dhananjaya",
+    "Charith",
+    "Wanindu",
+    "Angelo",
+    "Dasun",
+    "Maheesh",
+    "Matheesha",
+    "Nuwan"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 17,
+    "need_to_tie": 16,
+    "legal_balls": 24
+  },
+  "historical": {
+    "outcome": "win",
+    "detail": "Bangladesh reached 125/8 in 19 overs and won by two wickets. Mahmudullah finished 16 not out with a six and the winning two in the last over.",
+    "rewrite_history": false,
+    "finish": {
+      "score": 125,
+      "wickets": 8,
+      "legal_balls": 114
+    }
+  },
+  "hud_team": "BAN",
+  "remaining_bowlers": [
+    {
+      "over": 17,
+      "name": "Matheesha",
+      "data_name": "M Pathirana",
+      "full_name": "Matheesha Pathirana"
+    },
+    {
+      "over": 18,
+      "name": "Nuwan",
+      "data_name": "N Thushara",
+      "full_name": "Nuwan Thushara"
+    },
+    {
+      "over": 19,
+      "name": "Dasun",
+      "data_name": "MD Shanaka",
+      "full_name": "Dasun Shanaka"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2024-1411166/bangladesh-vs-sri-lanka-15th-match-group-d-1415715/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2024-1411166/bangladesh-vs-sri-lanka-15th-match-group-d-1415715/ball-by-ball-commentary",
+    "data": "cricsheet:1415715"
+  }
+}

@@ -1,0 +1,160 @@
+{
+  "id": "ind-sl-2011-mumbai-final",
+  "chapter": "odi-world-cup",
+  "stop": {
+    "city": "Mumbai, India",
+    "venue": "Wankhede Stadium"
+  },
+  "match": {
+    "event": "ICC Men’s Cricket World Cup 2011",
+    "stage": "Final",
+    "date": "2011-04-02",
+    "teams": [
+      "India",
+      "Sri Lanka"
+    ]
+  },
+  "title": "27 off 24 in Mumbai",
+  "start": {
+    "innings": 2,
+    "batting_team": "India",
+    "bowling_team": "Sri Lanka",
+    "score": 248,
+    "wickets": 4,
+    "overs_completed": 46,
+    "target": 275,
+    "batters": [
+      {
+        "name": "Yuvraj",
+        "data_name": "Yuvraj Singh",
+        "runs": 12,
+        "balls": 17,
+        "on_strike": true
+      },
+      {
+        "name": "MS",
+        "data_name": "MS Dhoni",
+        "runs": 71,
+        "balls": 72,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Virender",
+      "Sachin",
+      "Gautam",
+      "Virat",
+      "MS",
+      "Yuvraj",
+      "Suresh",
+      "Harbhajan",
+      "Zaheer",
+      "Munaf",
+      "Sreesanth"
+    ],
+    "xi_full": [
+      "Virender Sehwag",
+      "Sachin Tendulkar",
+      "Gautam Gambhir",
+      "Virat Kohli",
+      "MS Dhoni",
+      "Yuvraj Singh",
+      "Suresh Raina",
+      "Harbhajan Singh",
+      "Zaheer Khan",
+      "Munaf Patel",
+      "Sreesanth"
+    ],
+    "out": [
+      {
+        "name": "Virender",
+        "data_name": "V Sehwag",
+        "runs": 0,
+        "balls": 2
+      },
+      {
+        "name": "Sachin",
+        "data_name": "SR Tendulkar",
+        "runs": 18,
+        "balls": 14
+      },
+      {
+        "name": "Virat",
+        "data_name": "V Kohli",
+        "runs": 35,
+        "balls": 49
+      },
+      {
+        "name": "Gautam",
+        "data_name": "G Gambhir",
+        "runs": 97,
+        "balls": 122
+      }
+    ],
+    "striker_index": 5,
+    "partner_index": 4
+  },
+  "bowling_xi": [
+    "Upul",
+    "Tillakaratne",
+    "Kumar",
+    "Mahela",
+    "Thilan",
+    "Chamara",
+    "Nuwan",
+    "Thisara",
+    "Lasith",
+    "Suraj",
+    "Muttiah"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 27,
+    "need_to_tie": 26,
+    "legal_balls": 24
+  },
+  "historical": {
+    "outcome": "win",
+    "detail": "India reached 277 for four in 48.2 overs and won the World Cup by six wickets. Gautam Gambhir made 97 and MS Dhoni finished 91 not out, hitting Nuwan Kulasekara for six to seal the title. Yuvraj Singh was unbeaten on 21.",
+    "rewrite_history": false,
+    "finish": {
+      "score": 277,
+      "wickets": 4,
+      "legal_balls": 290
+    }
+  },
+  "hud_team": "IND",
+  "remaining_bowlers": [
+    {
+      "over": 47,
+      "name": "Nuwan",
+      "data_name": "KMDN Kulasekara",
+      "full_name": "Nuwan Kulasekara"
+    },
+    {
+      "over": 48,
+      "name": "Lasith",
+      "data_name": "SL Malinga",
+      "full_name": "Lasith Malinga"
+    },
+    {
+      "over": 49,
+      "name": "Nuwan",
+      "data_name": "KMDN Kulasekara",
+      "full_name": "Nuwan Kulasekara"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-cricket-world-cup-2010-11-381449/india-vs-sri-lanka-final-433606/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-cricket-world-cup-2010-11-381449/india-vs-sri-lanka-final-433606/ball-by-ball-commentary",
+    "data": "cricsheet:433606"
+  },
+  "gameplay_only_bowlers": [
+    {
+      "over": 50,
+      "name": "Simulated"
+    }
+  ]
+}

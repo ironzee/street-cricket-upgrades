@@ -1,5 +1,17 @@
 extends Control
 
+signal story_launch(scenario_id: String)
+
+const StoryMap = preload("res://scripts/story/us_tour_map.gd")
+var story_map: Control
+var story_entry: StoryTitleBtn
+var story_pause_exit: Btn
+var story_ball_switch: Btn
+var story_pause_settings: RoundBtn
+var story_other_innings: Btn
+var story_pause_rules: Label
+var _story_squad_visible := false
+
 const BUILD_TAG := "batch-113"
 const Chars = preload("res://scripts/chars.gd")
 const TITLE_TIPS := [
@@ -413,6 +425,24 @@ class Btn extends Control:
 		U.ctext(self, U.F_HEAD, text, Rect2(startx + ix, 0, tw + 6, h), fsize, tcol, Color(0, 0, 0, 0.35) if kind != "cream" else Color(0, 0, 0, 0), 3 if kind != "cream" else 0)
 
 # round buttons: back, gear, pause
+class StoryTitleBtn extends Btn:
+	func _init() -> void:
+		focus_mode = Control.FOCUS_ALL
+		focus_entered.connect(queue_redraw)
+		focus_exited.connect(queue_redraw)
+	func _gui_input(event: InputEvent) -> void:
+		if event.is_action_pressed("ui_accept", false):
+			accept_event()
+			pressed.emit()
+			return
+		super._gui_input(event)
+	func _draw() -> void:
+		super._draw()
+		if has_focus():
+			var ring = U.sbox(Color.TRANSPARENT, CREAM, 25, 2)
+			ring.draw_center = false
+			draw_style_box(ring, Rect2(-4, -4, size.x + 8, size.y + 8))
+
 class RoundBtn extends Btn:
 	func _draw():
 		var c = size * 0.5
@@ -1181,6 +1211,7 @@ func setup(main_node: Node, root: Control):
 			use_art = true
 	build_hud()
 	build_title()
+	build_story_map()
 	build_trainer_picker()
 	build_lobby()
 	build_finding()
@@ -1396,12 +1427,14 @@ func build_hud():
 	pp_chip = mk_pill(top_l, "POWERPLAY", Vector2(104, 140), Vector2(96, 26), GOLD, 13, Color(0.3, 0.15, 0.0), Color(1, 1, 1, 0.8))
 	pp_chip.visible = false
 	var cb = mk_btn(opts, "BALL: RED", "teal_d", "", Vector2(14, 36), Vector2(120, 26), 12)
+	story_ball_switch = cb
 	# #100: emotes - celebrate, six pose, dejected
 	var em = mk_btn(opts, "EMOTE", "teal_d", "", Vector2(14, 68), Vector2(120, 26), 12)
 	var rv = mk_btn(opts, "REVIEW", "teal_d", "", Vector2(14, 100), Vector2(120, 26), 12)  # #9
 	rv.pressed.connect(func(): m.start_review())
 	em.pressed.connect(func(): cycle_emote())
 	cb.pressed.connect(func():
+		if _story_session() != null: return
 		var bk = m.cycle_ball()
 		cb.text = ["BALL: RED", "BALL: TENNIS", "BALL: TAPE"][bk]
 		return
@@ -1705,6 +1738,40 @@ func goto(nm: String):
 	if nm != "":
 		m.state = m.FLOWMENU if m.state == 0 else m.state
 
+func build_story_map() -> void:
+	var stage := new_screen("story_map", Color(0.05, 0.09, 0.15, 0.78))
+	story_map = StoryMap.new()
+	stage.add_child(story_map)
+	story_map.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	story_map.back_requested.connect(_story_back)
+	story_map.launch_requested.connect(func(id: String) -> void: story_launch.emit(id))
+
+func equipped_story_cosmetics() -> Dictionary:
+	return story_map._campaign.equipped_cosmetics() if story_map != null else {}
+
+func record_story_result(result: Dictionary) -> bool:
+	return story_map != null and story_map.record_story_result(result)
+
+func open_story_map(result: Dictionary = {}, already_settled := false) -> void:
+	m.state = m.FLOWMENU
+	goto("story_map")
+	story_map.show_tour(not story_launch.get_connections().is_empty(), result, already_settled)
+
+func _story_back() -> void:
+	m.state = m.TITLE
+	goto("title")
+	story_entry.grab_focus.call_deferred()
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if cur_screen == "story_map" and event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
+		get_viewport().set_input_as_handled()
+		if story_map.shop_is_open():
+			story_map.close_shop()
+		elif story_map.venue_chooser_is_open():
+			story_map.close_venue_chooser()
+		else:
+			_story_back()
+
 func refresh_rules():
 	if not m.meta or not rules_button: return
 	var n: int = m.meta.rules_preset
@@ -1751,6 +1818,12 @@ func build_title():
 	sub.rays = false
 	var play = mk_btn(st, "TAP TO PLAY", "orange", "bat", Vector2(287, 330), Vector2(280, 66), 28)
 	play.pressed.connect(func(): goto("lobby"))
+	story_entry = StoryTitleBtn.new()
+	story_entry.name = "StoryPlay"
+	story_entry.text = "STORY PLAY"
+	story_entry.fsize = 23
+	mk(st, story_entry, Vector2(600, 282), Vector2(240, 48))
+	story_entry.pressed.connect(func(): open_story_map())
 	var prac = mk_btn(st, "PRACTICE", "teal", "bat", Vector2(327, 410), Vector2(200, 46), 18)
 	var tb = mk_btn(st, "TOURNAMENT", "teal_d", "", Vector2(14, 288), Vector2(200, 34), 14)  # #165
 	tb.pressed.connect(func():
@@ -2314,13 +2387,8 @@ func build_result_pause():
 	m.pause_overs.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var pr = mk_btn(st2, "RESUME", "orange", "", Vector2(237, 180), Vector2(200, 46), 22)
 	pr.pressed.connect(func(): m._on_pause())
-	var prs = mk_btn(st2, "MENU", "teal", "", Vector2(457, 180), Vector2(200, 46), 22)
-	prs.pressed.connect(func():
-		m.pause_panel.visible = false
-		m.state = m.prev_state
-		m.sfx("tap", -10.0)
-		m.flow.hide_hud()
-		m.flow.open_setup())
+	story_pause_exit = mk_btn(st2, "MENU", "teal", "", Vector2(457, 180), Vector2(200, 46), 22)
+	story_pause_exit.pressed.connect(_exit_pause_menu)
 	sens_btn = mk_btn(st2, "SENS: NORMAL", "teal_d", "", Vector2(237, 240), Vector2(200, 46), 20)
 	sens_btn.pressed.connect(func(): cycle_sens())
 	lefty_btn = mk_btn(st2, "LEFTY: OFF", "teal_d", "", Vector2(457, 240), Vector2(200, 46), 20)
@@ -2332,7 +2400,14 @@ func build_result_pause():
 	assist_btn = mk_btn(st2, "ASSIST: OFF", "teal_d", "", Vector2(457, 296), Vector2(200, 46), 20)
 	assist_btn.pressed.connect(func(): toggle_assist())
 	walls_btn = mk_btn(st2, "WALLS: ON", "teal_d", "", Vector2(237, 352), Vector2(200, 46), 20)
-	walls_btn.pressed.connect(func(): toggle_walls())
+	walls_btn.pressed.connect(func():
+		if _story_session() == null: toggle_walls())
+	story_pause_rules = lab(st2, "MATCH RULES LOCKED", 15, TEAL_D, false)
+	story_pause_rules.position = walls_btn.position
+	story_pause_rules.size = walls_btn.size
+	story_pause_rules.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	story_pause_rules.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	story_pause_rules.hide()
 	# volume sliders (#176) with speaker state icons (#177)
 	mus_icon = SoundIcon.new()
 	mk(st2, mus_icon, Vector2(457, 355), Vector2(40, 40))
@@ -2353,12 +2428,36 @@ func build_result_pause():
 	var score_btn := mk_btn(st2,"CARD","teal_d","",Vector2(423,95),Vector2(92,30),14)
 	score_btn.pressed.connect(func(): show_match_card())
 	var pg = RoundBtn.new()
+	story_pause_settings = pg
 	pg.icon = "gear"
-	pg.pressed.connect(func(): m.meta.toggle_panel())
+	pg.pressed.connect(func():
+		if _story_session() == null: m.meta.toggle_panel())
 	mk(st2, pg, Vector2(528, 100), Vector2(36, 36))
 	m.pause_panel = ps
 	_build_glossary(ps)
 	build_match_card_overlay()
+
+func _story_session() -> Node:
+	if m == null or not "story" in m:
+		return null
+	var runtime: Node = m.story
+	if runtime != null and runtime.has_method("is_active") and runtime.has_method("abort") and runtime.is_active():
+		return runtime
+	return null
+
+func _exit_pause_menu() -> void:
+	m.pause_panel.visible = false
+	m.sfx("tap", -10.0)
+	var runtime := _story_session()
+	if runtime != null:
+		# Abort first: temporarily forced chase/rules never leak to a normal lobby.
+		runtime.abort()
+		m.flow.hide_hud()
+		open_story_map()
+		return
+	m.state = m.prev_state
+	m.flow.hide_hud()
+	m.flow.open_setup()
 
 func build_match_card_overlay():
 	card_overlay = Control.new()
@@ -2397,7 +2496,9 @@ func build_match_card_overlay():
 	var btn := mk_btn(st,"CLOSE","orange","",Vector2(367,383),Vector2(120,32),14)
 	btn.pressed.connect(func(): card_overlay.hide())
 	var switch_btn := mk_btn(st,"OTHER INNINGS","teal_d","",Vector2(535,383),Vector2(171,32),13)
+	story_other_innings = switch_btn
 	switch_btn.pressed.connect(func():
+		if _story_session() != null: return
 		card_show_other = not card_show_other
 		fill_match_card())
 
@@ -2409,6 +2510,14 @@ func show_match_card():
 	card_overlay.show()
 
 func fill_match_card():
+	var story := _story_session()
+	story_other_innings.visible = story == null
+	if story != null:
+		var participants := _story_participants(story)
+		card_batting.text = "ON STRIKE\n%s\n\nNON-STRIKER\n%s" % [_participant(participants, "striker"), _participant(participants, "partner")]
+		card_bowling.text = "BOWLER\n%s\n\nTARGET\n%d" % [_participant(participants, "bowler"), m.flow.chase_target]
+		card_note.text = "Active players only"
+		return
 	var other: RefCounted = m.bowl.card if m.bowl and (m.bowl.active or m.first_card == m.bowl.card) else m.first_card
 	var card: RefCounted = other if card_show_other or m.bowl.active else m.match_card
 	if m.bowl.active and card_show_other: card = m.match_card
@@ -2525,7 +2634,12 @@ func sync_scoreboard(show_hud: bool):
 	var b: int = (m.bowl.r_balls if active_bowl else m.ai_balls) if opp else m.balls
 	var target: int = (m.bowl.target if active_bowl else m.target) if opp else (fl.chase_target if fl.chasing else 0)
 	var left: int = maxi(0,m.TOTAL_BALLS-b)
-	var key := [r,w,b,target,left,show_hud,opp,team_kind(),m.partnership_runs]
+	var historical := ""
+	if m.story != null and m.story.is_active():
+		historical = str(m.story.level.get("hud_team", ""))
+	var display_team: String = historical if not historical.is_empty() else ("MON" if opp else TEAMS.get(team_kind(),TEAMS.sun)[0])
+	var simulated_over: bool = m.story != null and m.story.is_simulated_over(b) and target > r and b < m.TOTAL_BALLS and m.state != m.RESULT
+	var key := [r,w,b,target,left,show_hud,opp,team_kind(),m.partnership_runs,display_team,simulated_over]
 	if key == score_key: return
 	if not score_key.is_empty():
 		if r>score_key[0]: score_pop = 1.0
@@ -2535,11 +2649,14 @@ func sync_scoreboard(show_hud: bool):
 	var prefer_proxy := preview != "" and not opp
 	s_score.text = m.hud_score.text if prefer_proxy else "%d/%d" % [r,w]
 	set_hud_pill(s_ov,m.hud_target.text.to_upper() if prefer_proxy else "%d.%d OV" % [floori(b/6.0),b%6])
-	s_team.text = "MON" if opp else TEAMS.get(team_kind(),TEAMS.sun)[0]
+	s_team.text = display_team
 	s_target.visible = target > 0
 	if target > 0: set_hud_pill(s_target,"TARGET %d" % target)
 	need_lbl.visible = target > 0 and show_hud
-	if target > 0: need_lbl.text = fl.required_text(maxi(0,target-r),left)
+	if target > 0:
+		need_lbl.text = fl.required_text(maxi(0,target-r),left)
+		if simulated_over:
+			need_lbl.text = "50TH OVER: SIMULATED\n" + need_lbl.text
 	s_live.visible = target == 0 and not opp
 	m.chase_ticker.modulate.a = 0.0 if opp and show_hud else 1.0
 	if part_lbl: part_lbl.text = "PTR %d" % m.partnership_runs if show_hud else ""
@@ -2549,6 +2666,23 @@ func _process(delta):
 		return
 	if share_gold != null:
 		share_gold.visible = m.result_panel != null and m.result_panel.visible and m.tod_name in ["golden", "sunset"]  # #190
+	var story := _story_session()
+	var is_story := story != null
+	if story_ball_switch:
+		story_ball_switch.visible = not is_story
+	if story_pause_exit and m.pause_panel.visible:
+		var pause_label := "MAP" if is_story else "MENU"
+		if story_pause_exit.text != pause_label:
+			story_pause_exit.text = pause_label
+			story_pause_exit.queue_redraw()
+		walls_btn.visible = not is_story
+		story_pause_settings.visible = not is_story
+		story_pause_rules.visible = is_story
+		m.pause_overs.visible = not is_story
+		if is_story:
+			var needed := maxi(0, int(m.flow.chase_target) - int(m.runs))
+			var left := maxi(0, int(m.TOTAL_BALLS) - int(m.balls))
+			m.pause_score.text = "%s %d/%d (%s)\n%s" % [s_team.text, m.runs, m.wickets, m.over_text(m.balls), m.flow.required_text(needed, left)]
 	var fl = m.flow
 	# take over the old flow panels: they stay as logic only, the skin draws the screens
 	if fl.panel_setup.visible:
@@ -2761,10 +2895,39 @@ var squad_name: Label
 
 var last_squad_key := []
 
+func _story_participants(story: Node) -> Dictionary:
+	if story == null or not story.has_method("active_participants"):
+		return {}
+	var participants: Variant = story.active_participants()
+	return participants if participants is Dictionary else {}
+
+func _participant(participants: Dictionary, role: String) -> String:
+	var value: Variant = participants.get(role, "")
+	return value if value is String and not value.is_empty() else "Not shown"
+
 func squad_update(names: Array, outs: int, you: bool, card: RefCounted = null):
 	# batting side lineup: batter index = wickets fallen (last man stays in)
 	if squad_av.is_empty() or squad_ring == null:
 		return
+	var story := _story_session()
+	if story != null:
+		var participants := _story_participants(story)
+		var striker := _participant(participants, "striker")
+		var partner := _participant(participants, "partner")
+		var key2 := ["story", striker, partner, outs]
+		if key2 != last_squad_key:
+			last_squad_key = key2
+			_story_squad_visible = true
+			for i in range(squad_av.size()):
+				squad_av[i].visible = i < 2
+				squad_av[i].modulate = Color.WHITE
+			squad_ring.position = Vector2(12, 44)
+			squad_name.text = "%s*  /  %s" % [striker, partner]
+		return
+	if _story_squad_visible:
+		_story_squad_visible = false
+		for avatar in squad_av:
+			avatar.show()
 	var cur = card.striker if card else clampi(outs, 0, squad_av.size() - 1)
 	var bits := 0
 	for i in range(squad_av.size()):

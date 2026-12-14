@@ -1,0 +1,160 @@
+{
+  "id": "pak-ind-2024-new-york",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "New York, United States",
+    "venue": "Nassau County International Cricket Stadium"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2024",
+    "stage": "Match 19, Group A",
+    "date": "2024-06-09",
+    "teams": [
+      "India",
+      "Pakistan"
+    ]
+  },
+  "title": "35 off 24 in New York",
+  "start": {
+    "innings": 2,
+    "batting_team": "Pakistan",
+    "bowling_team": "India",
+    "score": 85,
+    "wickets": 4,
+    "overs_completed": 16,
+    "target": 120,
+    "batters": [
+      {
+        "name": "Imad",
+        "data_name": "Imad Wasim",
+        "runs": 8,
+        "balls": 14,
+        "on_strike": true
+      },
+      {
+        "name": "Shadab",
+        "data_name": "Shadab Khan",
+        "runs": 2,
+        "balls": 5,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Mohammad",
+      "Babar",
+      "Usman",
+      "Fakhar",
+      "Imad",
+      "Shadab",
+      "Iftikhar",
+      "Shaheen",
+      "Naseem",
+      "Amir",
+      "Haris"
+    ],
+    "xi_full": [
+      "Mohammad Rizwan",
+      "Babar Azam",
+      "Usman Khan",
+      "Fakhar Zaman",
+      "Imad Wasim",
+      "Shadab Khan",
+      "Iftikhar Ahmed",
+      "Shaheen Shah Afridi",
+      "Naseem Shah",
+      "Mohammad Amir",
+      "Haris Rauf"
+    ],
+    "out": [
+      {
+        "name": "Babar",
+        "data_name": "Babar Azam",
+        "runs": 13,
+        "balls": 10
+      },
+      {
+        "name": "Usman",
+        "data_name": "Usman Khan",
+        "runs": 13,
+        "balls": 15
+      },
+      {
+        "name": "Fakhar",
+        "data_name": "Fakhar Zaman",
+        "runs": 13,
+        "balls": 8
+      },
+      {
+        "name": "Mohammad",
+        "data_name": "Mohammad Rizwan",
+        "runs": 31,
+        "balls": 44
+      }
+    ],
+    "striker_index": 4,
+    "partner_index": 5
+  },
+  "bowling_xi": [
+    "Rohit",
+    "Virat",
+    "Rishabh",
+    "Axar",
+    "Suryakumar",
+    "Shivam",
+    "Hardik",
+    "Ravindra",
+    "Arshdeep",
+    "Jasprit",
+    "Mohammed"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 35,
+    "need_to_tie": 34,
+    "legal_balls": 24
+  },
+  "historical": {
+    "outcome": "loss",
+    "detail": "Pakistan finished 113/7 in 20 overs. India won by six runs after Arshdeep removed Imad in the last over, despite two late fours from Naseem.",
+    "rewrite_history": true,
+    "finish": {
+      "score": 113,
+      "wickets": 7,
+      "legal_balls": 120
+    }
+  },
+  "hud_team": "PAK",
+  "remaining_bowlers": [
+    {
+      "over": 17,
+      "name": "Hardik",
+      "data_name": "HH Pandya",
+      "full_name": "Hardik Pandya"
+    },
+    {
+      "over": 18,
+      "name": "Mohammed",
+      "data_name": "Mohammed Siraj",
+      "full_name": "Mohammed Siraj"
+    },
+    {
+      "over": 19,
+      "name": "Jasprit",
+      "data_name": "JJ Bumrah",
+      "full_name": "Jasprit Bumrah"
+    },
+    {
+      "over": 20,
+      "name": "Arshdeep",
+      "data_name": "Arshdeep Singh",
+      "full_name": "Arshdeep Singh"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2024-1411166/india-vs-pakistan-19th-match-group-a-1415719/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2024-1411166/india-vs-pakistan-19th-match-group-a-1415719/ball-by-ball-commentary",
+    "data": "cricsheet:1415719"
+  }
+}

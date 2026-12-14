@@ -1,0 +1,91 @@
+{
+  "id": "exhibition-mt-billings",
+  "title": "30 off 30 in Billings",
+  "exhibition": {
+    "home": "Skyforge Pikas",
+    "away": "Flintglass Shrikes"
+  },
+  "hud_team": "SFP",
+  "start": {
+    "score": 107,
+    "wickets": 3,
+    "overs_completed": 15,
+    "target": 137,
+    "batters": [
+      {
+        "name": "Talvirn",
+        "runs": 38,
+        "balls": 33,
+        "on_strike": true
+      },
+      {
+        "name": "Quonex",
+        "runs": 8,
+        "balls": 8,
+        "on_strike": false
+      }
+    ]
+  },
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 30,
+    "need_to_tie": 29,
+    "legal_balls": 30
+  },
+  "batting_card": {
+    "xi": [
+      "Oskavik",
+      "Jemberix",
+      "Klyvoren",
+      "Talvirn",
+      "Quonex",
+      "Veldrak",
+      "Izmaren",
+      "Cralvik",
+      "Bolzern",
+      "Temrusk",
+      "Golthex"
+    ],
+    "out": [
+      {
+        "name": "Oskavik",
+        "runs": 14,
+        "balls": 14
+      },
+      {
+        "name": "Jemberix",
+        "runs": 30,
+        "balls": 22
+      },
+      {
+        "name": "Klyvoren",
+        "runs": 12,
+        "balls": 13
+      }
+    ],
+    "striker_index": 3,
+    "partner_index": 4
+  },
+  "remaining_bowlers": [
+    {
+      "over": 16,
+      "name": "Zeldorn"
+    },
+    {
+      "over": 17,
+      "name": "Kelmovar"
+    },
+    {
+      "over": 18,
+      "name": "Vyloxen"
+    },
+    {
+      "over": 19,
+      "name": "Alzavir"
+    },
+    {
+      "over": 20,
+      "name": "Threnvik"
+    }
+  ]
+}

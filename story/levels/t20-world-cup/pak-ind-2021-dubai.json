@@ -1,0 +1,123 @@
+{
+  "id": "pak-ind-2021-dubai",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Dubai, UAE",
+    "venue": "Dubai International Cricket Stadium"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2021",
+    "stage": "Match 16, Super 12 Group 2",
+    "date": "2021-10-24",
+    "teams": [
+      "India",
+      "Pakistan"
+    ]
+  },
+  "title": "24 off 24 in Dubai",
+  "start": {
+    "innings": 2,
+    "batting_team": "Pakistan",
+    "bowling_team": "India",
+    "score": 128,
+    "wickets": 0,
+    "overs_completed": 16,
+    "target": 152,
+    "batters": [
+      {
+        "name": "Rizwan",
+        "data_name": "Mohammad Rizwan",
+        "runs": 62,
+        "balls": 48,
+        "on_strike": true
+      },
+      {
+        "name": "Babar",
+        "data_name": "Babar Azam",
+        "runs": 63,
+        "balls": 48,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Rizwan",
+      "Babar",
+      "Fakhar",
+      "Hafeez",
+      "Shoaib",
+      "Asif",
+      "Shadab",
+      "Imad",
+      "Hasan",
+      "Haris",
+      "Shaheen"
+    ],
+    "xi_full": [
+      "Mohammad Rizwan",
+      "Babar Azam",
+      "Fakhar Zaman",
+      "Mohammad Hafeez",
+      "Shoaib Malik",
+      "Asif Ali",
+      "Shadab Khan",
+      "Imad Wasim",
+      "Hasan Ali",
+      "Haris Rauf",
+      "Shaheen Shah Afridi"
+    ],
+    "out": [],
+    "striker_index": 0,
+    "partner_index": 1
+  },
+  "bowling_xi": [
+    "KL",
+    "Rohit",
+    "Virat",
+    "Suryakumar",
+    "Rishabh",
+    "Ravindra",
+    "Hardik",
+    "Bhuvneshwar",
+    "Mohammed",
+    "Jasprit",
+    "Varun"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 24,
+    "need_to_tie": 23,
+    "legal_balls": 24
+  },
+  "historical": {
+    "outcome": "win",
+    "detail": "Pakistan reached 152/0 in 17.5 overs and won by ten wickets. Rizwan hit a six and two fours in the final over to finish 79 not out. Babar hit the winning two and finished 68 not out.",
+    "rewrite_history": false,
+    "finish": {
+      "score": 152,
+      "wickets": 0,
+      "legal_balls": 107
+    }
+  },
+  "hud_team": "PAK",
+  "remaining_bowlers": [
+    {
+      "over": 17,
+      "name": "Bhuvneshwar",
+      "data_name": "B Kumar",
+      "full_name": "Bhuvneshwar Kumar"
+    },
+    {
+      "over": 18,
+      "name": "Mohammed",
+      "data_name": "Mohammed Shami",
+      "full_name": "Mohammed Shami"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2021-22-1267897/india-vs-pakistan-16th-match-group-2-1273727/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2021-22-1267897/india-vs-pakistan-16th-match-group-2-1273727/ball-by-ball-commentary",
+    "data": "cricsheet:1273727"
+  }
+}

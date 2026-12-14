@@ -1,0 +1,94 @@
+{
+  "id": "exhibition-ma-boston",
+  "title": "16 off 12 in Boston",
+  "exhibition": {
+    "home": "Harbor Ciphers",
+    "away": "Copper Terns"
+  },
+  "hud_team": "CIP",
+  "start": {
+    "score": 135,
+    "wickets": 6,
+    "overs_completed": 18,
+    "target": 151,
+    "batters": [
+      {
+        "name": "Lorzun",
+        "runs": 24,
+        "balls": 13,
+        "on_strike": true
+      },
+      {
+        "name": "Maevik",
+        "runs": 4,
+        "balls": 4,
+        "on_strike": false
+      }
+    ]
+  },
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 16,
+    "need_to_tie": 15,
+    "legal_balls": 12
+  },
+  "batting_card": {
+    "xi": [
+      "Barvex",
+      "Cevrik",
+      "Molzen",
+      "Durvek",
+      "Jaivor",
+      "Vezrik",
+      "Lorzun",
+      "Maevik",
+      "Ruvrel",
+      "Tolzen",
+      "Wexlor"
+    ],
+    "out": [
+      {
+        "name": "Barvex",
+        "runs": 15,
+        "balls": 14
+      },
+      {
+        "name": "Cevrik",
+        "runs": 32,
+        "balls": 23
+      },
+      {
+        "name": "Molzen",
+        "runs": 5,
+        "balls": 7
+      },
+      {
+        "name": "Durvek",
+        "runs": 23,
+        "balls": 20
+      },
+      {
+        "name": "Jaivor",
+        "runs": 17,
+        "balls": 16
+      },
+      {
+        "name": "Vezrik",
+        "runs": 11,
+        "balls": 11
+      }
+    ],
+    "striker_index": 6,
+    "partner_index": 7
+  },
+  "remaining_bowlers": [
+    {
+      "over": 19,
+      "name": "Kavrel"
+    },
+    {
+      "over": 20,
+      "name": "Jezvon"
+    }
+  ]
+}

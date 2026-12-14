@@ -1,0 +1,160 @@
+{
+  "id": "ban-wi-2021-sharjah",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Sharjah, United Arab Emirates",
+    "venue": "Sharjah Cricket Stadium"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2021",
+    "stage": "Match 23, Super 12 Group 1",
+    "date": "2021-10-29",
+    "teams": [
+      "West Indies",
+      "Bangladesh"
+    ]
+  },
+  "title": "33 off 24 in Sharjah",
+  "start": {
+    "innings": 2,
+    "batting_team": "Bangladesh",
+    "bowling_team": "West Indies",
+    "score": 110,
+    "wickets": 4,
+    "overs_completed": 16,
+    "target": 143,
+    "batters": [
+      {
+        "name": "Litton",
+        "data_name": "Liton Das",
+        "runs": 36,
+        "balls": 34,
+        "on_strike": true
+      },
+      {
+        "name": "Mahmudullah",
+        "data_name": "Mahmudullah",
+        "runs": 14,
+        "balls": 11,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Naim",
+      "Shakib",
+      "Litton",
+      "Soumya",
+      "Mushfiqur",
+      "Mahmudullah",
+      "Afif",
+      "Mahedi",
+      "Shoriful",
+      "Taskin",
+      "Mustafizur"
+    ],
+    "xi_full": [
+      "Mohammad Naim",
+      "Shakib Al Hasan",
+      "Litton Das",
+      "Soumya Sarkar",
+      "Mushfiqur Rahim",
+      "Mahmudullah",
+      "Afif Hossain",
+      "Mahedi Hasan",
+      "Shoriful Islam",
+      "Taskin Ahmed",
+      "Mustafizur Rahman"
+    ],
+    "out": [
+      {
+        "name": "Shakib",
+        "data_name": "Shakib Al Hasan",
+        "runs": 9,
+        "balls": 12
+      },
+      {
+        "name": "Naim",
+        "data_name": "Mohammad Naim",
+        "runs": 17,
+        "balls": 19
+      },
+      {
+        "name": "Soumya",
+        "data_name": "Soumya Sarkar",
+        "runs": 17,
+        "balls": 13
+      },
+      {
+        "name": "Mushfiqur",
+        "data_name": "Mushfiqur Rahim",
+        "runs": 8,
+        "balls": 7
+      }
+    ],
+    "striker_index": 2,
+    "partner_index": 5
+  },
+  "bowling_xi": [
+    "Chris",
+    "Evin",
+    "Roston",
+    "Shimron",
+    "Kieron",
+    "Andre",
+    "Nicholas",
+    "Dwayne",
+    "Jason",
+    "Akeal",
+    "Ravi"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 33,
+    "need_to_tie": 32,
+    "legal_balls": 24
+  },
+  "historical": {
+    "outcome": "loss",
+    "detail": "Bangladesh finished 139/5 in 20 overs. West Indies won by three runs after Andre defended four off the last ball. Mahmudullah finished 31 not out.",
+    "rewrite_history": true,
+    "finish": {
+      "score": 139,
+      "wickets": 5,
+      "legal_balls": 120
+    }
+  },
+  "hud_team": "BAN",
+  "remaining_bowlers": [
+    {
+      "over": 17,
+      "name": "Dwayne",
+      "data_name": "DJ Bravo",
+      "full_name": "Dwayne Bravo"
+    },
+    {
+      "over": 18,
+      "name": "Ravi",
+      "data_name": "R Rampaul",
+      "full_name": "Ravi Rampaul"
+    },
+    {
+      "over": 19,
+      "name": "Dwayne",
+      "data_name": "DJ Bravo",
+      "full_name": "Dwayne Bravo"
+    },
+    {
+      "over": 20,
+      "name": "Andre",
+      "data_name": "AD Russell",
+      "full_name": "Andre Russell"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2021-22-1267897/bangladesh-vs-west-indies-23rd-match-group-1-1273734/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2021-22-1267897/bangladesh-vs-west-indies-23rd-match-group-1-1273734/ball-by-ball-commentary",
+    "data": "cricsheet:1273734"
+  }
+}

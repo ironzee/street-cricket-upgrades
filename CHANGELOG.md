@@ -1,5 +1,33 @@
 # Changelog (upgrade #231)
 
+## Story Play numbered path (staged)
+
+- Dallas is Level 1 of the U.S. Tour. A single scenario manifest orders verified levels across chapters; progress still reads the original Story Play save. This changes no rewards.
+
+- Reno, Des Moines and Richmond join the U.S. Tour as fictional chases (Levels 29–31). When a selected badge sits away from its city, the map traces the link to the actual city location without moving or shrinking the buttons.
+
+- Little Rock, Omaha and Indianapolis join the U.S. Tour as fictional chases (Levels 32–34). Atlas badge positions are adjusted to keep every existing touch target at full size.
+
+- Cheyenne, Columbus and Jackson join the U.S. Tour as fictional chases (Levels 35–37), including a one-boundary finish in Jackson that can also bring up a century.
+
+- Sioux Falls, Nashville and Greenville join the U.S. Tour as fictional chases (Levels 38–40). Greenville needs eight from the last over and only a win advances the campaign.
+
+- Fargo, Wichita and Birmingham join Story Play (Levels 41–43). The U.S. Tour uses smaller number badges without shrinking their touch targets, so more of the states are visible.
+
+- Charleston, Baltimore and Dover join Story Play (Levels 44–46). Baltimore and Dover keep distinct city anchors, badges and index entries.
+
+- Newark, Providence and Burlington join Story Play (Levels 47–49). The Northeast view adds room for separate tap areas without increasing the size of the number badges.
+
+- Hartford, Manchester and Portland, Maine join Story Play (Levels 50–52). Find a city lists the two Portlands with their state abbreviations.
+
+- Anchorage and Honolulu join Story Play (Levels 53–54) with their own labeled maps. This brings the U.S. Tour to all 50 states, not to the eventual Level 200 finale.
+
+- The ODI World Cup chapter brings three verified 50-over finishes into the campaign as Levels 55–57. Each is a standalone regulation challenge, separate from the real historical result and any tiebreak.
+
+- Nagpur extends the ODI chapter at Level 58, then Sydney and Johannesburg continue the T20 chapter at Levels 59–60. The route keeps the existing tabs and saved numbers, switches back from a 50-over cap to 20 overs, and preserves Johannesburg's real last-pair finish beside the player's alternate result.
+
+- Mumbai, Birmingham and Bridgetown extend the verified route through Level 63. Birmingham keeps a carried century quiet, allows a wide to win without another legal ball, and treats a scoreless last over as a non-clearing tie; Bridgetown brings in the last batter at nine down and only ends the chase on the tenth wicket.
+
 ## batch-113 (final play and training)
 
 - #464 Win camera frames the squad coming together; a loss gets a quiet walk-off instead. Reduce Motion keeps the camera steady and skips movement.

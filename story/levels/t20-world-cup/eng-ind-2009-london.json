@@ -1,0 +1,166 @@
+{
+  "id": "eng-ind-2009-london",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "London, England",
+    "venue": "Lord's"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2009",
+    "stage": "Match 20, Group E",
+    "date": "2009-06-14",
+    "teams": [
+      "England",
+      "India"
+    ]
+  },
+  "title": "50 off 24 in London",
+  "start": {
+    "innings": 2,
+    "batting_team": "India",
+    "bowling_team": "England",
+    "score": 104,
+    "wickets": 5,
+    "overs_completed": 16,
+    "target": 154,
+    "batters": [
+      {
+        "name": "Yusuf",
+        "data_name": "YK Pathan",
+        "runs": 9,
+        "balls": 4,
+        "on_strike": true
+      },
+      {
+        "name": "MS",
+        "data_name": "MS Dhoni",
+        "runs": 8,
+        "balls": 9,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Gautam",
+      "Rohit",
+      "Suresh",
+      "Ravindra",
+      "Yuvraj",
+      "MS",
+      "Yusuf",
+      "Harbhajan",
+      "Zaheer",
+      "RP",
+      "Ishant"
+    ],
+    "xi_full": [
+      "Gautam Gambhir",
+      "Rohit Sharma",
+      "Suresh Raina",
+      "Ravindra Jadeja",
+      "Yuvraj Singh",
+      "MS Dhoni",
+      "Yusuf Pathan",
+      "Harbhajan Singh",
+      "Zaheer Khan",
+      "RP Singh",
+      "Ishant Sharma"
+    ],
+    "out": [
+      {
+        "name": "Rohit",
+        "data_name": "RG Sharma",
+        "runs": 9,
+        "balls": 8
+      },
+      {
+        "name": "Suresh",
+        "data_name": "SK Raina",
+        "runs": 2,
+        "balls": 5
+      },
+      {
+        "name": "Gautam",
+        "data_name": "G Gambhir",
+        "runs": 26,
+        "balls": 26
+      },
+      {
+        "name": "Ravindra",
+        "data_name": "RA Jadeja",
+        "runs": 25,
+        "balls": 35
+      },
+      {
+        "name": "Yuvraj",
+        "data_name": "Yuvraj Singh",
+        "runs": 17,
+        "balls": 9
+      }
+    ],
+    "striker_index": 6,
+    "partner_index": 5
+  },
+  "bowling_xi": [
+    "Ravi",
+    "Luke",
+    "Kevin",
+    "Dimitri",
+    "Owais",
+    "Paul",
+    "Foster",
+    "Graeme",
+    "Stuart",
+    "Ryan",
+    "James"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 50,
+    "need_to_tie": 49,
+    "legal_balls": 24
+  },
+  "historical": {
+    "outcome": "loss",
+    "detail": "India closed on 150/5 in 20 overs and lost by three runs. MS Dhoni's unbeaten 30 and Yusuf Pathan's unbeaten 33 came up short after Ryan Sidebottom's new-ball double strike as England defended 153.",
+    "rewrite_history": true,
+    "finish": {
+      "score": 150,
+      "wickets": 5,
+      "legal_balls": 120
+    }
+  },
+  "hud_team": "IND",
+  "remaining_bowlers": [
+    {
+      "over": 17,
+      "name": "Luke",
+      "data_name": "LJ Wright",
+      "full_name": "Luke Wright"
+    },
+    {
+      "over": 18,
+      "name": "James",
+      "data_name": "JM Anderson",
+      "full_name": "James Anderson"
+    },
+    {
+      "over": 19,
+      "name": "Stuart",
+      "data_name": "SCJ Broad",
+      "full_name": "Stuart Broad"
+    },
+    {
+      "over": 20,
+      "name": "Ryan",
+      "data_name": "RJ Sidebottom",
+      "full_name": "Ryan Sidebottom"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-world-twenty20-2009-335113/england-vs-india-20th-match-group-e-356010/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-world-twenty20-2009-335113/england-vs-india-20th-match-group-e-356010/ball-by-ball-commentary",
+    "data": "cricsheet:356010"
+  }
+}

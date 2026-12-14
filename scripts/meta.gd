@@ -105,16 +105,17 @@ func load_all():
 		call_deferred("_apply_display_opts")
 
 func save_all():
+	var story_settings: Dictionary = m.story.snapshot if m.story and m.story.is_active() else {}
 	cfg.set_value("settings", "sfx", sfx_vol)
 	cfg.set_value("settings", "music", music_vol)
 	cfg.set_value("settings", "level", m.ex.DIFFS[m.ex.diff_i] if m.ex else "NORMAL")
 	cfg.set_value("settings", "tod", tod_mode)
 	cfg.set_value("settings", "team", team_kind)
 	cfg.set_value("settings", "weather", weather_mode)
-	cfg.set_value("settings", "trial_ball", trial_ball)
-	cfg.set_value("settings", "rules_preset", rules_preset)
-	cfg.set_value("settings", "retire_limit", retire_limit)
-	cfg.set_value("settings", "bounce_rule", bounce_rule)
+	cfg.set_value("settings", "trial_ball", story_settings.get("trial_ball", trial_ball))
+	cfg.set_value("settings", "rules_preset", story_settings.get("rules_preset", rules_preset))
+	cfg.set_value("settings", "retire_limit", story_settings.get("retire_limit", retire_limit))
+	cfg.set_value("settings", "bounce_rule", story_settings.get("bounce_rule", bounce_rule))
 	cfg.set_value("settings", "hints", hints_seen)
 	cfg.set_value("settings", "contrast", high_contrast)
 	cfg.set_value("settings", "big_text", big_text)

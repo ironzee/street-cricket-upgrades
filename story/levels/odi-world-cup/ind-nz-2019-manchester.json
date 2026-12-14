@@ -1,0 +1,167 @@
+{
+  "id": "ind-nz-2019-manchester",
+  "chapter": "odi-world-cup",
+  "stop": {
+    "city": "Manchester, England",
+    "venue": "Old Trafford"
+  },
+  "match": {
+    "event": "ICC Men’s Cricket World Cup 2019",
+    "stage": "First semifinal",
+    "date": "2019-07-09",
+    "teams": [
+      "India",
+      "New Zealand"
+    ],
+    "end_date": "2019-07-10"
+  },
+  "title": "31 off 12 in Manchester",
+  "start": {
+    "innings": 2,
+    "batting_team": "India",
+    "bowling_team": "New Zealand",
+    "score": 209,
+    "wickets": 7,
+    "overs_completed": 48,
+    "target": 240,
+    "batters": [
+      {
+        "name": "MS",
+        "data_name": "MS Dhoni",
+        "runs": 43,
+        "balls": 69,
+        "on_strike": true
+      },
+      {
+        "name": "Bhuvneshwar",
+        "data_name": "B Kumar",
+        "runs": 0,
+        "balls": 0,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "KL",
+      "Rohit",
+      "Virat",
+      "Rishabh",
+      "Dinesh",
+      "Hardik",
+      "MS",
+      "Ravindra",
+      "Bhuvneshwar",
+      "Yuzvendra",
+      "Jasprit"
+    ],
+    "xi_full": [
+      "KL Rahul",
+      "RG Sharma",
+      "V Kohli",
+      "RR Pant",
+      "KD Karthik",
+      "HH Pandya",
+      "MS Dhoni",
+      "RA Jadeja",
+      "B Kumar",
+      "YS Chahal",
+      "JJ Bumrah"
+    ],
+    "out": [
+      {
+        "name": "Rohit",
+        "data_name": "RG Sharma",
+        "runs": 1,
+        "balls": 4
+      },
+      {
+        "name": "Virat",
+        "data_name": "V Kohli",
+        "runs": 1,
+        "balls": 6
+      },
+      {
+        "name": "KL",
+        "data_name": "KL Rahul",
+        "runs": 1,
+        "balls": 7
+      },
+      {
+        "name": "Dinesh",
+        "data_name": "KD Karthik",
+        "runs": 6,
+        "balls": 25
+      },
+      {
+        "name": "Rishabh",
+        "data_name": "RR Pant",
+        "runs": 32,
+        "balls": 56
+      },
+      {
+        "name": "Hardik",
+        "data_name": "HH Pandya",
+        "runs": 32,
+        "balls": 62
+      },
+      {
+        "name": "Ravindra",
+        "data_name": "RA Jadeja",
+        "runs": 77,
+        "balls": 59
+      }
+    ],
+    "striker_index": 6,
+    "partner_index": 8
+  },
+  "bowling_xi": [
+    "Martin",
+    "Henry",
+    "Kane",
+    "Ross",
+    "James",
+    "Colin",
+    "Tom",
+    "Mitchell",
+    "Matt",
+    "Trent",
+    "Lockie"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 31,
+    "need_to_tie": 30,
+    "legal_balls": 12
+  },
+  "historical": {
+    "outcome": "loss",
+    "detail": "India were all out for 221 in 49.3 overs. New Zealand won by 18 runs.",
+    "rewrite_history": true,
+    "finish": {
+      "score": 221,
+      "wickets": 10,
+      "legal_balls": 297
+    }
+  },
+  "hud_team": "IND",
+  "remaining_bowlers": [
+    {
+      "over": 49,
+      "name": "Lockie",
+      "data_name": "LH Ferguson",
+      "full_name": "Lockie Ferguson"
+    },
+    {
+      "over": 50,
+      "name": "James",
+      "data_name": "JDS Neesham",
+      "full_name": "James Neesham"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://archive.nzc.nz/Scorecards/1065/1065913.html",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-cricket-world-cup-2019-1144415/india-vs-new-zealand-1st-semi-final-1144528/ball-by-ball-commentary",
+    "data": "cricsheet:1144528"
+  }
+}

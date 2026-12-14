@@ -1,0 +1,143 @@
+{
+  "id": "eng-wi-2024-gros-islet",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Gros Islet, Saint Lucia",
+    "venue": "Daren Sammy National Cricket Stadium"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2024",
+    "stage": "Match 42, Super Eights Group 2",
+    "date": "2024-06-19",
+    "teams": [
+      "West Indies",
+      "England"
+    ]
+  },
+  "title": "40 off 30 in Gros Islet",
+  "start": {
+    "innings": 2,
+    "batting_team": "England",
+    "bowling_team": "West Indies",
+    "score": 141,
+    "wickets": 2,
+    "overs_completed": 15,
+    "target": 181,
+    "batters": [
+      {
+        "name": "Phil",
+        "data_name": "PD Salt",
+        "runs": 49,
+        "balls": 37,
+        "on_strike": true
+      },
+      {
+        "name": "Jonny",
+        "data_name": "JM Bairstow",
+        "runs": 46,
+        "balls": 21,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Phil",
+      "Jos",
+      "Moeen",
+      "Jonny",
+      "Harry",
+      "Liam",
+      "Sam",
+      "Jofra",
+      "Adil",
+      "Mark",
+      "Reece"
+    ],
+    "xi_full": [
+      "Phil Salt",
+      "Jos Buttler",
+      "Moeen Ali",
+      "Jonny Bairstow",
+      "Harry Brook",
+      "Liam Livingstone",
+      "Sam Curran",
+      "Jofra Archer",
+      "Adil Rashid",
+      "Mark Wood",
+      "Reece Topley"
+    ],
+    "out": [
+      {
+        "name": "Jos",
+        "data_name": "JC Buttler",
+        "runs": 25,
+        "balls": 22
+      },
+      {
+        "name": "Moeen",
+        "data_name": "MM Ali",
+        "runs": 13,
+        "balls": 10
+      }
+    ],
+    "striker_index": 0,
+    "partner_index": 3
+  },
+  "bowling_xi": [
+    "Brandon",
+    "Johnson",
+    "Nicholas",
+    "Rovman",
+    "Andre",
+    "Sherfane",
+    "Romario",
+    "Roston",
+    "Akeal",
+    "Alzarri",
+    "Gudakesh"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 40,
+    "need_to_tie": 39,
+    "legal_balls": 30
+  },
+  "historical": {
+    "outcome": "win",
+    "detail": "England reached 181/2 in 17.3 overs and won by eight wickets. Phil hit 30 in the 16th over and finished on 87 not out. Jonny hit the winning single and finished on 48 not out.",
+    "rewrite_history": false,
+    "finish": {
+      "score": 181,
+      "wickets": 2,
+      "legal_balls": 105
+    }
+  },
+  "hud_team": "ENG",
+  "remaining_bowlers": [
+    {
+      "over": 16,
+      "name": "Romario",
+      "data_name": "R Shepherd",
+      "full_name": "Romario Shepherd"
+    },
+    {
+      "over": 17,
+      "name": "Gudakesh",
+      "data_name": "G Motie",
+      "full_name": "Gudakesh Motie"
+    },
+    {
+      "over": 18,
+      "name": "Alzarri",
+      "data_name": "AS Joseph",
+      "full_name": "Alzarri Joseph"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2024-1411166/west-indies-vs-england-42nd-match-super-eights-group-2-1415742/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2024-1411166/west-indies-vs-england-42nd-match-super-eights-group-2-1415742/ball-by-ball-commentary",
+    "data": "cricsheet:1415742",
+    "venue_location": "https://www.icc-cricket.com/tournaments/t20cricketworldcup/fans/venues/daren-sammy-cricket-ground"
+  }
+}

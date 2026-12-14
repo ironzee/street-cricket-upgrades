@@ -1,0 +1,160 @@
+{
+  "id": "zim-aus-2007-cape-town",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Cape Town, South Africa",
+    "venue": "Newlands"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2007",
+    "stage": "Match 4, Group B",
+    "date": "2007-09-12",
+    "teams": [
+      "Australia",
+      "Zimbabwe"
+    ]
+  },
+  "title": "29 off 24 in Cape Town",
+  "start": {
+    "innings": 2,
+    "batting_team": "Zimbabwe",
+    "bowling_team": "Australia",
+    "score": 110,
+    "wickets": 4,
+    "overs_completed": 16,
+    "target": 139,
+    "batters": [
+      {
+        "name": "Brendan",
+        "data_name": "BRM Taylor",
+        "runs": 48,
+        "balls": 36,
+        "on_strike": true
+      },
+      {
+        "name": "Hamilton",
+        "data_name": "H Masakadza",
+        "runs": 18,
+        "balls": 17,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Vusi",
+      "Brendan",
+      "Chamu",
+      "Tatenda",
+      "Stuart",
+      "Hamilton",
+      "Elton",
+      "Keith",
+      "Prosper",
+      "Gary",
+      "Tawanda"
+    ],
+    "xi_full": [
+      "Vusi Sibanda",
+      "Brendan Taylor",
+      "Chamu Chibhabha",
+      "Tatenda Taibu",
+      "Stuart Matsikenyeri",
+      "Hamilton Masakadza",
+      "Elton Chigumbura",
+      "Keith Dabengwa",
+      "Prosper Utseya",
+      "Gary Brent",
+      "Tawanda Mupariwa"
+    ],
+    "out": [
+      {
+        "name": "Vusi",
+        "data_name": "V Sibanda",
+        "runs": 23,
+        "balls": 15
+      },
+      {
+        "name": "Chamu",
+        "data_name": "CJ Chibhabha",
+        "runs": 15,
+        "balls": 14
+      },
+      {
+        "name": "Tatenda",
+        "data_name": "T Taibu",
+        "runs": 0,
+        "balls": 6
+      },
+      {
+        "name": "Stuart",
+        "data_name": "S Matsikenyeri",
+        "runs": 3,
+        "balls": 8
+      }
+    ],
+    "striker_index": 1,
+    "partner_index": 5
+  },
+  "bowling_xi": [
+    "Adam",
+    "Matthew",
+    "Ricky",
+    "Andrew",
+    "Michael",
+    "Hodge",
+    "Brad",
+    "Brett",
+    "Mitchell",
+    "Nathan",
+    "Stuart"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 29,
+    "need_to_tie": 28,
+    "legal_balls": 24
+  },
+  "historical": {
+    "outcome": "win",
+    "detail": "Zimbabwe reached 139/5 in 19.5 overs and won by five wickets. Brendan Taylor finished 60 not out and the winning runs came from four leg byes in the final over.",
+    "rewrite_history": false,
+    "finish": {
+      "score": 139,
+      "wickets": 5,
+      "legal_balls": 119
+    }
+  },
+  "hud_team": "ZIM",
+  "remaining_bowlers": [
+    {
+      "over": 17,
+      "name": "Brett",
+      "data_name": "B Lee",
+      "full_name": "Brett Lee"
+    },
+    {
+      "over": 18,
+      "name": "Nathan",
+      "data_name": "NW Bracken",
+      "full_name": "Nathan Bracken"
+    },
+    {
+      "over": 19,
+      "name": "Brett",
+      "data_name": "B Lee",
+      "full_name": "Brett Lee"
+    },
+    {
+      "over": 20,
+      "name": "Nathan",
+      "data_name": "NW Bracken",
+      "full_name": "Nathan Bracken"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-world-twenty20-2007-08-286109/australia-vs-zimbabwe-4th-match-group-b-287856/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-world-twenty20-2007-08-286109/australia-vs-zimbabwe-4th-match-group-b-287856/ball-by-ball-commentary",
+    "data": "cricsheet:287856"
+  }
+}

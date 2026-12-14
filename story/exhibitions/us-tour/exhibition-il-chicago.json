@@ -1,0 +1,95 @@
+{
+  "id": "exhibition-il-chicago",
+  "title": "12 off 6 in Chicago",
+  "exhibition": {
+    "home": "Lakefront Foundry",
+    "away": "Prism Foxes"
+  },
+  "hud_team": "FND",
+  "start": {
+    "score": 155,
+    "wickets": 7,
+    "overs_completed": 19,
+    "target": 167,
+    "batters": [
+      {
+        "name": "Sovrix",
+        "runs": 25,
+        "balls": 21,
+        "on_strike": true
+      },
+      {
+        "name": "Rellun",
+        "runs": 8,
+        "balls": 8,
+        "on_strike": false
+      }
+    ]
+  },
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 12,
+    "need_to_tie": 11,
+    "legal_balls": 6
+  },
+  "batting_card": {
+    "xi": [
+      "Dovrix",
+      "Lezran",
+      "Javrel",
+      "Ulvren",
+      "Pezlor",
+      "Iravik",
+      "Varnel",
+      "Sovrix",
+      "Rellun",
+      "Zarvon",
+      "Ornix"
+    ],
+    "out": [
+      {
+        "name": "Dovrix",
+        "runs": 17,
+        "balls": 13
+      },
+      {
+        "name": "Lezran",
+        "runs": 17,
+        "balls": 12
+      },
+      {
+        "name": "Javrel",
+        "runs": 17,
+        "balls": 12
+      },
+      {
+        "name": "Ulvren",
+        "runs": 17,
+        "balls": 12
+      },
+      {
+        "name": "Pezlor",
+        "runs": 17,
+        "balls": 12
+      },
+      {
+        "name": "Iravik",
+        "runs": 16,
+        "balls": 12
+      },
+      {
+        "name": "Varnel",
+        "runs": 16,
+        "balls": 12
+      }
+    ],
+    "striker_index": 7,
+    "partner_index": 8
+  },
+  "remaining_bowlers": [
+    {
+      "over": 20,
+      "name": "Vezlan"
+    }
+  ]
+}

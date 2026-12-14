@@ -1,0 +1,172 @@
+{
+  "id": "eng-pak-2019-nottingham",
+  "chapter": "odi-world-cup",
+  "stop": {
+    "city": "Nottingham, England",
+    "venue": "Trent Bridge"
+  },
+  "match": {
+    "event": "ICC Men’s Cricket World Cup 2019",
+    "stage": "Match 6",
+    "date": "2019-06-03",
+    "teams": [
+      "England",
+      "Pakistan"
+    ]
+  },
+  "title": "53 off 24 in Nottingham",
+  "start": {
+    "innings": 2,
+    "batting_team": "England",
+    "bowling_team": "Pakistan",
+    "score": 296,
+    "wickets": 6,
+    "overs_completed": 46,
+    "target": 349,
+    "batters": [
+      {
+        "name": "Chris",
+        "data_name": "CR Woakes",
+        "runs": 4,
+        "balls": 4,
+        "on_strike": true
+      },
+      {
+        "name": "Moeen",
+        "data_name": "MM Ali",
+        "runs": 15,
+        "balls": 18,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Jason",
+      "Jonny",
+      "Joe",
+      "Eoin",
+      "Ben",
+      "Jos",
+      "Moeen",
+      "Chris",
+      "Jofra",
+      "Adil",
+      "Mark"
+    ],
+    "xi_full": [
+      "JJ Roy",
+      "JM Bairstow",
+      "JE Root",
+      "EJG Morgan",
+      "BA Stokes",
+      "JC Buttler",
+      "MM Ali",
+      "CR Woakes",
+      "JC Archer",
+      "AU Rashid",
+      "MA Wood"
+    ],
+    "out": [
+      {
+        "name": "Jason",
+        "data_name": "JJ Roy",
+        "runs": 8,
+        "balls": 7
+      },
+      {
+        "name": "Jonny",
+        "data_name": "JM Bairstow",
+        "runs": 32,
+        "balls": 31
+      },
+      {
+        "name": "Eoin",
+        "data_name": "EJG Morgan",
+        "runs": 9,
+        "balls": 18
+      },
+      {
+        "name": "Ben",
+        "data_name": "BA Stokes",
+        "runs": 13,
+        "balls": 18
+      },
+      {
+        "name": "Joe",
+        "data_name": "JE Root",
+        "runs": 107,
+        "balls": 104
+      },
+      {
+        "name": "Jos",
+        "data_name": "JC Buttler",
+        "runs": 103,
+        "balls": 76
+      }
+    ],
+    "striker_index": 7,
+    "partner_index": 6
+  },
+  "bowling_xi": [
+    "Imam",
+    "Fakhar",
+    "Babar",
+    "Hafeez",
+    "Sarfraz",
+    "Asif",
+    "Shoaib",
+    "Wahab",
+    "Hasan",
+    "Shadab",
+    "Mohammad"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 53,
+    "need_to_tie": 52,
+    "legal_balls": 24
+  },
+  "historical": {
+    "outcome": "loss",
+    "detail": "England finished 334/9 in 50 overs. Pakistan won by 14 runs.",
+    "rewrite_history": true,
+    "finish": {
+      "score": 334,
+      "wickets": 9,
+      "legal_balls": 300
+    }
+  },
+  "hud_team": "ENG",
+  "remaining_bowlers": [
+    {
+      "over": 47,
+      "name": "Mohammad",
+      "data_name": "Mohammad Amir",
+      "full_name": "Mohammad Amir"
+    },
+    {
+      "over": 48,
+      "name": "Wahab",
+      "data_name": "Wahab Riaz",
+      "full_name": "Wahab Riaz"
+    },
+    {
+      "over": 49,
+      "name": "Mohammad",
+      "data_name": "Mohammad Amir",
+      "full_name": "Mohammad Amir"
+    },
+    {
+      "over": 50,
+      "name": "Wahab",
+      "data_name": "Wahab Riaz",
+      "full_name": "Wahab Riaz"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-cricket-world-cup-2019-1144415/england-vs-pakistan-6th-match-1144488/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-cricket-world-cup-2019-1144415/england-vs-pakistan-6th-match-1144488/ball-by-ball-commentary",
+    "data": "cricsheet:1144488"
+  }
+}

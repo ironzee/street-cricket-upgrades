@@ -1,0 +1,160 @@
+{
+  "id": "pak-nz-2021-sharjah",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Sharjah, United Arab Emirates",
+    "venue": "Sharjah Cricket Stadium"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2021",
+    "stage": "Match 19, Super 12 Group 2",
+    "date": "2021-10-26",
+    "teams": [
+      "New Zealand",
+      "Pakistan"
+    ]
+  },
+  "title": "37 off 24 in Sharjah",
+  "start": {
+    "innings": 2,
+    "batting_team": "Pakistan",
+    "bowling_team": "New Zealand",
+    "score": 98,
+    "wickets": 5,
+    "overs_completed": 16,
+    "target": 135,
+    "batters": [
+      {
+        "name": "Shoaib",
+        "data_name": "Shoaib Malik",
+        "runs": 11,
+        "balls": 14,
+        "on_strike": true
+      },
+      {
+        "name": "Asif",
+        "data_name": "Asif Ali",
+        "runs": 5,
+        "balls": 2,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Rizwan",
+      "Babar",
+      "Fakhar",
+      "Hafeez",
+      "Shoaib",
+      "Imad",
+      "Asif",
+      "Shadab",
+      "Hasan",
+      "Haris",
+      "Shaheen"
+    ],
+    "xi_full": [
+      "Mohammad Rizwan",
+      "Babar Azam",
+      "Fakhar Zaman",
+      "Mohammad Hafeez",
+      "Shoaib Malik",
+      "Imad Wasim",
+      "Asif Ali",
+      "Shadab Khan",
+      "Hasan Ali",
+      "Haris Rauf",
+      "Shaheen Shah Afridi"
+    ],
+    "out": [
+      {
+        "name": "Babar",
+        "data_name": "Babar Azam",
+        "runs": 9,
+        "balls": 11
+      },
+      {
+        "name": "Fakhar",
+        "data_name": "Fakhar Zaman",
+        "runs": 11,
+        "balls": 17
+      },
+      {
+        "name": "Hafeez",
+        "data_name": "Mohammad Hafeez",
+        "runs": 11,
+        "balls": 6
+      },
+      {
+        "name": "Rizwan",
+        "data_name": "Mohammad Rizwan",
+        "runs": 33,
+        "balls": 34
+      },
+      {
+        "name": "Imad",
+        "data_name": "Imad Wasim",
+        "runs": 11,
+        "balls": 12
+      }
+    ],
+    "striker_index": 4,
+    "partner_index": 6
+  },
+  "bowling_xi": [
+    "Martin",
+    "Daryl",
+    "Kane",
+    "James",
+    "Devon",
+    "Glenn",
+    "Seifert",
+    "Mitchell",
+    "Ish",
+    "Tim",
+    "Trent"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 37,
+    "need_to_tie": 36,
+    "legal_balls": 24
+  },
+  "historical": {
+    "outcome": "win",
+    "detail": "Pakistan reached 135/5 in 18.4 overs and won by five wickets. Asif hit three sixes in the last three overs and finished on 27 not out, with Shoaib on 26 not out.",
+    "rewrite_history": false,
+    "finish": {
+      "score": 135,
+      "wickets": 5,
+      "legal_balls": 112
+    }
+  },
+  "hud_team": "PAK",
+  "remaining_bowlers": [
+    {
+      "over": 17,
+      "name": "Tim",
+      "data_name": "TG Southee",
+      "full_name": "Tim Southee"
+    },
+    {
+      "over": 18,
+      "name": "Mitchell",
+      "data_name": "MJ Santner",
+      "full_name": "Mitchell Santner"
+    },
+    {
+      "over": 19,
+      "name": "Trent",
+      "data_name": "TA Boult",
+      "full_name": "Trent Boult"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2021-22-1267897/new-zealand-vs-pakistan-19th-match-group-2-1273730/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2021-22-1267897/new-zealand-vs-pakistan-19th-match-group-2-1273730/ball-by-ball-commentary",
+    "data": "cricsheet:1273730"
+  }
+}

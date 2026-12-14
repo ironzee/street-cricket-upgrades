@@ -1,0 +1,143 @@
+{
+  "id": "wf-miny-2025-grand-prairie-final",
+  "chapter": "us-tour",
+  "stop": {
+    "city": "Dallas, TX",
+    "venue": "Grand Prairie Stadium"
+  },
+  "match": {
+    "event": "Major League Cricket 2025",
+    "stage": "Final",
+    "date": "2025-07-13",
+    "teams": [
+      "MI New York",
+      "Washington Freedom"
+    ]
+  },
+  "title": "12 off 6 for the title",
+  "start": {
+    "innings": 2,
+    "batting_team": "Washington Freedom",
+    "bowling_team": "MI New York",
+    "score": 169,
+    "wickets": 4,
+    "overs_completed": 19,
+    "target": 181,
+    "batters": [
+      {
+        "name": "Maxi",
+        "data_name": "GJ Maxwell",
+        "runs": 14,
+        "balls": 13,
+        "on_strike": true
+      },
+      {
+        "name": "Glenn",
+        "data_name": "GD Phillips",
+        "runs": 47,
+        "balls": 33,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Mitchell",
+      "Rachin",
+      "Andries",
+      "Jack",
+      "Glenn",
+      "Maxi",
+      "Obus",
+      "Mukhtar",
+      "Lockie",
+      "Ian",
+      "Saurabh"
+    ],
+    "xi_full": [
+      "Mitchell Owen",
+      "Rachin Ravindra",
+      "Andries Gous",
+      "Jack Edwards",
+      "Glenn Phillips",
+      "Glenn Maxwell",
+      "Obus Pienaar",
+      "Mukhtar Ahmed",
+      "Lockie Ferguson",
+      "Ian Holland",
+      "Saurabh Netravalkar"
+    ],
+    "out": [
+      {
+        "name": "Mitchell",
+        "data_name": "MJ Owen",
+        "runs": 0,
+        "balls": 1
+      },
+      {
+        "name": "Andries",
+        "data_name": "AGS Gous",
+        "runs": 0,
+        "balls": 4
+      },
+      {
+        "name": "Jack",
+        "data_name": "J Edwards",
+        "runs": 33,
+        "balls": 22
+      },
+      {
+        "name": "Rachin",
+        "data_name": "R Ravindra",
+        "runs": 70,
+        "balls": 41
+      }
+    ],
+    "striker_index": 5,
+    "partner_index": 4
+  },
+  "bowling_xi": [
+    "Monank",
+    "Quinton",
+    "Tajinder",
+    "Nicholas",
+    "Kieron",
+    "Michael",
+    "Kunwarjeet",
+    "Tristan",
+    "Trent",
+    "Nosthush",
+    "Rushil"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 12,
+    "need_to_tie": 11,
+    "legal_balls": 6
+  },
+  "historical": {
+    "outcome": "loss",
+    "detail": "Washington finished 175/5 after 20 overs. New York won by five runs.",
+    "rewrite_history": true,
+    "finish": {
+      "score": 175,
+      "wickets": 5,
+      "legal_balls": 120
+    }
+  },
+  "hud_team": "WAS",
+  "remaining_bowlers": [
+    {
+      "over": 20,
+      "name": "Rushil",
+      "data_name": "R Ugarkar",
+      "full_name": "Rushil Ugarkar"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/major-league-cricket-2025-1481991/mi-new-york-vs-washington-freedom-final-1482025/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/major-league-cricket-2025-1481991/mi-new-york-vs-washington-freedom-final-1482025/ball-by-ball-commentary",
+    "data": "cricsheet:1482025",
+    "maxwell_display": "https://www.cricketvictoria.com.au/player/glenn-maxwell/"
+  }
+}

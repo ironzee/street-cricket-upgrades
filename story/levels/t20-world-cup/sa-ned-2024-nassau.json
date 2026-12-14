@@ -1,0 +1,154 @@
+{
+  "id": "sa-ned-2024-nassau",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "New York, NY",
+    "venue": "Nassau County International Cricket Stadium"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2024",
+    "stage": "Match 16, Group D",
+    "date": "2024-06-08",
+    "teams": [
+      "Netherlands",
+      "South Africa"
+    ]
+  },
+  "title": "29 off 24 in New York",
+  "start": {
+    "innings": 2,
+    "batting_team": "South Africa",
+    "bowling_team": "Netherlands",
+    "score": 75,
+    "wickets": 4,
+    "overs_completed": 16,
+    "target": 104,
+    "batters": [
+      {
+        "name": "Tristan",
+        "data_name": "T Stubbs",
+        "runs": 31,
+        "balls": 35,
+        "on_strike": true
+      },
+      {
+        "name": "David",
+        "data_name": "DA Miller",
+        "runs": 33,
+        "balls": 41,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Reeza",
+      "Quinton",
+      "Aiden",
+      "Tristan",
+      "Heinrich",
+      "David",
+      "Marco",
+      "Keshav",
+      "Kagiso",
+      "Anrich",
+      "Ottneil"
+    ],
+    "xi_full": [
+      "Reeza Hendricks",
+      "Quinton de Kock",
+      "Aiden Markram",
+      "Tristan Stubbs",
+      "Heinrich Klaasen",
+      "David Miller",
+      "Marco Jansen",
+      "Keshav Maharaj",
+      "Kagiso Rabada",
+      "Anrich Nortje",
+      "Ottneil Baartman"
+    ],
+    "out": [
+      {
+        "name": "Quinton",
+        "data_name": "Q de Kock",
+        "runs": 0,
+        "balls": 0
+      },
+      {
+        "name": "Reeza",
+        "data_name": "RR Hendricks",
+        "runs": 3,
+        "balls": 10
+      },
+      {
+        "name": "Aiden",
+        "data_name": "AK Markram",
+        "runs": 0,
+        "balls": 3
+      },
+      {
+        "name": "Heinrich",
+        "data_name": "H Klaasen",
+        "runs": 4,
+        "balls": 7
+      }
+    ],
+    "striker_index": 3,
+    "partner_index": 5
+  },
+  "bowling_xi": [
+    "Michael",
+    "Max",
+    "Vikramjit",
+    "Sybrand",
+    "Bas",
+    "Scott",
+    "Teja",
+    "Logan",
+    "Tim",
+    "Paul",
+    "Vivian"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 29,
+    "need_to_tie": 28,
+    "legal_balls": 24
+  },
+  "historical": {
+    "outcome": "win",
+    "detail": "South Africa reached 106/6 in 18.5 overs and won by four wickets. David hit the winning six and finished on 59 not out.",
+    "rewrite_history": false,
+    "finish": {
+      "score": 106,
+      "wickets": 6,
+      "legal_balls": 113
+    }
+  },
+  "hud_team": "SA",
+  "remaining_bowlers": [
+    {
+      "over": 17,
+      "name": "Bas",
+      "data_name": "BFW de Leede",
+      "full_name": "Bas de Leede"
+    },
+    {
+      "over": 18,
+      "name": "Logan",
+      "data_name": "LV van Beek",
+      "full_name": "Logan van Beek"
+    },
+    {
+      "over": 19,
+      "name": "Bas",
+      "data_name": "BFW de Leede",
+      "full_name": "Bas de Leede"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2024-1411166/netherlands-vs-south-africa-16th-match-group-d-1415716/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2024-1411166/netherlands-vs-south-africa-16th-match-group-d-1415716/ball-by-ball-commentary",
+    "data": "cricsheet:1415716"
+  }
+}

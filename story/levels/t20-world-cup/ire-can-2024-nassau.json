@@ -1,0 +1,172 @@
+{
+  "id": "ire-can-2024-nassau",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "New York, NY",
+    "venue": "Nassau County International Cricket Stadium"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2024",
+    "stage": "Match 13, Group A",
+    "date": "2024-06-07",
+    "teams": [
+      "Canada",
+      "Ireland"
+    ]
+  },
+  "title": "50 off 24 in New York",
+  "start": {
+    "innings": 2,
+    "batting_team": "Ireland",
+    "bowling_team": "Canada",
+    "score": 88,
+    "wickets": 6,
+    "overs_completed": 16,
+    "target": 138,
+    "batters": [
+      {
+        "name": "Mark",
+        "data_name": "MR Adair",
+        "runs": 8,
+        "balls": 10,
+        "on_strike": true
+      },
+      {
+        "name": "George",
+        "data_name": "GH Dockrell",
+        "runs": 22,
+        "balls": 16,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Andrew",
+      "Paul",
+      "Lorcan",
+      "Harry",
+      "Curtis",
+      "George",
+      "Gareth",
+      "Mark",
+      "Barry",
+      "Josh",
+      "Craig"
+    ],
+    "xi_full": [
+      "Andrew Balbirnie",
+      "Paul Stirling",
+      "Lorcan Tucker",
+      "Harry Tector",
+      "Curtis Campher",
+      "George Dockrell",
+      "Gareth Delany",
+      "Mark Adair",
+      "Barry McCarthy",
+      "Josh Little",
+      "Craig Young"
+    ],
+    "out": [
+      {
+        "name": "Paul",
+        "data_name": "PR Stirling",
+        "runs": 9,
+        "balls": 17
+      },
+      {
+        "name": "Andrew",
+        "data_name": "A Balbirnie",
+        "runs": 17,
+        "balls": 19
+      },
+      {
+        "name": "Harry",
+        "data_name": "HT Tector",
+        "runs": 7,
+        "balls": 5
+      },
+      {
+        "name": "Lorcan",
+        "data_name": "L Tucker",
+        "runs": 10,
+        "balls": 15
+      },
+      {
+        "name": "Curtis",
+        "data_name": "C Campher",
+        "runs": 4,
+        "balls": 7
+      },
+      {
+        "name": "Gareth",
+        "data_name": "GJ Delany",
+        "runs": 3,
+        "balls": 7
+      }
+    ],
+    "striker_index": 7,
+    "partner_index": 5
+  },
+  "bowling_xi": [
+    "Aaron",
+    "Navneet",
+    "Pargat",
+    "Dilpreet",
+    "Nicholas",
+    "Shreyas",
+    "Dilon",
+    "Saad",
+    "Kaleem",
+    "Junaid",
+    "Jeremy"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 50,
+    "need_to_tie": 49,
+    "legal_balls": 24
+  },
+  "historical": {
+    "outcome": "loss",
+    "detail": "Ireland finished 125/7 in 20 overs. Canada won by 12 runs. Jeremy caught and bowled Mark for 34 in the last over.",
+    "rewrite_history": true,
+    "finish": {
+      "score": 125,
+      "wickets": 7,
+      "legal_balls": 120
+    }
+  },
+  "hud_team": "IRE",
+  "remaining_bowlers": [
+    {
+      "over": 17,
+      "name": "Kaleem",
+      "data_name": "Kaleem Sana",
+      "full_name": "Kaleem Sana"
+    },
+    {
+      "over": 18,
+      "name": "Dilon",
+      "data_name": "D Heyliger",
+      "full_name": "Dilon Heyliger"
+    },
+    {
+      "over": 19,
+      "name": "Kaleem",
+      "data_name": "Kaleem Sana",
+      "full_name": "Kaleem Sana"
+    },
+    {
+      "over": 20,
+      "name": "Jeremy",
+      "data_name": "JOA Gordon",
+      "full_name": "Jeremy Gordon"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2024-1411166/canada-vs-ireland-13th-match-group-a-1415713/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2024-1411166/canada-vs-ireland-13th-match-group-a-1415713/ball-by-ball-commentary",
+    "data": "cricsheet:1415713"
+  }
+}

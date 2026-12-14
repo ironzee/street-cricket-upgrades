@@ -1,0 +1,178 @@
+{
+  "id": "wi-sl-2003-cape-town",
+  "chapter": "odi-world-cup",
+  "stop": {
+    "city": "Cape Town, South Africa",
+    "venue": "Newlands"
+  },
+  "match": {
+    "event": "ICC Men’s Cricket World Cup 2003",
+    "stage": "Match 34, Group B",
+    "date": "2003-02-28",
+    "teams": [
+      "Sri Lanka",
+      "West Indies"
+    ]
+  },
+  "title": "29 off 18 in Cape Town",
+  "start": {
+    "innings": 2,
+    "batting_team": "West Indies",
+    "bowling_team": "Sri Lanka",
+    "score": 200,
+    "wickets": 8,
+    "overs_completed": 47,
+    "target": 229,
+    "batters": [
+      {
+        "name": "Mervyn",
+        "data_name": "M Dillon",
+        "runs": 1,
+        "balls": 1,
+        "on_strike": true
+      },
+      {
+        "name": "Ramnaresh",
+        "data_name": "RR Sarwan",
+        "runs": 29,
+        "balls": 32,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Chris",
+      "Wavell",
+      "Brian",
+      "Ramnaresh",
+      "Carl",
+      "Shivnarine",
+      "Ridley",
+      "Ricardo",
+      "Vasbert",
+      "Mervyn",
+      "Pedro"
+    ],
+    "xi_full": [
+      "CH Gayle",
+      "WW Hinds",
+      "BC Lara",
+      "RR Sarwan",
+      "CL Hooper",
+      "S Chanderpaul",
+      "RD Jacobs",
+      "RL Powell",
+      "VC Drakes",
+      "M Dillon",
+      "PT Collins"
+    ],
+    "out": [
+      {
+        "name": "Wavell",
+        "data_name": "WW Hinds",
+        "runs": 2,
+        "balls": 8
+      },
+      {
+        "name": "Brian",
+        "data_name": "BC Lara",
+        "runs": 1,
+        "balls": 22
+      },
+      {
+        "name": "Carl",
+        "data_name": "CL Hooper",
+        "runs": 0,
+        "balls": 1
+      },
+      {
+        "name": "Chris",
+        "data_name": "CH Gayle",
+        "runs": 55,
+        "balls": 76
+      },
+      {
+        "name": "Ridley",
+        "data_name": "RD Jacobs",
+        "runs": 0,
+        "balls": 3
+      },
+      {
+        "name": "Ricardo",
+        "data_name": "RL Powell",
+        "runs": 1,
+        "balls": 3
+      },
+      {
+        "name": "Shivnarine",
+        "data_name": "S Chanderpaul",
+        "runs": 65,
+        "balls": 88
+      },
+      {
+        "name": "Vasbert",
+        "data_name": "VC Drakes",
+        "runs": 25,
+        "balls": 48
+      }
+    ],
+    "striker_index": 9,
+    "partner_index": 3
+  },
+  "bowling_xi": [
+    "Marvan",
+    "Sanath",
+    "Hashan",
+    "Aravinda",
+    "Mahela",
+    "Russel",
+    "Kumar",
+    "Chaminda",
+    "Muttiah",
+    "Dilhara",
+    "Prabath"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 29,
+    "need_to_tie": 28,
+    "legal_balls": 18
+  },
+  "historical": {
+    "outcome": "loss",
+    "detail": "West Indies finished 222/9 in 50 overs. Sri Lanka won by six runs.",
+    "rewrite_history": true,
+    "finish": {
+      "score": 222,
+      "wickets": 9,
+      "legal_balls": 300
+    }
+  },
+  "hud_team": "WI",
+  "remaining_bowlers": [
+    {
+      "over": 48,
+      "name": "Aravinda",
+      "data_name": "PA de Silva",
+      "full_name": "Aravinda de Silva"
+    },
+    {
+      "over": 49,
+      "name": "Muttiah",
+      "data_name": "M Muralitharan",
+      "full_name": "Muttiah Muralitharan"
+    },
+    {
+      "over": 50,
+      "name": "Prabath",
+      "data_name": "PW Gunaratne",
+      "full_name": "Prabath Gunaratne"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-world-cup-2002-03-61124/sri-lanka-vs-west-indies-34th-match-65266/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-world-cup-2002-03-61124/sri-lanka-vs-west-indies-34th-match-65266/ball-by-ball-commentary",
+    "data": "cricsheet:65266"
+  }
+}

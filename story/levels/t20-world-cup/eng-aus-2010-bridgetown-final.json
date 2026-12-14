@@ -1,0 +1,137 @@
+{
+  "id": "eng-aus-2010-bridgetown-final",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Bridgetown, Barbados",
+    "venue": "Kensington Oval"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2010",
+    "stage": "Final",
+    "date": "2010-05-16",
+    "teams": [
+      "England",
+      "Australia"
+    ]
+  },
+  "title": "14 off 24 in Bridgetown",
+  "start": {
+    "innings": 2,
+    "batting_team": "England",
+    "bowling_team": "Australia",
+    "score": 134,
+    "wickets": 3,
+    "overs_completed": 16,
+    "target": 148,
+    "batters": [
+      {
+        "name": "Eoin",
+        "data_name": "EJG Morgan",
+        "runs": 12,
+        "balls": 11,
+        "on_strike": true
+      },
+      {
+        "name": "Paul",
+        "data_name": "PD Collingwood",
+        "runs": 1,
+        "balls": 1,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Lumb",
+      "Craig",
+      "KP",
+      "Paul",
+      "Eoin",
+      "Luke",
+      "Tim",
+      "Michael",
+      "Graeme",
+      "Stuart",
+      "Ryan"
+    ],
+    "xi_full": [
+      "Michael Lumb",
+      "Craig Kieswetter",
+      "Kevin Pietersen",
+      "Paul Collingwood",
+      "Eoin Morgan",
+      "Luke Wright",
+      "Tim Bresnan",
+      "Michael Yardy",
+      "Graeme Swann",
+      "Stuart Broad",
+      "Ryan Sidebottom"
+    ],
+    "out": [
+      {
+        "name": "Lumb",
+        "data_name": "MJ Lumb",
+        "runs": 2,
+        "balls": 4
+      },
+      {
+        "name": "KP",
+        "data_name": "KP Pietersen",
+        "runs": 47,
+        "balls": 31
+      },
+      {
+        "name": "Craig",
+        "data_name": "C Kieswetter",
+        "runs": 63,
+        "balls": 49
+      }
+    ],
+    "striker_index": 4,
+    "partner_index": 3
+  },
+  "bowling_xi": [
+    "Shane",
+    "David",
+    "Michael",
+    "Brad",
+    "Hussey",
+    "Cameron",
+    "Mike",
+    "Steven",
+    "Mitchell",
+    "Shaun",
+    "Dirk"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 14,
+    "need_to_tie": 13,
+    "legal_balls": 24
+  },
+  "historical": {
+    "outcome": "win",
+    "detail": "England reached 148 for three in 17 overs and won by seven wickets to take their first World Twenty20 title. Craig Kieswetter made 63 and Kevin Pietersen 47 before Paul Collingwood hit the winning single off Shane Watson.",
+    "rewrite_history": false,
+    "finish": {
+      "score": 148,
+      "wickets": 3,
+      "legal_balls": 102
+    }
+  },
+  "hud_team": "ENG",
+  "remaining_bowlers": [
+    {
+      "over": 17,
+      "name": "Shane",
+      "data_name": "SR Watson",
+      "full_name": "Shane Watson"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-world-twenty20-2010-412671/australia-vs-england-final-412703/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-world-twenty20-2010-412671/australia-vs-england-final-412703/ball-by-ball-commentary",
+    "data": "cricsheet:412703",
+    "venue_location": "https://www.icc-cricket.com/news/kensington-oval"
+  }
+}

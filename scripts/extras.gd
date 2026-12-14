@@ -417,7 +417,8 @@ func record_ball_token(r: int, legal: bool, wicket: bool, wide: bool, noball: bo
 			over_tokens.append(cur_over)
 			# #165: quick card between overs so the last over reads at a glance
 			if m != null and m.ui != null and m.ui.has_method("over_card"):
-				m.ui.over_card(over_tokens.size(), cur_over.duplicate())
+				var offset := int(m.story.level.start.overs_completed) if m.story != null and m.story.is_active() else 0
+				m.ui.over_card(offset + over_tokens.size(), cur_over.duplicate())
 			cur_over = []
 			legal_in_over = 0
 

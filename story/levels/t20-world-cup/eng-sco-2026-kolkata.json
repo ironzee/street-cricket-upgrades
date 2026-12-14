@@ -1,0 +1,154 @@
+{
+  "id": "eng-sco-2026-kolkata",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Kolkata, India",
+    "venue": "Eden Gardens"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2026",
+    "stage": "Match 23, Group C",
+    "date": "2026-02-14",
+    "teams": [
+      "Scotland",
+      "England"
+    ]
+  },
+  "title": "21 off 24 in Kolkata",
+  "start": {
+    "innings": 2,
+    "batting_team": "England",
+    "bowling_team": "Scotland",
+    "score": 132,
+    "wickets": 4,
+    "overs_completed": 16,
+    "target": 153,
+    "batters": [
+      {
+        "name": "Sam",
+        "data_name": "SM Curran",
+        "runs": 28,
+        "balls": 19,
+        "on_strike": true
+      },
+      {
+        "name": "Tom",
+        "data_name": "T Banton",
+        "runs": 57,
+        "balls": 38,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Phil",
+      "Jos",
+      "Jacob",
+      "Tom",
+      "Harry",
+      "Sam",
+      "Will",
+      "Jamie",
+      "Jofra",
+      "Liam",
+      "Adil"
+    ],
+    "xi_full": [
+      "Phil Salt",
+      "Jos Buttler",
+      "Jacob Bethell",
+      "Tom Banton",
+      "Harry Brook",
+      "Sam Curran",
+      "Will Jacks",
+      "Jamie Overton",
+      "Jofra Archer",
+      "Liam Dawson",
+      "Adil Rashid"
+    ],
+    "out": [
+      {
+        "name": "Phil",
+        "data_name": "PD Salt",
+        "runs": 2,
+        "balls": 3
+      },
+      {
+        "name": "Jos",
+        "data_name": "JC Buttler",
+        "runs": 3,
+        "balls": 4
+      },
+      {
+        "name": "Jacob",
+        "data_name": "JG Bethell",
+        "runs": 32,
+        "balls": 28
+      },
+      {
+        "name": "Harry",
+        "data_name": "HC Brook",
+        "runs": 4,
+        "balls": 4
+      }
+    ],
+    "striker_index": 5,
+    "partner_index": 3
+  },
+  "bowling_xi": [
+    "George",
+    "Michael",
+    "Brandon",
+    "Richie",
+    "Tom",
+    "Leask",
+    "Matthew",
+    "Mark",
+    "Oliver",
+    "Brad",
+    "Bradley"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 21,
+    "need_to_tie": 20,
+    "legal_balls": 24
+  },
+  "historical": {
+    "outcome": "win",
+    "detail": "England reached 155/5 in 18.2 overs and won by five wickets. Tom finished 63 not out, and Will hit a six and the winning four to finish 16 not out.",
+    "rewrite_history": false,
+    "finish": {
+      "score": 155,
+      "wickets": 5,
+      "legal_balls": 110
+    }
+  },
+  "hud_team": "ENG",
+  "remaining_bowlers": [
+    {
+      "over": 17,
+      "name": "Brad",
+      "data_name": "BTJ Wheal",
+      "full_name": "Brad Wheal"
+    },
+    {
+      "over": 18,
+      "name": "Mark",
+      "data_name": "MRJ Watt",
+      "full_name": "Mark Watt"
+    },
+    {
+      "over": 19,
+      "name": "Brad",
+      "data_name": "BTJ Wheal",
+      "full_name": "Brad Wheal"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2025-26-1502138/england-vs-scotland-23rd-match-group-c-1512741/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2025-26-1502138/england-vs-scotland-23rd-match-group-c-1512741/ball-by-ball-commentary",
+    "data": "cricsheet:1512741"
+  }
+}

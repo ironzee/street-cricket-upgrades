@@ -1,0 +1,98 @@
+{
+  "id": "exhibition-md-baltimore",
+  "title": "26 off 18 in Baltimore",
+  "exhibition": {
+    "home": "Harborcoil Cormorants",
+    "away": "Tideglass Martens"
+  },
+  "hud_team": "HCC",
+  "start": {
+    "score": 144,
+    "wickets": 6,
+    "overs_completed": 17,
+    "target": 170,
+    "batters": [
+      {
+        "name": "Orquivel",
+        "runs": 30,
+        "balls": 17,
+        "on_strike": true
+      },
+      {
+        "name": "Nalzaren",
+        "runs": 7,
+        "balls": 7,
+        "on_strike": false
+      }
+    ]
+  },
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 26,
+    "need_to_tie": 25,
+    "legal_balls": 18
+  },
+  "batting_card": {
+    "xi": [
+      "Qorvash",
+      "Reznivar",
+      "Balvexor",
+      "Pryzol",
+      "Kenvarek",
+      "Verdax",
+      "Orquivel",
+      "Nalzaren",
+      "Delqavin",
+      "Zaverlon",
+      "Klavork"
+    ],
+    "out": [
+      {
+        "name": "Qorvash",
+        "runs": 11,
+        "balls": 10
+      },
+      {
+        "name": "Reznivar",
+        "runs": 25,
+        "balls": 18
+      },
+      {
+        "name": "Balvexor",
+        "runs": 21,
+        "balls": 17
+      },
+      {
+        "name": "Pryzol",
+        "runs": 16,
+        "balls": 12
+      },
+      {
+        "name": "Kenvarek",
+        "runs": 18,
+        "balls": 13
+      },
+      {
+        "name": "Verdax",
+        "runs": 9,
+        "balls": 8
+      }
+    ],
+    "striker_index": 6,
+    "partner_index": 7
+  },
+  "remaining_bowlers": [
+    {
+      "over": 18,
+      "name": "Travorq"
+    },
+    {
+      "over": 19,
+      "name": "Olyzarek"
+    },
+    {
+      "over": 20,
+      "name": "Pazveqil"
+    }
+  ]
+}

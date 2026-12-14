@@ -1,0 +1,178 @@
+{
+  "id": "zim-pak-2015-brisbane",
+  "chapter": "odi-world-cup",
+  "stop": {
+    "city": "Brisbane, Australia",
+    "venue": "Brisbane Cricket Ground"
+  },
+  "match": {
+    "event": "ICC Men’s Cricket World Cup 2015",
+    "stage": "Match 23, Pool B",
+    "date": "2015-03-01",
+    "teams": [
+      "Pakistan",
+      "Zimbabwe"
+    ]
+  },
+  "title": "34 off 18 in Brisbane",
+  "start": {
+    "innings": 2,
+    "batting_team": "Zimbabwe",
+    "bowling_team": "Pakistan",
+    "score": 202,
+    "wickets": 8,
+    "overs_completed": 47,
+    "target": 236,
+    "batters": [
+      {
+        "name": "Elton",
+        "data_name": "E Chigumbura",
+        "runs": 24,
+        "balls": 25,
+        "on_strike": true
+      },
+      {
+        "name": "Tinashe",
+        "data_name": "T Panyangara",
+        "runs": 8,
+        "balls": 22,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Chamu",
+      "Sikandar",
+      "Hamilton",
+      "Brendan",
+      "Sean",
+      "Craig",
+      "Solomon",
+      "Elton",
+      "Tawanda",
+      "Tinashe",
+      "Tendai"
+    ],
+    "xi_full": [
+      "Chamu Chibhabha",
+      "Sikandar Raza",
+      "Hamilton Masakadza",
+      "Brendan Taylor",
+      "Sean Williams",
+      "Craig Ervine",
+      "Solomon Mire",
+      "Elton Chigumbura",
+      "Tawanda Mupariwa",
+      "Tinashe Panyangara",
+      "Tendai Chatara"
+    ],
+    "out": [
+      {
+        "name": "Chamu",
+        "data_name": "CJ Chibhabha",
+        "runs": 9,
+        "balls": 18
+      },
+      {
+        "name": "Sikandar",
+        "data_name": "Sikandar Raza",
+        "runs": 8,
+        "balls": 15
+      },
+      {
+        "name": "Hamilton",
+        "data_name": "H Masakadza",
+        "runs": 29,
+        "balls": 54
+      },
+      {
+        "name": "Brendan",
+        "data_name": "BRM Taylor",
+        "runs": 50,
+        "balls": 72
+      },
+      {
+        "name": "Sean",
+        "data_name": "SC Williams",
+        "runs": 33,
+        "balls": 31
+      },
+      {
+        "name": "Solomon",
+        "data_name": "SF Mire",
+        "runs": 8,
+        "balls": 14
+      },
+      {
+        "name": "Craig",
+        "data_name": "CR Ervine",
+        "runs": 14,
+        "balls": 29
+      },
+      {
+        "name": "Tawanda",
+        "data_name": "T Mupariwa",
+        "runs": 0,
+        "balls": 2
+      }
+    ],
+    "striker_index": 7,
+    "partner_index": 9
+  },
+  "bowling_xi": [
+    "Nasir",
+    "Ahmed",
+    "Haris",
+    "Misbah",
+    "Umar",
+    "Shahid",
+    "Sohaib",
+    "Wahab",
+    "Sohail",
+    "Rahat",
+    "Mohammad"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 34,
+    "need_to_tie": 33,
+    "legal_balls": 18
+  },
+  "historical": {
+    "outcome": "loss",
+    "detail": "Zimbabwe finished 215 all out in 49.4 overs. Pakistan won by 20 runs.",
+    "rewrite_history": true,
+    "finish": {
+      "score": 215,
+      "wickets": 10,
+      "legal_balls": 298
+    }
+  },
+  "hud_team": "ZIM",
+  "remaining_bowlers": [
+    {
+      "over": 48,
+      "name": "Wahab",
+      "data_name": "Wahab Riaz",
+      "full_name": "Wahab Riaz"
+    },
+    {
+      "over": 49,
+      "name": "Mohammad",
+      "data_name": "Mohammad Irfan",
+      "full_name": "Mohammad Irfan"
+    },
+    {
+      "over": 50,
+      "name": "Wahab",
+      "data_name": "Wahab Riaz",
+      "full_name": "Wahab Riaz"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-cricket-world-cup-2014-15-509587/pakistan-vs-zimbabwe-23rd-match-pool-b-656443/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-cricket-world-cup-2014-15-509587/pakistan-vs-zimbabwe-23rd-match-pool-b-656443/ball-by-ball-commentary",
+    "data": "cricsheet:656443"
+  }
+}

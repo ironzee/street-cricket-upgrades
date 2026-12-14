@@ -1,0 +1,142 @@
+{
+  "id": "nam-ire-2021-sharjah",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Sharjah, United Arab Emirates",
+    "venue": "Sharjah Cricket Stadium"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2021",
+    "stage": "Match 11, First Round Group A",
+    "date": "2021-10-22",
+    "teams": [
+      "Ireland",
+      "Namibia"
+    ]
+  },
+  "title": "26 off 24 in Sharjah",
+  "start": {
+    "innings": 2,
+    "batting_team": "Namibia",
+    "bowling_team": "Ireland",
+    "score": 100,
+    "wickets": 2,
+    "overs_completed": 16,
+    "target": 126,
+    "batters": [
+      {
+        "name": "Gerhard",
+        "data_name": "MG Erasmus",
+        "runs": 35,
+        "balls": 39,
+        "on_strike": true
+      },
+      {
+        "name": "David",
+        "data_name": "D Wiese",
+        "runs": 21,
+        "balls": 9,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Craig",
+      "Zane",
+      "Gerhard",
+      "David",
+      "Michael",
+      "JJ",
+      "Jan",
+      "Pikky",
+      "Nicol",
+      "Ruben",
+      "Bernard"
+    ],
+    "xi_full": [
+      "Craig Williams",
+      "Zane Green",
+      "Gerhard Erasmus",
+      "David Wiese",
+      "Michael van Lingen",
+      "JJ Smit",
+      "Jan Frylinck",
+      "Pikky Ya France",
+      "Jan Nicol Loftie-Eaton",
+      "Ruben Trumpelmann",
+      "Bernard Scholtz"
+    ],
+    "out": [
+      {
+        "name": "Craig",
+        "data_name": "CG Williams",
+        "runs": 15,
+        "balls": 16
+      },
+      {
+        "name": "Zane",
+        "data_name": "ZE Green",
+        "runs": 24,
+        "balls": 32
+      }
+    ],
+    "striker_index": 2,
+    "partner_index": 3
+  },
+  "bowling_xi": [
+    "Paul",
+    "Kevin",
+    "Andy",
+    "Gareth",
+    "Curtis",
+    "Harry",
+    "Neil",
+    "Mark",
+    "Simi",
+    "Young",
+    "Josh"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 26,
+    "need_to_tie": 25,
+    "legal_balls": 24
+  },
+  "historical": {
+    "outcome": "win",
+    "detail": "Namibia reached 126/2 in 18.3 overs and won by eight wickets. David hit the winning four and Gerhard finished 53 not out.",
+    "rewrite_history": false,
+    "finish": {
+      "score": 126,
+      "wickets": 2,
+      "legal_balls": 111
+    }
+  },
+  "hud_team": "NAM",
+  "remaining_bowlers": [
+    {
+      "over": 17,
+      "name": "Josh",
+      "data_name": "J Little",
+      "full_name": "Josh Little"
+    },
+    {
+      "over": 18,
+      "name": "Simi",
+      "data_name": "Simi Singh",
+      "full_name": "Simi Singh"
+    },
+    {
+      "over": 19,
+      "name": "Young",
+      "data_name": "CA Young",
+      "full_name": "Craig Young"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2021-22-1267897/ireland-vs-namibia-11th-match-first-round-group-a-1273722/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2021-22-1267897/ireland-vs-namibia-11th-match-first-round-group-a-1273722/ball-by-ball-commentary",
+    "data": "cricsheet:1273722"
+  }
+}

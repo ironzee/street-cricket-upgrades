@@ -1,0 +1,154 @@
+{
+  "id": "sco-nam-2024-bridgetown",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Bridgetown, Barbados",
+    "venue": "Kensington Oval"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2024",
+    "stage": "Match 12, Group B",
+    "date": "2024-06-06",
+    "teams": [
+      "Namibia",
+      "Scotland"
+    ]
+  },
+  "title": "40 off 24 in Bridgetown",
+  "start": {
+    "innings": 2,
+    "batting_team": "Scotland",
+    "bowling_team": "Namibia",
+    "score": 116,
+    "wickets": 4,
+    "overs_completed": 16,
+    "target": 156,
+    "batters": [
+      {
+        "name": "Richie",
+        "data_name": "RD Berrington",
+        "runs": 34,
+        "balls": 29,
+        "on_strike": true
+      },
+      {
+        "name": "Michael",
+        "data_name": "MA Leask",
+        "runs": 13,
+        "balls": 10,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "George",
+      "Jones",
+      "Brandon",
+      "Richie",
+      "Matthew",
+      "Michael",
+      "Greaves",
+      "Mark",
+      "Chris",
+      "Brad",
+      "Bradley"
+    ],
+    "xi_full": [
+      "George Munsey",
+      "Michael Jones",
+      "Brandon McMullen",
+      "Richie Berrington",
+      "Matthew Cross",
+      "Michael Leask",
+      "Chris Greaves",
+      "Mark Watt",
+      "Chris Sole",
+      "Brad Wheal",
+      "Bradley Currie"
+    ],
+    "out": [
+      {
+        "name": "George",
+        "data_name": "HG Munsey",
+        "runs": 7,
+        "balls": 15
+      },
+      {
+        "name": "Jones",
+        "data_name": "MA Jones",
+        "runs": 26,
+        "balls": 20
+      },
+      {
+        "name": "Brandon",
+        "data_name": "BJ McMullen",
+        "runs": 19,
+        "balls": 17
+      },
+      {
+        "name": "Matthew",
+        "data_name": "MH Cross",
+        "runs": 3,
+        "balls": 5
+      }
+    ],
+    "striker_index": 3,
+    "partner_index": 5
+  },
+  "bowling_xi": [
+    "JP",
+    "Nikolaas",
+    "Jan",
+    "Gerhard",
+    "Malan",
+    "Zane",
+    "David",
+    "Ruben",
+    "JJ",
+    "Bernard",
+    "Tangeni"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 40,
+    "need_to_tie": 39,
+    "legal_balls": 24
+  },
+  "historical": {
+    "outcome": "win",
+    "detail": "Scotland reached 157/5 in 18.3 overs and won by five wickets. Michael hit four sixes for 35, and Richie struck the winning six to finish 47 not out.",
+    "rewrite_history": false,
+    "finish": {
+      "score": 157,
+      "wickets": 5,
+      "legal_balls": 111
+    }
+  },
+  "hud_team": "SCO",
+  "remaining_bowlers": [
+    {
+      "over": 17,
+      "name": "David",
+      "data_name": "D Wiese",
+      "full_name": "David Wiese"
+    },
+    {
+      "over": 18,
+      "name": "Ruben",
+      "data_name": "R Trumpelmann",
+      "full_name": "Ruben Trumpelmann"
+    },
+    {
+      "over": 19,
+      "name": "David",
+      "data_name": "D Wiese",
+      "full_name": "David Wiese"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2024-1411166/namibia-vs-scotland-12th-match-group-b-1415712/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2024-1411166/namibia-vs-scotland-12th-match-group-b-1415712/ball-by-ball-commentary",
+    "data": "cricsheet:1415712"
+  }
+}

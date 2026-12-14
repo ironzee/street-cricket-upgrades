@@ -1,0 +1,142 @@
+{
+  "id": "eng-nz-2016-delhi-semi",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Delhi, India",
+    "venue": "Feroz Shah Kotla"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2016",
+    "stage": "First Semifinal",
+    "date": "2016-03-30",
+    "teams": [
+      "England",
+      "New Zealand"
+    ]
+  },
+  "title": "23 off 24 in Delhi",
+  "start": {
+    "innings": 2,
+    "batting_team": "England",
+    "bowling_team": "New Zealand",
+    "score": 131,
+    "wickets": 3,
+    "overs_completed": 16,
+    "target": 154,
+    "batters": [
+      {
+        "name": "Joe",
+        "data_name": "JE Root",
+        "runs": 22,
+        "balls": 20,
+        "on_strike": true
+      },
+      {
+        "name": "Jos",
+        "data_name": "JC Buttler",
+        "runs": 9,
+        "balls": 12,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Jason",
+      "Alex",
+      "Joe",
+      "Eoin",
+      "Jos",
+      "Ben",
+      "Moeen",
+      "Chris",
+      "David",
+      "Adil",
+      "Liam"
+    ],
+    "xi_full": [
+      "Jason Roy",
+      "Alex Hales",
+      "Joe Root",
+      "Eoin Morgan",
+      "Jos Buttler",
+      "Ben Stokes",
+      "Moeen Ali",
+      "Chris Jordan",
+      "David Willey",
+      "Adil Rashid",
+      "Liam Plunkett"
+    ],
+    "out": [
+      {
+        "name": "Alex",
+        "data_name": "AD Hales",
+        "runs": 20,
+        "balls": 19
+      },
+      {
+        "name": "Jason",
+        "data_name": "JJ Roy",
+        "runs": 78,
+        "balls": 44
+      },
+      {
+        "name": "Eoin",
+        "data_name": "EJG Morgan",
+        "runs": 0,
+        "balls": 1
+      }
+    ],
+    "striker_index": 2,
+    "partner_index": 4
+  },
+  "bowling_xi": [
+    "Martin",
+    "Kane",
+    "Colin",
+    "Corey",
+    "Ross",
+    "Luke",
+    "Grant",
+    "Mitchell",
+    "McClenaghan",
+    "Ish",
+    "Adam"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 23,
+    "need_to_tie": 22,
+    "legal_balls": 24
+  },
+  "historical": {
+    "outcome": "win",
+    "detail": "England reached 159/3 in 17.1 overs and won by seven wickets to reach the final. Jos hit three sixes in the closing two overs and finished on 32 not out, with Joe on 27 not out.",
+    "rewrite_history": false,
+    "finish": {
+      "score": 159,
+      "wickets": 3,
+      "legal_balls": 103
+    }
+  },
+  "hud_team": "ENG",
+  "remaining_bowlers": [
+    {
+      "over": 17,
+      "name": "Ish",
+      "data_name": "IS Sodhi",
+      "full_name": "Ish Sodhi"
+    },
+    {
+      "over": 18,
+      "name": "Mitchell",
+      "data_name": "MJ Santner",
+      "full_name": "Mitchell Santner"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/world-t20-2015-16-901359/england-vs-new-zealand-1st-semi-final-951369/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/world-t20-2015-16-901359/england-vs-new-zealand-1st-semi-final-951369/ball-by-ball-commentary",
+    "data": "cricsheet:951369"
+  }
+}

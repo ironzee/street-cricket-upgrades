@@ -1,0 +1,172 @@
+{
+  "id": "ned-uae-2022-geelong",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Geelong, Australia",
+    "venue": "GMHBA Stadium"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2022",
+    "stage": "Match 2, First Round Group A",
+    "date": "2022-10-16",
+    "teams": [
+      "United Arab Emirates",
+      "Netherlands"
+    ]
+  },
+  "title": "26 off 24 in Geelong",
+  "start": {
+    "innings": 2,
+    "batting_team": "Netherlands",
+    "bowling_team": "United Arab Emirates",
+    "score": 86,
+    "wickets": 6,
+    "overs_completed": 16,
+    "target": 112,
+    "batters": [
+      {
+        "name": "Scott",
+        "data_name": "SA Edwards",
+        "runs": 5,
+        "balls": 9,
+        "on_strike": true
+      },
+      {
+        "name": "Tim",
+        "data_name": "TJG Pringle",
+        "runs": 6,
+        "balls": 7,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Vikramjit",
+      "Max",
+      "Bas",
+      "Colin",
+      "Tom",
+      "Scott",
+      "Roelof",
+      "Tim",
+      "Logan",
+      "Fred",
+      "Paul"
+    ],
+    "xi_full": [
+      "Vikramjit Singh",
+      "Max O’Dowd",
+      "Bas de Leede",
+      "Colin Ackermann",
+      "Tom Cooper",
+      "Scott Edwards",
+      "Roelof van der Merwe",
+      "Tim Pringle",
+      "Logan van Beek",
+      "Fred Klaassen",
+      "Paul van Meekeren"
+    ],
+    "out": [
+      {
+        "name": "Vikramjit",
+        "data_name": "Vikramjit Singh",
+        "runs": 10,
+        "balls": 7
+      },
+      {
+        "name": "Max",
+        "data_name": "MP O'Dowd",
+        "runs": 23,
+        "balls": 18
+      },
+      {
+        "name": "Bas",
+        "data_name": "BFW de Leede",
+        "runs": 14,
+        "balls": 18
+      },
+      {
+        "name": "Colin",
+        "data_name": "CN Ackermann",
+        "runs": 17,
+        "balls": 19
+      },
+      {
+        "name": "Tom",
+        "data_name": "TLW Cooper",
+        "runs": 8,
+        "balls": 16
+      },
+      {
+        "name": "Roelof",
+        "data_name": "RE van der Merwe",
+        "runs": 0,
+        "balls": 2
+      }
+    ],
+    "striker_index": 5,
+    "partner_index": 7
+  },
+  "bowling_xi": [
+    "Chirag",
+    "Muhammad",
+    "Kashif",
+    "Aravind",
+    "Zawar",
+    "Basil",
+    "Rizwan",
+    "Aayan",
+    "Karthik",
+    "Junaid",
+    "Zahoor"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 26,
+    "need_to_tie": 25,
+    "legal_balls": 24
+  },
+  "historical": {
+    "outcome": "win",
+    "detail": "The Netherlands reached 112/7 in 19.5 overs and won by three wickets. Scott hit the winning single and finished on 16 not out.",
+    "rewrite_history": false,
+    "finish": {
+      "score": 112,
+      "wickets": 7,
+      "legal_balls": 119
+    }
+  },
+  "hud_team": "NED",
+  "remaining_bowlers": [
+    {
+      "over": 17,
+      "name": "Zawar",
+      "data_name": "Zawar Farid",
+      "full_name": "Zawar Farid"
+    },
+    {
+      "over": 18,
+      "name": "Junaid",
+      "data_name": "Junaid Siddique",
+      "full_name": "Junaid Siddique"
+    },
+    {
+      "over": 19,
+      "name": "Zahoor",
+      "data_name": "Zahoor Khan",
+      "full_name": "Zahoor Khan"
+    },
+    {
+      "over": 20,
+      "name": "Zawar",
+      "data_name": "Zawar Farid",
+      "full_name": "Zawar Farid"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2022-23-1298134/netherlands-vs-united-arab-emirates-2nd-match-first-round-group-a-1298136/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2022-23-1298134/netherlands-vs-united-arab-emirates-2nd-match-first-round-group-a-1298136/ball-by-ball-commentary",
+    "data": "cricsheet:1298136"
+  }
+}
