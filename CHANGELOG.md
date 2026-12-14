@@ -1,5 +1,9 @@
 # Changelog (upgrade #231)
 
+## Tournament history (staged)
+
+- The Cup screen links to a view-only record of the seven 2011 World Cup knockout matches. It does not change the fictional draw, unlock Story levels or award progress.
+
 ## Story Play numbered path (staged)
 
 - Dallas is Level 1 of the U.S. Tour. A single scenario manifest orders verified levels across chapters; progress still reads the original Story Play save. This changes no rewards.
