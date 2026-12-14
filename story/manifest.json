@@ -3720,6 +3720,69 @@
           "reward_tier": "harder",
           "tie_clears": false,
           "prompt": "23 off 24 to win in regulation."
+        },
+        {
+          "id": "ind-sa-2009-nottingham",
+          "stop": "Nottingham, England",
+          "title": "41 off 24 in Nottingham",
+          "matchup": "India vs South Africa",
+          "venue": "Trent Bridge",
+          "event": "ICC Men’s T20 World Cup 2009",
+          "stage": "Match 24, Group E",
+          "year": 2009,
+          "presentation": {
+            "time_of_day": "golden"
+          },
+          "historical": true,
+          "campaign_level": 193,
+          "gates": [
+            "ned-nep-2024-dallas"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "41 off 24 to win in regulation."
+        },
+        {
+          "id": "pak-aus-2007-johannesburg",
+          "stop": "Johannesburg, South Africa",
+          "title": "27 off 24 in Johannesburg",
+          "matchup": "Pakistan vs Australia",
+          "venue": "Wanderers Stadium",
+          "event": "ICC Men’s T20 World Cup 2007",
+          "stage": "Match 18, Group F",
+          "year": 2007,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 194,
+          "gates": [
+            "ind-sa-2009-nottingham"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "27 off 24 to win in regulation."
+        },
+        {
+          "id": "aus-sl-2021-dubai",
+          "stop": "Dubai, United Arab Emirates",
+          "title": "15 off 24 in Dubai",
+          "matchup": "Australia vs Sri Lanka",
+          "venue": "Dubai International Cricket Stadium",
+          "event": "ICC Men’s T20 World Cup 2021",
+          "stage": "Match 22, Super 12 Group 1",
+          "year": 2021,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 195,
+          "gates": [
+            "pak-aus-2007-johannesburg"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "15 off 24 to win in regulation."
         }
       ]
     },
