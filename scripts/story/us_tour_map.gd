@@ -7,6 +7,7 @@ signal launch_requested(scenario_id: String)
 const U = preload("res://scripts/ui_util.gd")
 const Campaign = preload("res://scripts/story/campaign_progress.gd")
 const Shop = preload("res://scripts/story/story_shop.gd")
+const Credits = preload("res://scripts/story/story_credits.gd")
 const MAP = preload("res://art/story/us_lower48.svg")
 const NORTHEAST_MAP = preload("res://art/story/us_northeast.svg")
 const NE_STATES := ["NJ", "RI", "VT", "CT", "NH", "ME"]
@@ -30,8 +31,8 @@ const CHAPTER := "us-tour"
 const T20 := "t20-world-cup"
 const ODI := "odi-world-cup"
 const CHAPTER_SHORT := {CHAPTER: "TOUR", T20: "T20", ODI: "ODI"}
-const CRICSHEET_SOURCE := "https://cricsheet.org/licensing/"
-const CRICSHEET_LICENSE := "https://opendatacommons.org/licenses/by/1-0/"
+const CRICSHEET_SOURCE = Credits.DATA_SOURCE
+const CRICSHEET_LICENSE = Credits.DATA_LICENSE
 const LIGHTING_LABELS := {
 	"day": "Daylight", "golden": "Golden hour", "sunset": "Evening",
 	"dusk": "Dusk", "night": "Night",
@@ -260,15 +261,8 @@ func _build_credits() -> void:
 	_credit_link("ODC Attribution License 1.0", CRICSHEET_LICENSE, Rect2(556, 429, 248, 26))
 
 func _credit_link(caption: String, url: String, rect: Rect2) -> void:
-	var link := LinkButton.new()
-	link.text = caption
-	link.uri = url
-	link.tooltip_text = url
-	link.underline = LinkButton.UNDERLINE_MODE_ALWAYS
+	var link := Credits.make_link(caption, url, CREAM, 14)
 	link.add_theme_font_override("font", U.F_BODY)
-	link.add_theme_font_size_override("font_size", 14)
-	for key in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
-		link.add_theme_color_override(key, CREAM)
 	_place(self, link, rect, false)
 	_credit_links.append(link)
 

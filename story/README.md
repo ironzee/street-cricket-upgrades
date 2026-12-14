@@ -24,8 +24,12 @@ ball-by-ball records, and asks the player to finish it.
    `rewrite_history: true`).
 3. Player names: `name` is what the UI shows; `data_name` is the Cricsheet
    registry name used for verification.
-4. Sources: every level links its scorecard and ball-by-ball record, so a
-   player (or reviewer) can check the history.
+4. Sources: every historical intro links its cited scorecard and ball-by-ball
+   record, credits Cricsheet and its ODC-BY license, and distinguishes the real
+   chase finish from the player's objective. Fictional intros do not show
+   historical source links. Use exact provider permalinks from the records;
+   update the match-host list in `scripts/story/story_credits.gd` if adding a
+   new verified provider.
 
 ## Scenario launch contract (Batch 1 seam)
 
