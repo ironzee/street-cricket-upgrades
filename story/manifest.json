@@ -2607,6 +2607,69 @@
           "reward_tier": "harder",
           "tie_clears": false,
           "prompt": "16 off 24 to win in regulation."
+        },
+        {
+          "id": "ban-wi-2021-sharjah",
+          "stop": "Sharjah, United Arab Emirates",
+          "title": "33 off 24 in Sharjah",
+          "matchup": "Bangladesh vs West Indies",
+          "venue": "Sharjah Cricket Stadium",
+          "event": "ICC Men’s T20 World Cup 2021",
+          "stage": "Match 23, Super 12 Group 1",
+          "year": 2021,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 139,
+          "gates": [
+            "sa-zim-2026-delhi"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "33 off 24 to win in regulation."
+        },
+        {
+          "id": "eng-nz-2016-delhi-semi",
+          "stop": "Delhi, India",
+          "title": "23 off 24 in Delhi",
+          "matchup": "England vs New Zealand",
+          "venue": "Feroz Shah Kotla",
+          "event": "ICC Men’s T20 World Cup 2016",
+          "stage": "First Semifinal",
+          "year": 2016,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 140,
+          "gates": [
+            "ban-wi-2021-sharjah"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "23 off 24 to win in regulation."
+        },
+        {
+          "id": "usa-can-2024-dallas",
+          "stop": "Dallas, TX",
+          "title": "21 off 24 in Dallas",
+          "matchup": "United States of America vs Canada",
+          "venue": "Grand Prairie Stadium",
+          "event": "ICC Men’s T20 World Cup 2024",
+          "stage": "Match 1, Group A",
+          "year": 2024,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 141,
+          "gates": [
+            "eng-nz-2016-delhi-semi"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "21 off 24 to win in regulation."
         }
       ]
     },
