@@ -1,0 +1,166 @@
+{
+  "id": "ind-eng-2019-birmingham",
+  "chapter": "odi-world-cup",
+  "stop": {
+    "city": "Birmingham, England",
+    "venue": "Edgbaston"
+  },
+  "match": {
+    "event": "ICC Men’s Cricket World Cup 2019",
+    "stage": "Match 38",
+    "date": "2019-06-30",
+    "teams": [
+      "England",
+      "India"
+    ]
+  },
+  "title": "62 off 24 in Birmingham",
+  "start": {
+    "innings": 2,
+    "batting_team": "India",
+    "bowling_team": "England",
+    "score": 276,
+    "wickets": 5,
+    "overs_completed": 46,
+    "target": 338,
+    "batters": [
+      {
+        "name": "Mahendra",
+        "data_name": "MS Dhoni",
+        "runs": 23,
+        "balls": 17,
+        "on_strike": true
+      },
+      {
+        "name": "Kedar",
+        "data_name": "KM Jadhav",
+        "runs": 2,
+        "balls": 3,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "KL",
+      "Rohit",
+      "Virat",
+      "Rishabh",
+      "Hardik",
+      "Mahendra",
+      "Kedar",
+      "Kuldeep",
+      "Mohammed",
+      "Yuzvendra",
+      "Jasprit"
+    ],
+    "xi_full": [
+      "KL Rahul",
+      "Rohit Sharma",
+      "Virat Kohli",
+      "Rishabh Pant",
+      "Hardik Pandya",
+      "MS Dhoni",
+      "Kedar Jadhav",
+      "Kuldeep Yadav",
+      "Mohammed Shami",
+      "Yuzvendra Chahal",
+      "Jasprit Bumrah"
+    ],
+    "out": [
+      {
+        "name": "KL",
+        "data_name": "KL Rahul",
+        "runs": 0,
+        "balls": 9
+      },
+      {
+        "name": "Virat",
+        "data_name": "V Kohli",
+        "runs": 66,
+        "balls": 76
+      },
+      {
+        "name": "Rohit",
+        "data_name": "RG Sharma",
+        "runs": 102,
+        "balls": 109
+      },
+      {
+        "name": "Rishabh",
+        "data_name": "RR Pant",
+        "runs": 32,
+        "balls": 29
+      },
+      {
+        "name": "Hardik",
+        "data_name": "HH Pandya",
+        "runs": 45,
+        "balls": 33
+      }
+    ],
+    "striker_index": 5,
+    "partner_index": 6
+  },
+  "bowling_xi": [
+    "Jason",
+    "Jonny",
+    "Joe",
+    "Eoin",
+    "Ben",
+    "Jos",
+    "Chris",
+    "Liam",
+    "Jofra",
+    "Adil",
+    "Mark"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 62,
+    "need_to_tie": 61,
+    "legal_balls": 24
+  },
+  "historical": {
+    "outcome": "loss",
+    "detail": "India finished 306/5 in 50 overs. England won by 31 runs.",
+    "rewrite_history": true,
+    "finish": {
+      "score": 306,
+      "wickets": 5,
+      "legal_balls": 300
+    }
+  },
+  "hud_team": "IND",
+  "remaining_bowlers": [
+    {
+      "over": 47,
+      "name": "Jofra",
+      "data_name": "JC Archer",
+      "full_name": "Jofra Archer"
+    },
+    {
+      "over": 48,
+      "name": "Mark",
+      "data_name": "MA Wood",
+      "full_name": "Mark Wood"
+    },
+    {
+      "over": 49,
+      "name": "Jofra",
+      "data_name": "JC Archer",
+      "full_name": "Jofra Archer"
+    },
+    {
+      "over": 50,
+      "name": "Chris",
+      "data_name": "CR Woakes",
+      "full_name": "Chris Woakes"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-cricket-world-cup-2019-1144415/england-vs-india-38th-match-1144520/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-cricket-world-cup-2019-1144415/england-vs-india-38th-match-1144520/ball-by-ball-commentary",
+    "data": "cricsheet:1144520"
+  }
+}

@@ -1,0 +1,172 @@
+{
+  "id": "hk-ban-2014-chittagong",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Chittagong, Bangladesh",
+    "venue": "Zahur Ahmed Chowdhury Stadium"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2014",
+    "stage": "Match 10, First Round Group A",
+    "date": "2014-03-20",
+    "teams": [
+      "Bangladesh",
+      "Hong Kong"
+    ]
+  },
+  "title": "26 off 24 in Chittagong",
+  "start": {
+    "innings": 2,
+    "batting_team": "Hong Kong",
+    "bowling_team": "Bangladesh",
+    "score": 83,
+    "wickets": 6,
+    "overs_completed": 16,
+    "target": 109,
+    "batters": [
+      {
+        "name": "Munir",
+        "data_name": "Munir Dar",
+        "runs": 21,
+        "balls": 20,
+        "on_strike": true
+      },
+      {
+        "name": "Tanwir",
+        "data_name": "Tanwir Afzal",
+        "runs": 0,
+        "balls": 0,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Waqas",
+      "Irfan",
+      "Jamie",
+      "Mark",
+      "Babar",
+      "Nizakat",
+      "Munir",
+      "Tanwir",
+      "Haseeb",
+      "Nadeem",
+      "Ehsan"
+    ],
+    "xi_full": [
+      "Waqas Barkat",
+      "Irfan Ahmed",
+      "Jamie Atkinson",
+      "Mark Chapman",
+      "Babar Hayat",
+      "Nizakat Khan",
+      "Munir Dar",
+      "Tanwir Afzal",
+      "Haseeb Amjad",
+      "Nadeem Ahmed",
+      "Ehsan Nawaz"
+    ],
+    "out": [
+      {
+        "name": "Waqas",
+        "data_name": "Waqas Barkat",
+        "runs": 0,
+        "balls": 2
+      },
+      {
+        "name": "Irfan",
+        "data_name": "Irfan Ahmed",
+        "runs": 34,
+        "balls": 28
+      },
+      {
+        "name": "Jamie",
+        "data_name": "JJ Atkinson",
+        "runs": 7,
+        "balls": 14
+      },
+      {
+        "name": "Babar",
+        "data_name": "Babar Hayat",
+        "runs": 1,
+        "balls": 4
+      },
+      {
+        "name": "Mark",
+        "data_name": "MS Chapman",
+        "runs": 5,
+        "balls": 7
+      },
+      {
+        "name": "Nizakat",
+        "data_name": "Nizakat Khan",
+        "runs": 12,
+        "balls": 21
+      }
+    ],
+    "striker_index": 6,
+    "partner_index": 7
+  },
+  "bowling_xi": [
+    "Tamim",
+    "Anamul",
+    "Sabbir",
+    "Shakib",
+    "Mushfiqur",
+    "Nasir",
+    "Mahmudullah",
+    "Farhad",
+    "Abdur",
+    "Rubel",
+    "Al-Amin"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 26,
+    "need_to_tie": 25,
+    "legal_balls": 24
+  },
+  "historical": {
+    "outcome": "win",
+    "detail": "Hong Kong won by two wickets, reaching 114/8 in 19.4 overs when Haseeb hit six.",
+    "rewrite_history": false,
+    "finish": {
+      "score": 114,
+      "wickets": 8,
+      "legal_balls": 118
+    }
+  },
+  "hud_team": "HKG",
+  "remaining_bowlers": [
+    {
+      "over": 17,
+      "name": "Farhad",
+      "data_name": "Farhad Reza",
+      "full_name": "Farhad Reza"
+    },
+    {
+      "over": 18,
+      "name": "Abdur",
+      "data_name": "Abdur Razzak",
+      "full_name": "Abdur Razzak"
+    },
+    {
+      "over": 19,
+      "name": "Sabbir",
+      "data_name": "Sabbir Rahman",
+      "full_name": "Sabbir Rahman"
+    },
+    {
+      "over": 20,
+      "name": "Abdur",
+      "data_name": "Abdur Razzak",
+      "full_name": "Abdur Razzak"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/world-t20-2013-14-628368/bangladesh-vs-hong-kong-10th-match-first-round-group-a-682915/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/world-t20-2013-14-628368/bangladesh-vs-hong-kong-10th-match-first-round-group-a-682915/ball-by-ball-commentary",
+    "data": "cricsheet:682915"
+  }
+}

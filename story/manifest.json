@@ -2040,6 +2040,48 @@
           "reward_tier": "harder",
           "tie_clears": false,
           "prompt": "52 off 18 to win in regulation."
+        },
+        {
+          "id": "hk-ban-2014-chittagong",
+          "stop": "Chittagong, Bangladesh",
+          "title": "26 off 24 in Chittagong",
+          "matchup": "Hong Kong vs Bangladesh",
+          "venue": "Zahur Ahmed Chowdhury Stadium",
+          "event": "ICC Men’s T20 World Cup 2014",
+          "stage": "Match 10, First Round Group A",
+          "year": 2014,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 109,
+          "gates": [
+            "pak-sl-2026-kandy"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "26 off 24 to win in regulation."
+        },
+        {
+          "id": "wi-png-2024-providence",
+          "stop": "Providence, Guyana",
+          "title": "40 off 24 in Providence",
+          "matchup": "West Indies vs Papua New Guinea",
+          "venue": "Providence Stadium",
+          "event": "ICC Men’s T20 World Cup 2024",
+          "stage": "Match 2, Group C",
+          "year": 2024,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 111,
+          "gates": [
+            "ind-eng-2019-birmingham"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "40 off 24 to win in regulation."
         }
       ]
     },
@@ -2488,6 +2530,27 @@
           "reward_tier": "harder",
           "tie_clears": false,
           "prompt": "34 off 18 to win in regulation."
+        },
+        {
+          "id": "ind-eng-2019-birmingham",
+          "stop": "Birmingham, England",
+          "title": "62 off 24 in Birmingham",
+          "matchup": "India vs England",
+          "venue": "Edgbaston",
+          "event": "ICC Men’s Cricket World Cup 2019",
+          "stage": "Match 38",
+          "year": 2019,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 110,
+          "gates": [
+            "hk-ban-2014-chittagong"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "62 off 24 to win in regulation."
         }
       ]
     }
