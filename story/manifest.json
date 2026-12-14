@@ -2733,6 +2733,69 @@
           "reward_tier": "harder",
           "tie_clears": false,
           "prompt": "29 off 24 to win in regulation."
+        },
+        {
+          "id": "ita-wi-2026-kolkata",
+          "stop": "Kolkata, India",
+          "title": "51 off 24 in Kolkata",
+          "matchup": "Italy vs West Indies",
+          "venue": "Eden Gardens",
+          "event": "ICC Men’s T20 World Cup 2026",
+          "stage": "Match 37, Group C",
+          "year": 2026,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 145,
+          "gates": [
+            "sa-ned-2024-nassau"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "51 off 24 to win in regulation."
+        },
+        {
+          "id": "sco-nam-2024-bridgetown",
+          "stop": "Bridgetown, Barbados",
+          "title": "40 off 24 in Bridgetown",
+          "matchup": "Scotland vs Namibia",
+          "venue": "Kensington Oval",
+          "event": "ICC Men’s T20 World Cup 2024",
+          "stage": "Match 12, Group B",
+          "year": 2024,
+          "presentation": {
+            "time_of_day": "day"
+          },
+          "historical": true,
+          "campaign_level": 146,
+          "gates": [
+            "ita-wi-2026-kolkata"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "40 off 24 to win in regulation."
+        },
+        {
+          "id": "pak-ind-2021-dubai",
+          "stop": "Dubai, UAE",
+          "title": "24 off 24 in Dubai",
+          "matchup": "Pakistan vs India",
+          "venue": "Dubai International Cricket Stadium",
+          "event": "ICC Men’s T20 World Cup 2021",
+          "stage": "Match 16, Super 12 Group 2",
+          "year": 2021,
+          "presentation": {
+            "time_of_day": "night"
+          },
+          "historical": true,
+          "campaign_level": 147,
+          "gates": [
+            "sco-nam-2024-bridgetown"
+          ],
+          "reward_tier": "harder",
+          "tie_clears": false,
+          "prompt": "24 off 24 to win in regulation."
         }
       ]
     },

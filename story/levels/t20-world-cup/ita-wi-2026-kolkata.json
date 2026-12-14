@@ -1,0 +1,166 @@
+{
+  "id": "ita-wi-2026-kolkata",
+  "chapter": "t20-world-cup",
+  "stop": {
+    "city": "Kolkata, India",
+    "venue": "Eden Gardens"
+  },
+  "match": {
+    "event": "ICC Men’s T20 World Cup 2026",
+    "stage": "Match 37, Group C",
+    "date": "2026-02-19",
+    "teams": [
+      "West Indies",
+      "Italy"
+    ]
+  },
+  "title": "51 off 24 in Kolkata",
+  "start": {
+    "innings": 2,
+    "batting_team": "Italy",
+    "bowling_team": "West Indies",
+    "score": 115,
+    "wickets": 7,
+    "overs_completed": 16,
+    "target": 166,
+    "batters": [
+      {
+        "name": "Gian-Piero",
+        "data_name": "GP Meade",
+        "runs": 4,
+        "balls": 4,
+        "on_strike": true
+      },
+      {
+        "name": "Crishan",
+        "data_name": "CJPF Kalugamage",
+        "runs": 0,
+        "balls": 0,
+        "on_strike": false
+      }
+    ]
+  },
+  "batting_card": {
+    "xi": [
+      "Justin",
+      "Anthony",
+      "Syed",
+      "JJ",
+      "Harry",
+      "Ben",
+      "Grant",
+      "Gian-Piero",
+      "Crishan",
+      "Thomas",
+      "Ali"
+    ],
+    "xi_full": [
+      "Justin Mosca",
+      "Anthony Mosca",
+      "Syed Naqvi",
+      "JJ Smuts",
+      "Harry Manenti",
+      "Ben Manenti",
+      "Grant Stewart",
+      "Gian-Piero Meade",
+      "Crishan Kalugamage",
+      "Thomas Draca",
+      "Ali Hasan"
+    ],
+    "out": [
+      {
+        "name": "Justin",
+        "data_name": "J Mosca",
+        "runs": 2,
+        "balls": 5
+      },
+      {
+        "name": "Anthony",
+        "data_name": "AJ Mosca",
+        "runs": 19,
+        "balls": 12
+      },
+      {
+        "name": "Syed",
+        "data_name": "Syed Naqvi",
+        "runs": 6,
+        "balls": 10
+      },
+      {
+        "name": "Harry",
+        "data_name": "HJ Manenti",
+        "runs": 8,
+        "balls": 10
+      },
+      {
+        "name": "JJ",
+        "data_name": "JT Smuts",
+        "runs": 24,
+        "balls": 27
+      },
+      {
+        "name": "Grant",
+        "data_name": "G Stewart",
+        "runs": 12,
+        "balls": 7
+      },
+      {
+        "name": "Ben",
+        "data_name": "BAD Manenti",
+        "runs": 26,
+        "balls": 21
+      }
+    ],
+    "striker_index": 7,
+    "partner_index": 8
+  },
+  "bowling_xi": [
+    "Brandon",
+    "Shai",
+    "Shimron",
+    "Roston",
+    "Rovman",
+    "Sherfane",
+    "Jason",
+    "Matthew",
+    "Gudakesh",
+    "Akeal",
+    "Shamar"
+  ],
+  "rules": {
+    "mode": "chase",
+    "need_to_win": 51,
+    "need_to_tie": 50,
+    "legal_balls": 24
+  },
+  "historical": {
+    "outcome": "loss",
+    "detail": "Italy were all out for 123 in 18 overs. West Indies won by 42 runs. Shamar took the last two wickets and finished with four wickets.",
+    "rewrite_history": true,
+    "finish": {
+      "score": 123,
+      "wickets": 10,
+      "legal_balls": 108
+    }
+  },
+  "hud_team": "ITA",
+  "remaining_bowlers": [
+    {
+      "over": 17,
+      "name": "Matthew",
+      "data_name": "MW Forde",
+      "full_name": "Matthew Forde"
+    },
+    {
+      "over": 18,
+      "name": "Shamar",
+      "data_name": "S Joseph",
+      "full_name": "Shamar Joseph"
+    }
+  ],
+  "sources": {
+    "scorecard": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2025-26-1502138/italy-vs-west-indies-37th-match-group-c-1512755/full-scorecard",
+    "ball_by_ball": "https://www.espncricinfo.com/series/icc-men-s-t20-world-cup-2025-26-1502138/italy-vs-west-indies-37th-match-group-c-1512755/ball-by-ball-commentary",
+    "data": "cricsheet:1512755"
+  }
+}
