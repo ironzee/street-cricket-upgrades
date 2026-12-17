@@ -3,3 +3,6 @@
 *.blend1
 reports/
 out/
+
+/story/data_pack.bin.gz
+/story/data_pack.bin.gz.pending

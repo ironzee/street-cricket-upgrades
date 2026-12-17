@@ -1,6 +1,7 @@
 extends RefCounted
 ## One route across chapters; saves are keyed by stable scenario ID, not label or order.
 
+const StoryData = preload("res://scripts/story/story_data.gd")
 const MANIFEST_PATH := "res://story/manifest.json"
 const SAVE_PATH := "user://story_play_v1.cfg"
 const DALLAS := "usa-pak-2024-dallas"
@@ -49,9 +50,7 @@ func _init(manifest: Dictionary = {}, save_path := SAVE_PATH) -> void:
 	apply_legacy_dallas_credit()
 
 static func open_default() -> RefCounted:
-	var parsed: Variant = null
-	if FileAccess.file_exists(MANIFEST_PATH):
-		parsed = JSON.parse_string(FileAccess.get_file_as_string(MANIFEST_PATH))
+	var parsed: Variant = StoryData.read_json(MANIFEST_PATH)
 	return new(parsed if parsed is Dictionary else {}, SAVE_PATH)
 
 static func _level_number(value: Variant) -> int:
