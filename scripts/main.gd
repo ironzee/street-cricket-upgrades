@@ -1183,26 +1183,22 @@ func build_palms():
 		cloths.append(cl2)
 	build_mural()
 
-# #256: a big hand-painted mural on the near house wall facing the pitch:
-# sun disc and rays over a teal field with an XI mark (distinct from #88's
-# 0.7m graffiti stamps on far mid-rise walls; static set dressing, off the field)
+# Baku-authored set dressing. These scenes contain meshes only, never colliders.
+const ROOFTOP_MURAL = preload("res://art/rooftop_props/pitch_mural.glb")
+const TEAL_WATER_TANK = preload("res://art/rooftop_props/water_tank_teal.glb")
+const RUST_WATER_TANK = preload("res://art/rooftop_props/water_tank_rust.glb")
+
+func _add_rooftop_prop(asset: PackedScene, at: Vector3, size := Vector3.ONE) -> Node3D:
+	var prop := asset.instantiate() as Node3D
+	prop.position = at
+	prop.scale = size
+	add_child(prop)
+	return prop
+
 func build_mural():
-	var mr = Node3D.new()
-	mr.position = Vector3(-14.25, 0, -9.30)
-	add_child(mr)
-	add_box(mr, Vector3(6.6, 3.8, 0.08), Vector3(0, 5.2, 0), Color(0.92, 0.88, 0.78))
-	add_box(mr, Vector3(6.0, 3.2, 0.05), Vector3(0, 5.2, 0.06), Color(0.10, 0.35, 0.38))
-	var sun = add_cyl(mr, 1.05, 0.06, Vector3(0, 5.75, 0.11), Color(0.96, 0.60, 0.16))
-	sun.rotation_degrees.x = 90
-	for ri in range(8):
-		var ra = ri * TAU / 8.0
-		var ray = add_box(mr, Vector3(0.42, 0.12, 0.04), Vector3(cos(ra) * 1.45, 5.75 + sin(ra) * 1.45, 0.11), Color(0.96, 0.60, 0.16))
-		ray.rotation_degrees.z = rad_to_deg(ra)
-	var x1 = add_box(mr, Vector3(0.20, 1.25, 0.05), Vector3(-0.55, 3.85, 0.11), Color(0.92, 0.88, 0.78))
-	x1.rotation_degrees.z = 24
-	var x2 = add_box(mr, Vector3(0.20, 1.25, 0.05), Vector3(-0.55, 3.85, 0.11), Color(0.92, 0.88, 0.78))
-	x2.rotation_degrees.z = -24
-	add_box(mr, Vector3(0.20, 1.25, 0.05), Vector3(0.55, 3.85, 0.11), Color(0.92, 0.88, 0.78))
+	var mural := _add_rooftop_prop(ROOFTOP_MURAL, Vector3(-14.25, 5.2, -9.30))
+	for mesh: MeshInstance3D in mural.find_children("*", "MeshInstance3D", true, false):
+		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 func build_skyline():
 	# #163: three neighborhood backdrops, one visible per match
@@ -2272,16 +2268,7 @@ func restore_stumps():
 			parts[i].transform = homes[i]
 
 func build_props():
-	var tank = Node3D.new()
-	tank.position = Vector3(-26, 0, -16)
-	add_child(tank)
-	for dx in [-1.4, 1.4]:
-		for dz in [-1.4, 1.4]:
-			add_box(tank, Vector3(0.25, 3.2, 0.25), Vector3(dx, 1.6, dz), COL.plum)
-	add_cyl(tank, 2.2, 2.8, Vector3(0, 4.6, 0), COL.rust)
-	add_cyl(tank, 0.8, 0.4, Vector3(0, 6.2, 0), COL.plum)
-	for i in range(6):
-		add_box(tank, Vector3(0.7, 0.06, 0.06), Vector3(1.85, 0.6 + i * 0.55, 0), COL.wood)
+	_add_rooftop_prop(TEAL_WATER_TANK, Vector3(-26, 0, -16))
 	var p1 = Vector3(9, 0, -16)
 	var p2 = Vector3(16, 0, -16)
 	add_cyl(self, 0.07, 2.5, p1 + Vector3(0, 1.25, 0), COL.plum)
@@ -7248,15 +7235,8 @@ func glow_c(c: Color) -> Material:
 # extra lived-in dressing (integration-15): second tank, stair shed with AC units and
 # pipes, a right-side laundry line, and pennant bunting on the near parapet
 func build_dressing_extras():
-	# second water tank, right back corner, smaller and rustier
-	var t2 = Vector3(23.5, 0, -18.0)
-	for dx in [-1.0, 1.0]:
-		for dz in [-1.0, 1.0]:
-			add_box(self, Vector3(0.2, 2.4, 0.2), t2 + Vector3(dx, 1.2, dz), COL.plum)
-	add_cyl(self, 1.6, 2.2, t2 + Vector3(0, 3.5, 0), Color(0.62, 0.36, 0.24))
-	add_cyl(self, 0.6, 0.35, t2 + Vector3(0, 4.75, 0), COL.plum)
-	for i in range(5):
-		add_box(self, Vector3(0.55, 0.05, 0.05), t2 + Vector3(1.35, 0.5 + i * 0.45, 0), COL.wood)
+	# Smaller rust tank at the original right back corner.
+	_add_rooftop_prop(RUST_WATER_TANK, Vector3(23.5, 0, -18.0), Vector3(0.73, 0.78, 0.73))
 	# stair bulkhead shed with a door, pipe and two AC boxes beside it
 	var sh = Vector3(-18.5, 0, -ROOF_HALF + 2.2)
 	add_box(self, Vector3(3.4, 2.6, 2.6), sh + Vector3(0, 1.3, 0), Color(0.56, 0.50, 0.43))

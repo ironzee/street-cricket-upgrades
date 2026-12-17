@@ -1,5 +1,9 @@
 # Changelog (upgrade #231)
 
+## Baku rooftop art pilot
+
+- Replaced the two water tanks with ribbed tanks on cross-braced stands and redrew the pitch-side XI mural. This changes the scenery only; the pitch, rebounds and scoring are unchanged.
+
 ## Authentic ODI replay prototype (local)
 
 - Five 2011 knockout chases can be tried from the official record, including two South Africa checkpoints for comparison. The replay uses the 50-over limit; any balls beyond the recorded finish are simulated and go to an unnamed bowler. Official records, the fictional Cup and the 200-level campaign do not change.
