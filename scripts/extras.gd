@@ -381,7 +381,7 @@ func adapt_field():
 		var prior: Vector3 = m.fielder_home[candidate]
 		var from := Vector2(prior.x, prior.z)
 		var set_at := from + (target - from).limit_length(5.4 if diff_i == 1 else 7.0)
-		m.fielder_home[candidate] = Vector3(set_at.x, 0, set_at.y)
+		m.fielder_home[candidate] = m.legal_field_spot(Vector3(set_at.x, 0, set_at.y), prior)
 		last_field_zone = zone
 
 # ---------- wagon wheel + over summary ----------

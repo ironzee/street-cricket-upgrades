@@ -315,6 +315,7 @@ var flash_rect: ColorRect
 var hud_aim: Array = []
 var tb_marker: ColorRect
 var btn_loft: Button
+var btn_run: Control  # manual running between the wickets
 var title_panel: Control
 var ui_root: Control = null
 var ui = null  # ui-mockup: UI skin module (scripts/ui_skin.gd)
@@ -356,6 +357,13 @@ var catch_caller: Node3D
 var catch_call_t := 0.0
 var field_reset_tweens: Array[Tween] = []
 var batting_field_base: Array = []
+# Match the painted ring in floor_tex and clear its outer edge by two feet.
+const FIELD_RING_CENTER_Z := 0.2
+const FIELD_RING_RADIUS := 6.5
+const FIELD_RING_HALF_PAINT := 0.15
+const FIELD_MIN_RADIUS := FIELD_RING_RADIUS + FIELD_RING_HALF_PAINT + 0.6096 + 0.33
+const FIELD_MIN_STRIP_X := 2.48
+const BATTING_POWERPLAY_SPOTS := [Vector3(3.3,0,8.7), Vector3(9.25,0,1.5), Vector3(-8.5,0,-3.0), Vector3(5.75,0,-13.0)]
 var shot_zone_sample := Vector3.ZERO
 var body_blocks := {}
 var rebound_grace := 0.0
@@ -943,7 +951,8 @@ func build_world():
 	var fpos = [Vector3(-8, 0, -4), Vector3(8, 0, -5), Vector3(-3, 0, -14), Vector3(6, 0, -13)]
 	for p in fpos:
 		var f = build_kid(COL.rust if fielders.size() % 2 == 0 else COL.blue, fielders.size() % 2 == 1)
-		f.position = p
+		f.position = legal_field_spot(p)
+		f.set_meta("home", f.position)
 		add_child(f)
 		f.look_at(Vector3(0, 0, 6), Vector3.UP)
 		f.rotate_y(PI)
@@ -2151,8 +2160,8 @@ func make_roof_texture() -> ImageTexture:
 				gg = lerp(gg, gg * 0.72, sc * 0.6)
 				b = lerp(b, b * 0.70, sc * 0.6)
 			# faded painted ring and scuff arcs around the pitch
-			var pd = sqrt(wx * wx + (wz - 0.2) * (wz - 0.2))
-			if abs(pd - 6.5) < 0.15 and n > 0.40:
+			var pd = Vector2(wx, wz - FIELD_RING_CENTER_Z).length()
+			if abs(pd - FIELD_RING_RADIUS) < FIELD_RING_HALF_PAINT and n > 0.40:
 				r = lerp(r, 0.94, 0.55)
 				gg = lerp(gg, 0.89, 0.55)
 				b = lerp(b, 0.80, 0.55)
@@ -2833,7 +2842,8 @@ func catch_cinematic(f: Node3D):
 		fwd = Vector3(0, 0, -1)
 	fwd = fwd.normalized()
 	f.rotation = Vector3(0, atan2(fwd.x, fwd.z), 0)
-	f.position = Vector3(ball_pos.x - fwd.x * 1.3, 0, ball_pos.z - fwd.z * 1.3)
+	var take := Vector3(ball_pos.x - fwd.x * 1.3, 0, ball_pos.z - fwd.z * 1.3)
+	f.position = legal_field_spot(take, f.position) if f in fielders else take
 	# pick the catch from the ball path (#31): high = jump, low = slide, else dive
 	var cclip = "dive"
 	if ball_pos.y > 1.7:
@@ -2909,37 +2919,7 @@ func show_callout(text: String, c: Color):
 		_celebrate([bowler, keeper] + fielders)
 		_crowd_moment()
 		spawn_reaction(["OHH!", "GONE!", "OUT!"][randi() % 3])
-		# #255: the bowler and the close ring mob mid-pitch on a wicket, then jog back
-		# (#120's pile is the match win only; #115 is appeal arms in place)
-		if flow.mode == "match" and bowler != null and is_instance_valid(bowler) and (cam_rig == null or not cam_rig.reduce_motion):
-			var mob255: Array = [bowler]
-			var near255: Array = []
-			for f255 in fielders:
-				if f255 != null and is_instance_valid(f255) and f255.visible and f255 != catcher:
-					near255.append(f255)
-			near255.sort_custom(func(a255, b255): return a255.global_position.length() < b255.global_position.length())
-			for i255 in range(min(3, near255.size())):
-				mob255.append(near255[i255])
-			for i255 in range(mob255.size()):
-				var f255b: Node3D = mob255[i255]
-				var home255: Vector3 = f255b.global_position
-				var spot255 := Vector3(0, 0, 0.5) + Vector3(cos(TAU * i255 / mob255.size() + 0.9), 0, sin(TAU * i255 / mob255.size() + 0.9)) * 1.15
-				if f255b.has_meta("chars"):
-					Chars.play(f255b, "run", 1.2)
-				var tw255 := create_tween()
-				tw255.tween_property(f255b, "global_position", spot255, 1.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-				var cap255b := f255b
-				tw255.tween_callback(func():
-					if is_instance_valid(cap255b) and cap255b.has_meta("chars"):
-						Chars.play(cap255b, "celebrate", 1.0, 0.0))
-				tw255.tween_interval(1.4)
-				tw255.tween_callback(func():
-					if is_instance_valid(cap255b) and cap255b.has_meta("chars"):
-						Chars.play(cap255b, "run", 1.1))
-				tw255.tween_property(f255b, "global_position", home255, 1.3).set_trans(Tween.TRANS_SINE)
-				tw255.tween_callback(func():
-					if is_instance_valid(cap255b) and cap255b.has_meta("chars"):
-						Chars.play(cap255b, "idle"))
+		# Celebrate where they field. Never send the outfielders onto the strip.
 	if ui != null:
 		ui.show_banner(text, c)
 		return
@@ -3134,19 +3114,8 @@ func next_ball():
 	leave_mode = false
 	wall_hit = false
 	pp_balls = max(6, TOTAL_BALLS / 3)
-	if flow.mode != "practice":
-		if not pp_active and balls < pp_balls:
-			pp_active = true
-			var inside: Array = bowl.FIELD_PRESETS.ATTACK
-			for i in range(mini(inside.size(), batting_field_base.size())):
-				var spot: Vector2 = inside[i]
-				batting_field_base[i] = Vector3(spot.x, 0, spot.y)
-			if ui != null and ui.pp_chip: ui.pp_chip.visible = true
-		elif pp_active and balls >= pp_balls:
-			pp_active = false
-			for i in range(fielders.size()):
-				batting_field_base[i] = fielders[i].get_meta("home", batting_field_base[i])
-			if ui != null and ui.pp_chip: ui.pp_chip.visible = false
+	pp_active = flow.mode != "practice" and balls < pp_balls
+	if ui != null and ui.pp_chip: ui.pp_chip.visible = pp_active
 	if flow.mode != "practice" and balls > 0 and balls % 6 == 0 and not fast:
 		cam_rig.over_handoff()  # keeps the new bowler and field in frame
 		# #257: the sight screen is dragged to the other side for the new over
@@ -3170,7 +3139,13 @@ func next_ball():
 	ex.kill_react_tweens()
 	if batting_field_base.size() == fielders.size():
 		fielder_home = batting_field_base.duplicate()
-	ex.adapt_field()
+	if pp_active:
+		for i in range(mini(fielder_home.size(), BATTING_POWERPLAY_SPOTS.size())):
+			var spot: Vector3 = BATTING_POWERPLAY_SPOTS[i]
+			if lefty: spot.x = -spot.x
+			fielder_home[i] = spot
+	else:
+		ex.adapt_field()
 	# #204: queue a fielder warm-up once the over-change skyline cut hands back
 	if flow.mode != "practice" and balls > 0 and balls % 6 == 0 and not fast:
 		warm_t = .53
@@ -3197,14 +3172,14 @@ func next_ball():
 				continue
 			var slot254: int = fielders.find(f254)
 			var home254: Vector3 = fielder_home[slot254] if slot254 >= 0 and slot254 < fielder_home.size() else f254.position
-			f254.position = Vector3(home254.x * 0.15, home254.y, -7.0 - fan_i254 * 0.5)
+			f254.position = legal_field_spot(home254 + Vector3(signf(home254.x) * 1.55, 0, -1.4), home254)
 			f254.look_at(Vector3(home254.x, home254.y, home254.z + 0.01), Vector3.UP)
 			if f254.has_meta("chars"):
 				Chars.play(f254, "run")
 			var tw254 := create_tween()
 			field_reset_tweens.append(tw254)
 			tw254.tween_interval(0.22 + 0.09 * fan_i254)
-			tw254.tween_property(f254, "position", home254, 1.08).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+			tween_outfielder(tw254, f254, home254, 1.08).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 			var cap254: Node3D = f254
 			tw254.tween_callback(func():
 				if is_instance_valid(cap254):
@@ -3281,7 +3256,7 @@ func next_ball():
 		if not is_instance_valid(f) or f == keeper:
 			continue
 		if f.global_position.distance_to(Vector3(0, 0, Z_STUMPS)) < 9.0:
-			var fdir = (Vector3(0, 0, 4.0) - f.global_position).normalized() * 1.6
+			var fdir = (Vector3(0, 0, 4.0) - f.global_position).normalized() * 0.74
 			if f.has_meta("chars"):
 				Chars.play(f, "run", 1.1, 0.0)
 			var ftw = create_tween()
@@ -3289,7 +3264,7 @@ func next_ball():
 			ftw.tween_interval(0.50)
 			var slot: int = fielders.find(f)
 			var base: Vector3 = fielder_home[slot]
-			ftw.tween_property(f, "global_position", base + fdir, 1.1).set_trans(Tween.TRANS_SINE)
+			tween_outfielder(ftw, f, base + fdir, 1.1).set_trans(Tween.TRANS_SINE)
 			ftw.tween_callback(func():
 				if state == BOWL_RUNUP and is_instance_valid(f) and f.has_meta("chars"):
 					Chars.play_oneshot_then_idle(f, "field_set", "keeper_ready", 1.1)
@@ -3763,7 +3738,8 @@ func contact(hit: Dictionary) -> bool:
 		var pred = predict_shot_runs()
 		if pred >= 1:
 			decided_runs = pred
-			pending_run_count = pred
+			if auto_runs():
+				pending_run_count = pred
 	var label_txt: String
 	if q == 1.0:
 		label_txt = "PERFECT!  %dms" % int(err * 1000)
@@ -4006,14 +3982,14 @@ func end_ball(r: int, wicket: bool, note: String):
 		if f247 != null and is_instance_valid(f247) and idx247 < fielder_home.size():
 			var home247: Vector3 = fielder_home[idx247]
 			var shift247 := home247 + Vector3((1.8 if randf() < 0.5 else -1.8), 0, -1.2)
-			shift247.x = clampf(shift247.x, -18.0, 18.0)
-			shift247.z = clampf(shift247.z, -18.0, 8.0)
+			shift247 = legal_field_spot(shift247.clamp(Vector3(-18,0,-18), Vector3(18,0,9)), home247)
 			field_restore = {"i": idx247, "home": home247}
 			fielder_home[idx247] = shift247
 			if bowl != null and idx247 < bowl.field_home.size():
 				bowl.field_home[idx247] = shift247
 			var tw247 := create_tween()
-			tw247.tween_property(f247, "position", shift247, 0.7).set_trans(Tween.TRANS_SINE).set_delay(0.25)
+			field_reset_tweens.append(tw247)
+			tween_outfielder(tw247, f247, shift247, 0.7).set_trans(Tween.TRANS_SINE).set_delay(0.25)
 	if r > 0 and not run_extra.is_empty() and (r >= 4 or run_out):
 		show_timing(running_extra_label(r, run_extra, rule.no_ball))
 	if r >= 1 and (r <= 3 or (runs_started and note.begins_with("fielded"))) and not run_out:
@@ -4100,6 +4076,56 @@ func predict_shot_runs() -> int:
 		if point.rest:
 			return ground_runs(Vector2(p.x, p.z - Z_CONTACT).length(), 6.5)
 	return -1
+
+# #115: the player's batters only leave the crease on a Run call. The automated
+# match harness (and any bot batting) keeps the old automatic running.
+func auto_runs() -> bool:
+	return auto_play
+
+func run_call_legs() -> int:
+	return 2 if match_card and match_card.solo else 1
+
+# A run can be called while the ball is live after contact, or while the keeper
+# is chasing a ball that beat the bat (a bye). Not during a catch, a decided
+# run-out, a trial ball, or the automated harness.
+func run_button_live() -> bool:
+	if auto_play or not ball_live or trial_live:
+		return false
+	if state == HITBALL:
+		if not pickup.is_empty() and pickup.get("phase", "") in ["catch_settle", "decision"]:
+			return false
+		return true
+	if state == FLIGHT:
+		return not resolved and keeper_exchange.get("phase", "") == "bye_chase"
+	return false
+
+func update_run_button():
+	if btn_run == null:
+		return
+	var live := run_button_live()
+	btn_run.visible = live
+	if live:
+		var legs := run_call_legs()
+		var nxt := legs
+		if runs_started:
+			nxt = maxi(1, mini(ceili(run_elapsed / RUN_LEG_TIME), live_run_count)) + legs
+		var label := "RUN" if nxt <= 1 else "RUN %d" % nxt
+		if btn_run.text != label:
+			btn_run.text = label
+			btn_run.queue_redraw()
+
+func _on_run_pressed():
+	if not run_button_live():
+		return
+	sfx("tap", -10.0)
+	var legs := run_call_legs()
+	if not runs_started:
+		if state == FLIGHT:
+			running_extra = "LB" if pad_checked else "B"
+		start_early_runs(legs)
+	else:
+		var underway := maxi(1, mini(ceili(run_elapsed / RUN_LEG_TIME), live_run_count))
+		live_run_count = maxi(live_run_count, underway + legs)
 
 func start_early_runs(r: int):
 	if match_card and match_card.solo: r -= r % 2
@@ -5341,6 +5367,7 @@ func _process(delta):
 		loft = true
 		if not btn_loft.button_pressed:
 			btn_loft.set_pressed_no_signal(true)
+	update_run_button()
 	update_fx(d)
 	if ball_shadow and is_instance_valid(ball_shadow) and ball:
 		ball_shadow.visible = ball.visible
@@ -5847,7 +5874,7 @@ func advance_live_catch(dt: float):
 	var t := clampf(float(pickup.elapsed) / 0.39, 0, 1)
 	var ap: AnimationPlayer = f.get_meta("anim")
 	ap.seek(0.11 + 0.27 * t if pickup.clip == "dive" else 0.21 * t, true)
-	f.position = (pickup.feet as Vector3).lerp(pickup.landing, smoothstep(0.0, 1.0, t))
+	f.position = legal_field_spot((pickup.feet as Vector3).lerp(pickup.landing, smoothstep(0.0, 1.0, t)), pickup.feet)
 	if t < 0.55:
 		Chars.field_hand_to(f, pickup.start, 1.0 - t)
 		show_flying_ball((pickup.start as Vector3).lerp(hand_point(f), smoothstep(0.0, 0.55, t)))
@@ -5926,6 +5953,10 @@ func field_effort() -> float:
 	return lerpf(1.0, 0.78, smoothstep(12.0, maxf(23.0, TOTAL_BALLS * 0.91), float(balls)))
 
 func go_to_ball(f: Node3D, to: Vector2, dt: float, backup := false):
+	var outfielder := f in fielders
+	if outfielder:
+		var target := legal_field_spot(f.position + Vector3(to.x, 0, to.y), f.position)
+		to = Vector2(target.x - f.position.x, target.z - f.position.z)
 	var distance := to.length()
 	if distance < 0.10:
 		f.position.y = 0.0
@@ -5933,13 +5964,14 @@ func go_to_ball(f: Node3D, to: Vector2, dt: float, backup := false):
 			Chars.play(f, "idle")
 			f.set_meta("last_clip", "idle")
 		return
-	var effort := field_effort() if f in fielders else 1.0
+	var effort := field_effort() if outfielder else 1.0
 	var running := distance > lerpf(22.0, 7.0, effort) and not backup
 	var walking := distance < 1.6
 	var pace := 1.75 if walking else (FIELDER_SPEED if running else 3.85)
 	var clip := "field_walk" if walking else ("field_sprint" if running else "run")
 	var step := to * minf(1.0,pace*effort*dt/distance)
-	f.position += Vector3(step.x, -f.position.y, step.y)
+	var next := f.position + Vector3(step.x, -f.position.y, step.y)
+	f.position = legal_field_spot(next, f.position) if outfielder else next
 	f.rotation.y = lerp_angle(f.rotation.y, atan2(to.x, to.y), 0.4)
 	if f.get_meta("last_clip", "") != clip:
 		Chars.play(f, clip, effort * (1.0 if walking or running else 0.82))
@@ -6052,6 +6084,15 @@ func backup_lane(lead: Vector2, direction: Vector2, from: Vector2) -> Vector2:
 func move_fielders(d: float):
 	if not ball_live or not pickup.is_empty():
 		return
+	# A dead-slow ball inside the ring is the bowler's to collect. Ordinary
+	# outfielders still chase, catch and return everything they can reach outside.
+	if ball_rolling and ball_vel.length_squared() < 0.64 and not fielders.is_empty() and legal_field_spot(ball_pos).distance_squared_to(ball_pos) > 1.4:
+		var to_ball := Vector2(ball_pos.x - bowler.position.x, ball_pos.z - bowler.position.z)
+		if to_ball.length_squared() < 0.72:
+			begin_pickup(bowler)
+		else:
+			go_to_ball(bowler, to_ball, d)
+		return
 	chase_clock -= d
 	if chase_clock <= 0.0:
 		chase_clock = 0.11
@@ -6070,7 +6111,7 @@ func move_fielders(d: float):
 		catch_call_t = maxf(0.0, catch_call_t - d)
 		if catch_call_t > 0.0 and catcher0 == catch_caller:
 			var short_step := to.limit_length(d * 2.4)
-			catcher0.position += Vector3(short_step.x, 0.0, short_step.y)
+			catcher0.position = legal_field_spot(catcher0.position + Vector3(short_step.x, 0.0, short_step.y), catcher0.position)
 		elif to.length_squared() > .0576:
 			go_to_ball(catcher0, to, d)
 		else:
@@ -6198,11 +6239,13 @@ func advance_pickup(d: float):
 			ap.seek(frame, true)
 			if pickup.style == "field_attack":
 				var drift := Vector2(start.x - f.position.x, start.z - f.position.z).limit_length(1.1 * d)
-				f.position += Vector3(drift.x, 0.0, drift.y)
+				var step := f.position + Vector3(drift.x, 0.0, drift.y)
+				f.position = legal_field_spot(step, f.position) if f in fielders else step
 			var approach := Vector3(start.x - f.position.x, 0.0, start.z - f.position.z)
 			var wanted := f.position + approach.limit_length(0.31)
 			if approach.length_squared() > 0.01 and pickup.style != "field_attack":
-				f.position = f.position.move_toward(wanted, d * 0.74)
+				var step := f.position.move_toward(wanted, d * 0.74)
+				f.position = legal_field_spot(step, f.position) if f in fielders else step
 			var collect := start.lerp(f.position + Vector3(0, 0.16, 0), 0.20 * smoothstep(0.0, 0.22, frame))
 			Chars.field_hand_to(f, collect, smoothstep(0.10, 0.25, frame))
 			show_flying_ball(collect.lerp(hand_point(f), smoothstep(0.25, 0.28, frame)))
@@ -6216,7 +6259,7 @@ func advance_pickup(d: float):
 					hold_ball_with(f)
 					pickup.phase = "rise"
 					pickup.elapsed = 0.0
-					if int(pickup.runs) > 0:
+					if int(pickup.runs) > 0 and auto_runs():
 						start_early_runs(int(pickup.runs))
 		"fumble":
 			ap.seek(0.14 + minf(0.14, t * 0.42), true)
@@ -6235,7 +6278,7 @@ func advance_pickup(d: float):
 			var set_time := 0.075 if pickup.style == "field_attack" else 0.137
 			ap.seek(0.28 + 0.20 * clampf(t / set_time, 0.0, 1.0), true)
 			if t >= set_time:
-				if int(pickup.runs) > 0:
+				if int(pickup.runs) > 0 and auto_runs():
 					start_early_runs(int(pickup.runs))
 				if pickup.get("recovery", 0) > 0:
 					prepare_return_throw(f, pickup.end)
@@ -6303,7 +6346,9 @@ func choose_return_end(from: Vector3) -> float:
 
 func plan_field_return(f: Node3D):
 	var end := choose_return_end(f.position)
-	if f == keeper and end > 0.0 and f.position.distance_to(Vector3(0,0,Z_STUMPS)) > 5.2:
+	if f == bowler:
+		end = Z_STUMPS # the bowler returns the ball to the keeper, not to themself
+	elif f == keeper and end > 0.0 and f.position.distance_to(Vector3(0,0,Z_STUMPS)) > 5.2:
 		end = Z_BOWL_STUMPS
 	pickup.end = end
 	pickup.relay_done = false
@@ -6537,7 +6582,8 @@ func advance_overthrow(dt: float):
 	if not quick and not pickup.get("extra_run", false) and (not cover or cover.position.distance_to(ball_pos) > 0.84):
 		pickup.extra_run = true
 		pickup.runs = maxi(int(pickup.get("at_throw_completed", 0)), maxi(int(pickup.runs), live_run_count)) + 1
-		start_early_runs(pickup.runs)
+		if auto_runs():
+			start_early_runs(pickup.runs)
 		show_timing("OVERTHROW")
 	if (not cover or not quick) and fielders.size() > 0:
 		var distance := INF
@@ -6654,12 +6700,12 @@ func track_keeper_delivery(dt: float) -> bool:
 		var horizontal := Vector2(ball_vel.x, ball_vel.z)
 		var led := move + horizontal.limit_length(7.7) * 0.23
 		go_to_ball(keeper, led, dt)
-		if not runs_started and not trial_live and flow.mode != "practice" and (led.length_squared() > 4.84 or ball_pos.y > 2.1):
+		if not runs_started and not trial_live and flow.mode != "practice" and auto_runs() and (led.length_squared() > 4.84 or ball_pos.y > 2.1):
 			running_extra = "LB" if pad_checked else "B"
 			will_swing = false
 			swing_missed = true
 			start_early_runs(2 if match_card and match_card.solo else 1)
-		elif runs_started and live_run_count == 1 and live_completed_runs() == 1 and led.length() > 3.0:
+		elif auto_runs() and runs_started and live_run_count == 1 and live_completed_runs() == 1 and led.length() > 3.0:
 			start_early_runs(2)
 		if move.length() < 0.70 and ball_pos.y <= 1.54:
 			if runs_started:
@@ -6767,19 +6813,41 @@ func set_bowl_mark(on: bool, x := 0.0, z := 5.0, pulse := 0.0):
 		var sc = 1.0 + 0.12 * sin(pulse * 6.0)
 		bowl_mark.scale = Vector3(sc, 1.0, sc)
 
+# Preserve the selected side of the strip and a full two-foot clear zone
+# beyond the outer edge of the ring, with extra room for the rig's feet.
+func legal_field_spot(at: Vector3, from := Vector3.RIGHT) -> Vector3:
+	var p := Vector2(at.x, at.z - FIELD_RING_CENTER_Z)
+	if p.length_squared() < FIELD_MIN_RADIUS * FIELD_MIN_RADIUS:
+		var ray := p.normalized() if p.length_squared() > 0.0001 else Vector2(from.x, from.z - FIELD_RING_CENTER_Z).normalized()
+		if ray.is_zero_approx(): ray = Vector2.RIGHT
+		p = ray * FIELD_MIN_RADIUS
+	at.x = p.x
+	at.z = p.y + FIELD_RING_CENTER_Z
+	if at.z > -9.05 and at.z < 9.45 and absf(at.x) < FIELD_MIN_STRIP_X:
+		var side := signf(at.x) if absf(at.x) > 0.01 else (-1.0 if from.x < 0.0 else 1.0)
+		at.x = side * FIELD_MIN_STRIP_X
+	return at
+
+func tween_outfielder(tw: Tween, f: Node3D, target: Vector3, duration: float) -> MethodTweener:
+	var start := legal_field_spot(f.position)
+	var finish := legal_field_spot(target, start)
+	return tw.tween_method(func(t: float):
+		if is_instance_valid(f): f.position = legal_field_spot(start.lerp(finish, t), start), 0.0, 1.0, duration)
+
 func reset_fielders(animated := false):
 	for i in range(min(fielders.size(), fielder_home.size())):
 		var f: Node3D = fielders[i]
 		if not f.visible:
 			continue
-		var home: Vector3 = fielder_home[i]
+		var home: Vector3 = legal_field_spot(fielder_home[i], f.position)
+		fielder_home[i] = home
 		var stride := home - f.position
 		if animated and stride.length() > 0.6:
 			f.rotation.y = atan2(stride.x, stride.z)
 			Chars.play(f, "field_walk", 1.12)
 			var tw := create_tween()
 			field_reset_tweens.append(tw)
-			tw.tween_property(f, "position", home, minf(0.53, stride.length() * 0.10)).set_trans(Tween.TRANS_SINE)
+			tween_outfielder(tw, f, home, minf(0.53, stride.length() * 0.10)).set_trans(Tween.TRANS_SINE)
 			tw.tween_callback(field_set_ready.bind(f))
 		else:
 			f.position = home
@@ -6975,6 +7043,8 @@ func _unhandled_input(event):
 		match event.keycode:
 			KEY_SPACE:
 				_on_swing()
+			KEY_R:
+				_on_run_pressed()
 			KEY_A, KEY_LEFT:
 				aim_idx = max(0, aim_idx - 1)
 				update_aim_hud()

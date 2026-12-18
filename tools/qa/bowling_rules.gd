@@ -182,8 +182,11 @@ func go():
 		m.nonstriker.position = Vector3(-1.2,0,-8.1)
 		m.ball_vel = Vector3(2,0,4)
 		m.ball_pos = Vector3(2.5,.32,12.5)
+		m.resolved = false
 		m.track_keeper_delivery(.02)
-		ck(m.runs_started and m.running_extra == ("LB" if pad else "B"),"Missed keeper take becomes a live running extra: " + str(pad))
+		ck(not m.runs_started and m.keeper_exchange.get("phase") == "bye_chase","Missed keeper take stays live without sending the batters: " + str(pad))
+		m._on_run_pressed()
+		ck(m.runs_started and m.running_extra == ("LB" if pad else "B"),"Player steals the extra on the missed take: " + str(pad))
 		m.advance_live_runs(m.RUN_LEG_TIME+.01)
 		m.ball_pos = m.keeper.position + Vector3(.39,.31,.12)
 		m.track_keeper_delivery(.02)

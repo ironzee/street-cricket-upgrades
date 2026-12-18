@@ -1,5 +1,11 @@
 # Changelog (upgrade #231)
 
+## batch-119
+
+- Outfielders stay outside the painted ring and clear of the strip, including during bowling and fielding animations.
+- Restored the manual RUN control from b115: batters hold their creases until the player calls a run.
+- Added the "Made by Ironzee" credit to the title screen.
+
 ## Baku rooftop art pilot
 
 - Replaced the two water tanks with ribbed tanks on cross-braced stands and redrew the pitch-side XI mural. This changes the scenery only; the pitch, rebounds and scoring are unchanged.

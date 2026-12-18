@@ -53,7 +53,7 @@ const FIELD_ROLES = {
 }
 var cur_preset = "BALANCED"
 const FIELD_PRESETS = {
-	"ATTACK": [Vector2(-3, -1), Vector2(3, -1), Vector2(-2, 2), Vector2(2, 2)],
+	"ATTACK": [Vector2(-3.3, 8), Vector2(-6.4, 4.6), Vector2(8, 0.6), Vector2(6.9, -4.2)],
 	"BALANCED": [Vector2(-8, -4), Vector2(8, -5), Vector2(-3, -14), Vector2(6, -13)],
 	"DEFENSIVE": [Vector2(-13, -4), Vector2(13, -4), Vector2(-9, -12), Vector2(9, -12)],
 	"BOUNDARY": [Vector2(-16, -2), Vector2(16, -2), Vector2(-6, -15), Vector2(6, -15)],
@@ -122,8 +122,9 @@ func start(tgt: int, k: String, bat_names: Array = [], bowl_names: Array = []):
 	field_home.clear()
 	field_default.clear()
 	for f in m.fielders:
-		field_home.append(f.position)
-		field_default.append(f.position)
+		var home: Vector3 = m.legal_field_spot(f.get_meta("home", f.position))
+		field_home.append(home)
+		field_default.append(home)
 	if pending_preset != "":
 		set_field_preset(pending_preset)
 	elif m.meta:
@@ -919,7 +920,7 @@ func set_field_spot(i: int, w: Vector2):
 		return
 	w.x = clamp(w.x, -18.0, 18.0)
 	w.y = clamp(w.y, -18.0, 8.0)
-	field_home[i] = Vector3(w.x, 0.0, w.y)
+	field_home[i] = m.legal_field_spot(Vector3(w.x, 0.0, w.y), field_home[i])
 	if i < m.fielders.size():
 		m.fielders[i].position = field_home[i]
 
@@ -992,11 +993,8 @@ func anim_fielders(dest: Vector3):
 		var seq = ball_seq
 		get_tree().create_timer(1.0).timeout.connect(func(): if seq == ball_seq: m.Chars.play(f, "catch", 1.3))
 		var tw = create_tween()
-		tw.tween_property(f, "position:x", dest.x, 1.0).set_trans(Tween.TRANS_SINE)
-		var tw2 = create_tween()
-		tw2.tween_property(f, "position:z", dest.z, 1.0).set_trans(Tween.TRANS_SINE)
+		m.tween_outfielder(tw, f, dest, 1.0).set_trans(Tween.TRANS_SINE)
 		move_tweens.append(tw)
-		move_tweens.append(tw2)
 	if outcome == "six" or outcome == "four":
 		m.ex.react(outcome)
 	elif outcome == "caught":
