@@ -202,8 +202,10 @@ func run():
 	for i in range(3): m.ex.record_shot(i, false, Vector3(12.0,0,7.1))
 	m.ex.adapt_field()
 	check(m.ex.last_field_zone == 2 and m.fielder_home != base, "Recent scoring and dot-ball shot vectors fill the preferred wagon-wheel sector")
+	# Measure tiredness on the same legal path for both chases.
 	m.TOTAL_BALLS = 48
 	m.balls = 0
+	f.position = Vector3(8, 0, 12)
 	var before := f.position
 	m.go_to_ball(f, Vector2(9,0),.1)
 	var fresh := f.position.distance_to(before)

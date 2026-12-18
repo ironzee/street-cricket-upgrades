@@ -130,12 +130,15 @@ func go():
 	m.advance_live_runs(m.RUN_LEG_TIME*3)
 	m.pickup = {"runs":3,"recovery":0,"backup":null,"elapsed":0.0,"end":m.Z_STUMPS,"throw_error":0.9}
 	m.state = m.HITBALL
+	m.ball_live = true
 	m.ball_pos = Vector3(2,.2,8)
 	for f in m.fielders: f.visible = false
 	m.begin_overthrow(Vector3(.8,0,.4))
 	m.pickup.elapsed = .5
 	m.advance_overthrow(.015)
-	ck(m.live_run_count == 4,"Ungathered overthrow adds a leg after three completed runs")
+	ck(m.pickup.get("extra_run",false) and m.live_run_count == 3,"Ungathered overthrow offers a fourth leg after three completed runs")
+	m._on_run_pressed()
+	ck(m.live_run_count == 4,"Player calls the offered overthrow leg")
 	m.advance_live_runs(m.RUN_LEG_TIME)
 	ck(m.live_completed_runs() == 4,"Fourth completed leg is not clamped to three")
 	var previous_runs: int = m.runs

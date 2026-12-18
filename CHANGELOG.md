@@ -1,5 +1,11 @@
 # Changelog (upgrade #231)
 
+## batch-119
+
+- Outfielders stay at least two feet outside the painted ring and eight feet from the batting positions. The bowler and keeper keep their own roles.
+- Restored the manual RUN control from b115: batters hold their creases until the player calls a run.
+- Added the "Made by Ironzee" credit to the title screen.
+
 ## Baku rooftop art pilot
 
 - Replaced the two water tanks with ribbed tanks on cross-braced stands and redrew the pitch-side XI mural. This changes the scenery only; the pitch, rebounds and scoring are unchanged.

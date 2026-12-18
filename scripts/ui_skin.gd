@@ -13,7 +13,7 @@ var story_other_innings: Btn
 var story_pause_rules: Label
 var _story_squad_visible := false
 
-const BUILD_TAG := "batch-113"
+const BUILD_TAG := "batch-119"
 const Chars = preload("res://scripts/chars.gd")
 const TITLE_TIPS := [
 	"swipe early to drive straight",
@@ -1406,6 +1406,9 @@ func build_hud():
 	bat_btn = BatBtn.new()
 	bat_btn.main_node = m
 	mk(hud_r, bat_btn, Vector2(150 - 84 - 14, 150 - 84 - 14), Vector2(84, 84))
+	m.btn_run = mk_btn(hud_r, "RUN", "orange", "", Vector2(24, -5), Vector2(112, 48), 21)
+	m.btn_run.hide()
+	m.btn_run.pressed.connect(m._on_run_pressed)
 	banner = mk_brush(hud_c, "", Vector2(400, 70), Vector2(330, 88), 44)
 	banner.visible = false
 	banner.pivot_offset = Vector2(165, 44)
@@ -1465,6 +1468,9 @@ func set_lefty(v: bool):
 		stick.position = Vector2(14, 150 - 84 - 14)
 		hud_r.add_child(bat_btn)
 		bat_btn.position = Vector2(150 - 84 - 14, 150 - 84 - 14)
+	if m.btn_run:
+		m.btn_run.reparent(hud_l if lefty else hud_r, false)
+		m.btn_run.position = Vector2(14 if lefty else 24, -5)
 	if lefty_btn:
 		lefty_btn.text = "LEFTY: ON" if lefty else "LEFTY: OFF"
 	var cfg = ConfigFile.new()
@@ -1841,6 +1847,10 @@ func build_title():
 	br.rays = false
 	var sub = mk_brush(st, "STREET CRICKET AT SUNSET", Vector2(257, 276), Vector2(340, 40), 17, PURPLE)
 	sub.rays = false
+	var credit = lab(st, "Made by Ironzee", 14, CREAM, true, 2)
+	credit.position = Vector2(307, 311)
+	credit.size = Vector2(240, 18)
+	credit.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var play = mk_btn(st, "TAP TO PLAY", "orange", "bat", Vector2(287, 330), Vector2(280, 66), 28)
 	play.pressed.connect(func(): goto("lobby"))
 	story_entry = StoryTitleBtn.new()
