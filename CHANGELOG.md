@@ -2,7 +2,7 @@
 
 ## batch-119
 
-- Outfielders stay outside the painted ring and clear of the strip, including during bowling and fielding animations.
+- Outfielders stay at least two feet outside the painted ring and eight feet from the batting positions. The bowler and keeper keep their own roles.
 - Restored the manual RUN control from b115: batters hold their creases until the player calls a run.
 - Added the "Made by Ironzee" credit to the title screen.
 

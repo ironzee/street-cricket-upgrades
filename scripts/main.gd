@@ -363,6 +363,8 @@ const FIELD_RING_RADIUS := 6.5
 const FIELD_RING_HALF_PAINT := 0.15
 const FIELD_MIN_RADIUS := FIELD_RING_RADIUS + FIELD_RING_HALF_PAINT + 0.6096 + 0.33
 const FIELD_MIN_STRIP_X := 2.48
+const FIELD_BATTER_CLEARANCE_FEET := 8.0
+const FIELD_BATTER_CLEARANCE := FIELD_BATTER_CLEARANCE_FEET * 0.3048 + 0.33
 const BATTING_POWERPLAY_SPOTS := [Vector3(3.3,0,8.7), Vector3(9.25,0,1.5), Vector3(-8.5,0,-3.0), Vector3(5.75,0,-13.0)]
 var shot_zone_sample := Vector3.ZERO
 var body_blocks := {}
@@ -4016,7 +4018,7 @@ func end_ball(r: int, wicket: bool, note: String):
 				nonstriker.rotation.y = 0.0
 				Chars.play(batter, "idle")
 				Chars.play(nonstriker, "idle")
-		else:
+		elif auto_runs():
 			run_between_wickets(r)
 		if run_shot_dir != "" and r >= 2:
 			run_shots()
@@ -5697,7 +5699,7 @@ func step_ball(d: float):
 				return
 			# A stopped ball remains on the ground until a fielder reaches it.
 			if ball_rolling and ball_vel.length() < 0.08 and fielders.is_empty():
-				end_ball(ground_runs(Vector2(ball_pos.x, ball_pos.z - Z_CONTACT).length(), 6.5), false, "runs")
+				end_ball(ground_runs(Vector2(ball_pos.x, ball_pos.z - Z_CONTACT).length(), 6.5) if auto_runs() else live_completed_runs(), false, "runs")
 				return
 		if ball_pos.y < -2 or ball_pos.length() > 120:
 			cancel_early_runs()
@@ -6087,6 +6089,7 @@ func move_fielders(d: float):
 	# A dead-slow ball inside the ring is the bowler's to collect. Ordinary
 	# outfielders still chase, catch and return everything they can reach outside.
 	if ball_rolling and ball_vel.length_squared() < 0.64 and not fielders.is_empty() and legal_field_spot(ball_pos).distance_squared_to(ball_pos) > 0.64:
+		claim_bowler_for_return()
 		var to_ball := Vector2(ball_pos.x - bowler.position.x, ball_pos.z - bowler.position.z)
 		if to_ball.length_squared() < 0.72:
 			begin_pickup(bowler)
@@ -6823,9 +6826,16 @@ func legal_field_spot(at: Vector3, from := Vector3.RIGHT) -> Vector3:
 		p = ray * FIELD_MIN_RADIUS
 	at.x = p.x
 	at.z = p.y + FIELD_RING_CENTER_Z
-	if at.z > -9.05 and at.z < 9.45 and absf(at.x) < FIELD_MIN_STRIP_X:
+	var min_x := FIELD_MIN_STRIP_X if at.z > -9.05 and at.z < 9.45 else 0.0
+	# Leave both batter stance areas clear, including mirrored guards and a
+	# step to spin. Push sideways so the ring clearance can only increase.
+	for crease: float in [7.0, -8.0]:
+		var dz := maxf(0.0, absf(at.z - crease) - 0.95)
+		if dz < FIELD_BATTER_CLEARANCE:
+			min_x = maxf(min_x, 1.2 + sqrt(FIELD_BATTER_CLEARANCE * FIELD_BATTER_CLEARANCE - dz * dz))
+	if absf(at.x) < min_x:
 		var side := signf(at.x) if absf(at.x) > 0.01 else (-1.0 if from.x < 0.0 else 1.0)
-		at.x = side * FIELD_MIN_STRIP_X
+		at.x = side * min_x
 	return at
 
 func tween_outfielder(tw: Tween, f: Node3D, target: Vector3, duration: float) -> MethodTweener:

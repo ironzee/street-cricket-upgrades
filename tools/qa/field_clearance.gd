@@ -16,6 +16,9 @@ func clear_outfield() -> bool:
 		var at: Vector3 = f.position
 		if Vector2(at.x,at.z-0.2).length() < 6.65 + 0.6096: return false
 		if absf(at.x) < 1.55 + 0.6096 and at.z > -9.0 and at.z < 9.4: return false
+		for z: float in [6.15, 7.0, 7.46, -8.0]:
+			for x: float in [-1.2, -0.55, 0.55, 1.2]:
+				if Vector2(at.x-x,at.z-z).length() + .0001 < m.FIELD_BATTER_CLEARANCE_FEET * 0.3048: return false
 	return true
 
 func go():
@@ -34,6 +37,9 @@ func go():
 	check(clear_outfield(), "A drag onto ring center is kept outside")
 	m.bowl.set_field_spot(0,Vector2(0,8))
 	check(clear_outfield(), "A drag onto the far end of the strip is kept outside")
+	for home: Vector2 in [Vector2(2.58,6.9),Vector2(-2.58,6.9),Vector2(-2.58,-8.0)]:
+		m.bowl.set_field_spot(0,home)
+		check(clear_outfield(), "A nearby drag gives the batter room on either side")
 	m.bowl.set_field_preset("ATTACK")
 	m.bowl.anim_fielders(Vector3(0.7,0,2.5))
 	var all_frames := true

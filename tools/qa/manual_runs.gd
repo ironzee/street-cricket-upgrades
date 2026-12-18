@@ -186,6 +186,12 @@ func go():
 	m._on_run_pressed()
 	ck(m.runs_started and m.running_extra == "B", "Stealing a bye starts the run and scores it as a bye")
 
+	# A no-run wall bonus scores but must not trigger a cosmetic auto-run.
+	reset()
+	m.wall_bonus = 2
+	m.end_ball(0, false, "fielded return")
+	ck(m.runs == 2 and not m.runs_started and m.run_t == 0.0 and m.run_twins.is_empty(), "Wall bonus does not send the batters")
+
 	# --- Automated harness regression: runs still start on their own ---
 	reset()
 	m.auto_play = true

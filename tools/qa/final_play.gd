@@ -41,7 +41,8 @@ func go():
 	m.deliver()
 	m.state=m.FLIGHT
 	var saw := false
-	for i in 435:
+	# Wait for fielding and the return, not only the shot to the boundary.
+	for i in 1200:
 		if m.state not in [m.FLIGHT,m.HITBALL]: break
 		if not saw and m.ball_pos.z >= 5.55:
 			saw=true
