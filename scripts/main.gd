@@ -6086,7 +6086,7 @@ func move_fielders(d: float):
 		return
 	# A dead-slow ball inside the ring is the bowler's to collect. Ordinary
 	# outfielders still chase, catch and return everything they can reach outside.
-	if ball_rolling and ball_vel.length_squared() < 0.64 and not fielders.is_empty() and legal_field_spot(ball_pos).distance_squared_to(ball_pos) > 1.4:
+	if ball_rolling and ball_vel.length_squared() < 0.64 and not fielders.is_empty() and legal_field_spot(ball_pos).distance_squared_to(ball_pos) > 0.64:
 		var to_ball := Vector2(ball_pos.x - bowler.position.x, ball_pos.z - bowler.position.z)
 		if to_ball.length_squared() < 0.72:
 			begin_pickup(bowler)
