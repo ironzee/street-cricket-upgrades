@@ -933,6 +933,7 @@ func build_world():
 	sq_umpire.position = Vector3(-8.0, 0, 8.0)
 	sq_umpire.scale = Vector3.ONE * 1.06
 	add_child(sq_umpire)
+	_face_square_umpire(batter_home)
 	_apply_kit(sq_umpire, um_kit)
 	Chars.set_role(sq_umpire, "umpire")
 	Chars.play(sq_umpire, "idle")
@@ -1310,7 +1311,25 @@ var dugout_subs: Array = []  # #226: seated substitutes on the far-parapet bench
 var dog_head: Node3D = null  # #223: the charpai dog's head pivot
 var dog_tail: MeshInstance3D = null  # #223: its tail
 var umpire: Node3D = null  # #227: standing umpire in white at the bowler's end
-var sq_umpire: Node3D = null  # #246: square-leg umpire in white near the striker's crease
+var sq_umpire: Node3D = null  # white hat near the striker's crease
+var sq_umpire_turn: Tween
+
+func _face_square_umpire(target_pos: Vector3, duration := 0.0) -> void:
+	if not is_instance_valid(sq_umpire):
+		return
+	var delta := target_pos - sq_umpire.position
+	if Vector2(delta.x, delta.z).length_squared() < 0.04:
+		return
+	# The in-game character faces local +Z, not the camera forward axis (-Z).
+	var yaw := atan2(delta.x, delta.z)
+	if sq_umpire_turn and sq_umpire_turn.is_valid():
+		sq_umpire_turn.kill()
+	if duration > 0.0:
+		yaw = sq_umpire.rotation.y + angle_difference(sq_umpire.rotation.y, yaw)
+		sq_umpire_turn = create_tween()
+		sq_umpire_turn.tween_property(sq_umpire, "rotation:y", yaw, duration).set_trans(Tween.TRANS_SINE)
+	else:
+		sq_umpire.rotation.y = yaw
 var train_node: Node3D = null  # #229: elevated metro crossing the far skyline at dusk/night
 var swing_node: Node3D = null  # #231: tyre swing on the krishnachura
 var sil_node: Node3D = null  # #210: lit-window silhouette
@@ -2757,15 +2776,12 @@ func begin_innings():
 
 func _on_rematch():
 	if not flow.cup_match.is_empty():
-		ex.hide_summary()
 		flow.hide_hud()
 		ui.open_tournament()
 		return
 	if flow.mode == "practice" and not flow.trainer_shot.is_empty():
-		ex.hide_summary()
 		ui.exit_practice()
 		return
-	ex.hide_summary()
 	result_panel.visible = false
 	flow.hide_hud()
 	flow.open_setup()
@@ -3248,6 +3264,7 @@ func next_ball():
 	hold_ball_with(bowler)
 	# #246: the square-leg umpire leans in, hands on knees, as the ball comes live
 	if sq_umpire != null and is_instance_valid(sq_umpire) and sq_umpire.has_meta("chars") and flow.mode == "match":
+		_face_square_umpire(batter.position)
 		Chars.play(sq_umpire, "keeper_ready")
 	mynas_scatter()  # #222: the run-up flushes the mynas
 	# #241: the close ring edges in with the bowler's run-up, legs moving
@@ -3386,7 +3403,6 @@ func finish_practice():
 	result_stats.text = "SIXES %d   FOURS %d   PERFECT %d\n" % [st_sixes, st_fours, st_perfect] + ex.scorecard_text()
 	result_panel.visible = true
 	_pop_result(false)
-	ex.show_summary()
 	sfx("cheer", -8.0)
 	print("[result] PRACTICE runs=%d best=%d" % [runs, flow.prac_best])
 	if quit_at_result and not result_printed:
@@ -3709,14 +3725,7 @@ func contact(hit: Dictionary) -> bool:
 		var land252: Vector3 = ball_pos + res.vel * 1.2
 		land252.x = clampf(land252.x, -22.0, 22.0)
 		land252.z = clampf(land252.z, -22.0, 22.0)
-		if land252.distance_squared_to(sq_umpire.position) > 0.04:
-			var home252: float = sq_umpire.rotation.y
-			sq_umpire.look_at(Vector3(land252.x, sq_umpire.position.y, land252.z), Vector3.UP)
-			var yaw252: float = sq_umpire.rotation.y
-			sq_umpire.rotation.y = home252
-			sq_umpire.set_meta("home_y", home252)
-			var tw252 := create_tween()
-			tw252.tween_property(sq_umpire, "rotation:y", yaw252, 0.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		_face_square_umpire(land252, 0.5)
 		rp.mark_contact()
 	contact_sparks(hit.point,res.vel,res.type,float(res.quality))
 	if aim_ring:
@@ -3975,9 +3984,7 @@ func end_ball(r: int, wicket: bool, note: String):
 		clapped249 = true
 	# #246: ball dead - the square-leg umpire straightens up
 	if sq_umpire != null and is_instance_valid(sq_umpire) and sq_umpire.has_meta("chars") and flow.mode == "match":
-		if sq_umpire.has_meta("home_y"):
-			var tw252b := create_tween()
-			tw252b.tween_property(sq_umpire, "rotation:y", sq_umpire.get_meta("home_y"), 0.5).set_trans(Tween.TRANS_SINE)
+		_face_square_umpire(Vector3(-batter_home.x if lefty else batter_home.x, 0, batter_home.z), 0.5)
 		if not (run_out or note == "fielded close call"):
 			Chars.play(sq_umpire, "idle")
 	# #247: between balls the keeper points a fielder into a new spot, and the fielder shuffles over and holds it for the next ball
@@ -4567,7 +4574,6 @@ func finish_match():
 	result_stats.text += "\nCAREER: %d MATCHES   BEST %d   STRIKE RATE %d" % [meta.stats.matches, meta.stats.best_score, int(100.0 * meta.stats.total_runs / cb)]
 	result_panel.visible = true
 	_pop_result(win)
-	if flow.cup_match.is_empty(): ex.show_summary()
 	sfx("cheer", -4.0) if win else sfx("ooh", -8.0)
 	print("[result] %s you=%d/%d ai=%d/%d" % ["WIN" if win else "LOSS", runs, wickets, ai_runs, ai_wickets])
 	if win:
@@ -4599,7 +4605,6 @@ func finish_super_over_result():
 	result_stats.text = ex.scorecard_text()
 	result_panel.visible = true
 	_pop_result(win)
-	if flow.cup_match.is_empty(): ex.show_summary()
 	sfx("cheer", -4.0) if win else sfx("ooh", -8.0)
 	print("[result] SUPER OVER %s you=%d/%d ai=%d/%d" % ["WIN" if win else ("TIE" if tie else "LOSS"),runs,wickets,ai_runs,ai_wickets])
 	meta.on_match_end(win, tie, win)
@@ -4630,7 +4635,6 @@ func finish_user_chase():
 	result_stats.text = "SIXES %d   FOURS %d   PERFECT %d   BEST HIT %dm\n" % [st_sixes, st_fours, st_perfect, int(st_best_dist)] + ex.scorecard_text()
 	result_panel.visible = true
 	_pop_result(win)
-	if flow.cup_match.is_empty(): ex.show_summary()
 	sfx("cheer", -4.0) if win else sfx("ooh", -8.0)
 	print("[result] %s (chasing %d) you=%d/%d" % ["WIN" if win else "LOSS", flow.chase_target, runs, wickets])
 	if win:
@@ -4654,7 +4658,6 @@ func finish_two_p():
 	result_stats.text += "\npass-and-play on one device"
 	result_panel.visible = true
 	_pop_result(not tie)
-	ex.show_summary()
 	sfx("cheer", -4.0) if not tie else sfx("ooh", -8.0)
 	print("[result] 2P %s p1=%d/%d p2=%d/%d" % ["P2 WINS" if win2 else ("TIE" if tie else "P1 WINS"), flow.p1_runs, flow.p1_wkts, runs, wickets])
 	spawn_confetti(Vector3(0, 6, 0), 40)

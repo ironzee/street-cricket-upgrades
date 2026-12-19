@@ -1,5 +1,10 @@
 # Changelog (upgrade #231)
 
+## Staged: landscape match results and umpire facing
+
+- Rebuilt the landscape match result as three aligned panels: one set of maps, the full score and actions, and scrollable over-by-over stats. Hid the match HUD while results are open.
+- The square-leg umpire faces the striker before delivery, turns toward contact, and returns to the striker between balls.
+
 ## Staged: fitted Beach Cricket players
 
 - Replaced the on-field character art with fitted Beach Cricket bodies, hairstyles and protective gear. Rooftop XI kits and jersey numbers are applied to the new uniforms. Reprojected details from Ironzee's 4K kit masters into lightweight fabric maps. Stitched panels, seams and jersey numbers stay dynamic.
