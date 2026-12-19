@@ -641,6 +641,7 @@ func _ready():
 	_silhouettes()
 	_build_practice_targets()
 	_build_crowd()
+	_apply_nyc_look()  # the second spectator group is created after the venue
 	_spawn_vent_smoke()
 	rng.seed = seed_arg if seed_arg >= 0 else randi()
 	if seed_arg >= 0: seed(seed_arg)
@@ -840,6 +841,7 @@ func _apply_nyc_look():
 	if crowd_3d: crowd_3d.position = Vector3(-16.4,1.,-5.) if brooklyn else Vector3(-14.5,8.34,-9.5)
 	for n in nyc_old_decor: n.visible = not brooklyn
 	for n in shaft_nodes: n.visible = not brooklyn
+	for n in cshadow_nodes: n.visible = not brooklyn and tod_name in ["day","golden","sunset"]
 	for neighbor in nyc_neighbors:
 		var pos: Vector3 = neighbor.new if brooklyn else neighbor.old
 		neighbor.rig.position = pos
@@ -4962,7 +4964,7 @@ func _process(delta):
 		update_scene_lod()
 	update_ambient_particles()
 	for cs2 in cshadow_nodes:
-		cs2.visible = ["day", "golden", "sunset"].has(tod_name)
+		cs2.visible = skyline_i != 0 and ["day", "golden", "sunset"].has(tod_name)
 		if cs2.visible:
 			cs2.position.x += delta * 0.55
 			if cs2.position.x > 38.0:
