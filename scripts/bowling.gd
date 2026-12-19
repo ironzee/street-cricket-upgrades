@@ -317,7 +317,7 @@ func deliver():
 		out_runs = call.runs
 	m.ball.visible = true
 	m.ball.position = pos
-	m.sfx("whoosh", -12.0, 0.8)
+	# No added whoosh while the ball is in flight. Let the pitch impact define it.
 	phase = "fly"
 	t = 0.0
 	passed = false
@@ -579,9 +579,11 @@ func arrive():
 		is_miss = true
 		note = "PLAY AND MISS"
 		anim_bat_swing(res.name)
-		m.sfx("bat", -16.0, 0.6)
 		return
-	m.sfx("bat", -4.0, 0.9 + 0.3 * res.quality)
+	# Reuse the same recorded contact palette as player batting, without
+	# consuming the gameplay RNG just to vary a sound.
+	var key := "edge_tick" if res.type == "edge" else ("bat_crack" if res.quality >= 0.90 else ("bat_thwack" if res.quality > 0.5 else "bat_thud"))
+	m.sfx(key, -4.0 if key != "edge_tick" else -7.0, lerpf(0.96, 1.03, float(res.quality)))
 	vel = res.vel
 	var sp = Vector2(vel.x, vel.z).length()
 	hit_dir = Vector3(vel.x, 0.0, vel.z).normalized()

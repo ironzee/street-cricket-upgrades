@@ -1917,14 +1917,19 @@ func build_title():
 	daily_badge.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	daily_badge.add_theme_stylebox_override("normal", U.sbox(Color(0.99, 0.80, 0.28), Color(0.99, 0.94, 0.82), 11, 2))
 	sync_daily_badge()
-	# #150: ambient tod auto-cycle demo toggle
+	# Sound only: the chosen rooftop lighting does not change with the music.
 	amb_btn = mk_btn(st, "AMBIENT: OFF", "teal_d", "", Vector2(600, 344), Vector2(240, 32), 12)
 	amb_btn.pressed.connect(func():
-		m.ambient_cycle = not m.ambient_cycle
-		amb_btn.text = "AMBIENT: ON" if m.ambient_cycle else "AMBIENT: OFF")
+		m.meta.toggle_ambient_music()
+		sync_ambient_button())
 	s.gui_input.connect(func(e):
 		if ((e is InputEventMouseButton and e.pressed) or (e is InputEventScreenTouch and e.pressed)) and U.tap_ok("title_tap", 400):
 			goto("lobby"))
+
+func sync_ambient_button():
+	if amb_btn == null or m.meta == null: return
+	amb_btn.text = "AMBIENT: ON" if m.meta.music_enabled else "AMBIENT: OFF"
+	amb_btn.queue_redraw()
 
 func build_team_pick(st):
 	# #choose-team: mockup-style picker, four team chips with a check on the current one

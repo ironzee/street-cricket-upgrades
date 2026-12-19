@@ -1,5 +1,10 @@
 # Changelog (upgrade #231)
 
+## Next: audio
+
+- Replaced the static ambience with a calm music loop. The title AMBIENT toggle now switches music without changing rooftop lighting.
+- Swapped in recorded leather-and-willow contacts and cricket pitch impacts. A swing and miss no longer plays a bat impact.
+
 ## batch-119
 
 - Outfielders stay at least two feet outside the painted ring and eight feet from the batting positions. The bowler and keeper keep their own roles.
