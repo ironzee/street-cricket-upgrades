@@ -262,12 +262,7 @@ static func set_role(k: Node3D, role: String):
 		var tm: Node3D = k.get_meta("model")
 		var bt0 = k.get_meta("bat")
 		if bt0: bt0.visible = (role == "bat")
-		for g in tm.get_meta("glove_nodes"):
-			g.visible = (role == "keeper")
-		if tm.has_meta("pad_nodes"):
-			for p in tm.get_meta("pad_nodes"):
-				p.visible = (role == "bat" or role == "keeper")  # #129: the keeper pads up too
-				p.material_override.albedo_color = Color(0.55, 0.72, 0.85) if role == "keeper" else Color(0.92, 0.93, 0.9)  # #129: slate blue vs batter white
+		Teen.BeachArt.set_role(tm, role)
 		if role == "bat":
 			k.set_meta("idle_alias", ["bat_idle", "bat_idle_open", "bat_idle_crouch"][int(k.get_meta("i", 0)) % 3])  # #112: stance variety per kid
 			play(k, "idle")

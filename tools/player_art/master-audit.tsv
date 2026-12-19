@@ -1,0 +1,5 @@
+name	sha256	raw_bytes	mesh_origin	baked_maps	decision
+sun-chasers-female-4k.glb	fbbad15690eef150e3fc6f1b45a49c5e8755dd6eba7b617f4f7a5fa0f4ba5e53	7372896	2027-female-fit body_lod0 and 65 joints	4K color and normal authored by Ironzee with Blender AI	surface details reprojected into runtime masks; full 4K files are not distributed
+sun-chasers-male-4k.glb	82c3284d8348ecd37ad75f357b840e3a2fdd8fc03dccf1c0528a1b3e15c17c4f	7744192	2027-male-fit body_lod0 and 65 joints	4K color and normal authored by Ironzee with Blender AI	surface details reprojected into runtime masks; full 4K files are not distributed
+tide-riders-female-4k.glb	9eb79f4dc91a904f48c2c3e3602cfd7330b83393a095be5927abcd8c8da528fd	7193272	2027-female-fit body_lod0 and 65 joints	4K color and normal authored by Ironzee with Blender AI	surface details reprojected into runtime masks; full 4K files are not distributed
+tide-riders-male-4k.glb	bada1f772a4a015b993f786cbf9b79edef476e9e3842cbaab496c23d663ef046	7505448	2027-male-fit body_lod0 and 65 joints	4K color and normal authored by Ironzee with Blender AI	surface details reprojected into runtime masks; full 4K files are not distributed

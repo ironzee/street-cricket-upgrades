@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://uvv0hsvctasu"
-path="res://.godot/imported/menu_bg_sunset.jpg-ce09268108f1ee3abf13fc39f4ae5793.ctex"
+uid="uid://cabt2vgltqq3s"
+path="res://.godot/imported/shirt_numbers.png-808cd8d9fc981da50fa8023a94ab08dd.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/menu_bg_sunset.jpg"
-dest_files=["res://.godot/imported/menu_bg_sunset.jpg-ce09268108f1ee3abf13fc39f4ae5793.ctex"]
+source_file="res://character/beach/shirt_numbers.png"
+dest_files=["res://.godot/imported/shirt_numbers.png-808cd8d9fc981da50fa8023a94ab08dd.ctex"]
 
 [params]
 

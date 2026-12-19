@@ -48,3 +48,13 @@ Update this in the same PR that brings anything new in.
 | `sounds/ambient.ogg` | [Calm Loop](https://opengameart.org/content/calm-loop), wipics | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Level adjusted, mono Vorbis, crossfaded loop seam. |
 | `sounds/bat_crack.ogg`, `sounds/bat_thwack.ogg`, `sounds/bounce.ogg` | [Cricket (Sport)](https://freesound.org/people/OroborosNZ/sounds/141249/), OroborosNZ on freesound.org | CC0 1.0. Isolated contacts from the cricket-nets recording; filtered, level-adjusted and encoded as mono Vorbis. |
 | `sounds/bat_thud.ogg`, `sounds/edge_tick.ogg` | [Cricket ball bouncing on a bat](https://freesound.org/people/GH0STY_XD/sounds/594342/), GH0STY_XD on freesound.org | CC0 1.0. Isolated soft contacts from a 135 g cricket match ball on English willow and encoded as mono Vorbis. |
+
+## Beach Cricket fitted players
+
+The new player bodies, heads, hairstyles and equipment in `character/beach/` are [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The 20 supplied GLBs match the [upstream asset ledger and tree](https://github.com/mohitkale/cricket97-and-2027/blob/1a83ee7c0072afe463e3f7001f32090b12a15da4/ASSETS.md): Grab3D bases, Quaternius skeleton and library motion, MakeHuman heads and hair, Grab3D cap, and equipment and additional motion authored by the upstream contributors. This build fits the meshes to Rooftop XI's rig and keeps Rooftop XI's clips and gameplay. It does not ship the supplied Three.js assembly code or separate animation files. The [package attribution](character/beach/PLAYER-LICENSE.txt), [upstream MIT notice](character/beach/UPSTREAM-MIT.txt), [asset audit and rebuild steps](tools/player_art/README.md), and [Bungee OFL notice](character/beach/BUNGEE-OFL.txt) are preserved.
+
+The follow-up 18 companion GLBs are verified de-compressed equivalents of the earlier CC0 inputs. The four 4K Blender masters retain those bodies and add baked color and normal artwork by Ironzee, made with Blender AI on the CC0 base and provided for use in Rooftop XI. The original masters and full baked maps are not redistributed. The game uses only compact, neutral derivatives of Ironzee's fabric and surface detail over Rooftop XI's own kit colors and on-the-fly numbering. See the accompanying audits in `tools/player_art/`.
+
+## Ironzee Rooftop XI Asset Pack
+
+Ironzee created and supplied the 27-piece Rooftop XI Asset Pack for this game. The compact mesh derivatives are credited to Ironzee. They are used for scenery, sidelines gear, spectator portraits/poses, and the neighboring-rooftop kite duel, not as a replacement for the on-field rig or collision meshes. The master GLBs are not redistributed. [Per-file provenance and rebuild steps](tools/rooftop_art/README.md).

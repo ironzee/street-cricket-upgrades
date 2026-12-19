@@ -1,0 +1,15 @@
+# Beach Cricket player art conversion
+
+The input GLBs are matched by Git object SHA to upstream commit `1a83ee7c0072afe463e3f7001f32090b12a15da4`. See `source-assets.tsv` and the [pinned license ledger](https://github.com/mohitkale/cricket97-and-2027/blob/1a83ee7c0072afe463e3f7001f32090b12a15da4/ASSETS.md). The supplied filenames are aliases. The game uses mesh derivatives only; the input animation clips are not played or shipped. No Three.js application code is shipped. The supplied and upstream notices are in `character/beach/`.
+
+In a scratch directory, put the 20 GLBs under `input/` using the first column names in the TSV. Copy `decode.mjs` there. Install the offline decoder (`npm install --no-save @gltf-transform/core@4.5.1 @gltf-transform/extensions@4.5.1 meshoptimizer@0.25.0`) and run `node decode.mjs input`. Then run `python /path/to/repo/tools/player_art/build.py /path/to/repo/character/beach` with NumPy and Pillow installed. The conversion applies source inverse binds and quantization transforms, folds and remaps the existing weights to Rooftop XI joints, and writes quantized gzip render meshes and reduced head textures. Runtime never loads the source Meshopt GLBs. The jersey atlas uses the bundled Bungee font under SIL OFL 1.1.
+
+`tools/qa/player_pose_parity.gd` compares the authored animation poses and contact geometry against a baseline checkout: run the same script against both worktrees and compare the `POSE_SHA` lines. Also run the native match trace across fresh profiles and visually inspect both kits, keeper, bat and running in a web or native build.
+
+## Follow-up packs
+
+`companion-audit.tsv` covers all 18 Blender-friendly companion GLBs. `compare-companion.mjs` matches their decoded accessors, materials' mesh slots, images, transforms, joints and animation channels against the originals. These are de-compressed equivalents, so the smaller files already in the pipeline remain the sources.
+
+`master-audit.tsv` records the four 4K Blender masters. The bodies use the lightweight `body_lod0` positions and the same joint names, with duplicated UV vertices for texture baking, not extra sculpted detail. Ironzee made the new color and normal maps with Blender AI on the CC0 models and supplied them for this upgrade. Raw 4K files and full-color maps are not shipped.
+
+To regenerate the small detail masks, copy `extract_master.mjs` to the scratch directory with the npm dependencies above. Run `node extract_master.mjs /path/to/masters /tmp/master-dumps` followed by `python /path/to/repo/tools/player_art/kit_detail.py /tmp/master-dumps /path/to/repo/character/beach`. The Python step uses NumPy, Pillow and SciPy. It projects the color and normal detail onto front/back torso tiles, removes the original shading/color bias and the baked ink zones, then writes 320 × 256 detail tiles per source view into two WebP atlases. The player shader layers them under the live jersey number and multiplies the existing team color rather than replacing it. Original in-game procedural fabric, stitching and side panels add close-up detail around the reprojected maps.

@@ -1120,6 +1120,17 @@ func anchored(parent: Node, preset: int, sz: Vector2) -> Control:
 			c.offset_bottom = 0
 	return c
 
+# Preserve the exact original JPEGs without Godot's bigger lossless re-encode.
+var _menu_art: Dictionary = {}
+
+func _get_menu_art(path: String) -> Texture2D:
+	if not _menu_art.has(path):
+		var image := Image.new()
+		if image.load_jpg_from_buffer(FileAccess.get_file_as_bytes(path)) != OK:
+			return null
+		_menu_art[path] = ImageTexture.create_from_image(image)
+	return _menu_art[path]
+
 func new_screen(nm: String, scrim: Color) -> Control:
 	var s = Control.new()
 	s.name = nm
@@ -1137,9 +1148,8 @@ func new_screen(nm: String, scrim: Color) -> Control:
 	bt.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	bt.visible = use_art
 	bt.name = "art"
-	var tpath = "res://art/menu_bg_night.jpg" if nm == "lobby" else "res://art/menu_bg_sunset.jpg"
-	if ResourceLoader.exists(tpath):
-		bt.texture = load(tpath)
+	var tpath := "res://art/menu_bg_night.rjpg" if nm == "lobby" else "res://art/menu_bg_sunset.rjpg"
+	bt.texture = _get_menu_art(tpath)
 	s.add_child(bt)
 	s.add_child(bgc)
 	var st = Control.new()

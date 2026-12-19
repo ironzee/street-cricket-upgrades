@@ -1,0 +1,5 @@
+# Ironzee's Rooftop XI artwork
+
+Ironzee created and supplied the 27 GLBs for Rooftop XI. `source-audit.tsv` records the original names, SHA-256, file sizes and compact game outputs. The input GLBs are not distributed. The compact runtime files carry display-only, quantized geometry with the shared painted texture sampled into vertex colors. The loader batches each object into one mesh, except the distinct billboard face and emissive surfaces. The four named jerseys keep their original chest prints as 128px transparent WebP images. See the build script for the repeatable conversion. None of these meshes provide collision or change the simulation.
+
+Regenerate with `python tools/rooftop_art/build.py '/path/to/Rooftop XI Asset Pack' art/ironzee_pack` (Python, NumPy, Pillow). Props 01–15 dress the rooftop, gear 16–22 is on the sidelines, named characters 23–26 are posed spectators, and 27 is a neighboring roof vignette. They supply art, not animated match roles. The active match models and shot/running/fielding rigs are unchanged. Existing compressed menu image bytes are exported as-is and decoded at runtime; this is a size optimization, not an art or UI change.

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dukbdffxtacch"
-path="res://.godot/imported/menu_bg_night.jpg-a35ecdf33c6d812de7c8440dc3993c9f.ctex"
+uid="uid://st8g58jfxsf8"
+path="res://.godot/imported/male_kit_detail.webp-1489d096e0f43113c299e2e8e64dac50.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/menu_bg_night.jpg"
-dest_files=["res://.godot/imported/menu_bg_night.jpg-a35ecdf33c6d812de7c8440dc3993c9f.ctex"]
+source_file="res://character/beach/male_kit_detail.webp"
+dest_files=["res://.godot/imported/male_kit_detail.webp-1489d096e0f43113c299e2e8e64dac50.ctex"]
 
 [params]
 
