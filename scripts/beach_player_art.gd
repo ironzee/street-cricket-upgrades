@@ -6,6 +6,8 @@ const KIT_SHADER = preload("res://character/beach/player_kit.gdshader")
 const NUMBERS = preload("res://character/beach/shirt_numbers.png")
 const FACE_M = preload("res://character/beach/male_head.webp")
 const FACE_F = preload("res://character/beach/female_head.webp")
+const KIT_M = preload("res://character/beach/male_kit_detail.webp")
+const KIT_F = preload("res://character/beach/female_kit_detail.webp")
 const STRIDE := 27
 static var meshes: Dictionary = {}
 static var gear_material: StandardMaterial3D
@@ -102,6 +104,7 @@ static func fit(model: Node3D, sk: Skeleton3D, skin: Skin, pal: PackedColorArray
 	var body_look := _look(pal, 0)
 	body_look.set_shader_parameter("number_tile", float(i % 11))
 	body_look.set_shader_parameter("jersey_atlas", NUMBERS)
+	body_look.set_shader_parameter("kit_detail", KIT_F if kind == "female" else KIT_M)
 	var body := _skin_mesh(kind, sk, skin, body_look)
 	var gloves_look := _look(pal, 2)
 	gloves_look.set_shader_parameter("has_number", false)
@@ -164,3 +167,5 @@ static func set_kit(model: Node3D, pal: PackedColorArray, kit: Dictionary) -> vo
 	cap_pal[8] = kit["cap"]
 	parts.hair_look.set_shader_parameter("pal",cap_pal)
 	model.get_meta("mat").set_shader_parameter("cuff_style", int(kit.get("stripe2",0)) == 1)
+	var is_warm: bool = kit["shirt"].r > kit["shirt"].g
+	model.get_meta("mat").set_shader_parameter("tone_tile", 2.0 if is_warm else 0.0)

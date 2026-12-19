@@ -2,7 +2,7 @@
 
 ## Staged: fitted Beach Cricket players
 
-- Replaced the on-field character art with fitted Beach Cricket bodies, hairstyles and protective gear. Rooftop XI kits and jersey numbers are applied to the new uniforms.
+- Replaced the on-field character art with fitted Beach Cricket bodies, hairstyles and protective gear. Rooftop XI kits and jersey numbers are applied to the new uniforms. Reprojected details from Ironzee's 4K kit masters into lightweight fabric maps. Stitched panels, seams and jersey numbers stay dynamic.
 - Existing shot, run, bowling and fielding animations and contact calculations stay on the original Rooftop XI rig.
 
 ## batch-120: audio
