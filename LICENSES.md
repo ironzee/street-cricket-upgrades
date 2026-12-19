@@ -33,6 +33,7 @@ Update this in the same PR that brings anything new in.
 
 | What | Source | Status |
 |---|---|---|
+| Rooftop XI NYC Environment Pack | Ironzee, user-supplied | Original art. 14 GLBs and two 4K plates. Archive and source checksums documented in `docs/nyc_environment/`. |
 | Game code and scenes | Written for this project | Original, ours |
 | character/rooftop-char.glb | Z's art via AI image-to-3D + Blender scripts in character/ | Ours; re-verify if regenerated |
 | sounds/*.wav | Created for this project | Ours |

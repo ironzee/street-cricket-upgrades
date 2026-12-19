@@ -1,0 +1,7 @@
+# Ironzee's NYC environment, Rooftop XI b123
+
+Brooklyn now uses the staged New York scene from the approved mockup. The street canyon looks toward the layered Manhattan spire; the near court uses the authored cedar tank, roof-access house, parapet, lanterns and deck. The 4K sky-only plate appears at golden hour or sunset in Brooklyn, feathered into the procedural sky outside its frame. The 3D skyline remains distinct from the plate. The skyline-plus-sky image remains reference art, not a second silhouette layered on top. Mumbai and Dubai are still selectable by the existing rotation after the opening Brooklyn innings.
+
+The new models are display-only. Ball and player collision, dimensions, weather rules, and camera controls are not read from art meshes. The new repeatable walls, lanterns and deck use MultiMesh instances. The original 4096px JPEGs are kept intact and imported once per model as mipmapped GPU-ready textures. The package does not downscale textures. The 27-asset Rooftop pack and original NYC zip are archived privately at commit `775ff404154937e3f99033a4a2904960af412bc1` on `archive/ironzee-asset-masters`, and the input inventory is recorded in `source-audit.tsv`.
+
+Browser builds use the `Web Release` preset and `web/post_export.py`. The private source repository does not host public Pages. A downloaded build needs an HTTP server; do not open index.html by double-clicking the file. Use `python3 -m http.server 8000 --bind 127.0.0.1` from the exported folder, then `http://127.0.0.1:8000/` in Chrome.

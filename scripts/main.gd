@@ -815,6 +815,46 @@ func add_sphere(parent, r: float, pos: Vector3, c: Color, emission := false) -> 
 	parent.add_child(mi)
 	return mi
 
+const NYC = preload("res://scripts/nyc_environment.gd")
+var nyc: Node3D
+var nyc_old_roof: Array[Node3D] = []
+var nyc_old_palms: Array[Node3D] = []
+var nyc_hut: Node3D
+var nyc_roof_plane: MeshInstance3D
+var nyc_first_innings := true
+var nyc_legacy_track: Node3D
+var nyc_legacy_garden: Node3D
+var nyc_old_decor: Array[Node3D] = []
+var nyc_neighbors: Array[Dictionary] = []
+
+func _apply_nyc_look():
+	if not nyc or not nyc.urban_roof: return
+	var brooklyn := skyline_i == 0
+	nyc.urban_roof.visible = brooklyn
+	for n in nyc_old_palms: n.visible = not brooklyn
+	for n in nyc_old_roof: n.visible = not brooklyn
+	if nyc_hut: nyc_hut.visible = not brooklyn
+	if nyc_legacy_track: nyc_legacy_track.visible = not brooklyn
+	if nyc_legacy_garden: nyc_legacy_garden.visible = not brooklyn
+	if peepal: peepal.visible = not brooklyn
+	if crowd_3d: crowd_3d.position = Vector3(-16.4,1.,-5.) if brooklyn else Vector3(-14.5,8.34,-9.5)
+	for n in nyc_old_decor: n.visible = not brooklyn
+	for n in shaft_nodes: n.visible = not brooklyn
+	for neighbor in nyc_neighbors:
+		var pos: Vector3 = neighbor.new if brooklyn else neighbor.old
+		neighbor.rig.position = pos
+		if neighbor.proxy: neighbor.proxy.position = pos
+	if env_ref and TODS.has(tod_name):
+		env_ref.fog_density = minf(.0035,TODS[tod_name]["fog_d"]) if brooklyn else TODS[tod_name]["fog_d"]
+		env_ref.fog_light_color = Color(.63,.56,.66) if brooklyn else TODS[tod_name]["fog"]
+	if nyc_roof_plane: nyc_roof_plane.position.y = -.06 if brooklyn else 0.
+	for n in chalk_nodes: n.visible = brooklyn or tod_name == "dusk"
+	var sunset := brooklyn and tod_name in ["golden","sunset"]
+	if skyfx and skyfx.mat:
+		skyfx.mat.set_shader_parameter("nyc_plate_on",sunset)
+		if sunset and not skyfx.mat.get_shader_parameter("nyc_plate"):
+			skyfx.mat.set_shader_parameter("nyc_plate",nyc.sky())
+
 func build_world():
 	var we = WorldEnvironment.new()
 	var e = Environment.new()
@@ -866,15 +906,23 @@ func build_world():
 	add_child(skyfx)
 	skyfx.setup(e, cam_base)
 	sunball.visible = false
+	nyc = NYC.new()
+	nyc.name = "NYCEnvironment"
+	add_child(nyc)
 	var sky_c0 = get_child_count()
 	build_skyline()
 	_no_shadow_tree(sky_c0)  # skyline never casts sun shadows: low sun made wedge/stripe artifacts on facades (Z phone report)
 	build_season()  # #179
 	build_venues()  # #161
+	var palms_at := get_child_count()
 	merge_on = true
 	build_palms()
 	merge_flush()
+	for i in range(palms_at,get_child_count()):
+		var old := get_child(i) as Node3D
+		if old: nyc_old_palms.append(old)
 	build_roof()
+	nyc.build_roof(self,ROOF_HALF,PARAPET_H)
 	merge_on = true
 	build_props()
 	merge_flush()
@@ -1222,13 +1270,20 @@ func build_skyline():
 		g.visible = i == 0
 		add_child(g)
 		skyline_groups.append(g)
+		var legacy_start := get_child_count()
 		skyline_profile = i
 		batch_target = g
 		batch_on = true
 		_skyline_side(-1.0)
 		_skyline_side(1.0)
 		_skyline_edges()
-		_flush_batches()  # bowler-end view looks the other way: same city behind the bowler
+		_flush_batches()  # keep the exact procedural RNG sequence for existing gameplay and venues
+		# Legacy facade accents were direct children even when their roofs belonged to a backdrop.
+		for child in get_children().slice(legacy_start):
+			if child != g and child is Node3D: child.reparent(g,false)
+		if i == 0:
+			for legacy in g.get_children(): legacy.visible = false
+			nyc.build_city(g)
 	batch_target = null
 	skyline_profile = 1
 
@@ -2224,7 +2279,9 @@ func build_roof():
 	m.roughness = 0.95
 	mi.material_override = m
 	roof_mat = m
+	nyc_roof_plane = mi
 	add_child(mi)
+	var legacy_wall_at := get_child_count()
 	# UI pass: pale cap stone on top of the parapet, like the mockup wall
 	for cp in [[Vector3(43.4, 0.14, 1.3), Vector3(0, PARAPET_H + 0.07, -ROOF_HALF - 0.5)], [Vector3(43.4, 0.14, 1.3), Vector3(0, PARAPET_H + 0.07, ROOF_HALF + 0.5)], [Vector3(1.3, 0.14, 43.4), Vector3(-ROOF_HALF - 0.5, PARAPET_H + 0.07, 0)], [Vector3(1.3, 0.14, 43.4), Vector3(ROOF_HALF + 0.5, PARAPET_H + 0.07, 0)]]:
 		parapet_nodes.append(add_box(self, cp[0], cp[1], Color(0.78, 0.74, 0.68)))
@@ -2238,6 +2295,9 @@ func build_roof():
 	add_box(self, Vector3(44, 0.12, 1.25), Vector3(0, PARAPET_H + 0.06, ROOF_HALF + 0.5), capc)
 	add_box(self, Vector3(1.25, 0.12, 44), Vector3(-ROOF_HALF - 0.5, PARAPET_H + 0.06, 0), capc)
 	add_box(self, Vector3(1.25, 0.12, 44), Vector3(ROOF_HALF + 0.5, PARAPET_H + 0.06, 0), capc)
+	for i in range(legacy_wall_at,get_child_count()):
+		var old := get_child(i) as Node3D
+		if old: nyc_old_roof.append(old)
 	# big leafy plants in terracotta pots at the back wall corners and mid
 	for px in [-17.5, -9.0, 9.5, 17.5]:
 		var pp = Vector3(px, 0, -ROOF_HALF + 1.3)
@@ -2725,9 +2785,13 @@ func begin_innings():
 		show_callout("SEASON: " + season_label, COL.teal)
 	venue_i = (venue_i + 1) % VENUES.size()  # #161
 	apply_venue()
-	skyline_i = (skyline_i + 1) % skyline_groups.size()  # #163
+	if nyc_first_innings:
+		nyc_first_innings = false
+	else:
+		skyline_i = (skyline_i + 1) % skyline_groups.size()  # keep existing city rotation after the NYC opener
 	for i2 in range(skyline_groups.size()):
 		skyline_groups[i2].visible = i2 == skyline_i
+	_apply_nyc_look()
 	if VENUES[venue_i] != "home" or skyline_i != 1:
 		show_callout("VENUE: " + VENUE_NAMES[VENUES[venue_i]] + " - " + SKY_NAMES[skyline_i], COL.teal)
 	cam_rig.reset()
@@ -6929,6 +6993,7 @@ func update_fx(dt: float):
 
 # boundary light-up (#71): the parapet glows gold for a moment
 func parapet_glow():
+	if nyc and nyc.urban_roof and nyc.urban_roof.visible: nyc.flash_brick(COL.gold)
 	for pn in parapet_nodes:
 		if pn == null or not is_instance_valid(pn):
 			continue
@@ -7258,8 +7323,9 @@ func build_ironzee_roof_art():
 	add_child(art)
 	IronzeeArt.place(art,"02","WovenCharpai",Vector3(-14.4,0,2.75),Vector3(1.3,1.3,1.3),-16.,true)
 	IronzeeArt.place(art,"03","PlasticChairs",Vector3(-13.6,0,3.75),Vector3(1.3,1.3,1.3),21.,true)
-	IronzeeArt.place(art,"04","NeighborLaundry",Vector3(-13.4,7.14,-14.2),Vector3(1.35,1.1,1.35),-8.)
-	IronzeeArt.place(art,"05","AntennaAndDish",Vector3(-19.1,2.76,-18.35),Vector3.ONE,26.)
+	var old_line := IronzeeArt.place(art,"04","NeighborLaundry",Vector3(-13.4,7.14,-14.2),Vector3(1.35,1.1,1.35),-8.)
+	nyc_old_decor.append(old_line)
+	nyc_old_decor.append(IronzeeArt.place(art,"05","AntennaAndDish",Vector3(-19.1,2.76,-18.35),Vector3.ONE,26.))
 	IronzeeArt.place(art,"08","PigeonCoop",Vector3(-17.8,0,7.6),Vector3(1.25,1.25,1.25),22.,true)
 	IronzeeArt.place(art,"09","PaintedPlanters",Vector3(-15.9,0,7.25),Vector3(1.4,1.4,1.4),8.)
 	var sign := IronzeeArt.place(art,"11","SwappableRoofBillboard",Vector3(14.8,2.55,-21.0),Vector3(1.9,1.9,1.9),0.)
@@ -7295,7 +7361,8 @@ func build_ironzee_roof_art():
 	IronzeeArt.place(art,"24","KabirSpectator",Vector3(-14.05,.02,5.97),Vector3(1.15,1.15,1.15),77.)
 	IronzeeArt.place(art,"25","RehanSpectator",Vector3(-14.05,.02,7.13),Vector3(1.12,1.12,1.12),74.)
 	IronzeeArt.place(art,"26","MidnightKitesSpectator",Vector3(-14.0,.02,8.32),Vector3(1.18,1.18,1.18),66.)
-	IronzeeArt.place(art,"27","NeighborKiteDuel",Vector3(-11.65,7.36,-12.5),Vector3(.88,.88,.88),48.)
+	var duel := IronzeeArt.place(art,"27","NeighborKiteDuel",Vector3(-11.65,7.36,-12.5),Vector3(.88,.88,.88),48.)
+	nyc_neighbors.append({"rig":duel,"proxy":null,"old":duel.position,"new":Vector3(-9.9,0.,-18.65)})
 
 func build_pergola():
 	var base = Vector3(-15.5, 0, -1.0)
@@ -7370,11 +7437,11 @@ func glow_c(c: Color) -> Material:
 # pipes, a right-side laundry line, and pennant bunting on the near parapet
 func build_dressing_extras():
 	# The compact second tank fills the same visual pocket (no physics change).
-	IronzeeArt.place(self,"01","IronzeeSecondTank",Vector3(23.5,0,-18),Vector3(1.45,1.36,1.45),-28.)
+	nyc_old_decor.append(IronzeeArt.place(self,"01","IronzeeSecondTank",Vector3(23.5,0,-18),Vector3(1.45,1.36,1.45),-28.))
 	var shed := Vector3(-18.5,0,-17.8)
 	IronzeeArt.place(self,"10","IronzeeStairwell",shed,Vector3(1.7,1.55,1.55),0.,true)
 	IronzeeArt.place(self,"06","IronzeeACAndVent",Vector3(-14.3,0,-18.1),Vector3(1.2,1.2,1.2),-9.)
-	IronzeeArt.place(self,"07","IronzeePipes",Vector3(-18.8,2.70,-18.2),Vector3.ONE,12.)
+	nyc_old_decor.append(IronzeeArt.place(self,"07","IronzeePipes",Vector3(-18.8,2.70,-18.2),Vector3.ONE,12.))
 	IronzeeArt.place(self,"15","IronzeeCratesTireBucket",Vector3(-15.6,0,-16.1),Vector3(1.18,1.18,1.18),16.)
 	# UI pass B51-85: a cat sitting on the right parapet, watching the game
 	var cat0 = Vector3(ROOF_HALF - 0.45, PARAPET_H, 5.5)
@@ -7443,6 +7510,7 @@ func build_neighbors():
 		Vector3(-18.5, 2.77, -19.0), Vector3(ROOF_HALF + 0.35, 1.0, -8.0),
 		Vector3(23.5, 4.95, -18.0), Vector3(-8.0, 1.05, -ROOF_HALF - 0.4),
 	]
+	var grounded := [Vector3(-17.2,0.,-7.),Vector3(-18.8,0.,-9.5),Vector3(-18.2,0.,-16.),Vector3(18.8,0.,-8.),Vector3(17.3,0.,-17.8),Vector3(-8.1,0.,-18.7)]
 	var shirts = [Color(0.95, 0.75, 0.25), Color(0.30, 0.45, 0.90), Color(0.92, 0.92, 0.90), Color(0.85, 0.40, 0.30), Color(0.55, 0.25, 0.60), Color(0.20, 0.70, 0.40)]
 	for i in range(spots.size()):
 		var k = build_kid(shirts[i], i % 2 == 0)
@@ -7454,6 +7522,7 @@ func build_neighbors():
 		Chars.play(k, "idle", 0.9, randf())
 		neighbor_kids.append(k)
 		make_spectator_lod(k,shirts[i])
+		nyc_neighbors.append({"rig":k,"proxy":crowd_lod.back().proxy,"old":spots[i],"new":grounded[i]})
 	# #215: a kid on the left house roof who waves when a six is hit
 	waver_kid = build_kid(Color(0.95, 0.45, 0.20), true)
 	waver_kid.scale = Vector3.ONE * 1.2
@@ -7695,6 +7764,7 @@ func _build_crowd():
 		Chars.play(k, "idle", 0.9, 0.23 * i)  # #127: the crowd watches quietly until a six or a wicket lifts them
 		crowd.append(k)
 		make_spectator_lod(k,cols[i])
+		nyc_neighbors.append({"rig":k,"proxy":crowd_lod.back().proxy,"old":spots[i],"new":Vector3(-17.65+i*.80,0.,-4.75)})
 	# #118: their cheering comes from their roof on the left, not from everywhere
 	crowd_3d = AudioStreamPlayer3D.new()
 	crowd_3d.stream = SFX["cheer"]
@@ -7966,10 +8036,14 @@ func build_night_props():
 	add_cyl(thela, 0.035, 0.10, Vector3(0.32, 1.38, 0.42), Color(0.92, 0.90, 0.84))
 	# #265: a big team flag flies over the crowd roof, waving in strips
 	# (#234 is small pennant triangles on the far skyline wires; #211 is a hanging lantern)
-	add_cyl(self, 0.045, 2.8, Vector3(-11.5, 7.14 + 1.4, -9.5), Color(0.50, 0.50, 0.54))
-	add_sphere(self, 0.09, Vector3(-11.5, 7.14 + 2.86, -9.5), COL.gold)
+	var flag_group := Node3D.new()
+	flag_group.name = "LegacyRooftopFlag"
+	add_child(flag_group)
+	nyc_old_decor.append(flag_group)
+	add_cyl(flag_group, 0.045, 2.8, Vector3(-11.5, 7.14 + 1.4, -9.5), Color(0.50, 0.50, 0.54))
+	add_sphere(flag_group, 0.09, Vector3(-11.5, 7.14 + 2.86, -9.5), COL.gold)
 	for i265 in range(5):
-		var strip = add_box(self, Vector3(0.34, 0.52, 0.02), Vector3(-11.5 + 0.19 + i265 * 0.33, 7.14 + 2.42, -9.5), COL.gold if i265 != 2 else Color(0.10, 0.45, 0.48))
+		var strip = add_box(flag_group, Vector3(0.34, 0.52, 0.02), Vector3(-11.5 + 0.19 + i265 * 0.33, 7.14 + 2.42, -9.5), COL.gold if i265 != 2 else Color(0.10, 0.45, 0.48))
 		flag_strips.append(strip)
 	# #266: a heavy pitch roller parked at the left edge, ready to roll the deck
 	var roller = Node3D.new()
@@ -8098,6 +8172,7 @@ func set_time_of_day(tod: String):
 	for l in night_lights:
 		l.visible = p["night"]
 	apply_surfaces(tod)
+	_apply_nyc_look()
 	set_facade_glow(tod)
 	if tod != "day":
 		# #137: standalone windows flick on one by one
@@ -8287,6 +8362,7 @@ func build_rooftop_set():
 		chalk_nodes.append(add_box(self, L[0], L[1], chalkc))
 	var wall = Color(0.78, 0.74, 0.66)
 	var G = Node3D.new()
+	nyc_hut = G
 	G.position = Vector3(-14.0, 0, -12.5)
 	G.scale = Vector3(1.4, 1.4, 1.4)
 	add_child(G)
@@ -8386,22 +8462,26 @@ func build_rooftop_set():
 		dugout_subs.append({"n": sub, "home": sub.position, "tw": null})
 	# #229: an elevated metro line crosses the far skyline; the train runs at dusk and night
 	var track_y = 33.0
-	add_box(self, Vector3(230.0, 0.5, 2.6), Vector3(0, track_y - 0.4, -85.0), Color(0.30, 0.31, 0.34))
+	nyc_legacy_track = Node3D.new()
+	add_child(nyc_legacy_track)
+	add_box(nyc_legacy_track, Vector3(230.0, 0.5, 2.6), Vector3(0, track_y - 0.4, -85.0), Color(0.30, 0.31, 0.34))
 	for px2 in range(-5, 6):
-		add_box(self, Vector3(1.1, track_y - 0.6, 1.7), Vector3(px2 * 21.0, (track_y - 0.6) * 0.5, -85.0), Color(0.36, 0.36, 0.38))
+		add_box(nyc_legacy_track, Vector3(1.1, track_y - 0.6, 1.7), Vector3(px2 * 21.0, (track_y - 0.6) * 0.5, -85.0), Color(0.36, 0.36, 0.38))
 	train_node = Node3D.new()
-	add_child(train_node)
+	nyc_legacy_track.add_child(train_node)
 	for ci4 in range(3):
 		var carx = ci4 * 6.7 - 6.7
 		add_box(train_node, Vector3(6.3, 2.4, 2.2), Vector3(carx, 1.5, 0), Color(0.52, 0.58, 0.64))
 		add_box(train_node, Vector3(5.7, 0.85, 2.3), Vector3(carx, 1.95, 0), Color(1.0, 0.85, 0.55), true)
 	train_node.position = Vector3(-115.0, track_y, -85.0)
 	# #230: a tidy kitchen garden behind the cheering kids on the neighbour roof
+	nyc_legacy_garden = Node3D.new()
+	add_child(nyc_legacy_garden)
 	for gx in [-21.3, -19.5, -17.7]:
-		add_box(self, Vector3(1.5, 0.4, 0.5), Vector3(gx, 7.34, -12.4), Color(0.45, 0.30, 0.18))
+		add_box(nyc_legacy_garden, Vector3(1.5, 0.4, 0.5), Vector3(gx, 7.34, -12.4), Color(0.45, 0.30, 0.18))
 		for gi in range(3):
-			add_sphere(self, 0.22, Vector3(gx - 0.5 + gi * 0.5, 7.66, -12.4), Color(0.25, 0.55, 0.25))
-	add_cyl(self, 0.09, 0.35, Vector3(-16.6, 7.32, -12.2), Color(0.60, 0.60, 0.65))
+			add_sphere(nyc_legacy_garden, 0.22, Vector3(gx - 0.5 + gi * 0.5, 7.66, -12.4), Color(0.25, 0.55, 0.25))
+	add_cyl(nyc_legacy_garden, 0.09, 0.35, Vector3(-16.6, 7.32, -12.2), Color(0.60, 0.60, 0.65))
 	# #232: a kid on the crowd roof flies a kite - it bobs and tugs on its string
 	kid_kite = Node3D.new()
 	add_child(kid_kite)

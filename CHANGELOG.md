@@ -1,5 +1,11 @@
 # Changelog (upgrade #231)
 
+## b123: NYC environment
+
+- Brooklyn uses Ironzee's fourteen 4K models, with the NYC rooftops, street canyon and Manhattan layers, cedar tank, lanterns and a brick/parapet and concrete court. Uses the original 4K sky-only plate for the golden and sunset looks.
+- Includes the reviewed square-leg umpire facing and landscape results fixes.
+- Sources are archived in the private repo. No public deployment.
+
 ## Staged: landscape match results and umpire facing
 
 - Rebuilt the landscape match result as three aligned panels: one set of maps, the full score and actions, and scrollable over-by-over stats. Hid the match HUD while results are open.
