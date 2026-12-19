@@ -1199,8 +1199,7 @@ func build_palms():
 
 # Baku-authored set dressing. These scenes contain meshes only, never colliders.
 const ROOFTOP_MURAL = preload("res://art/rooftop_props/pitch_mural.glb")
-const TEAL_WATER_TANK = preload("res://art/rooftop_props/water_tank_teal.glb")
-const RUST_WATER_TANK = preload("res://art/rooftop_props/water_tank_rust.glb")
+const IronzeeArt = preload("res://scripts/ironzee_rooftop_art.gd")
 
 func _add_rooftop_prop(asset: PackedScene, at: Vector3, size := Vector3.ONE) -> Node3D:
 	var prop := asset.instantiate() as Node3D
@@ -2282,7 +2281,7 @@ func restore_stumps():
 			parts[i].transform = homes[i]
 
 func build_props():
-	_add_rooftop_prop(TEAL_WATER_TANK, Vector3(-26, 0, -16))
+	IronzeeArt.place(self,"01","IronzeeWaterTank",Vector3(-26,0,-16),Vector3(2.14,1.95,2.14),28.0,true)
 	var p1 = Vector3(9, 0, -16)
 	var p2 = Vector3(16, 0, -16)
 	add_cyl(self, 0.07, 2.5, p1 + Vector3(0, 1.25, 0), COL.plum)
@@ -7245,8 +7244,55 @@ func build_scene_looks():
 	build_vent_spinner()
 	build_crow()
 	build_night_props()
+	build_ironzee_roof_art()
 	set_team_kits(bat_team, field_team)
 	set_time_of_day(tod_name)
+
+# Places display props in the existing spectator and rooftop staging areas.
+func build_ironzee_roof_art():
+	var art := Node3D.new()
+	art.name="IronzeeRooftopArt"
+	add_child(art)
+	IronzeeArt.place(art,"02","WovenCharpai",Vector3(-14.4,0,2.75),Vector3(1.3,1.3,1.3),-16.,true)
+	IronzeeArt.place(art,"03","PlasticChairs",Vector3(-13.6,0,3.75),Vector3(1.3,1.3,1.3),21.,true)
+	IronzeeArt.place(art,"04","NeighborLaundry",Vector3(-13.4,7.14,-14.2),Vector3(1.35,1.1,1.35),-8.)
+	IronzeeArt.place(art,"05","AntennaAndDish",Vector3(-19.1,2.76,-18.35),Vector3.ONE,26.)
+	IronzeeArt.place(art,"08","PigeonCoop",Vector3(-17.8,0,7.6),Vector3(1.25,1.25,1.25),22.,true)
+	IronzeeArt.place(art,"09","PaintedPlanters",Vector3(-15.9,0,7.25),Vector3(1.4,1.4,1.4),8.)
+	var sign := IronzeeArt.place(art,"11","SwappableRoofBillboard",Vector3(14.8,2.55,-21.0),Vector3(1.9,1.9,1.9),0.)
+	var ink := Label3D.new()
+	ink.text="ROOFTOP XI"
+	ink.font=preload("res://fonts/Bungee-Regular.ttf")
+	ink.font_size=43
+	ink.pixel_size=.007
+	ink.position=Vector3(0,1.12,-.142)
+	ink.modulate=Color(.10,.24,.25)
+	ink.outline_size=0
+	sign.add_child(ink)
+	IronzeeArt.place(art,"12","CornerStoreNeon",Vector3(14.8,2.37,-1.25),Vector3(1.05,1.05,1.05),-90.)
+	IronzeeArt.place(art,"13","FairyLightStrand",Vector3(-15.6,2.46,-1.6),Vector3(1.35,1.0,1.15),90.)
+	IronzeeArt.place(art,"14","KiteAndSpool",Vector3(-16.0,.24,4.2),Vector3.ONE,32.)
+	# Gear corner: display-only, never confused with the active crease or ball.
+	var rack_pos := Vector3(-11.2,0,-1.15)
+	var rack_col := Color(.42,.24,.14)
+	add_box(art,Vector3(1.30,.08,.40),rack_pos+Vector3(0,.04,0),rack_col)
+	add_box(art,Vector3(1.30,.085,.075),rack_pos+Vector3(0,.48,-.115),rack_col)
+	for x in [-.58,.58]: add_box(art,Vector3(.075,.48,.075),rack_pos+Vector3(x,.24,-.115),rack_col)
+	IronzeeArt.place(art,"16","SpareWillowBat",rack_pos+Vector3(-.36,.04,.08),Vector3.ONE,0.,true).rotation_degrees.x=-15.
+	IronzeeArt.place(art,"17","SpareTapedBat",rack_pos+Vector3(0,.04,.08),Vector3.ONE,0.,true).rotation_degrees.x=-15.
+	IronzeeArt.place(art,"18","SpareStickerBat",rack_pos+Vector3(.36,.04,.08),Vector3.ONE,0.,true).rotation_degrees.x=-15.
+	IronzeeArt.place(art,"19","SpareStumps",Vector3(-13.15,.11,-.25),Vector3(.85,.85,.85),-20.,true).rotation_degrees.x=82.
+	add_box(art,Vector3(.95,.11,.32),Vector3(-12.2,.055,.75),rack_col)
+	IronzeeArt.place(art,"20","FourBallDisplay",Vector3(-12.2,.12,.75),Vector3(.85,.85,.85),-16.)
+	IronzeeArt.place(art,"21","OpenCricketKitBag",Vector3(-11.3,0,-.3),Vector3(1.28,1.28,1.28),17.,true)
+	IronzeeArt.place(art,"22","SpareGlovesAndPads",Vector3(-12.75,0,.28),Vector3.ONE,-9.)
+	# Named 15-bone models are lowered from T-pose for the audience only.
+	# The match actors above still use their full authored animation rig.
+	IronzeeArt.place(art,"23","AaravSpectator",Vector3(-14.0,.02,4.80),Vector3(1.16,1.16,1.16),70.)
+	IronzeeArt.place(art,"24","KabirSpectator",Vector3(-14.05,.02,5.97),Vector3(1.15,1.15,1.15),77.)
+	IronzeeArt.place(art,"25","RehanSpectator",Vector3(-14.05,.02,7.13),Vector3(1.12,1.12,1.12),74.)
+	IronzeeArt.place(art,"26","MidnightKitesSpectator",Vector3(-14.0,.02,8.32),Vector3(1.18,1.18,1.18),66.)
+	IronzeeArt.place(art,"27","NeighborKiteDuel",Vector3(-11.65,7.36,-12.5),Vector3(.88,.88,.88),48.)
 
 func build_pergola():
 	var base = Vector3(-15.5, 0, -1.0)
@@ -7320,23 +7366,13 @@ func glow_c(c: Color) -> Material:
 # extra lived-in dressing (integration-15): second tank, stair shed with AC units and
 # pipes, a right-side laundry line, and pennant bunting on the near parapet
 func build_dressing_extras():
-	# Smaller rust tank at the original right back corner.
-	_add_rooftop_prop(RUST_WATER_TANK, Vector3(23.5, 0, -18.0), Vector3(0.73, 0.78, 0.73))
-	# stair bulkhead shed with a door, pipe and two AC boxes beside it
-	var sh = Vector3(-18.5, 0, -ROOF_HALF + 2.2)
-	add_box(self, Vector3(3.4, 2.6, 2.6), sh + Vector3(0, 1.3, 0), Color(0.56, 0.50, 0.43))
-	add_box(self, Vector3(3.6, 0.18, 2.8), sh + Vector3(0, 2.68, 0), Color(0.45, 0.40, 0.36))
-	add_box(self, Vector3(0.9, 1.8, 0.08), sh + Vector3(0.6, 0.9, 1.32), Color(0.35, 0.45, 0.52))
-	add_cyl(self, 0.12, 3.4, sh + Vector3(-1.9, 1.7, -0.6), Color(0.5, 0.5, 0.52))
-	for i in range(2):
-		var ac = Vector3(-14.8 + i * 1.5, 0, -ROOF_HALF + 1.6)
-		add_box(self, Vector3(1.2, 0.8, 0.7), ac + Vector3(0, 0.4, 0), Color(0.78, 0.78, 0.76))
-		add_cyl(self, 0.26, 0.1, ac + Vector3(0, 0.45, 0.38), Color(0.3, 0.3, 0.32))
-	# UI pass B51-85: milk crates stacked by the bulkhead shed
-	var cr0 = Vector3(-15.6, 0, -ROOF_HALF + 3.6)
-	add_box(self, Vector3(0.7, 0.55, 0.7), cr0 + Vector3(0, 0.28, 0), Color(0.75, 0.45, 0.20))
-	add_box(self, Vector3(0.7, 0.55, 0.7), cr0 + Vector3(0.75, 0.28, 0.15), Color(0.30, 0.45, 0.60))
-	add_box(self, Vector3(0.66, 0.5, 0.66), cr0 + Vector3(0.1, 0.82, 0.05), Color(0.72, 0.68, 0.60))
+	# The compact second tank fills the same visual pocket (no physics change).
+	IronzeeArt.place(self,"01","IronzeeSecondTank",Vector3(23.5,0,-18),Vector3(1.45,1.36,1.45),-28.)
+	var shed := Vector3(-18.5,0,-17.8)
+	IronzeeArt.place(self,"10","IronzeeStairwell",shed,Vector3(1.7,1.55,1.55),0.,true)
+	IronzeeArt.place(self,"06","IronzeeACAndVent",Vector3(-14.3,0,-18.1),Vector3(1.2,1.2,1.2),-9.)
+	IronzeeArt.place(self,"07","IronzeePipes",Vector3(-18.8,2.70,-18.2),Vector3.ONE,12.)
+	IronzeeArt.place(self,"15","IronzeeCratesTireBucket",Vector3(-15.6,0,-16.1),Vector3(1.18,1.18,1.18),16.)
 	# UI pass B51-85: a cat sitting on the right parapet, watching the game
 	var cat0 = Vector3(ROOF_HALF - 0.45, PARAPET_H, 5.5)
 	add_box(self, Vector3(0.30, 0.34, 0.22), cat0 + Vector3(0, 0.17, 0), Color(0.25, 0.22, 0.20))
@@ -7925,24 +7961,6 @@ func build_night_props():
 	var arm263 = add_box(thela, Vector3(0.08, 0.40, 0.08), Vector3(0.32, 1.24, 0.60), Color(0.88, 0.84, 0.72))
 	arm263.rotation.x = -1.1
 	add_cyl(thela, 0.035, 0.10, Vector3(0.32, 1.38, 0.42), Color(0.92, 0.90, 0.84))
-	# #264: the teams' kit bags dumped by the pitchside chairs, bats sticking out
-	var kitbags = Node3D.new()
-	kitbags.position = Vector3(-11.6, 0, -0.4)
-	kitbags.rotation.y = 0.4
-	add_child(kitbags)
-	var bag_cols = [Color(0.10, 0.45, 0.48), Color(0.55, 0.18, 0.20)]
-	for bi264 in range(2):
-		var bag = Node3D.new()
-		bag.position = Vector3(0, 0, bi264 * 0.55)
-		bag.rotation.y = -0.25 + bi264 * 0.5
-		kitbags.add_child(bag)
-		add_box(bag, Vector3(1.05, 0.32, 0.40), Vector3(0, 0.16, 0), bag_cols[bi264])
-		add_box(bag, Vector3(1.05, 0.10, 0.42), Vector3(0, 0.30, 0), bag_cols[bi264] * Color(0.7, 0.7, 0.7))
-		add_box(bag, Vector3(0.08, 0.06, 0.44), Vector3(-0.28, 0.34, 0), Color(0.15, 0.13, 0.11))
-		add_box(bag, Vector3(0.08, 0.06, 0.44), Vector3(0.28, 0.34, 0), Color(0.15, 0.13, 0.11))
-		var bat264 = add_box(bag, Vector3(0.09, 0.85, 0.05), Vector3(0.38, 0.55, 0.10), Color(0.82, 0.72, 0.52))
-		bat264.rotation.z = -0.5 - bi264 * 0.15
-		add_box(bag, Vector3(0.05, 0.30, 0.05), Vector3(0.58, 0.96, 0.10), Color(0.20, 0.16, 0.12))
 	# #265: a big team flag flies over the crowd roof, waving in strips
 	# (#234 is small pennant triangles on the far skyline wires; #211 is a hanging lantern)
 	add_cyl(self, 0.045, 2.8, Vector3(-11.5, 7.14 + 1.4, -9.5), Color(0.50, 0.50, 0.54))
