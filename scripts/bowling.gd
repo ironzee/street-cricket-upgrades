@@ -233,13 +233,13 @@ func _process(delta):
 		"dir":
 			dir_v = sin(t * 2.1)
 			m.ui.set_bowl_dir(dir_v)
-			m.set_bowl_mark(true, dir_v * 1.6, m.Z_STUMPS - mark_off(), t)
+			m.set_bowl_mark(true, m.ph.aimed_bowling_line(dir_v), m.Z_STUMPS - mark_off(), t)
 			if bot and t >= 0.5 + bot_timer and abs(dir_v - bot_dir) < 0.12:
 				bowl_release()
 		"power":
 			pow_v = abs(fmod(t * 1.15, 2.0) - 1.0)
 			m.ui.set_bowl_power(pow_v)
-			m.set_bowl_mark(true, locked_dir * 1.6, m.Z_STUMPS - mark_off(), t * 2.0)
+			m.set_bowl_mark(true, m.ph.aimed_bowling_line(locked_dir), m.Z_STUMPS - mark_off(), t * 2.0)
 			if bot and abs(pow_v - bot_pow) < 0.06 and t > 0.3:
 				bowl_release()
 		"run":
@@ -285,7 +285,7 @@ func prepare_delivery():
 	var lo = tk.kmh[0] - 10.0
 	var hi = tk.kmh[1] + 4.0
 	dd.kmh = lerp(lo, hi, clamp(p, 0.0, 1.0))
-	dd.x_t = locked_dir * 1.6 + m.rng.randf_range(-0.07, 0.07)
+	dd.x_t = m.ph.aimed_bowling_line(locked_dir) + m.rng.randf_range(-m.ph.USER_BOWL_LINE_JITTER, m.ph.USER_BOWL_LINE_JITTER)
 	# Overstepping is possible when the player pushes the pace meter to the top.
 	no_ball = not challenge and not trial_now and p > 0.96 and sel_type in ["fast","bouncer","yorker"]
 	m.set_keeper_depth(sel_type == "spin")
@@ -311,13 +311,13 @@ func deliver():
 	if no_ball:
 		m.show_callout("NO BALL +1", m.COL.rust)
 		m.umpire_ruling("no_ball")
-	if abs(dd.x_t) > 1.35 and not no_ball:
+	if m.ph.is_wide_line(dd.x_t) and not no_ball:
 		var call: Dictionary = m.ph.delivery_penalty(true,false,false)
 		outcome = "wide"
 		out_runs = call.runs
 	m.ball.visible = true
 	m.ball.position = pos
-	m.sfx("whoosh", -12.0, 0.8)
+	# No added whoosh while the ball is in flight. Let the pitch impact define it.
 	phase = "fly"
 	t = 0.0
 	passed = false
@@ -579,9 +579,11 @@ func arrive():
 		is_miss = true
 		note = "PLAY AND MISS"
 		anim_bat_swing(res.name)
-		m.sfx("bat", -16.0, 0.6)
 		return
-	m.sfx("bat", -4.0, 0.9 + 0.3 * res.quality)
+	# Reuse the same recorded contact palette as player batting, without
+	# consuming the gameplay RNG just to vary a sound.
+	var key := "edge_tick" if res.type == "edge" else ("bat_crack" if res.quality >= 0.90 else ("bat_thwack" if res.quality > 0.5 else "bat_thud"))
+	m.sfx(key, -4.0 if key != "edge_tick" else -7.0, lerpf(0.96, 1.03, float(res.quality)))
 	vel = res.vel
 	var sp = Vector2(vel.x, vel.z).length()
 	hit_dir = Vector3(vel.x, 0.0, vel.z).normalized()

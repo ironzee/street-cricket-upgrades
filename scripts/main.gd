@@ -664,6 +664,7 @@ func _ready():
 	meta = load("res://scripts/meta.gd").new()
 	add_child(meta)
 	meta.setup(self)
+	ui.sync_ambient_button()
 	ui.refresh_rules()
 	# Story Play (Batch 2): runtime bootstrap + launch seam. ui_skin emits
 	# story_launch(scenario_id); the runtime returns via ui.open_story_map.
@@ -3425,10 +3426,12 @@ func deliver():
 		var er = rng.randf()
 		if force_extra == "noball" and balls % 3 == 0 and not free_hit: er = 0.10
 		elif force_extra == "noball": er = 0.9
-		elif force_extra == "wide": er = 0.05
+		elif force_extra == "wide": er = 0.0
 		if er < 0.07:
-			cur_wide = true
+			# Preserve these draws for seeded delivery profiles. Only the rare
+			# wide uses this miss; the rest keep the bowler's planned line.
 			x_t = rng.randf_range(1.5, 2.1) * (1.0 if rng.randf() < 0.5 else -1.0)
+			cur_wide = er < ph.BOT_WIDE_CHANCE
 		elif er < 0.12:
 			cur_noball = true
 			show_callout("NO BALL!", COL.yellow)
@@ -3599,7 +3602,7 @@ func _on_swing():
 	locked_shot.zone_z = clampf(maxf(ball_pos.z, blade_z), Z_CONTACT - 0.50, Z_STUMPS - 0.14)
 	locked_shot.timing = (ball_pos.z - blade_z) / maxf(1.0, ball_vel.z)
 	bat_trail_t = 0.45
-	sfx("whoosh", -10.0, rng.randf_range(0.95, 1.05))
+	sfx("whoosh", -19.0, rng.randf_range(0.95, 1.05))
 
 func advance_swing(d: float):
 	if locked_shot.is_empty() or not batter.has_meta("teen") or not state in [FLIGHT, HITBALL]:
@@ -5562,7 +5565,7 @@ func step_ball(d: float):
 					for dp259 in range(6):
 						dust_mote(ball_pos+Vector3(rng.randf_range(-.6,.6),.10+rng.randf()*.3,rng.randf_range(-.4,.4)),.55,Color(.78,.60,.28,.85),.48)
 				# #111: bounce sound per surface
-				sfx("bounce", -12.0, {"mat": 1.0, "concrete": 1.18, "grass": 0.78}[surf] * rng.randf_range(0.94, 1.06))
+				sfx("bounce", -12.0, {"mat": 1.0, "concrete": 1.06, "grass": 0.93}[surf] * rng.randf_range(0.97, 1.03))
 				if rain_on:
 					spawn_confetti(ball_pos, 3, Color(0.7, 0.85, 0.95))  # monsoon splash (#73)
 			else:

@@ -607,6 +607,7 @@ class PowerBar extends Deco:
 # bowling direction slider
 class DirSlider extends Deco:
 	var pos = 0.0
+	var risky := false
 	func _draw():
 		var w = size.x
 		var h = size.y
@@ -616,8 +617,8 @@ class DirSlider extends Deco:
 		Icons.draw(self, "back", Vector2(w - h * 0.5, h * 0.5), h * 0.28, CREAM)
 		# flip right arrow
 		var kx = w * 0.5 + pos * (w * 0.5 - h * 1.1)
-		draw_circle(Vector2(kx, h * 0.5), h * 0.36, CREAM)
-		draw_arc(Vector2(kx, h * 0.5), h * 0.36, 0, TAU, 20, TEAL, 2.5, true)
+		draw_circle(Vector2(kx, h * 0.5), h * 0.36, GOLD if risky else CREAM)
+		draw_arc(Vector2(kx, h * 0.5), h * 0.36, 0, TAU, 20, RED if risky else TEAL, 2.5, true)
 
 
 # live shot wheel under the finger while swiping (#129)
@@ -1679,6 +1680,7 @@ func show_bowl_hud(on: bool):
 		field_panel.visible = false
 func set_bowl_dir(v: float):
 	bowl_dir.pos = clamp(v, -1.0, 1.0)
+	bowl_dir.risky = absf(m.ph.aimed_bowling_line(v)) >= m.ph.WIDE_LINE_X - m.ph.USER_BOWL_LINE_JITTER
 	bowl_dir.queue_redraw()
 func set_bowl_power(v: float):
 	bowl_pow.level = clamp(v, 0.0, 1.0)
@@ -1917,14 +1919,19 @@ func build_title():
 	daily_badge.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	daily_badge.add_theme_stylebox_override("normal", U.sbox(Color(0.99, 0.80, 0.28), Color(0.99, 0.94, 0.82), 11, 2))
 	sync_daily_badge()
-	# #150: ambient tod auto-cycle demo toggle
+	# Sound only: the chosen rooftop lighting does not change with the music.
 	amb_btn = mk_btn(st, "AMBIENT: OFF", "teal_d", "", Vector2(600, 344), Vector2(240, 32), 12)
 	amb_btn.pressed.connect(func():
-		m.ambient_cycle = not m.ambient_cycle
-		amb_btn.text = "AMBIENT: ON" if m.ambient_cycle else "AMBIENT: OFF")
+		m.meta.toggle_ambient_music()
+		sync_ambient_button())
 	s.gui_input.connect(func(e):
 		if ((e is InputEventMouseButton and e.pressed) or (e is InputEventScreenTouch and e.pressed)) and U.tap_ok("title_tap", 400):
 			goto("lobby"))
+
+func sync_ambient_button():
+	if amb_btn == null or m.meta == null: return
+	amb_btn.text = "AMBIENT: ON" if m.meta.music_enabled else "AMBIENT: OFF"
+	amb_btn.queue_redraw()
 
 func build_team_pick(st):
 	# #choose-team: mockup-style picker, four team chips with a check on the current one

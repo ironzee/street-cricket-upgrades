@@ -40,3 +40,11 @@ Update this in the same PR that brings anything new in.
 | fonts/ | Bundled fonts | Verify per-font license before release |
 | Z's mockups and art sheets | Z | His, the target look |
 | story/data/raw/*.json | Cricsheet ball-by-ball records (https://cricsheet.org/) | [ODC-BY 1.0](https://opendatacommons.org/licenses/by/1-0/) (JSON), attribution required; [raw data notice](story/data/raw/NOTICE.md) |
+
+## Rooftop audio replacement
+
+| Files | Recording | Terms and edits |
+|---|---|---|
+| `sounds/ambient.ogg` | [Calm Loop](https://opengameart.org/content/calm-loop), wipics | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Level adjusted, mono Vorbis, crossfaded loop seam. |
+| `sounds/bat_crack.ogg`, `sounds/bat_thwack.ogg`, `sounds/bounce.ogg` | [Cricket (Sport)](https://freesound.org/people/OroborosNZ/sounds/141249/), OroborosNZ on freesound.org | CC0 1.0. Isolated contacts from the cricket-nets recording; filtered, level-adjusted and encoded as mono Vorbis. |
+| `sounds/bat_thud.ogg`, `sounds/edge_tick.ogg` | [Cricket ball bouncing on a bat](https://freesound.org/people/GH0STY_XD/sounds/594342/), GH0STY_XD on freesound.org | CC0 1.0. Isolated soft contacts from a 135 g cricket match ball on English willow and encoded as mono Vorbis. |

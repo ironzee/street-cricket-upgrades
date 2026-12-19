@@ -9,6 +9,7 @@ const PATH = "user://rooftopxi.cfg"
 var cfg := ConfigFile.new()
 var sfx_vol = 1.0
 var music_vol = 0.5
+var music_enabled := false
 var stats = {"matches": 0, "wins": 0, "streak": 0, "best_streak": 0, "best_score": 0, "total_runs": 0, "balls": 0, "sixes": 0, "fours": 0, "super_wins": 0}
 var hints_seen := false  # #173: one-time first-match how-to overlay
 var unlocked: Array = []
@@ -80,6 +81,7 @@ func load_all():
 	if cfg.load(PATH) == OK:
 		sfx_vol = cfg.get_value("settings", "sfx", 1.0)
 		music_vol = cfg.get_value("settings", "music", 0.5)
+		music_enabled = bool(cfg.get_value("settings", "music_enabled", false))
 		for k in stats.keys():
 			stats[k] = cfg.get_value("stats", k, stats[k])
 		hints_seen = cfg.get_value("settings", "hints", false)
@@ -108,6 +110,7 @@ func save_all():
 	var story_settings: Dictionary = m.story.snapshot if m.story and m.story.is_active() else {}
 	cfg.set_value("settings", "sfx", sfx_vol)
 	cfg.set_value("settings", "music", music_vol)
+	cfg.set_value("settings", "music_enabled", music_enabled)
 	cfg.set_value("settings", "level", m.ex.DIFFS[m.ex.diff_i] if m.ex else "NORMAL")
 	cfg.set_value("settings", "tod", tod_mode)
 	cfg.set_value("settings", "team", team_kind)
@@ -138,12 +141,24 @@ func apply_volumes():
 	if ambient == null:
 		return
 	ambient.volume_db = (-21.0 if m.rain_on else (-18.0 if m.flow.mode == "practice" else -14.0)) + linear_to_db(max(music_vol, 0.0001))
-	if music_vol <= 0.001:
+	if not music_enabled or music_vol <= 0.001:
 		ambient.stop()
 
 func start_ambient():
-	if music_vol > 0.001 and not ambient.playing:
+	if ambient and music_enabled and music_vol > 0.001 and not ambient.playing:
 		ambient.play()
+
+func toggle_ambient_music():
+	music_enabled = not music_enabled
+	apply_volumes()
+	start_ambient()
+	save_all()
+
+# Returning players can opt in once. Start on their first input after reload
+# rather than trying to autoplay audio during the browser's launch screen.
+func _input(event: InputEvent):
+	if event.is_pressed() and (event is InputEventScreenTouch or event is InputEventMouseButton or event is InputEventKey):
+		start_ambient()
 
 func play_bat(q: float):
 	var nm = "bat_crack" if q >= 1.0 else ("bat_thwack" if q > 0.5 else "bat_thud")
@@ -157,7 +172,6 @@ func play_contact(kind: String, quality: float):
 		_:
 			if quality >= 0.90:
 				m.sfx("bat_crack", -2.5, m.rng.randf_range(0.89, 0.99))
-				m.sfx("bat_thud", -15.0, 0.74)
 			else:
 				play_bat(minf(quality, 0.89))
 
@@ -457,7 +471,7 @@ func _vol(which: String, d: float):
 		sfx_vol = clamp(snappedf(sfx_vol + d, 0.1), 0.0, 1.0)
 	else:
 		music_vol = clamp(snappedf(music_vol + d, 0.1), 0.0, 1.0)
-		if music_vol > 0.001 and m.state != m.TITLE:
+		if music_vol > 0.001:
 			start_ambient()
 	apply_volumes()
 	m.sfx("tap", -8.0)
