@@ -162,6 +162,21 @@ func roll_over_delivery(over: int, overs: int, difficulty: int, spin: bool, prio
 		weights.erase(prior[-1])
 	return make_delivery(pick_weighted(weights))
 
+# Keep genuine wides and their scoring. For the player, reserve them for
+# the very ends of the aim meter; normal variation cannot push an ordinary
+# tap near off stump into a wide. Same curve for marker and release.
+const WIDE_LINE_X := 1.35
+const USER_BOWL_LINE_JITTER := 0.025
+const BOT_WIDE_CHANCE := 0.02
+
+static func aimed_bowling_line(direction: float) -> float:
+	var d := clampf(direction, -1.0, 1.0)
+	var edge := 0.16 * smoothstep(0.98, 1.0, absf(d))
+	return 1.24 * d + signf(d) * edge
+
+static func is_wide_line(x: float) -> bool:
+	return absf(x) > WIDE_LINE_X
+
 # user bowling: line from the direction slider, pace from the power bar
 func user_delivery(dir_v: float, power: float) -> Dictionary:
 	var key = "fast"
@@ -173,7 +188,7 @@ func user_delivery(dir_v: float, power: float) -> Dictionary:
 		key = "seam" if rng.randf() < 0.5 else ("swing_in" if rng.randf() < 0.5 else "swing_out")
 	var d = make_delivery(key)
 	d.kmh = lerp(98.0, 150.0, clamp(power, 0.0, 1.0)) if key != "offspin" and key != "legspin" else lerp(72.0, 90.0, clamp(power / 0.5, 0.0, 1.0))
-	d.x_t = dir_v * 1.6
+	d.x_t = aimed_bowling_line(dir_v)
 	return d
 
 # ---------- launch + flight ----------
@@ -531,7 +546,7 @@ func edge_result(kind: String, shot: String, hand: float, pos: Vector3, incoming
 # ---------- AI batter against the user's bowling ----------
 # returns {outcome, runs} using the same strings as bowling.gd ("dot","run","four","six","bowled","caught","wide")
 func ai_batter(d: Dictionary, skill: float, over_i: int) -> Dictionary:
-	if abs(d.x_t) > 1.35:
+	if is_wide_line(d.x_t):
 		return {"outcome": "wide", "runs": 1}
 	var line_c = 1.0 - clamp(abs(d.x_t - 0.15) / 0.9, 0.0, 1.0)         # close to off stump
 	var len_c = {"yorker": 0.85, "good": 1.0, "full": 0.55, "short": 0.5, "bouncer": 0.55}.get(d.length, 0.6)

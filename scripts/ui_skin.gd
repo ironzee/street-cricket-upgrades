@@ -607,6 +607,7 @@ class PowerBar extends Deco:
 # bowling direction slider
 class DirSlider extends Deco:
 	var pos = 0.0
+	var risky := false
 	func _draw():
 		var w = size.x
 		var h = size.y
@@ -616,8 +617,8 @@ class DirSlider extends Deco:
 		Icons.draw(self, "back", Vector2(w - h * 0.5, h * 0.5), h * 0.28, CREAM)
 		# flip right arrow
 		var kx = w * 0.5 + pos * (w * 0.5 - h * 1.1)
-		draw_circle(Vector2(kx, h * 0.5), h * 0.36, CREAM)
-		draw_arc(Vector2(kx, h * 0.5), h * 0.36, 0, TAU, 20, TEAL, 2.5, true)
+		draw_circle(Vector2(kx, h * 0.5), h * 0.36, GOLD if risky else CREAM)
+		draw_arc(Vector2(kx, h * 0.5), h * 0.36, 0, TAU, 20, RED if risky else TEAL, 2.5, true)
 
 
 # live shot wheel under the finger while swiping (#129)
@@ -1679,6 +1680,7 @@ func show_bowl_hud(on: bool):
 		field_panel.visible = false
 func set_bowl_dir(v: float):
 	bowl_dir.pos = clamp(v, -1.0, 1.0)
+	bowl_dir.risky = absf(m.ph.aimed_bowling_line(v)) >= m.ph.WIDE_LINE_X - m.ph.USER_BOWL_LINE_JITTER
 	bowl_dir.queue_redraw()
 func set_bowl_power(v: float):
 	bowl_pow.level = clamp(v, 0.0, 1.0)

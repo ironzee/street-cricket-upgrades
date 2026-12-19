@@ -3426,10 +3426,12 @@ func deliver():
 		var er = rng.randf()
 		if force_extra == "noball" and balls % 3 == 0 and not free_hit: er = 0.10
 		elif force_extra == "noball": er = 0.9
-		elif force_extra == "wide": er = 0.05
+		elif force_extra == "wide": er = 0.0
 		if er < 0.07:
-			cur_wide = true
+			# Preserve these draws for seeded delivery profiles. Only the rare
+			# wide uses this miss; the rest keep the bowler's planned line.
 			x_t = rng.randf_range(1.5, 2.1) * (1.0 if rng.randf() < 0.5 else -1.0)
+			cur_wide = er < ph.BOT_WIDE_CHANCE
 		elif er < 0.12:
 			cur_noball = true
 			show_callout("NO BALL!", COL.yellow)

@@ -295,3 +295,14 @@ func test_mistimed_straight_loft_travels_more_up_than_forward() -> void:
 			seen = true
 			break
 	assert_bool(seen).is_true()
+
+func test_bowling_aim_is_symmetric_and_keeps_near_edge_taps_legal() -> void:
+	for dir: float in [0.0, 0.2, 0.5, 0.75, 0.95, 0.98]:
+		var x := Physics.aimed_bowling_line(dir)
+		assert_float(Physics.aimed_bowling_line(-dir)).is_equal_approx(-x, 0.00001)
+		assert_bool(Physics.is_wide_line(x + Physics.USER_BOWL_LINE_JITTER)).is_false()
+		assert_bool(Physics.is_wide_line(-x - Physics.USER_BOWL_LINE_JITTER)).is_false()
+
+func test_genuine_wides_are_still_possible_at_the_meter_end() -> void:
+	assert_bool(Physics.is_wide_line(Physics.aimed_bowling_line(1.0) - Physics.USER_BOWL_LINE_JITTER)).is_true()
+	assert_bool(Physics.is_wide_line(Physics.aimed_bowling_line(-1.0) + Physics.USER_BOWL_LINE_JITTER)).is_true()

@@ -4,6 +4,7 @@
 
 - Replaced the static ambience with a calm music loop. The title AMBIENT toggle now switches music without changing rooftop lighting.
 - Swapped in recorded leather-and-willow contacts and cricket pitch impacts. A swing and miss no longer plays a bat impact.
+- Bot wides are less frequent. Player aim is more forgiving, with an amber marker when aimed close to a genuine wide.
 
 ## batch-119
 
