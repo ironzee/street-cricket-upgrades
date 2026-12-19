@@ -1,6 +1,7 @@
 extends RefCounted
 # Rooftop XI teen character: one skinned mesh per kid (1 draw call), 13 bones, palette shader.
 # Built fully in code. Front of the model is +Z. Palette slots: 0 skin 1 hair 2 shirt 3 stripe 4 pants 5 shoes 6 dark 7 badge 8 band
+const BeachArt = preload("res://scripts/beach_player_art.gd")
 const SCALE = 1.32
 const BAT_REST = Vector3(PI, 0, 0)
 const BAT_TAP_MARKS = [0.24, 0.45, 0.66]
@@ -794,26 +795,11 @@ static func build_anims() -> AnimationLibrary:
 
 
 static func make(i: int, cap: bool, hair_kind: String, skin: Color, hair: Color) -> Node3D:
-	if shader == null:
-		shader = Shader.new()
-		shader.code = SHADER
 	var model = Node3D.new()
 	model.name = "Teen"
 	var sk = make_skeleton()
 	model.add_child(sk)
-	var kind = "cap" if cap else {"hair_mop": "mop", "hair_braid": "braid", "hair_headband": "band", "hair_wavy": "wavy"}.get(hair_kind, ["mop", "braid", "band", "wavy"][i % 4])
-	var mi = MeshInstance3D.new()
-	var cap_slot = 7 if cap and i % 3 == 1 else 2  # #123: a third of the capped kids wear the badge color
-	mi.mesh = build_mesh(kind, cap_slot)
-	sk.add_child(mi)
-	mi.skin = get_skin()
-	mi.skeleton = NodePath("..")
-	var sm = ShaderMaterial.new()
-	sm.shader = shader
 	var pal = PackedColorArray([skin, hair, Color(0.05, 0.35, 0.42), Color(0.93, 0.89, 0.78), Color(0.10, 0.12, 0.22), Color(0.96, 0.96, 0.94), Color(0.07, 0.05, 0.05), Color(0.95, 0.75, 0.1), Color(0.95, 0.75, 0.10), Color(1, 1, 1)])
-	sm.set_shader_parameter("pal", pal)
-	mi.material_override = sm
-	model.set_meta("mat", sm)
 	model.set_meta("pal", pal)
 	# bat, held in the right hand (bone elR local: hand is 0.30 below the elbow, bat along +Z)
 	var ba = BoneAttachment3D.new()
@@ -852,23 +838,6 @@ static func make(i: int, cap: bool, hair_kind: String, skin: Color, hair: Color)
 	bat.rotation = BAT_REST
 	ba.add_child(bat)
 	bat.visible = false
-	# keeper gloves
-	var gl = []
-	for side in ["elL", "elR"]:
-		var ga = BoneAttachment3D.new()
-		ga.bone_name = side
-		sk.add_child(ga)
-		var gm = MeshInstance3D.new()
-		var gs = SphereMesh.new()
-		gs.radius = 0.075; gs.height = 0.15; gs.radial_segments = 8; gs.rings = 4
-		gm.mesh = gs
-		gm.position = Vector3(0, -0.34, 0.02)
-		var gmat = StandardMaterial3D.new()
-		gmat.albedo_color = Color(0.85, 0.87, 0.9)
-		gm.material_override = gmat
-		ga.add_child(gm)
-		gm.visible = false
-		gl.append(gm)
 	# catch ball held in both hands (attached to the right hand bone)
 	var cba = BoneAttachment3D.new()
 	cba.bone_name = "wrR"
@@ -884,7 +853,6 @@ static func make(i: int, cap: bool, hair_kind: String, skin: Color, hair: Color)
 	cbm.visible = false
 	cba.add_child(cbm)
 	model.set_meta("hand_ball", cbm)
-	model.set_meta("glove_nodes", gl)
 	# batter pads (#98): light foam pads strapped on both shins
 	var padmat = StandardMaterial3D.new()
 	padmat.albedo_color = Color(0.92, 0.93, 0.9)
@@ -903,39 +871,7 @@ static func make(i: int, cap: bool, hair_kind: String, skin: Color, hair: Color)
 		pa.add_child(pm)
 		pd.append(pm)
 	model.set_meta("pad_nodes", pd)
-	# wrist bands (#124): sweat bands on both wrists for half the kids, tinted by apply_kit
-	if i % 2 == 0:
-		var wb = []
-		for side3 in ["elL", "elR"]:
-			var wa = BoneAttachment3D.new()
-			wa.bone_name = side3
-			sk.add_child(wa)
-			var wm = MeshInstance3D.new()
-			var wc = CylinderMesh.new()
-			wc.top_radius = 0.052; wc.bottom_radius = 0.052; wc.height = 0.04
-			wc.radial_segments = 8
-			wm.mesh = wc
-			wm.position = Vector3(0, -0.24, 0.02)
-			var wmat = StandardMaterial3D.new()
-			wmat.albedo_color = Color(0.95, 0.95, 0.92)
-			wm.material_override = wmat
-			wa.add_child(wm)
-			wb.append(wm)
-		model.set_meta("band_nodes", wb)
-	# jersey number on the back (#97)
-	var num = Label3D.new()
-	num.text = str(1 + (i % 11))
-	num.font_size = 96
-	num.pixel_size = 0.0022
-	num.modulate = Color(1, 1, 1, 0.92)
-	num.outline_size = 10
-	num.outline_modulate = Color(0, 0, 0, 0.6)
-	var na = BoneAttachment3D.new()
-	na.bone_name = "spine"
-	sk.add_child(na)
-	num.position = Vector3(0, 0.22, -0.085)
-	num.rotation_degrees.y = 180
-	na.add_child(num)
+	BeachArt.fit(model, sk, get_skin(), pal, i, cap, hair_kind, bat, pd)
 	model.set_meta("bat_node", bat)
 	var ap = AnimationPlayer.new()
 	model.add_child(ap)
@@ -943,37 +879,6 @@ static func make(i: int, cap: bool, hair_kind: String, skin: Color, hair: Color)
 	ap.add_animation_library("", common_anims())
 	model.set_meta("anim", ap)
 	return model
-
-# #134: stripe-colored cuff bands at the sleeve ends (the kit's second stripe style)
-static func add_cuff_stripes(model: Node3D, col: Color):
-	if model.has_meta("cuff_nodes"):
-		for c0 in model.get_meta("cuff_nodes"):
-			c0.material_override.albedo_color = col
-		return
-	var sk: Skeleton3D = null
-	for ch in model.get_children():
-		if ch is Skeleton3D:
-			sk = ch
-	if sk == null:
-		return
-	var cn = []
-	for side in ["shL", "shR"]:
-		var off = (JOINT["el" + side[-1]] - JOINT[side]) * 0.52
-		var ca = BoneAttachment3D.new()
-		ca.bone_name = side
-		sk.add_child(ca)
-		var cm = MeshInstance3D.new()
-		var cc = CylinderMesh.new()
-		cc.top_radius = 0.066; cc.bottom_radius = 0.066; cc.height = 0.07
-		cc.radial_segments = 8
-		cm.mesh = cc
-		cm.position = off
-		var cmat = StandardMaterial3D.new()
-		cmat.albedo_color = col
-		cm.material_override = cmat
-		ca.add_child(cm)
-		cn.append(cm)
-	model.set_meta("cuff_nodes", cn)
 
 static func apply_kit(model: Node3D, kit: Dictionary):
 	var sm: ShaderMaterial = model.get_meta("mat")
@@ -984,8 +889,4 @@ static func apply_kit(model: Node3D, kit: Dictionary):
 	pal[7] = kit["badge"]
 	model.set_meta("pal", pal)
 	sm.set_shader_parameter("pal", pal)
-	if model.has_meta("band_nodes"):
-		for wb2 in model.get_meta("band_nodes"):
-			wb2.material_override.albedo_color = kit["stripe"]
-	if int(kit.get("stripe2", 0)) == 1:
-		add_cuff_stripes(model, kit["stripe"])  # #134: second stripe style - cuff bands instead of plain raglans
+	BeachArt.set_kit(model, pal, kit)

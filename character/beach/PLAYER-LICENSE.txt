@@ -1,0 +1,35 @@
+Beach Cricket player assets and source acknowledgements
+
+Source repository: https://github.com/mohitkale/cricket97-and-2027
+Asset ledger: https://github.com/mohitkale/cricket97-and-2027/blob/main/ASSETS.md
+
+The bundled player models, fitted heads, hairstyles, equipment, and compatible
+animation clips are distributed as CC0 assets in the source asset ledger.
+The fitted body derives from the CC0 Grab3D clothed base model and the CC0
+Quaternius Universal Animation Library skeleton. The asset files preserve
+their original licensing. CC0: https://creativecommons.org/publicdomain/zero/1.0/
+
+Socket conventions and rest-space uniform projection in players.js are adapted
+from the repository's source code, under the following license:
+
+MIT License
+
+Copyright (c) 2026 mohitkale and contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

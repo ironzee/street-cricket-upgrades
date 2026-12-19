@@ -15,6 +15,9 @@ func apply(main: Node, palette: Dictionary) -> void:
 		if bat_color is Color:
 			var bat: Variant = player.get_meta("bat", null) if player.has_meta("bat") else null
 			if player.has_meta("teen") and bat is Node3D:
+				var fitted_blade: Variant = player.get_meta("model").get_meta("beach_blade", null)
+				if fitted_blade is MeshInstance3D:
+					_tint_mesh(fitted_blade, bat_color)
 				for piece in bat.get_children():
 					# Recolor the actual wooden blade/shoulder, not the player's grip.
 					if piece is MeshInstance3D and piece.mesh is BoxMesh:
@@ -35,6 +38,7 @@ func apply(main: Node, palette: Dictionary) -> void:
 func _tint_mesh(mesh: MeshInstance3D, tint: Color) -> void:
 	var original := mesh.material_override
 	var look := original.duplicate() as StandardMaterial3D if original is StandardMaterial3D else StandardMaterial3D.new()
+	look.vertex_color_use_as_albedo = false
 	look.albedo_color = tint
 	_meshes.append({"mesh": mesh, "original": original})
 	mesh.material_override = look

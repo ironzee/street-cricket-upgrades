@@ -926,6 +926,7 @@ func build_world():
 	um_kit["stripe"] = Color(0.25, 0.25, 0.28)
 	um_kit["badge"] = Color(0.25, 0.25, 0.28)
 	_apply_kit(umpire, um_kit)
+	Chars.set_role(umpire, "umpire")
 	Chars.play(umpire, "idle")
 	# #246: the square-leg umpire watches from square of the striker's crease - hands on knees while the ball is live, upright between balls
 	sq_umpire = build_kid(Color(0.94, 0.92, 0.86), true)
@@ -933,6 +934,7 @@ func build_world():
 	sq_umpire.scale = Vector3.ONE * 1.06
 	add_child(sq_umpire)
 	_apply_kit(sq_umpire, um_kit)
+	Chars.set_role(sq_umpire, "umpire")
 	Chars.play(sq_umpire, "idle")
 	bowler = build_kid(COL.rust, false)
 	bowler.position = Vector3(0, 0, -13.5)
@@ -8129,14 +8131,18 @@ func apply_gear():
 	if bat_mesh:
 		var bid = meta.gear_bat
 		bat_mesh.material_override = mat(bcols.get(bid, COL.wood), bid == "bat_neon", false)
+	for player in [batter,nonstriker]:
+		if is_instance_valid(player) and player.has_meta("teen"):
+			Chars.Teen.BeachArt.tint_blade(player.get_meta("model"), bcols.get(meta.gear_bat,Color.WHITE))
 	var kcols = {"kit_ghost": Color(0.92, 0.94, 0.97), "kit_midnight": Color(0.15, 0.1, 0.35)}
 	if kcols.has(meta.gear_kit):
 		for k in [batter, nonstriker]:
-			if k and k.has_meta("mat") and k.has_meta("pal"):
-				var pal = k.get_meta("pal")
+			if k and k.has_meta("teen"):
+				var model: Node3D = k.get_meta("model")
+				var pal: PackedColorArray = model.get_meta("pal")
 				pal[2] = kcols[meta.gear_kit]
-				k.set_meta("pal", pal)
-				k.get_meta("mat").set_shader_parameter("pal", pal)
+				model.set_meta("pal", pal)
+				model.get_meta("mat").set_shader_parameter("pal", pal)
 			elif k and k.has_meta("torso"):
 				k.get_meta("torso").material_override = mat(kcols[meta.gear_kit])
 

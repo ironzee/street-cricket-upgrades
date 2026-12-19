@@ -1,6 +1,11 @@
 # Changelog (upgrade #231)
 
-## Next: audio
+## Staged: fitted Beach Cricket players
+
+- Replaced the on-field character art with fitted Beach Cricket bodies, hairstyles and protective gear. Rooftop XI kits and jersey numbers are applied to the new uniforms.
+- Existing shot, run, bowling and fielding animations and contact calculations stay on the original Rooftop XI rig.
+
+## batch-120: audio
 
 - Replaced the static ambience with a calm music loop. The title AMBIENT toggle now switches music without changing rooftop lighting.
 - Swapped in recorded leather-and-willow contacts and cricket pitch impacts. A swing and miss no longer plays a bat impact.
