@@ -13,7 +13,7 @@ var story_other_innings: Btn
 var story_pause_rules: Label
 var _story_squad_visible := false
 
-const BUILD_TAG := "batch-123"
+const BUILD_TAG := "batch-129"
 const Chars = preload("res://scripts/chars.gd")
 const TITLE_TIPS := [
 	"swipe early to drive straight",
@@ -839,7 +839,7 @@ func build_hints():
 	t.offset_right = -40
 	t.offset_top = 200
 	t.offset_bottom = 250
-	var l1 = lab(hint_ov, "SWIPE UP TO SWING THE BAT", 22, Color(1, 1, 1, 0.95), false)
+	var l1 = lab(hint_ov, "SWIPE TO AIM AND HIT", 22, Color(1, 1, 1, 0.95), false)
 	l1.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	l1.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l1.offset_left = 40
@@ -952,6 +952,9 @@ func cycle_sens():
 		sens_btn.text = "SENS: " + SENS_NAMES[sens_i]
 var banner: Brush
 var banner_tw: Tween
+var shot_chip: Pill
+var shot_chip_tw: Tween
+var chip_rows := [Vector2(36, 62), Vector2(36, 108), Vector2(36, 154), Vector2(36, 200)]
 var tut_group: Control
 var tut_step: Pill
 var tut_stats: Label
@@ -961,6 +964,10 @@ var trainer_index := 4
 var trainer_pick: Label
 var trainer_details: Label
 var tutorial_header: Brush
+var bat_hint_left: Pill
+var bat_hint_right: Pill
+var bat_hint_remaining := 0.0
+var bat_hint_seen := false
 var hint_card: Label
 var hint_key: Array = []
 var bowl_group: Control
@@ -1413,15 +1420,28 @@ func build_hud():
 	stick.position = Vector2(14, 150 - 84 - 14)
 	stick.custom_minimum_size = Vector2(84, 84)
 	stick.size = Vector2(84, 84)
+	stick.hide()
 	bat_btn = BatBtn.new()
 	bat_btn.main_node = m
 	mk(hud_r, bat_btn, Vector2(150 - 84 - 14, 150 - 84 - 14), Vector2(84, 84))
+	bat_btn.hide()
+	bat_hint_left = mk_pill(self, "Drag to move", Vector2.ZERO, Vector2(168,38), Color(0.05,0.20,0.21,0.94), 22)
+	bat_hint_right = mk_pill(self, "Swipe to hit", Vector2.ZERO, Vector2(168,38), Color(0.05,0.20,0.21,0.94), 22)
+	bat_hint_left.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bat_hint_right.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bat_hint_left.hide()
+	bat_hint_right.hide()
+	var tutorial_cfg := ConfigFile.new()
+	if tutorial_cfg.load("user://batting-controls.cfg") == OK:
+		bat_hint_seen = tutorial_cfg.get_value("batting", "two_thumb_hint", false)
 	m.btn_run = mk_btn(hud_r, "RUN", "orange", "", Vector2(24, -5), Vector2(112, 48), 21)
 	m.btn_run.hide()
 	m.btn_run.pressed.connect(m._on_run_pressed)
 	banner = mk_brush(hud_c, "", Vector2(400, 70), Vector2(330, 88), 44)
 	banner.visible = false
 	banner.pivot_offset = Vector2(165, 44)
+	shot_chip = mk_pill(top_r, "", chip_rows[0], Vector2(148, 40), Color(0.14,0.10,0.24,0.97), 23, CREAM)
+	shot_chip.hide()
 	# batting options (#53), house rule (#7) and powerplay chip (#13)
 	# UI pass: the option buttons live behind one MENU button so the field stays clean like the mockup
 	var opts = Control.new()
@@ -1530,7 +1550,7 @@ func build_tutorial():
 	tut_stats = lab(tut_group, "SHOTS 0/5\nBEST  -", 14, CREAM, false)
 	tut_stats.position = Vector2(722, 88)
 	var bub = Bubble.new()
-	bub.text = "Tap when the marker reaches green"
+	bub.text = "Swipe when the marker reaches green"
 	mk(tut_group, bub, Vector2(300, 366), Vector2(320, 58))
 	tut_bubble = bub
 	hint_card = lab(hud_c,"",14,GOLD,true,2)
@@ -1710,7 +1730,37 @@ func exit_practice():
 	m.flow.mode = "match"
 	goto("lobby")
 
+func protect_ball_view(point: Vector2):
+	if not is_instance_valid(shot_chip) or not shot_chip.is_visible_in_tree(): return
+	var parent_local: Vector2 = shot_chip.get_parent().get_global_transform_with_canvas().affine_inverse() * point
+	if not Rect2(shot_chip.position, shot_chip.size).grow(16.0).has_point(parent_local): return
+	# Dock only when necessary, then stay put until the next callout.
+	for slot in chip_rows:
+		if not Rect2(slot, shot_chip.size).grow(16.0).has_point(parent_local):
+			shot_chip.position = slot
+			return
+
+func _show_shot_chip(text: String):
+	if banner_tw != null and banner_tw.is_valid(): banner_tw.kill()
+	banner.hide()
+	if shot_chip_tw != null and shot_chip_tw.is_valid(): shot_chip_tw.kill()
+	shot_chip.text = text
+	shot_chip.bg = Color(0.06,0.25,0.24,0.98) if text.begins_with("FOUR") else Color(0.15,0.09,0.24,0.98)
+	shot_chip.tc = Color(1.0,0.91,0.57) if text.begins_with("PERFECT") else CREAM
+	shot_chip.position = chip_rows[0]
+	shot_chip.modulate.a = 1.0
+	shot_chip.show()
+	shot_chip.queue_redraw()
+	shot_chip_tw = create_tween()
+	shot_chip_tw.tween_interval(1.06)
+	shot_chip_tw.tween_property(shot_chip, "modulate:a", 0.0, 0.24)
+	shot_chip_tw.tween_callback(shot_chip.hide)
+
 func show_banner(text: String, _c: Color):
+	if is_instance_valid(m.cam_rig) and m.cam_rig.uses_broadcast() and not m.fast and (text.begins_with("PERFECT") or text.begins_with("FOUR") or text.begins_with("SIX")):
+		_show_shot_chip(text)
+		return
+	if is_instance_valid(shot_chip): shot_chip.hide()
 	var fill = PURPLE
 	var tcol = CREAM
 	var ray = GOLD
@@ -2633,7 +2683,7 @@ func _exit_pause_menu() -> void:
 		m.flow.hide_hud()
 		open_tournament()
 		return
-	m.state = m.prev_state
+	m.bowl.abort_if_stuck()
 	m.flow.hide_hud()
 	m.flow.open_setup()
 
@@ -2827,6 +2877,10 @@ func refresh_result_analytics() -> void:
 # #161
 func boundary_pill(kind: String):
 	if bnd_pill == null:
+		return
+	if is_instance_valid(m.cam_rig) and m.cam_rig.uses_broadcast() and not m.fast:
+		bnd_pill.hide()
+		bnd_t = 0.0
 		return
 	bnd_pill.text = kind
 	if kind == "SIX":
@@ -3063,12 +3117,12 @@ func _process(delta):
 	var prac = (fl.mode == "practice" and show_hud) or preview == "tutorial"
 	if prac:
 		var step := 1 if m.balls <= 1 else (2 if m.balls <= 3 else 3)
-		var taught := "Tap when the marker reaches green" if step == 1 else ("Swipe left or right to place the shot" if step == 2 else "Swipe long to loft it for a SIX")
+		var taught := "Swipe when the marker reaches green" if step == 1 else ("Swipe left or right to place the shot" if step == 2 else "Swipe long to loft it for a SIX")
 		var guard: bool = m.state == m.BETWEEN or m.state == m.BOWL_RUNUP
 		var key := Vector3i(step,fl.prac_shots,fl.prac_best)
 		var trainer: bool = not fl.trainer_shot.is_empty()
 		var style := "SHOT TRAINER" if trainer else "PRACTICE TUTORIAL"
-		var gtxt: String = "%s\n%s" % [fl.trainer_shot,fl.trainer_grade if not fl.trainer_grade.is_empty() else fl.trainer_tip()] if trainer else ("Bat down. Watch for three taps." if guard else taught)
+		var gtxt: String = "%s\n%s" % [fl.trainer_shot,fl.trainer_grade if not fl.trainer_grade.is_empty() else fl.trainer_tip().replace("TAP SWING", "SHORT SWIPE")] if trainer else ("Bat down. Watch for three taps." if guard else taught)
 		if tutorial_header.text != style:
 			tutorial_header.text = style
 			tutorial_header.queue_redraw()
@@ -3084,13 +3138,7 @@ func _process(delta):
 	tut_group.visible = prac and show_hud
 	score_pill.visible = not prac
 	pause_btn.visible = not prac
-	stick.visible = not prac
-	bat_btn.glow = prac
-	if bowl_group.visible or (m.bowl != null and m.bowl.active):
-		stick.visible = false
-		bat_btn.visible = false
-	else:
-		bat_btn.visible = true
+	_update_bat_hints(delta, show_hud)
 	# finding players sim
 	if cur_screen == "finding":
 		find_t += delta
@@ -3104,6 +3152,28 @@ func _process(delta):
 		if find_t > 5.2 and preview != "finding":
 			goto("toss")
 
+
+func _update_bat_hints(delta: float, show_hud: bool):
+	var eligible: bool = show_hud and preview == "" and m.batting_gestures_active() and not is_instance_valid(hint_ov)
+	if eligible and not bat_hint_seen:
+		bat_hint_seen = true
+		bat_hint_remaining = 3.2
+		var saved := ConfigFile.new()
+		saved.set_value("batting", "two_thumb_hint", true)
+		saved.save("user://batting-controls.cfg")
+	var show_it := eligible and bat_hint_remaining > 0.0
+	bat_hint_left.visible = show_it
+	bat_hint_right.visible = show_it
+	if not show_it: return
+	bat_hint_remaining = maxf(0.0, bat_hint_remaining - delta)
+	bat_hint_left.position = size * Vector2(0.25,0.78) - bat_hint_left.size * 0.5
+	bat_hint_right.position = size * Vector2(0.75,0.78) - bat_hint_right.size * 0.5
+	bat_hint_left.text = "Swipe to hit" if lefty else "Drag to move"
+	bat_hint_right.text = "Drag to move" if lefty else "Swipe to hit"
+	bat_hint_left.modulate.a = clampf(bat_hint_remaining / 0.35, 0.0, 1.0)
+	bat_hint_right.modulate.a = bat_hint_left.modulate.a
+	bat_hint_left.queue_redraw()
+	bat_hint_right.queue_redraw()
 
 # ---------------------------------------------------------------- field placement
 class FieldMap extends Control:

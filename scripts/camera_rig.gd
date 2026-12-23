@@ -27,6 +27,10 @@ func setup(main_node):
 	pos = m.cam_base
 	look = m.BAT_LOOK
 	fov = m.BAT_FOV
+	# Main advances the ball after calling update(); track the final position for this frame.
+	process_priority = 20
+	_make_shot_visuals()
+	_clear_shot_graphics()
 
 var cine_t := 0.0
 var cine_pos := Vector3.ZERO
@@ -36,7 +40,7 @@ var entry_track := false
 
 # closer low side cut on a diving catch, with a short slow-mo beat
 func catch_cut(fpos: Vector3, fwd: Vector3):
-	if reduce_motion:
+	if reduce_motion or uses_broadcast():
 		return
 	cine_t = 1.7
 	var side = Vector3(-fwd.z, 0, fwd.x)
@@ -85,7 +89,7 @@ func over_handoff():
 
 # six (#44): a short slow-mo beat so the flight off the roof reads
 func big_hit_beat():
-	if reduce_motion:
+	if reduce_motion or uses_broadcast():
 		return
 	if m.fast:
 		return
@@ -98,7 +102,7 @@ func big_hit_beat():
 
 # bowled / run out: close cut on the broken stumps with a short slow-mo
 func stump_cut(base: Vector3, away: Vector3):
-	if reduce_motion:
+	if reduce_motion or uses_broadcast():
 		return
 	cine_t = 1.08
 	cine_pos = base + Vector3(3.2, 1.3, 0.7 * (1.0 if away.z > 0.0 else -1.0))
@@ -113,7 +117,7 @@ func stump_cut(base: Vector3, away: Vector3):
 		Engine.time_scale = 1.0
 
 func close_call(base: Vector3, direction: Vector3):
-	if reduce_motion:
+	if reduce_motion or uses_broadcast():
 		return
 	cine_t = 1.0
 	cine_pos = base + Vector3(3.7, 1.15, 1.15 * signf(direction.z))
@@ -129,6 +133,357 @@ func close_call(base: Vector3, direction: Vector3):
 
 var contact_kick := Vector3.ZERO
 
+# Presentation only. The incoming push uses the delivery clock, not camera
+# displacement, so neither physics nor the input time/coordinates are changed.
+const WIDE_POS := Vector3(-6.5, 6.7, 17.8)
+const WIDE_LOOK := Vector3(-0.4, 1.9, -2.4)
+const WIDE_FOV := 59.0
+const CREASE_POS := Vector3(-2.58, 2.58, 10.45)
+const CREASE_LOOK := Vector3(-0.14, 1.33, 5.7)
+const CREASE_FOV := 44.0
+const CREASE_HOLD := 0.46
+var batting_view := false
+var keeper_cached: Node3D
+var release_seen := false
+var delivery_locked := false
+var approach_start_pos := Vector3.ZERO
+var approach_start_look := Vector3.ZERO
+var approach_start_fov := WIDE_FOV
+var had_hit := false
+var terminal_t := 0.0
+var old_state := -1
+var wickets_at_release := 0
+var keeper_parts: Array[Dictionary] = []
+var keeper_faded := false
+var ball_overlay: BallSightline
+var track_layer: CanvasLayer
+var shot_view: ShotGraphic
+var shot_shadow: MeshInstance3D
+var roof_hold: MeshInstance3D
+var seen_shot := false
+var shot_age := 0.0
+var shot_entry := Vector3.ZERO
+var boundary_kind := ""
+var boundary_point := Vector3.ZERO
+var hold_started := false
+var shot_history: Array[Vector3] = []
+var history_age := 0.0
+
+class ShotGraphic extends Control:
+	var center := Vector2.ZERO
+	var trace := PackedVector2Array()
+	var radius := 7.5
+	func _draw():
+		for i in range(1, trace.size()):
+			var strength := float(i) / float(trace.size() - 1)
+			var thick := lerpf(1.5, 5.0, strength)
+			draw_line(trace[i-1], trace[i], Color(0.20, 0.10, 0.07, 0.58 * strength), thick + 2.0, true)
+			draw_line(trace[i-1], trace[i], Color(1.0, 0.85, 0.49, 0.87 * strength), thick, true)
+		draw_circle(center, radius + 3.0, Color(1.0, 0.78, 0.36, 0.23), true, -1.0, true)
+		draw_circle(center, radius + 1.4, Color(0.19, 0.08, 0.04, 0.97), true, -1.0, true)
+		draw_circle(center, radius, Color(1.0, 0.51, 0.25), true, -1.0, true)
+		draw_arc(center, radius - 0.8, 0.0, TAU, 20, Color(1.0, 0.95, 0.66), 1.9, true)
+		draw_arc(center + Vector2(-1.6, -0.6), radius * 0.58, -1.18, 1.05, 8, Color(1.0, 0.89, 0.75), 1.15, true)
+		draw_circle(center + Vector2(-2.8, -2.7), 1.35, Color(1.0, 0.99, 0.91), true, -1.0, true)
+
+class BallSightline extends Control:
+	var center := Vector2.ZERO
+	var tint := Color(0.85, 0.24, 0.14)
+	func _draw():
+		draw_circle(center, 4.3, Color(0.10, 0.06, 0.05, 0.90), true, -1.0, true)
+		draw_circle(center, 3.2, tint, true, -1.0, true)
+		draw_arc(center, 3.5, 0.0, TAU, 16, Color(1.0, 0.95, 0.75, 0.95), 1.0, true)
+
+func uses_broadcast() -> bool:
+	return m != null and m.bowl != null and not m.bowl.active and m.state in [m.BOWL_RUNUP, m.BOWL_ARM, m.FLIGHT, m.HITBALL, m.BETWEEN]
+
+func _runup_push(st: int):
+	var runup_length: float = maxf(0.1, float(m.bstyle.get("dur", 1.0)))
+	var t := smoothstep(0.0, runup_length * 0.92, float(m.runup_t)) if st == m.BOWL_RUNUP else 1.0
+	pos = approach_start_pos.lerp(CREASE_POS, t)
+	look = approach_start_look.lerp(CREASE_LOOK, t)
+	fov = lerpf(approach_start_fov, CREASE_FOV, t)
+
+func _incoming_target(dt: float):
+	if not release_seen:
+		release_seen = true
+		wickets_at_release = m.wickets
+		delivery_locked = true
+	if m.ball_pos.z > m.Z_STUMPS + 0.35 and m.keeper_exchange.get("phase", "") == "bye_chase":
+		# The hitting window has passed; keep a missed ball and the moving keeper visible.
+		var bye: Vector3 = m.ball_pos
+		pos = pos.lerp(Vector3(-7.6 + clampf(bye.x * 0.20, -5.0, 5.0), 6.9, clampf(bye.z + 6.0, 15.0, 24.0)), _damp(4.5, dt))
+		look = look.lerp(Vector3(bye.x * 0.52, 1.0, clampf(bye.z - 2.0, 6.0, 17.0)), _damp(5.5, dt))
+		fov = lerpf(fov, 63.0, _damp(3.5, dt))
+func _follow_target(dt: float, bp: Vector3):
+	if not seen_shot:
+		# Start from the exact incoming camera heading; no first-frame cut.
+		shot_entry = (look - pos).normalized() - (bp - pos).normalized()
+		seen_shot = true
+	else:
+		shot_age += dt
+	var blend := smoothstep(0.0, 0.42, shot_age)
+	var destination := Vector3(clampf(bp.x * 0.66 - 7.2, -17.0, 14.0), clampf(8.7 + bp.y * 0.52, 8.7, 15.0), clampf(bp.z * 0.70 + 14.5, -8.0, 21.0))
+	pos = pos.lerp(destination, _damp(3.8, dt) * blend)
+	var axis := (bp - pos).normalized()
+	# Direct aim keeps the ball near center instead of chasing a lagging crop.
+	# The small high-in-frame bias leaves room for the foot of the shot.
+	var up := axis.cross(Vector3.UP).normalized().cross(axis).normalized()
+	var aim := (axis + shot_entry * (1.0 - blend) - up * 0.075 * blend).normalized()
+	look = pos + aim * 18.0
+	fov = lerpf(fov, 59.0 + clampf(bp.y * 0.85, 0.0, 8.0), _damp(4.0, dt) * blend)
+
+func _ground_mark(ring: bool) -> MeshInstance3D:
+	var mark := MeshInstance3D.new()
+	var plane := PlaneMesh.new()
+	plane.size = Vector2.ONE
+	mark.mesh = plane
+	mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var gradient := Gradient.new()
+	if ring:
+		gradient.offsets = PackedFloat32Array([0.0, 0.55, 0.66, 0.78, 0.90, 1.0])
+		gradient.colors = PackedColorArray([Color(0.11,0.06,0.03,0.12), Color(0.11,0.06,0.03,0.28), Color(1.0,0.83,0.43,0.98), Color(1.0,0.83,0.43,0.98), Color(0.12,0.07,0.04,0.32), Color(0.10,0.06,0.04,0.0)])
+	else:
+		gradient.offsets = PackedFloat32Array([0.0, 0.28, 0.75, 1.0])
+		gradient.colors = PackedColorArray([Color(0.04,0.025,0.02,1.0), Color(0.04,0.025,0.02,0.89), Color(0.04,0.025,0.02,0.21), Color(0.04,0.025,0.02,0.0)])
+	var texture := GradientTexture2D.new()
+	texture.width = 32
+	texture.height = 32
+	texture.fill = GradientTexture2D.FILL_RADIAL
+	texture.fill_from = Vector2(0.5, 0.5)
+	texture.fill_to = Vector2(1.0, 0.5)
+	texture.gradient = gradient
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_texture = texture
+	mark.material_override = mat
+	mark.visible = false
+	m.add_child(mark)
+	return mark
+
+func _make_shot_visuals():
+	if is_instance_valid(shot_view): return
+	track_layer = CanvasLayer.new()
+	track_layer.layer = 1
+	add_child(track_layer)
+	shot_view = ShotGraphic.new()
+	shot_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	track_layer.add_child(shot_view)
+	shot_shadow = _ground_mark(false)
+	roof_hold = _ground_mark(true)
+	roof_hold.scale = Vector3(1.17, 1.0, 1.17)
+
+func _shot_graphics(bp: Vector3, dt: float):
+	_make_shot_visuals()
+	var point: Vector2 = m.cam.unproject_position(bp)
+	if not m.cam.is_position_behind(bp):
+		history_age += dt
+		if shot_history.is_empty() or (history_age >= 0.024 and shot_history.back().distance_squared_to(bp) > 0.025):
+			shot_history.append(bp)
+			history_age = 0.0
+			if shot_history.size() > 9: shot_history.pop_front()
+		if history_age > 0.09 and shot_history.size() > 1:
+			shot_history.pop_front()
+		var trace := PackedVector2Array()
+		if not reduce_motion:
+			for prior in shot_history:
+				if not m.cam.is_position_behind(prior): trace.append(m.cam.unproject_position(prior))
+			if not trace.is_empty() and trace[trace.size()-1].distance_squared_to(point) > 0.20: trace.append(point)
+		shot_view.trace = trace
+		shot_view.center = point
+		shot_view.radius = clampf(8.8 - m.cam.position.distance_to(bp) * 0.056, 6.2, 8.0)
+		shot_view.show()
+		shot_view.queue_redraw()
+		_guard_callout(point)
+	else:
+		shot_view.hide()
+	var height := clampf(bp.y / 11.0, 0.0, 1.0)
+	var shade_size := lerpf(0.86, 1.45, height)
+	shot_shadow.position = Vector3(bp.x, 0.034, bp.z)
+	shot_shadow.scale = Vector3(shade_size, 1.0, shade_size)
+	shot_shadow.material_override.albedo_color.a = lerpf(0.92, 0.66, height)
+	shot_shadow.visible = maxf(absf(bp.x), absf(bp.z)) < m.ROOF_HALF - 0.15
+	roof_hold.hide()
+
+func _guard_callout(point: Vector2):
+	if is_instance_valid(m.ui) and m.ui.has_method("protect_ball_view"):
+		m.ui.protect_ball_view(point)
+
+func _clear_shot_graphics():
+	if is_instance_valid(shot_view):
+		shot_view.hide()
+		shot_shadow.hide()
+		roof_hold.hide()
+
+func _reset_shot():
+	_clear_shot_graphics()
+	seen_shot = false
+	shot_age = 0.0
+	hold_started = false
+	boundary_kind = ""
+	shot_history.clear()
+	history_age = 0.0
+
+func _mark_boundary(kind: String):
+	boundary_kind = kind
+	# Use the real scoring position. An airborne six ends at the roof line;
+	# do not predict or invent an out-of-play landing point.
+	var at: Vector3 = m.ball_pos
+	var edge: float = m.ROOF_HALF - 0.48
+	if maxf(absf(at.x), absf(at.z)) >= m.ROOF_HALF - 0.85:
+		var edge_proj := at * (edge / maxf(absf(at.x), absf(at.z)))
+		boundary_point = Vector3(edge_proj.x, 0.06, edge_proj.z)
+	else:
+		boundary_point = Vector3(at.x, 0.06, at.z)
+
+func _apply_broadcast_view():
+	m.cam.position = pos
+	m.cam.fov = fov
+	m.cam.look_at(look, Vector3.UP)
+
+func _process(delta: float):
+	if m == null or m.state == m.PAUSED: return
+	if not uses_broadcast() or (is_instance_valid(m.rp) and m.rp.playing):
+		_clear_shot_graphics()
+		return
+	var step := minf(delta, 0.07)
+	if m.state == m.HITBALL and m.ball_live and m.ball.visible:
+		had_hit = true
+		var bp: Vector3 = m.ball_pos
+		if not reduce_motion:
+			_follow_target(step, bp)
+			_apply_broadcast_view()
+		_update_sightline(true)
+		if is_instance_valid(ball_overlay): ball_overlay.hide()
+		_shot_graphics(bp, step)
+	elif m.state == m.BETWEEN and not boundary_kind.is_empty():
+		if not hold_started:
+			terminal_t = 0.76
+			hold_started = true
+		if terminal_t > 0.0:
+			if not reduce_motion:
+				var target := boundary_point + Vector3.UP * 0.68
+				look = look.lerp(target, _damp(4.7, step))
+				_apply_broadcast_view()
+			_make_shot_visuals()
+			shot_view.hide()
+			shot_shadow.hide()
+			roof_hold.position = boundary_point
+			roof_hold.material_override.albedo_color.a = clampf(terminal_t * 9.0, 0.0, 0.92)
+			roof_hold.show()
+			_guard_callout(m.cam.unproject_position(boundary_point))
+		else:
+			_clear_shot_graphics()
+	else:
+		_clear_shot_graphics()
+		if m.state == m.FLIGHT and m.ball_live and not m.cam.is_position_behind(m.ball_pos):
+			_guard_callout(m.cam.unproject_position(m.ball_pos))
+
+func _keeper_fade(on: bool):
+	if on == keeper_faded:
+		return
+	keeper_faded = on
+	if on and is_instance_valid(m.keeper) and keeper_cached != m.keeper:
+		keeper_parts.clear()
+		keeper_cached = m.keeper
+		for mesh: MeshInstance3D in m.keeper.find_children("*", "MeshInstance3D", true, false):
+			if not mesh.mesh: continue
+			if mesh.material_override is StandardMaterial3D:
+				var material := mesh.material_override as StandardMaterial3D
+				var faded: StandardMaterial3D = material.duplicate()
+				faded.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+				faded.albedo_color.a *= 0.33
+				keeper_parts.append({"mesh":mesh,"surface":-1,"base":material,"fade":faded})
+			elif not mesh.material_override:
+				for i in mesh.mesh.get_surface_count():
+					var material := mesh.get_active_material(i) as StandardMaterial3D
+					if not material: continue
+					var faded: StandardMaterial3D = material.duplicate()
+					faded.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+					faded.albedo_color.a *= 0.33
+					keeper_parts.append({"mesh":mesh,"surface":i,"base":mesh.get_surface_override_material(i),"fade":faded})
+	for part in keeper_parts:
+		if not is_instance_valid(part.mesh): continue
+		if part.surface < 0: part.mesh.material_override = part.fade if on else part.base
+		else: part.mesh.set_surface_override_material(part.surface, part.fade if on else part.base)
+
+
+func _blocks(player: Node3D, ball_world: Vector3, point: Vector2) -> bool:
+	if not is_instance_valid(player) or not player.visible: return false
+	var origin: Vector3 = player.global_position
+	var cam_local: Vector3 = m.cam.to_local(origin + Vector3.UP)
+	if cam_local.z < m.cam.to_local(ball_world).z - 0.08 or cam_local.z >= -0.01: return false
+	# A conservative projected silhouette keeps the ball legible behind arms or gear.
+	var low: Vector2 = m.cam.unproject_position(origin - Vector3.UP * 0.06)
+	var high: Vector2 = m.cam.unproject_position(origin + Vector3.UP * 2.18)
+	var pad: float = maxf(4.0, low.distance_to(high) * 0.34)
+	return Rect2(Vector2(minf(low.x, high.x) - pad, minf(low.y, high.y) - 4.0), Vector2(absf(low.x-high.x)+2.0*pad, absf(low.y-high.y)+8.0)).has_point(point)
+
+func _update_sightline(active: bool):
+	var draw_ball := false
+	var fade_keeper := false
+	if active and m.ball_live and m.ball.visible and not m.cam.is_position_behind(m.ball_pos):
+		var point: Vector2 = m.cam.unproject_position(m.ball_pos)
+		fade_keeper = _blocks(m.keeper, m.ball_pos, point)
+		draw_ball = fade_keeper or _blocks(m.batter, m.ball_pos, point)
+		if draw_ball:
+			if not is_instance_valid(ball_overlay):
+				var layer := CanvasLayer.new()
+				layer.layer = 1
+				add_child(layer)
+				ball_overlay = BallSightline.new()
+				ball_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				layer.add_child(ball_overlay)
+			ball_overlay.center = point
+			ball_overlay.tint = m.ball.material_override.albedo_color if m.ball.material_override is StandardMaterial3D else Color(0.85,0.24,0.14)
+			ball_overlay.queue_redraw()
+	if is_instance_valid(ball_overlay): ball_overlay.visible = draw_ball
+	_keeper_fade(fade_keeper)
+
+func _broadcast_update(dt: float):
+	var st: int = m.state
+	var step := minf(dt, 0.07)
+	if st == m.BOWL_RUNUP or st == m.BOWL_ARM:
+		if old_state != m.BOWL_RUNUP and old_state != m.BOWL_ARM:
+			release_seen = false
+			delivery_locked = false
+			had_hit = false
+			terminal_t = 0.0
+			_reset_shot()
+			approach_start_pos = pos
+			approach_start_look = look
+			approach_start_fov = fov
+		_runup_push(st)
+	elif st == m.FLIGHT and not had_hit:
+		_incoming_target(step)
+	elif st == m.HITBALL or (st == m.FLIGHT and had_hit):
+		had_hit = true
+	elif st == m.BETWEEN:
+		if old_state != m.BETWEEN:
+			# Keep the crease in view after a miss/wicket, or hold the landing on a hit.
+			terminal_t = CREASE_HOLD if not had_hit or m.wickets > wickets_at_release else 0.55
+			if not boundary_kind.is_empty(): terminal_t = 0.76
+		if terminal_t > 0.0:
+			terminal_t -= step
+			if not had_hit or m.wickets > wickets_at_release:
+				var a := _damp(3.5, step)
+				pos = pos.lerp(CREASE_POS, a)
+				look = look.lerp(CREASE_LOOK, a)
+				fov = lerpf(fov, CREASE_FOV, a)
+		else:
+			_return_wide(step, 3.1)
+	_apply_broadcast_view()
+	if st != m.HITBALL: _update_sightline(st == m.FLIGHT)
+	old_state = st
+
+func _return_wide(dt: float, rate: float):
+	var a := _damp(rate, dt)
+	pos = pos.lerp(WIDE_POS,a)
+	look = look.lerp(WIDE_LOOK,a)
+	fov = lerpf(fov,WIDE_FOV,a)
+
+
 func contact_nudge(hand: float):
 	if not reduce_motion:
 		contact_kick = Vector3(-0.09 * hand, 0.045, 0.14)
@@ -138,6 +493,32 @@ func _damp(rate: float, dt: float) -> float:
 
 # returns false while another system (bowling view) owns the camera
 func update(dt: float, shake: Vector3) -> bool:
+	if uses_broadcast():
+		if not batting_view:
+			pos = m.cam.position
+			look = pos - m.cam.transform.basis.z * 14.0
+			fov = m.cam.fov
+			old_state = -1
+			release_seen = false
+			had_hit = false
+			terminal_t = 0.0
+			_reset_shot()
+		batting_view = true
+		was_bowling = false
+		cine_t = 0.0
+		skippable = false
+		if reduce_motion:
+			_return_wide(minf(dt,0.07), 4.0)
+			m.cam.position = pos
+			m.cam.fov = fov
+			m.cam.look_at(look, Vector3.UP)
+			_update_sightline(m.state == m.FLIGHT or m.state == m.HITBALL)
+		else:
+			_broadcast_update(dt)
+		return true
+	if batting_view:
+		batting_view = false
+		_update_sightline(false)
 	if reduce_motion:
 		cine_t = 0.0
 		shake = Vector3.ZERO
@@ -248,6 +629,9 @@ func skyline_cut():
 
 # FOUR / SIX: slow-mo beat, FOV punch, longer hold on the ball before gliding back
 func highlight(kind: String):
+	if uses_broadcast():
+		_mark_boundary(kind)
+		return
 	if reduce_motion:
 		return
 	hold_t = 0.7 if kind == "six" else 0.5
@@ -266,6 +650,10 @@ func pickup():
 	hold_t = max(hold_t, 0.35)
 
 func reset():
+	_reset_shot()
+	_update_sightline(false)
+	keeper_parts.clear()
+	keeper_cached = null
 	cine_t = 0.0
 	big_track = 0.0
 	entry_track = false

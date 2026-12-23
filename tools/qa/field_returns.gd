@@ -143,7 +143,7 @@ func go():
 	await frame("direct-hit",Vector3(0,.86,8.0),Vector3(-4.2,1.10,-2.0))
 	run_logic(55)
 	ck(m.wickets == 1 and m.runs == 1, "Run-out counts the completed leg and drops the unfinished one")
-	ck(m.cam_rig.cine_t > 0.0,"Direct-hit close call requests a cut")
+	ck(m.cam_rig.cine_t == 0.0,"Broadcast batting does not cut away for a direct-hit close call")
 	reset()
 	m.cam_rig.cine_t = 0.0
 	m.cam_rig.reduce_motion = true

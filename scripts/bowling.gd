@@ -223,8 +223,6 @@ func _process(delta):
 		m.ui.toggle_field_panel()
 	if not active or m.state != m.BOWLING:
 		return
-	m.ui.stick.visible = false
-	m.ui.bat_btn.visible = false
 	var d = minf(delta,.12) * (2.5 if m.fast else 1.0)
 	t += d
 	if touch_test:
@@ -350,7 +348,8 @@ func build_selector():
 		b.add_theme_stylebox_override("pressed", sb)
 		var key = n[0]
 		b.pressed.connect(func(): pick_type(key))
-		m.ui.hud_c.add_child(b)
+		# Keep delivery types inside the bowling-only HUD, outside the batting restore list.
+		m.ui.bowl_group.add_child(b)
 		type_btns[key] = b
 		x += 118.0
 	pick_type("fast")
@@ -899,7 +898,7 @@ func end_innings():
 		m.first_card = card
 		m.finish_match()
 
-# batting controls (stick, bat button, timing bar) are hidden while the user bowls
+# Batting UI (including the timing bar) is hidden while the user bowls.
 func hide_bat_controls():
 	hidden_nodes.clear()
 	for host in [m.ui.hud_l, m.ui.hud_r, m.ui.hud_c]:

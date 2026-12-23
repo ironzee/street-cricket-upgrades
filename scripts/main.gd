@@ -256,6 +256,12 @@ var debug_im: ImmediateMesh
 var debug_due := 0.0
 var qa_log := false
 var live_clock := 0.0
+var played_ball_age := 0.0
+var settled_chase_age := 0.0
+var settled_chase_best := INF
+var settled_chase_recovery := false
+const SETTLED_CHASE_GRACE := 1.2
+const PLAYED_BALL_SAFETY_TIME := 24.0
 const LIVE_TICK := 1.0 / 120.0
 var stepped_out := false
 var lefty := false
@@ -434,12 +440,26 @@ var pause_at = -1.0
 var pause_done = false
 var custom_shot_times := []
 var seed_arg = -1
-# gameplay-screens: swipe aiming (touch or mouse drag; release = swing)
+# Batting gestures. The lanes claim touches by index from start to lift.
 const SWIPE_MIN = 22.0
 const SWIPE_LOFT = 110.0
-var ptr_down = false
-var ptr_start := Vector2.ZERO
-var ptr_swiping = false
+const NO_BAT_POINTER := -1000
+const BAT_MOUSE_POINTER := -1001
+const BAT_SWIPE_START := 16.0
+var move_pointer := NO_BAT_POINTER
+var shot_pointer := NO_BAT_POINTER
+var move_start := Vector2.ZERO
+var move_origin := Vector2.ZERO
+var move_goal := Vector2.ZERO
+var move_guard := Vector2.ZERO
+var move_requested := false
+var shot_start := Vector2.ZERO
+var shot_last := Vector2.ZERO
+var shot_last_at := 0
+var shot_speed := 0.0
+var shot_triggered := false
+var shot_accepted := false
+var last_bat_touch_at := -1000000
 var swipe_ang = 0.0
 var use_swipe_ang = false
 var swipe_line: Line2D
@@ -684,6 +704,7 @@ func _ready():
 	cam_rig = load("res://scripts/camera_rig.gd").new()
 	add_child(cam_rig)
 	cam_rig.setup(self)
+	get_viewport().size_changed.connect(_cancel_bat_pointers)
 	rp = load("res://scripts/replay.gd").new()
 	rp.setup(self)
 	ex.add_difficulty_button(flow.panel_setup)
@@ -2853,6 +2874,7 @@ func _on_rematch():
 	flow.open_setup()
 
 func _on_pause():
+	_cancel_bat_pointers()
 	if state == TITLE or state == RESULT or state == FLOWMENU:
 		return
 	if state == PAUSED:
@@ -3157,8 +3179,10 @@ func set_keeper_depth(spin: bool):
 	Chars.play(keeper, "keeper_up" if spin else "keeper_ready")
 
 func set_preball_depth(kind: String):
+	_cancel_bat_pointers()
 	batter.position.x = striker_home().x
 	batter.position.z = batter_home.z + (STRIKER_SPIN_DEPTH if kind in SPIN_TYPES else STRIKER_PACE_DEPTH)
+	move_guard = Vector2(batter.position.x, batter.position.z)
 	set_keeper_depth(kind in SPIN_TYPES)
 
 func planned_over_delivery(over: int) -> Dictionary:
@@ -3172,6 +3196,8 @@ func planned_over_delivery(over: int) -> Dictionary:
 	return chosen
 
 func next_ball():
+	played_ball_age = 0.0
+	reset_settled_chase()
 	if bowling_follow_tw and bowling_follow_tw.is_valid():
 		bowling_follow_tw.kill()
 	pickup.clear()
@@ -3478,6 +3504,8 @@ func finish_practice():
 
 func deliver():
 	live_clock = 0.0
+	played_ball_age = 0.0
+	reset_settled_chase()
 	if match_card: match_card.delivery_striker = match_card.striker
 	for tw in field_reset_tweens:
 		if tw.is_valid(): tw.kill()
@@ -3646,13 +3674,13 @@ func first_over_aim_hint() -> String:
 func hint_delivery() -> Dictionary:
 	return dd if state == FLIGHT else pending_dd
 
-func _on_swing():
+func _on_swing(gesture_power: float = 0.0, gesture_loft: bool = false):
 	if leave_mode or state != FLIGHT or swing_age <= 0.45 or resolved:
 		return
 	swing_age = 0.0
 	var a: float = swipe_ang if use_swipe_ang else AIM_ANGLES[aim_idx]
 	var tapped := not use_swipe_ang and aim_idx == 2
-	var want_loft: bool = loft
+	var want_loft: bool = loft or gesture_loft
 	if aim_test != "":
 		a = aim_test.get_slice(",", 0).to_float()
 		want_loft = aim_test.contains(",loft")
@@ -3669,7 +3697,7 @@ func _on_swing():
 	if flow.mode == "practice" and flow.trainer_matches(aim,want_loft,tapped):
 		chosen = flow.trainer_shot
 	var clip: String = ph.SHOTS[chosen].clip
-	locked_shot = {"name": chosen, "aim": aim, "hand": hand, "loft": want_loft, "tapped": tapped, "clip": "bat_" + clip, "impact": 0.30, "pressed_z": ball_pos.z, "guide": Vector3.ZERO, "made_contact": false}
+	locked_shot = {"name": chosen, "aim": aim, "hand": hand, "loft": want_loft, "tapped": tapped, "clip": "bat_" + clip, "impact": 0.30, "pressed_z": ball_pos.z, "guide": Vector3.ZERO, "made_contact": false, "gesture_power": gesture_power, "gesture_height": h, "gesture_line": line}
 	shot_kind = clip
 	charge = 0.0
 	if charge_start > 0 and Time.get_ticks_msec() - charge_start < 1500:
@@ -3796,8 +3824,10 @@ func contact(hit: Dictionary) -> bool:
 	contact_sparks(hit.point,res.vel,res.type,float(res.quality))
 	if aim_ring:
 		aim_ring.visible = false
-	if charge > 0.35:
-		res.vel *= 1.0 + 0.22 * charge
+	var gesture_boost: float = locked_shot.get("gesture_power", 0.0)
+	var shot_boost := maxf(gesture_boost, charge if charge > 0.35 else 0.0)
+	if shot_boost > 0.0:
+		res.vel *= 1.0 + 0.22 * shot_boost
 	charge = 0.0
 	ball_vel = res.vel
 	bounce_count = 0
@@ -4956,6 +4986,7 @@ func _spawn_vent_smoke():
 		add_child(p)
 
 func _process(delta):
+	_bat_drag_update(delta)
 	_debug_update(delta)
 	fx_clock += delta
 	lod_t -= delta
@@ -5474,6 +5505,8 @@ func advance_live_clock(d: float) -> int:
 		advance_swing(LIVE_TICK)
 		if runs_started and (state == HITBALL or not running_extra.is_empty()):
 			advance_live_runs(LIVE_TICK)
+		if state == HITBALL:
+			played_ball_age += LIVE_TICK
 		if state == FLIGHT:
 			if keeper_exchange.is_empty() or keeper_exchange.get("phase") == "bye_chase":
 				step_ball(LIVE_TICK)
@@ -5485,6 +5518,9 @@ func advance_live_clock(d: float) -> int:
 				move_fielders(LIVE_TICK)
 		else:
 			advance_pickup(LIVE_TICK)
+		# Recovery is a last resort, after giving ordinary fielding the full tick.
+		if state == HITBALL and ball_live and played_ball_age >= PLAYED_BALL_SAFETY_TIME:
+			settle_stalled_play()
 		if state == FLIGHT and auto_play and bot_mode not in ["human","none"] and ball_live and not resolved and swing_age > .45 and ball_pos.z > Z_CONTACT - 1.6 and ball_vel.z > 0.0:
 			aim_idx = rng.randi_range(0,4)
 			update_aim_hud()
@@ -6156,12 +6192,51 @@ func backup_lane(lead: Vector2, direction: Vector2, from: Vector2) -> Vector2:
 	var aim := lead + direction * 1.65 + side * (1.62 if side.dot(from - lead) > 0.0 else -1.62)
 	return aim.clamp(Vector2.ONE * (-ROOF_HALF + 0.55), Vector2.ONE * (ROOF_HALF - 0.55))
 
+func reset_settled_chase():
+	settled_chase_age = 0.0
+	settled_chase_best = INF
+	settled_chase_recovery = false
+
+func needs_settled_ball_recovery(d: float) -> bool:
+	if not ball_rolling or ball_vel.length_squared() > 0.035:
+		reset_settled_chase()
+		return false
+	if settled_chase_recovery:
+		return true
+	var nearest := INF
+	for f: Node3D in fielders:
+		if is_instance_valid(f) and f.visible:
+			nearest = minf(nearest, Vector2(f.position.x - ball_pos.x, f.position.z - ball_pos.z).length())
+	if nearest < settled_chase_best - 0.25:
+		settled_chase_best = nearest
+		settled_chase_age = 0.0
+	else:
+		settled_chase_age += d
+	settled_chase_recovery = settled_chase_age >= SETTLED_CHASE_GRACE
+	return settled_chase_recovery
+
+func settle_stalled_play():
+	# Do not award unfinished legs or guess a wicket once play has stalled.
+	var complete := live_completed_runs()
+	pickup.clear()
+	keeper_exchange.clear()
+	catch_plan.clear()
+	if complete == 0 and runs_started:
+		cancel_early_runs()
+		Chars.play(batter, "idle")
+		Chars.play(nonstriker, "idle")
+	end_ball(complete, false, "fielded return (safety reset)")
+	update_run_button()
+	if qa_log: print("[fielding] live delivery recovered after safety timeout")
+
 func move_fielders(d: float):
 	if not ball_live or not pickup.is_empty():
 		return
-	# A dead-slow ball inside the ring is the bowler's to collect. Ordinary
-	# outfielders still chase, catch and return everything they can reach outside.
-	if ball_rolling and ball_vel.length_squared() < 0.64 and not fielders.is_empty() and legal_field_spot(ball_pos).distance_squared_to(ball_pos) > 0.64:
+	# Bowler can cross the protected pitch area to collect a stopped ball.
+	# Also hand over if the outfield chase stopped gaining ground, e.g. at the ring edge.
+	if needs_settled_ball_recovery(d) or (ball_rolling and ball_vel.length_squared() < 0.64 and not fielders.is_empty() and legal_field_spot(ball_pos).distance_squared_to(ball_pos) > 0.64):
+		for f: Node3D in fielders:
+			pull_up(f)
 		claim_bowler_for_return()
 		var to_ball := Vector2(ball_pos.x - bowler.position.x, ball_pos.z - bowler.position.z)
 		if to_ball.length_squared() < 0.72:
@@ -7103,6 +7178,10 @@ func update_aim_hud():
 		hud_aim[i].add_theme_color_override("font_color", COL.gold if i == aim_idx else Color(1, 1, 1, 0.35))
 
 func _input(event):
+	# Owned gestures keep their lane after crossing the center or passing over HUD.
+	if _owned_bat_event(event):
+		get_viewport().set_input_as_handled()
+		return
 	if cam_rig != null and cam_rig.skippable and cam_rig.cine_t > 0.0:
 		if (event is InputEventMouseButton and event.pressed) or (event is InputEventScreenTouch and event.pressed):
 			cam_rig.cine_t = 0.0
@@ -7138,45 +7217,155 @@ func _unhandled_input(event):
 			KEY_ESCAPE, KEY_P:
 				_on_pause()
 		return
-	var pos := Vector2.ZERO
-	var is_press = false
-	var is_release = false
-	var is_move = false
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-		pos = event.position
-		is_press = event.pressed
-		is_release = not event.pressed
-	elif event is InputEventScreenTouch:
-		pos = event.position
-		is_press = event.pressed
-		is_release = not event.pressed
-	elif event is InputEventMouseMotion or event is InputEventScreenDrag:
-		pos = event.position
-		is_move = true
-	if is_press and not ptr_down:
-		ptr_down = true
-		ptr_swiping = false
-		ptr_start = pos
-		if state != BOWLING and state in [BOWL_RUNUP, BOWL_ARM, FLIGHT]:
-			ui.show_shot_wheel(pos)
-	elif is_move and ptr_down:
-		var vec = pos - ptr_start
-		if vec.length() >= SWIPE_MIN:
-			ptr_swiping = true
-			swipe_apply(vec)
-			swipe_line.points = PackedVector2Array([ptr_start, pos])
-			swipe_line.visible = true
-			ui.aim_shot_wheel(swipe_ang, loft)
-	elif is_release and ptr_down:
-		ptr_down = false
-		swipe_line.visible = false
-		ui.hide_shot_wheel()
-		if ptr_swiping:
-			swipe_apply(pos - ptr_start)
-		ptr_swiping = false
-		_on_swing()
+	_begin_bat_event(event)
 
-func swipe_apply(vec: Vector2):
+func batting_gestures_active() -> bool:
+	var area := get_viewport().get_visible_rect().size
+	return not auto_play and is_instance_valid(bowl) and not bowl.active and area.x >= area.y and state in [BOWL_RUNUP, BOWL_ARM, FLIGHT] and not (rp != null and rp.playing)
+
+func _cancel_bat_pointers():
+	move_pointer = NO_BAT_POINTER
+	shot_pointer = NO_BAT_POINTER
+	move_requested = false
+	shot_triggered = false
+	shot_accepted = false
+
+func _notification(what):
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		_cancel_bat_pointers()
+
+func _begin_bat_event(event):
+	if not batting_gestures_active(): return
+	var id: int
+	if event is InputEventScreenTouch and event.pressed:
+		id = event.index
+		last_bat_touch_at = Time.get_ticks_msec()
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed and event.device != InputEvent.DEVICE_ID_EMULATION and Time.get_ticks_msec() - last_bat_touch_at > 400:
+		id = BAT_MOUSE_POINTER
+	else:
+		return
+	var box := get_viewport().get_visible_rect()
+	var pt: Vector2 = event.position
+	if not box.has_point(pt): return
+	var left_half := pt.x < box.get_center().x
+	if left_half != lefty:
+		if move_pointer != NO_BAT_POINTER: return
+		move_pointer = id
+		move_start = pt
+		move_origin = Vector2(batter.position.x, batter.position.z)
+		move_goal = move_origin
+		move_requested = false
+	else:
+		if shot_pointer != NO_BAT_POINTER: return
+		shot_pointer = id
+		shot_start = pt
+		shot_last = pt
+		shot_last_at = Time.get_ticks_usec()
+		shot_speed = 0.0
+		shot_triggered = false
+		shot_accepted = false
+	if qa_log: print("[bat gesture] claim ", id, " lane=", "move" if id == move_pointer else "shot", " owners=", [move_pointer,shot_pointer])
+	get_viewport().set_input_as_handled()
+
+func _owned_bat_event(event) -> bool:
+	if not batting_gestures_active():
+		return false
+	var id: int
+	var lift := false
+	var cancel := false
+	var pos: Vector2
+	if event is InputEventScreenTouch and not event.pressed:
+		id = event.index
+		pos = event.position
+		lift = true
+		cancel = event.canceled
+	elif event is InputEventScreenDrag:
+		id = event.index
+		pos = event.position
+	elif event is InputEventMouseMotion and event.device != InputEvent.DEVICE_ID_EMULATION:
+		id = BAT_MOUSE_POINTER
+		pos = event.position
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed and event.device != InputEvent.DEVICE_ID_EMULATION:
+		id = BAT_MOUSE_POINTER
+		pos = event.position
+		lift = true
+	else:
+		return false
+	if id == move_pointer:
+		if not cancel and not lift:
+			var v := pos - move_start
+			if move_requested or v.length_squared() >= 9.0:
+				var size2 := get_viewport().get_visible_rect().size
+				var k := maxf(1.0, minf(size2.x, size2.y))
+				var desired := move_origin + v * Vector2(5.8, 3.25) / k
+				move_goal = desired.clamp(move_guard - Vector2(1.04, 0.51), move_guard + Vector2(1.04, 0.43))
+				if not move_requested:
+					step_out_t = -1.0
+					if qa_log: print("[bat gesture] move ", id, " target=", move_goal, " owners=", [move_pointer,shot_pointer])
+				move_requested = true
+		if lift: move_pointer = NO_BAT_POINTER
+		return true
+	if id == shot_pointer:
+		# A release cannot fire. The moment the first directional drag crosses the
+		# dead zone is the timing input; later drag samples only raise shot power.
+		if not lift and not cancel: _sample_bat_swipe(pos)
+		if lift: shot_pointer = NO_BAT_POINTER
+		return true
+	return false
+
+func _sample_bat_swipe(pos: Vector2):
+	var now := Time.get_ticks_usec()
+	var v := pos - shot_start
+	var dist := v.length()
+	var dt := maxf(0.012, (now - shot_last_at) / 1000000.0)
+	var instant := minf(2800.0, pos.distance_to(shot_last) / dt)
+	shot_speed = maxf(shot_speed, instant)
+	shot_last = pos
+	shot_last_at = now
+	if dist < BAT_SWIPE_START: return
+	var distance_gain := smoothstep(BAT_SWIPE_START, 190.0 / sens_mult, dist)
+	var speed_gain := smoothstep(180.0, 1800.0 / sens_mult, shot_speed)
+	var power := distance_gain * lerpf(0.26, 1.0, speed_gain)
+	var wants_lift := dist >= SWIPE_LOFT / sens_mult
+	if not shot_triggered:
+		shot_triggered = true
+		if state == FLIGHT and not resolved and swing_age > 0.45 and not leave_mode:
+			swipe_apply(v, false)
+			_on_swing(power, wants_lift)
+			shot_accepted = not locked_shot.is_empty()
+			if qa_log and shot_accepted: print("[bat gesture] swing ", shot_pointer, " move=", move_pointer, " power=", power, " aim=", locked_shot.aim, " z=", locked_shot.pressed_z)
+	elif shot_accepted and state == FLIGHT and not locked_shot.is_empty():
+		locked_shot.gesture_power = maxf(float(locked_shot.gesture_power), power)
+		if wants_lift and not locked_shot.loft and not swing_missed and not resolved:
+			_promote_swipe_loft()
+
+func _promote_swipe_loft():
+	# A long stroke still gives access to lofted shots. Keep the timing, aim,
+	# and contact plane from the first real swipe sample, even if loft comes later.
+	var hand: float = locked_shot.hand
+	var aim: float = locked_shot.aim
+	var chosen: String = ph.choose_shot(aim, true, false, dd, locked_shot.gesture_height, float(locked_shot.gesture_line) * hand, block_mode, point_field_is_up(hand))
+	if flow.mode == "practice" and flow.trainer_matches(aim, true, false): chosen = flow.trainer_shot
+	var clip: String = ph.SHOTS[chosen].clip
+	var ap: AnimationPlayer = batter.get_meta("anim")
+	var phase := minf(ap.current_animation_position, float(locked_shot.impact) - 0.006)
+	locked_shot.name = chosen
+	locked_shot.loft = true
+	locked_shot.clip = "bat_" + clip
+	shot_kind = clip
+	Chars.play_controlled(batter, locked_shot.clip)
+	ap.seek(phase, true)
+
+func _bat_drag_update(delta: float):
+	if not batting_gestures_active():
+		if move_requested or move_pointer != NO_BAT_POINTER or shot_pointer != NO_BAT_POINTER: _cancel_bat_pointers()
+		return
+	if not move_requested: return
+	var b := 1.0 - exp(-17.0 * minf(delta, 0.06))
+	batter.position.x = lerpf(batter.position.x, move_goal.x, b)
+	batter.position.z = lerpf(batter.position.z, move_goal.y, b)
+
+func swipe_apply(vec: Vector2, sets_loft: bool = true):
 	# up the screen = straight; sideways = square; down = behind. Long swipe = loft.
 	var a = atan2(vec.x, -vec.y)   # full 360: 0 straight, + off side, +-PI behind the batter
 	swipe_ang = a
@@ -7188,24 +7377,26 @@ func swipe_apply(vec: Vector2):
 	elif a <= 0.7: aim_idx = 3
 	else: aim_idx = 4
 	update_aim_hud()
-	loft = vec.length() >= SWIPE_LOFT / sens_mult
+	if sets_loft: loft = vec.length() >= SWIPE_LOFT / sens_mult
 	if btn_loft:
 		btn_loft.set_pressed_no_signal(loft)
 
 func inject_swipe(dx: float, dy: float):
 	# test helper: synthetic touch press, drag and release
-	var start = Vector2(427, 330)
+	var view := get_viewport().get_visible_rect().size
+	var start := view * Vector2(0.25 if lefty else 0.75, 0.72)
+	var xf := get_viewport().get_final_transform()
 	var t = InputEventScreenTouch.new()
-	t.position = start
+	t.position = xf * start
 	t.pressed = true
 	Input.parse_input_event(t)
 	for i in range(1, 4):
 		await get_tree().create_timer(0.03).timeout
 		var dr = InputEventScreenDrag.new()
-		dr.position = start + Vector2(dx, dy) * (i / 3.0)
+		dr.position = xf * (start + Vector2(dx, dy) * (i / 3.0))
 		Input.parse_input_event(dr)
 	var r = InputEventScreenTouch.new()
-	r.position = start + Vector2(dx, dy)
+	r.position = xf * (start + Vector2(dx, dy))
 	r.pressed = false
 	Input.parse_input_event(r)
 

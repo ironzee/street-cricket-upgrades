@@ -1,5 +1,12 @@
 # Changelog (upgrade #231)
 
+## b129: combined rooftop test build
+
+- Keep b128's two-thumb, swipe-only batting controls, single-use hint and close run-up camera with b127 ball follow.
+- Confine delivery choices and Release to bowling; clear bowling state when leaving for the menu.
+- Give settled balls to the bowler if the fielding chase stalls. The last-resort dead-ball reset credits completed runs only and readies the next delivery.
+- Add packed-build regression scenarios for two-thumb batting, role-specific HUD and stalled runs.
+
 ## b123: NYC environment
 
 - Brooklyn uses Ironzee's fourteen 4K models, with the NYC rooftops, street canyon and Manhattan layers, cedar tank, lanterns and a brick/parapet and concrete court. Uses the original 4K sky-only plate for the golden and sunset looks.

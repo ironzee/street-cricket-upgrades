@@ -149,14 +149,14 @@ func _close_contact_gap(ci: int):
 		fr[0][bi] = tf
 
 func request_runout(z: float, out: bool) -> bool:
-	if pending or playing or buf.size() < 20 or m.fast or m.cam_rig.reduce_motion: return false
+	if pending or playing or buf.size() < 20 or m.fast or m.cam_rig.reduce_motion or m.cam_rig.uses_broadcast(): return false
 	review_end = z
 	review_frame = frame
 	request("runout", "OUT" if out else "NOT OUT")
 	return true
 
 func request(kind: String, note: String):
-	if playing or pending or m.fast or buf.size() < 20:
+	if playing or pending or m.fast or m.cam_rig.uses_broadcast() or buf.size() < 20:
 		return
 	pending = true
 	kind_note = note.to_lower()
