@@ -21,6 +21,8 @@ uniform float cl_cover = 0.5;
 uniform float cl_speed = 0.012;
 uniform float cl_alpha = 1.0;
 uniform float cirrus_amt = 0.5;
+uniform bool nyc_plate_on = false;
+uniform sampler2D nyc_plate : source_color, filter_linear_mipmap, repeat_disable;
 
 float hash(vec2 p) {
 	p = fract(p * vec2(123.34, 456.21));
@@ -154,6 +156,15 @@ void sky() {
 			acc = mix(acc, cc, cov * cl_alpha * 0.8);
 		}
 		col = acc;
+	}
+	if (nyc_plate_on) {
+		// Non-panoramic original plate: feather its front vista into the wraparound sky.
+		float az = atan(d.x, -d.z);
+		float el = asin(clamp(d.y, -1.0, 1.0));
+		vec2 uv = vec2(0.50 + az/2.15, 0.84 - el/0.81);
+		float edge = (1.0-smoothstep(0.33,0.50,abs(uv.x-0.5)))
+			* smoothstep(0.0,0.12,uv.y) * (1.0-smoothstep(0.82,1.0,uv.y));
+		col = mix(col,texture(nyc_plate,uv).rgb,edge);
 	}
 	COLOR = col;
 }

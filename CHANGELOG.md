@@ -1,5 +1,23 @@
 # Changelog (upgrade #231)
 
+## b129: combined rooftop test build
+
+- Keep b128's two-thumb, swipe-only batting controls, single-use hint and close run-up camera with b127 ball follow.
+- Confine delivery choices and Release to bowling; clear bowling state when leaving for the menu.
+- Give settled balls to the bowler if the fielding chase stalls. The last-resort dead-ball reset credits completed runs only and readies the next delivery.
+- Add packed-build regression scenarios for two-thumb batting, role-specific HUD and stalled runs.
+
+## b123: NYC environment
+
+- Brooklyn uses Ironzee's fourteen 4K models, with the NYC rooftops, street canyon and Manhattan layers, cedar tank, lanterns and a brick/parapet and concrete court. Uses the original 4K sky-only plate for the golden and sunset looks.
+- Includes the reviewed square-leg umpire facing and landscape results fixes.
+- Sources are archived in the private repo. No public deployment.
+
+## Staged: landscape match results and umpire facing
+
+- Rebuilt the landscape match result as three aligned panels: one set of maps, the full score and actions, and scrollable over-by-over stats. Hid the match HUD while results are open.
+- The square-leg umpire faces the striker before delivery, turns toward contact, and returns to the striker between balls.
+
 ## Staged: fitted Beach Cricket players
 
 - Replaced the on-field character art with fitted Beach Cricket bodies, hairstyles and protective gear. Rooftop XI kits and jersey numbers are applied to the new uniforms. Reprojected details from Ironzee's 4K kit masters into lightweight fabric maps. Stitched panels, seams and jersey numbers stay dynamic.

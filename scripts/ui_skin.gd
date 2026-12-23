@@ -13,7 +13,7 @@ var story_other_innings: Btn
 var story_pause_rules: Label
 var _story_squad_visible := false
 
-const BUILD_TAG := "batch-119"
+const BUILD_TAG := "batch-129"
 const Chars = preload("res://scripts/chars.gd")
 const TITLE_TIPS := [
 	"swipe early to drive straight",
@@ -839,7 +839,7 @@ func build_hints():
 	t.offset_right = -40
 	t.offset_top = 200
 	t.offset_bottom = 250
-	var l1 = lab(hint_ov, "SWIPE UP TO SWING THE BAT", 22, Color(1, 1, 1, 0.95), false)
+	var l1 = lab(hint_ov, "SWIPE TO AIM AND HIT", 22, Color(1, 1, 1, 0.95), false)
 	l1.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	l1.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l1.offset_left = 40
@@ -952,6 +952,9 @@ func cycle_sens():
 		sens_btn.text = "SENS: " + SENS_NAMES[sens_i]
 var banner: Brush
 var banner_tw: Tween
+var shot_chip: Pill
+var shot_chip_tw: Tween
+var chip_rows := [Vector2(36, 62), Vector2(36, 108), Vector2(36, 154), Vector2(36, 200)]
 var tut_group: Control
 var tut_step: Pill
 var tut_stats: Label
@@ -961,6 +964,10 @@ var trainer_index := 4
 var trainer_pick: Label
 var trainer_details: Label
 var tutorial_header: Brush
+var bat_hint_left: Pill
+var bat_hint_right: Pill
+var bat_hint_remaining := 0.0
+var bat_hint_seen := false
 var hint_card: Label
 var hint_key: Array = []
 var bowl_group: Control
@@ -1276,7 +1283,7 @@ func _apply_preview():
 			# dev preview with sample shots so the wagon wheel (#131) can be eyeballed
 			goto("")
 			m.result_title.text = "VICTORY!"
-			m.result_lines.text = "Sun Chasers 36/1 (2.4)\nMonsoon Strikers 35/2 (3.0)"
+			m.result_lines.text = "Sun Chasers 36/1 (2.4)\nMidnight Kites 35/2 (3.0)\nWon by 5 wickets (2 balls left)"
 			m.result_stats.text = "SIXES 3   FOURS 4   PERFECT 5   BEST HIT 41m\nPLAYER OF THE MATCH: AARAV (YOU)\nCAREER: 24 MATCHES   BEST 42   STRIKE RATE 118"
 			m.ex.shots = [
 				{"a": 0.0, "d": 1.0, "r": 6, "w": false},
@@ -1288,7 +1295,6 @@ func _apply_preview():
 			]
 			m.result_panel.visible = true
 			m.ex.over_tokens = [["1", "4", ".", "W", "2", "6"], ["6", ".", "4", "4", "1", "."]]
-			m.ex.show_summary()
 		"bowl":
 			show_bowl_hud(true)
 		"six", "four", "perfect", "runs", "out":
@@ -1414,15 +1420,28 @@ func build_hud():
 	stick.position = Vector2(14, 150 - 84 - 14)
 	stick.custom_minimum_size = Vector2(84, 84)
 	stick.size = Vector2(84, 84)
+	stick.hide()
 	bat_btn = BatBtn.new()
 	bat_btn.main_node = m
 	mk(hud_r, bat_btn, Vector2(150 - 84 - 14, 150 - 84 - 14), Vector2(84, 84))
+	bat_btn.hide()
+	bat_hint_left = mk_pill(self, "Drag to move", Vector2.ZERO, Vector2(168,38), Color(0.05,0.20,0.21,0.94), 22)
+	bat_hint_right = mk_pill(self, "Swipe to hit", Vector2.ZERO, Vector2(168,38), Color(0.05,0.20,0.21,0.94), 22)
+	bat_hint_left.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bat_hint_right.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bat_hint_left.hide()
+	bat_hint_right.hide()
+	var tutorial_cfg := ConfigFile.new()
+	if tutorial_cfg.load("user://batting-controls.cfg") == OK:
+		bat_hint_seen = tutorial_cfg.get_value("batting", "two_thumb_hint", false)
 	m.btn_run = mk_btn(hud_r, "RUN", "orange", "", Vector2(24, -5), Vector2(112, 48), 21)
 	m.btn_run.hide()
 	m.btn_run.pressed.connect(m._on_run_pressed)
 	banner = mk_brush(hud_c, "", Vector2(400, 70), Vector2(330, 88), 44)
 	banner.visible = false
 	banner.pivot_offset = Vector2(165, 44)
+	shot_chip = mk_pill(top_r, "", chip_rows[0], Vector2(148, 40), Color(0.14,0.10,0.24,0.97), 23, CREAM)
+	shot_chip.hide()
 	# batting options (#53), house rule (#7) and powerplay chip (#13)
 	# UI pass: the option buttons live behind one MENU button so the field stays clean like the mockup
 	var opts = Control.new()
@@ -1531,7 +1550,7 @@ func build_tutorial():
 	tut_stats = lab(tut_group, "SHOTS 0/5\nBEST  -", 14, CREAM, false)
 	tut_stats.position = Vector2(722, 88)
 	var bub = Bubble.new()
-	bub.text = "Tap when the marker reaches green"
+	bub.text = "Swipe when the marker reaches green"
 	mk(tut_group, bub, Vector2(300, 366), Vector2(320, 58))
 	tut_bubble = bub
 	hint_card = lab(hud_c,"",14,GOLD,true,2)
@@ -1711,7 +1730,37 @@ func exit_practice():
 	m.flow.mode = "match"
 	goto("lobby")
 
+func protect_ball_view(point: Vector2):
+	if not is_instance_valid(shot_chip) or not shot_chip.is_visible_in_tree(): return
+	var parent_local: Vector2 = shot_chip.get_parent().get_global_transform_with_canvas().affine_inverse() * point
+	if not Rect2(shot_chip.position, shot_chip.size).grow(16.0).has_point(parent_local): return
+	# Dock only when necessary, then stay put until the next callout.
+	for slot in chip_rows:
+		if not Rect2(slot, shot_chip.size).grow(16.0).has_point(parent_local):
+			shot_chip.position = slot
+			return
+
+func _show_shot_chip(text: String):
+	if banner_tw != null and banner_tw.is_valid(): banner_tw.kill()
+	banner.hide()
+	if shot_chip_tw != null and shot_chip_tw.is_valid(): shot_chip_tw.kill()
+	shot_chip.text = text
+	shot_chip.bg = Color(0.06,0.25,0.24,0.98) if text.begins_with("FOUR") else Color(0.15,0.09,0.24,0.98)
+	shot_chip.tc = Color(1.0,0.91,0.57) if text.begins_with("PERFECT") else CREAM
+	shot_chip.position = chip_rows[0]
+	shot_chip.modulate.a = 1.0
+	shot_chip.show()
+	shot_chip.queue_redraw()
+	shot_chip_tw = create_tween()
+	shot_chip_tw.tween_interval(1.06)
+	shot_chip_tw.tween_property(shot_chip, "modulate:a", 0.0, 0.24)
+	shot_chip_tw.tween_callback(shot_chip.hide)
+
 func show_banner(text: String, _c: Color):
+	if is_instance_valid(m.cam_rig) and m.cam_rig.uses_broadcast() and not m.fast and (text.begins_with("PERFECT") or text.begins_with("FOUR") or text.begins_with("SIX")):
+		_show_shot_chip(text)
+		return
+	if is_instance_valid(shot_chip): shot_chip.hide()
 	var fill = PURPLE
 	var tcol = CREAM
 	var ray = GOLD
@@ -2461,46 +2510,62 @@ func build_result_pause():
 	st.offset_top = -240
 	st.offset_bottom = 240
 	rs.add_child(st)
+	# The result and all analytics share this centered 854x480 safe area.
 	var pn = Panel2.new()
-	mk(st, pn, Vector2(237, 70), Vector2(380, 350))
-	var rb = mk_brush(st, "VICTORY!", Vector2(262, 40), Vector2(330, 76), 44)
-	m.result_title = Label.new()  # hidden proxy; main sets text/colour, we mirror it each frame
-	m.result_title.visible = false
+	mk(st, pn, Vector2(214, 69), Vector2(426, 369))
+	var rb = mk_brush(st, "VICTORY!", Vector2(237, 43), Vector2(380, 65), 36)
+	m.result_title = Label.new()  # Main writes this proxy; the brush draws it.
+	m.result_title.hide()
 	st.add_child(m.result_title)
-	m.result_lines = lab(st, "", 20, Color(0.14, 0.2, 0.22), false)
-	m.result_lines.position = Vector2(257, 130)
-	m.result_lines.size = Vector2(340, 100)
+	m.result_lines = lab(st, "", 20, TEAL_D, false)
+	place_result_label(m.result_lines, Vector2(232, 117), Vector2(390, 108))
 	m.result_lines.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	m.result_stats = lab(st, "", 13, TEAL, false)
-	m.result_stats.position = Vector2(247, 220)
-	m.result_stats.size = Vector2(360, 114)
-	m.result_stats.clip_text = true
+	m.result_lines.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	var stats_scroll := result_scroll(st, Vector2(235, 232), Vector2(384, 102))
+	m.result_stats = lab(stats_scroll, "", 13, TEAL_D, false)
+	m.result_stats.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	m.result_stats.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	m.result_stats.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	result_primary = mk_btn(st, "REMATCH", "orange", "bat", Vector2(257, 340), Vector2(180, 60), 24)
+	result_primary = mk_btn(st, "REMATCH", "orange", "bat", Vector2(231, 350), Vector2(155, 54), 20)
 	result_primary.pressed.connect(func(): m._on_rematch())
-	var sh = mk_btn(st, "SHARE", "teal_d", "", Vector2(447, 340), Vector2(150, 60), 20)  # #180
+	var result_card_btn := mk_btn(st, "SCORECARD", "teal_d", "", Vector2(396, 350), Vector2(117, 54), 14)
+	result_card_btn.pressed.connect(func(): show_match_card())
+	var sh := mk_btn(st, "SHARE", "teal_d", "", Vector2(523, 350), Vector2(100, 54), 17)
 	sh.pressed.connect(func(): m.share_card())
-	share_gold = lab(st, "GOLDEN HOUR", 12, Color(0.45, 0.32, 0.05), false)  # #190
-	share_gold.position = Vector2(447, 404)
-	share_gold.size = Vector2(150, 20)
+	share_gold = lab(st, "GOLDEN HOUR", 11, Color(0.45, 0.32, 0.05), false)
+	place_result_label(share_gold, Vector2(523, 409), Vector2(100, 18))
 	share_gold.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	share_gold.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	share_gold.add_theme_stylebox_override("normal", U.sbox(Color(0.99, 0.80, 0.28), Color(1.0, 0.95, 0.75), 10, 2))
-	share_gold.visible = false
-	var result_card_btn := mk_btn(st,"CARD","teal_d","",Vector2(245,400),Vector2(103,30),14)
-	result_card_btn.pressed.connect(func(): show_match_card())
-	var rg = RoundBtn.new()
+	share_gold.add_theme_stylebox_override("normal", U.sbox(Color(0.99, 0.80, 0.28), Color(1.0, 0.95, 0.75), 9, 2))
+	share_gold.hide()
+	var rg := RoundBtn.new()
 	rg.icon = "gear"
 	rg.pressed.connect(func(): m.meta.toggle_panel())
-	mk(st, rg, Vector2(560, 84), Vector2(36, 36))
-	shot_map_label = lab(st, "SHOT MAP", 14, Color(0.95, 0.89, 0.78, 0.9), false, 3)
-	shot_map_label.position = Vector2(66, 92)
+	mk(st, rg, Vector2(594, 109), Vector2(31, 31))
+	result_left = Control.new()
+	mk(st, result_left, Vector2(12, 82), Vector2(190, 356))
+	result_left.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	result_section(result_left, "WAGON WHEEL", Vector2.ZERO, Vector2(190, 193))
 	wheel = WagonWheel.new()
-	mk(st, wheel, Vector2(18, 112), Vector2(190, 190))
-	pitch_map_label = lab(st, "PITCH MAP", 14, Color(0.95, 0.89, 0.78, 0.9), false, 3)
-	pitch_map_label.position = Vector2(66, 308)
+	wheel.dark = true
+	wheel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mk(result_left, wheel, Vector2(12, 29), Vector2(166, 154))
+	result_section(result_left, "PITCH MAP", Vector2(0, 205), Vector2(190, 151))
 	pitch_map = PitchMap.new()
-	mk(st, pitch_map, Vector2(18, 328), Vector2(190, 130))
+	pitch_map.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mk(result_left, pitch_map, Vector2(11, 238), Vector2(168, 108))
+	result_right = Control.new()
+	result_right.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mk(st, result_right, Vector2(652, 82), Vector2(190, 356))
+	result_section(result_right, "OVER BY OVER", Vector2.ZERO, Vector2(190, 240))
+	var over_scroll := result_scroll(result_right, Vector2(12, 32), Vector2(166, 196))
+	result_over = lab(over_scroll, "", 13, TEAL_D, false)
+	result_over.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	result_over.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	result_section(result_right, "RUNS PER OVER", Vector2(0, 252), Vector2(190, 104))
+	result_graph = ResultGraph.new()
+	result_graph.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mk(result_right, result_graph, Vector2(10, 281), Vector2(170, 66))
 	m.result_panel = rs
 	result_brush = rb
 	# pause
@@ -2618,7 +2683,7 @@ func _exit_pause_menu() -> void:
 		m.flow.hide_hud()
 		open_tournament()
 		return
-	m.state = m.prev_state
+	m.bowl.abort_if_stuck()
 	m.flow.hide_hud()
 	m.flow.open_setup()
 
@@ -2747,13 +2812,75 @@ func _build_glossary(ps: Control):
 
 var result_brush: Brush
 var result_primary: Btn
-var shot_map_label: Label
-var pitch_map_label: Label
+var result_left: Control
+var result_right: Control
+var result_over: Label
+var result_graph: ResultGraph
+
+func place_result_label(label: Label, pos: Vector2, extent: Vector2) -> void:
+	label.position = pos
+	label.size = extent
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+
+func result_section(root: Control, title: String, pos: Vector2, extent: Vector2) -> void:
+	var panel := Panel.new()
+	panel.add_theme_stylebox_override("panel", U.sbox(CREAM, TEAL, 12, 3))
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mk(root, panel, pos, extent)
+	var cap := lab(panel, title, 13, CREAM, true)
+	cap.size = Vector2(extent.x, 28)
+	cap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	cap.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	cap.add_theme_stylebox_override("normal", U.sbox(TEAL, TEAL, 11, 0))
+
+func result_scroll(root: Control, pos: Vector2, extent: Vector2) -> ScrollContainer:
+	var sc := ScrollContainer.new()
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	mk(root, sc, pos, extent)
+	return sc
+
+class ResultGraph extends Control:
+	var values: Array = []
+	func _draw() -> void:
+		var baseline := size.y - 5
+		draw_line(Vector2(1, baseline), Vector2(size.x - 1, baseline), TEAL, 1.5)
+		if values.is_empty():
+			return
+		var peak := maxi(6, int(values.max()))
+		var step := size.x / values.size()
+		for i in values.size():
+			var width := maxf(1.0, minf(29.0, step * 0.68))
+			var height := 2.0 + (baseline - 5.0) * float(values[i]) / peak
+			var x := (i + 0.5) * step - width / 2.0
+			draw_rect(Rect2(x, baseline - height, width, height), TEAL)
+			draw_rect(Rect2(x, baseline - height, width, minf(height, 3.0)), Color(.98,.80,.25))
+
+func refresh_result_analytics() -> void:
+	wheel.shots = m.ex.shots
+	wheel.queue_redraw()
+	pitch_map.spots = m.pitch_spots
+	pitch_map.queue_redraw()
+	var overs: Array = m.ex.all_overs()
+	var totals: Array = m.ex.over_runs()
+	var lines := PackedStringArray()
+	for i in overs.size():
+		lines.append("OVER %d · %d RUNS\n%s" % [i + 1, totals[i], "  ".join(overs[i])])
+	result_over.text = "\n\n".join(lines) if not lines.is_empty() else "No deliveries recorded"
+	result_graph.values = totals
+	result_graph.queue_redraw()
+	result_over.get_parent().scroll_vertical = 0
+	m.result_stats.get_parent().scroll_vertical = 0
+
 
 # ---------------------------------------------------------------- per-frame sync
 # #161
 func boundary_pill(kind: String):
 	if bnd_pill == null:
+		return
+	if is_instance_valid(m.cam_rig) and m.cam_rig.uses_broadcast() and not m.fast:
+		bnd_pill.hide()
+		bnd_t = 0.0
 		return
 	bnd_pill.text = kind
 	if kind == "SIX":
@@ -2902,6 +3029,13 @@ func _process(delta):
 	var show_hud = not in_menu and m.state != 0 and not replay_result and not drill_result
 	if preview in ["bowl", "tutorial", "hud", "six", "four", "perfect", "runs", "out", "pause", "overcard", "hints"]:
 		show_hud = not in_menu
+	if m.result_panel.visible:
+		show_hud = false
+		if is_instance_valid(hint_ov): hint_ov.hide()
+		m.hud_timing.modulate.a = 0.0
+		m.hud_callout.modulate.a = 0.0
+		m.swipe_line.hide()
+		m.field_bark.hide()
 	# #173: one-time how-to hints on a new player's first match
 	if hint_ov == null and (preview == "hints" or (show_hud and m.meta != null and m.meta.stats.get("matches", 0) == 0 and not m.meta.hints_seen and not is_story and not m.bowl.active and m.flow.mode != "practice" and m.balls == 0)):
 		build_hints()
@@ -2956,16 +3090,10 @@ func _process(delta):
 		if result_primary.text != result_action:
 			result_primary.text = result_action
 			result_primary.queue_redraw()
-		if wheel != null: wheel.visible = not cup_result
-		if pitch_map != null: pitch_map.visible = not cup_result
-		shot_map_label.visible = not cup_result
-		pitch_map_label.visible = not cup_result
-		if vis and not _wheel_was and wheel != null:
-			wheel.shots = m.ex.shots
-			wheel.queue_redraw()
-		if vis and not _wheel_was and pitch_map != null:
-			pitch_map.spots = m.pitch_spots
-			pitch_map.queue_redraw()
+		result_left.visible = not cup_result
+		result_right.visible = not cup_result
+		if vis and not _wheel_was:
+			refresh_result_analytics()
 		_wheel_was = vis
 	# result screen text mirror
 	if result_brush != null and m.result_title != null:
@@ -2989,12 +3117,12 @@ func _process(delta):
 	var prac = (fl.mode == "practice" and show_hud) or preview == "tutorial"
 	if prac:
 		var step := 1 if m.balls <= 1 else (2 if m.balls <= 3 else 3)
-		var taught := "Tap when the marker reaches green" if step == 1 else ("Swipe left or right to place the shot" if step == 2 else "Swipe long to loft it for a SIX")
+		var taught := "Swipe when the marker reaches green" if step == 1 else ("Swipe left or right to place the shot" if step == 2 else "Swipe long to loft it for a SIX")
 		var guard: bool = m.state == m.BETWEEN or m.state == m.BOWL_RUNUP
 		var key := Vector3i(step,fl.prac_shots,fl.prac_best)
 		var trainer: bool = not fl.trainer_shot.is_empty()
 		var style := "SHOT TRAINER" if trainer else "PRACTICE TUTORIAL"
-		var gtxt: String = "%s\n%s" % [fl.trainer_shot,fl.trainer_grade if not fl.trainer_grade.is_empty() else fl.trainer_tip()] if trainer else ("Bat down. Watch for three taps." if guard else taught)
+		var gtxt: String = "%s\n%s" % [fl.trainer_shot,fl.trainer_grade if not fl.trainer_grade.is_empty() else fl.trainer_tip().replace("TAP SWING", "SHORT SWIPE")] if trainer else ("Bat down. Watch for three taps." if guard else taught)
 		if tutorial_header.text != style:
 			tutorial_header.text = style
 			tutorial_header.queue_redraw()
@@ -3010,13 +3138,7 @@ func _process(delta):
 	tut_group.visible = prac and show_hud
 	score_pill.visible = not prac
 	pause_btn.visible = not prac
-	stick.visible = not prac
-	bat_btn.glow = prac
-	if bowl_group.visible or (m.bowl != null and m.bowl.active):
-		stick.visible = false
-		bat_btn.visible = false
-	else:
-		bat_btn.visible = true
+	_update_bat_hints(delta, show_hud)
 	# finding players sim
 	if cur_screen == "finding":
 		find_t += delta
@@ -3030,6 +3152,28 @@ func _process(delta):
 		if find_t > 5.2 and preview != "finding":
 			goto("toss")
 
+
+func _update_bat_hints(delta: float, show_hud: bool):
+	var eligible: bool = show_hud and preview == "" and m.batting_gestures_active() and not is_instance_valid(hint_ov)
+	if eligible and not bat_hint_seen:
+		bat_hint_seen = true
+		bat_hint_remaining = 3.2
+		var saved := ConfigFile.new()
+		saved.set_value("batting", "two_thumb_hint", true)
+		saved.save("user://batting-controls.cfg")
+	var show_it := eligible and bat_hint_remaining > 0.0
+	bat_hint_left.visible = show_it
+	bat_hint_right.visible = show_it
+	if not show_it: return
+	bat_hint_remaining = maxf(0.0, bat_hint_remaining - delta)
+	bat_hint_left.position = size * Vector2(0.25,0.78) - bat_hint_left.size * 0.5
+	bat_hint_right.position = size * Vector2(0.75,0.78) - bat_hint_right.size * 0.5
+	bat_hint_left.text = "Swipe to hit" if lefty else "Drag to move"
+	bat_hint_right.text = "Drag to move" if lefty else "Swipe to hit"
+	bat_hint_left.modulate.a = clampf(bat_hint_remaining / 0.35, 0.0, 1.0)
+	bat_hint_right.modulate.a = bat_hint_left.modulate.a
+	bat_hint_left.queue_redraw()
+	bat_hint_right.queue_redraw()
 
 # ---------------------------------------------------------------- field placement
 class FieldMap extends Control:

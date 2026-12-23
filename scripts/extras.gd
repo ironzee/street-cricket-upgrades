@@ -261,14 +261,14 @@ func record(r: int, legal: bool, extra: int, wicket: bool, wide: bool, noball: b
 # #166: one-line ball-by-ball ticker, overs separated by bars
 func overs_ticker_text() -> String:
 	var parts = []
-	for ov in _all_overs():
+	for ov in all_overs():
 		parts.append(" ".join(ov))
 	return "  |  ".join(parts) if parts.size() > 0 else "no balls yet"
 
 # #168: runs per over, token values summed (extras count as 1)
 func over_runs() -> Array:
 	var out = []
-	for ov in _all_overs():
+	for ov in all_overs():
 		var tot = 0
 		for raw in ov:
 			var tok: String = raw.trim_suffix("+W")
@@ -389,20 +389,12 @@ var shots: Array = []        # {a: angle, d: dist 0..1, r: runs, w: wicket}
 var over_tokens: Array = []  # one array of strings per over
 var cur_over: Array = []
 var legal_in_over = 0
-var sum_layer: CanvasLayer
-var wheel: Control
-var over_label: Label
-var wheel_title: Label
-var over_panel: Panel
-var graph: Control  # #168
-
 func reset_summary():
 	shots.clear()
 	over_tokens.clear()
 	cur_over = []
 	legal_in_over = 0
 	hit_hist.clear()
-	hide_summary()
 
 func record_ball_token(r: int, legal: bool, wicket: bool, wide: bool, noball: bool, run_extra := ""):
 	var tok = "."
@@ -435,140 +427,11 @@ func record_shot(r: int, wicket: bool, pos: Vector3):
 		if hit_hist.size() > 8:
 			hit_hist.pop_front()
 
-func _all_overs() -> Array:
+func all_overs() -> Array:
 	var a = over_tokens.duplicate()
 	if cur_over.size() > 0:
 		a.append(cur_over)
 	return a
-
-func show_summary():
-	U.load_fonts()
-	if sum_layer == null:
-		sum_layer = CanvasLayer.new()
-		sum_layer.layer = 8
-		add_child(sum_layer)
-		var sum_root = Control.new()
-		sum_root.set_anchors_preset(Control.PRESET_FULL_RECT)
-		sum_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		sum_layer.add_child(sum_root)
-		wheel = Control.new()
-		wheel.position = Vector2(8, 150)
-		wheel.size = Vector2(205, 220)
-		wheel.draw.connect(_draw_wheel)
-		wheel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		sum_root.add_child(wheel)
-		wheel_title = Label.new()
-		wheel_title.text = "WAGON WHEEL"
-		wheel_title.add_theme_font_override("font", U.F_HEAD)
-		wheel_title.add_theme_font_size_override("font_size", 13)
-		wheel_title.add_theme_color_override("font_color", Color(0.99, 0.94, 0.82))
-		wheel_title.position = Vector2(0, 5)
-		wheel_title.size = Vector2(205, 20)
-		wheel_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		wheel.add_child(wheel_title)
-		over_panel = Panel.new()
-		over_panel.add_theme_stylebox_override("panel", U.sbox(Color(0.98, 0.93, 0.82), Color(0.10, 0.42, 0.42), 16, 4))
-		over_panel.position = Vector2(640, 120)
-		over_panel.size = Vector2(206, 240)
-		over_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		sum_root.add_child(over_panel)
-		var oh = Panel.new()
-		oh.add_theme_stylebox_override("panel", U.sbox(Color(0.10, 0.42, 0.42), Color(0.10, 0.42, 0.42), 12, 0))
-		oh.position = Vector2(0, 0)
-		oh.size = Vector2(206, 28)
-		oh.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		over_panel.add_child(oh)
-		var ot = Label.new()
-		ot.text = "OVER BY OVER"
-		ot.add_theme_font_override("font", U.F_HEAD)
-		ot.add_theme_font_size_override("font_size", 13)
-		ot.add_theme_color_override("font_color", Color(0.99, 0.94, 0.82))
-		ot.size = Vector2(206, 28)
-		ot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		ot.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		oh.add_child(ot)
-		over_label = Label.new()
-		over_label.add_theme_font_override("font", U.F_BODY)
-		over_label.add_theme_font_size_override("font_size", 15)
-		over_label.add_theme_color_override("font_color", Color(0.09, 0.16, 0.20))
-		over_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		over_label.position = Vector2(654, 150)
-		over_label.size = Vector2(180, 204)
-		sum_root.add_child(over_label)
-	var txt = ""
-	var i = 1
-	for ov in _all_overs():
-		var tot = 0
-		var line = ""
-		for t in ov:
-			line += t + " "
-			if t == "Wd":
-				tot += 1
-			elif t.is_valid_int():
-				tot += t.to_int()
-			elif t.begins_with("Nb"):
-				tot += 1 + (t.substr(2).to_int() if t.length() > 2 else 0)
-		txt += "OV %d (%d)\n%s\n\n" % [i, tot, line.strip_edges()]
-		i += 1
-	over_label.text = txt
-	# #168: per-over run graph under the wagon wheel
-	if graph == null:
-		graph = Control.new()
-		graph.position = Vector2(8, 376)
-		graph.size = Vector2(205, 96)
-		graph.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		graph.draw.connect(_draw_graph)
-		sum_layer.get_child(0).add_child(graph)
-		var gt = Label.new()
-		gt.text = "RUNS PER OVER"
-		gt.position = Vector2(8, 4)
-		gt.add_theme_font_size_override("font_size", 13)
-		gt.add_theme_color_override("font_color", Color(0.10, 0.42, 0.42))
-		graph.add_child(gt)
-	graph.visible = true
-	graph.queue_redraw()
-	wheel.visible = true
-	over_label.visible = true
-	over_panel.visible = true
-	wheel.queue_redraw()
-
-func _draw_graph():
-	graph.draw_style_box(U.sbox(Color(0.98, 0.93, 0.82), Color(0.10, 0.42, 0.42), 12, 3), Rect2(0, 0, 205, 96))
-	var vals = over_runs()
-	if vals.size() == 0:
-		return
-	var peak = max(6, vals.max())
-	var bw = min(26.0, 180.0 / vals.size())
-	for i in range(vals.size()):
-		var h = 8.0 + 56.0 * vals[i] / peak
-		var x = 12.0 + i * bw
-		graph.draw_rect(Rect2(x, 84 - h, bw - 5, h), Color(0.10, 0.42, 0.42))
-		graph.draw_rect(Rect2(x, 84 - h, bw - 5, 4), Color(0.98, 0.80, 0.25))
-	graph.draw_line(Vector2(10, 85), Vector2(195, 85), Color(0.10, 0.42, 0.42), 2.0)
-
-func hide_summary():
-	if graph: graph.hide()
-	if wheel:
-		wheel.visible = false
-		over_label.visible = false
-		over_panel.visible = false
-
-func _draw_wheel():
-	var c = Vector2(102, 124)
-	var rad = 80.0
-	wheel.draw_style_box(U.sbox(Color(0.98, 0.93, 0.82), Color(0.10, 0.42, 0.42), 16, 4), Rect2(0, 0, 205, 220))
-	wheel.draw_style_box(U.sbox(Color(0.10, 0.42, 0.42), Color(0.10, 0.42, 0.42), 12, 0), Rect2(4, 4, 197, 24))
-	wheel.draw_circle(c, rad, Color(0.22, 0.58, 0.32))
-	wheel.draw_circle(c, rad * 0.55, Color(0.28, 0.65, 0.36))
-	wheel.draw_arc(c, rad * 0.55, 0, TAU, 40, Color(1, 1, 1, 0.35), 1.5)
-	wheel.draw_arc(c, rad, 0, TAU, 48, Color(0.99, 0.94, 0.82), 3.0)
-	wheel.draw_rect(Rect2(c + Vector2(-5, -16), Vector2(10, 32)), Color(0.87, 0.76, 0.55))
-	for s in shots:
-		var dir = Vector2(sin(s.a), -cos(s.a))
-		var col = Color(0.85, 0.2, 0.15) if s.w else (Color(1.0, 0.85, 0.2) if s.r == 6 else (Color(0.3, 0.95, 0.9) if s.r == 4 else (Color(1, 1, 1, 0.9) if s.r > 0 else Color(1, 1, 1, 0.35))))
-		wheel.draw_line(c, c + dir * rad * s.d, col, 3.5 if s.r >= 4 else 2.0, true)
-		if s.w:
-			wheel.draw_circle(c + dir * rad * s.d, 4.0, col)
 
 # ---------- AI scaling ----------
 const AI_MULT = [0.8, 1.0, 1.22]       # batting skill of the computer innings by level

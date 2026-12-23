@@ -149,7 +149,11 @@ func go():
 	m.cancel_early_runs()
 	m.rp.mark_release()
 	for j in 26: m.rp.record(.04)
+	ck(not m.rp.request_runout(m.Z_BOWL_STUMPS,false),"Broadcast batting does not queue an automatic run-out replay")
+	var last_state: int = m.state
+	m.state = m.CHASE  # Non-batting replay still offers the same crease view.
 	m.rp.request_runout(m.Z_BOWL_STUMPS,false)
+	m.state = last_state
 	ck(m.rp.pending and m.rp.review_end == m.Z_BOWL_STUMPS,"Close run-out review queues against the correct wicket")
 	for j in 20: m.rp.record(.04)
 	m.rp.begin("runout")
