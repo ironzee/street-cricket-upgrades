@@ -13,6 +13,7 @@ uniform bool cuff_style = false;
 uniform int part_mode = 0;
 void fragment() {
 	vec3 c;
+	float skin = 0.0;
 	if (part_mode == 0) {
 		float x = (UV.x - .5) * 2.0;
 		float y = 1.9 - UV.y * 2.0;
@@ -24,6 +25,7 @@ void fragment() {
 		float sleeve = 1.0 - smoothstep(.410,.424,ax);
 		float upper = smoothstep(.99,1.007,y);
 		float shirt = sleeve * (1.0 - smoothstep(neckline,neckline+.008,y));
+		skin = upper * (1.0 - shirt);
 		float piping = smoothstep(.137,.160,ax) * (1.0-smoothstep(.025,.052,abs(z))) * smoothstep(.126,.167,y);
 		// Close-camera sportswear detail without a baked texture or baked number.
 		vec2 fabric_xy = vec2(x*430. + z*55., y*480.);
@@ -67,6 +69,7 @@ void fragment() {
 			c = mix(c,ink.rgb,ink.a*shirt*smoothstep(.038,.069,-z));
 		}
 	} else if (part_mode == 1) {
+		skin = 1.0;
 		vec3 detail = texture(face_tex,UV).rgb;
 		vec3 tinted = detail * mix(vec3(1.), pal[0].rgb*1.5, .61);
 		c = mix(pal[0].rgb,tinted,smoothstep(.48,.82,UV2.x));
@@ -74,6 +77,12 @@ void fragment() {
 		c = pal[int(COLOR.r*16.0+.5)].rgb * COLOR.g;
 	}
 	ALBEDO = c;
-	ROUGHNESS = .84;
-	EMISSION = c * .11 * pow(1.0 - abs(dot(normalize(NORMAL),normalize(VIEW))),3.0);
+	ROUGHNESS = mix(.86, .69, skin);
+	// Diffuse wrap approximates shallow subsurface scattering on exposed skin.
+	// This is fed by the scene light, rather than glowing in the dark.
+	BACKLIGHT = vec3(.26, .083, .040) * skin;
+	float fresnel = pow(1.0 - abs(dot(normalize(NORMAL), normalize(VIEW))), 3.6);
+	RIM = .31 + .19 * skin;
+	RIM_TINT = .32;
+	EMISSION = mix(c, vec3(.94, .76, .59), .37) * .105 * fresnel;
 }

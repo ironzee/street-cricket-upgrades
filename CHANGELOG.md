@@ -1,5 +1,12 @@
 # Changelog (upgrade #231)
 
+## Unreleased: Rooftop lighting review
+
+- Give the Brooklyn court textured concrete with procedural variation, normal and roughness detail, and material occlusion. High quality adds screen-space AO.
+- Soften directional shadows, add Fresnel light on player silhouettes and use a diffuse-wrap approximation for skin scattering.
+- Add depth-aware volumetric haze behind the court, ACES tone mapping, and emissive bloom on rooftop lights.
+- Reflect the sky in flat window panes and render a small planar skyline reflection in a shallow runoff puddle by the cedar tank. Animated caustics sit on the submerged concrete. No collisions, surfaces or gameplay rules changed.
+
 ## b129: combined rooftop test build
 
 - Keep b128's two-thumb, swipe-only batting controls, single-use hint and close run-up camera with b127 ball follow.
