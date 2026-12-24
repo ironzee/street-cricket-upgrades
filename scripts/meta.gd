@@ -175,7 +175,7 @@ func play_contact(kind: String, quality: float):
 			else:
 				play_bat(minf(quality, 0.89))
 
-var tod_mode := "auto"      # auto, day, sunset, night
+var tod_mode := "auto"      # auto, day, sunset, dusk, night
 var team_kind := "sun"
 var trial_ball := false
 var retire_limit := 0
@@ -197,7 +197,7 @@ func last_man_allowed() -> bool:
 
 var bounce_rule := 0 # Standard catch, one tip with one hand, one bounce with either hand
 var weather_mode := "auto"  # auto (team-based), clear, rain
-var session_tod := "sunset"
+var session_tod := "day"
 var tod_btn: Button = null
 var wx_btn: Button = null
 var bat_btn: Button = null
@@ -482,7 +482,7 @@ func _cycle_level():
 	refresh_panel()
 
 func _cycle_tod():
-	var order = ["auto", "day", "sunset", "night"]
+	var order = ["auto", "day", "sunset", "dusk", "night"]
 	tod_mode = order[(order.find(tod_mode) + 1) % order.size()]
 	m.sfx("tap", -12.0)
 	_apply_tod()

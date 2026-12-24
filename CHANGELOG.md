@@ -1,5 +1,13 @@
 # Changelog (upgrade #231)
 
+## b130: Rooftop lighting pass
+
+- Give the Brooklyn court textured concrete with procedural variation, normal and roughness detail, and material occlusion. High quality adds screen-space AO.
+- Strengthen soft directional shadows and add contact shadows under players and stumps. Keep highlight roll-off with ACES, Fresnel on player silhouettes and a diffuse-wrap approximation for skin scattering.
+- Start in daylight. Dusk is available in settings with restrained glare, bloom and background haze. Keep the sky clear of detached legacy neon signs and leave the roof dry.
+- Reflect the sky in flat window panes. No puddle or water caustics.
+- Push closer during the bowler’s run-up and move to a clearer side angle for the batter, ball and wickets. Fade the keeper only if their projected silhouette crosses the sightline. No timing, collision, or scoring changes.
+
 ## b129: combined rooftop test build
 
 - Keep b128's two-thumb, swipe-only batting controls, single-use hint and close run-up camera with b127 ball follow.

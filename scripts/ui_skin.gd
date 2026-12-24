@@ -13,7 +13,7 @@ var story_other_innings: Btn
 var story_pause_rules: Label
 var _story_squad_visible := false
 
-const BUILD_TAG := "batch-129"
+const BUILD_TAG := "batch-130"
 const Chars = preload("res://scripts/chars.gd")
 const TITLE_TIPS := [
 	"swipe early to drive straight",
@@ -1906,7 +1906,7 @@ func build_title():
 	var b = mk_badge(st, "sun", Vector2(377, 36), Vector2(100, 116))
 	var br = mk_brush(st, "ROOFTOP XI", Vector2(187, 150), Vector2(480, 120), 62, TEAL_D)
 	br.rays = false
-	var sub = mk_brush(st, "STREET CRICKET AT SUNSET", Vector2(257, 276), Vector2(340, 40), 17, PURPLE)
+	var sub = mk_brush(st, "STREET CRICKET ON THE ROOF", Vector2(257, 276), Vector2(340, 40), 17, PURPLE)
 	sub.rays = false
 	var credit = lab(st, "Made by Ironzee", 14, CREAM, true, 2)
 	credit.position = Vector2(307, 311)
@@ -2911,7 +2911,7 @@ func set_vignette(tod: String):
 		"day": vig.modulate = Color(0.10, 0.14, 0.26, 0.16)
 		"golden": vig.modulate = Color(0.28, 0.16, 0.08, 0.22)
 		"sunset": vig.modulate = Color(0.30, 0.12, 0.06, 0.26)
-		"dusk": vig.modulate = Color(0.16, 0.08, 0.24, 0.32)
+		"dusk": vig.modulate = Color(0.13, 0.08, 0.20, 0.15)
 		"night": vig.modulate = Color(0.04, 0.06, 0.18, 0.40)
 		_: vig.modulate = Color(0.10, 0.12, 0.22, 0.24)
 

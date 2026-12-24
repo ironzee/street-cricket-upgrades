@@ -81,6 +81,11 @@ func frame_view():
  print("VIEW fit=",[rect.has_point(feet),rect.has_point(head),rect.has_point(bowl),rect.has_point(ball)]," ratio=",ratio()," pts=",[feet,head,bowl,ball]," viewport=",rect)
  check(rect.has_point(feet) and rect.has_point(head) and rect.has_point(bowl) and rect.has_point(ball),"batter full body, bowler and ball in frame")
  check(ratio() >= 0.38 and ratio() <= 0.58,"framing at about half screen height: " + str(ratio()))
+ for end in [m.Z_STUMPS,m.Z_BOWL_STUMPS]:
+  for x in [-.20, .20]:
+   for y in [0.0,.86]:
+    var wicket := Vector3(x,y,end)
+    check(not m.cam.is_position_behind(wicket) and rect.grow(-6.0).has_point(m.cam.unproject_position(wicket)),"entire wicket in frame at z="+str(end))
 func finish():
  print("FINISH failures=",fail)
  quit(fail)

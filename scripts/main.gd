@@ -838,6 +838,8 @@ func add_sphere(parent, r: float, pos: Vector3, c: Color, emission := false) -> 
 	return mi
 
 const NYC = preload("res://scripts/nyc_environment.gd")
+const ROOFTOP_LIGHTING = preload("res://scripts/rooftop_lighting.gd")
+var rooftop_lighting: Node3D
 var nyc: Node3D
 var nyc_old_roof: Array[Node3D] = []
 var nyc_old_palms: Array[Node3D] = []
@@ -853,6 +855,7 @@ func _apply_nyc_look():
 	if not nyc or not nyc.urban_roof: return
 	var brooklyn := skyline_i == 0
 	nyc.urban_roof.visible = brooklyn
+	if rooftop_lighting: rooftop_lighting.set_venue(brooklyn)
 	for n in nyc_old_palms: n.visible = not brooklyn
 	for n in nyc_old_roof: n.visible = not brooklyn
 	if nyc_hut: nyc_hut.visible = not brooklyn
@@ -861,14 +864,14 @@ func _apply_nyc_look():
 	if peepal: peepal.visible = not brooklyn
 	if crowd_3d: crowd_3d.position = Vector3(-16.4,1.,-5.) if brooklyn else Vector3(-14.5,8.34,-9.5)
 	for n in nyc_old_decor: n.visible = not brooklyn
-	for n in shaft_nodes: n.visible = not brooklyn
+	for n in shaft_nodes: n.visible = not brooklyn and tod_name in ["golden", "sunset", "dusk"]
 	for n in cshadow_nodes: n.visible = not brooklyn and tod_name in ["day","golden","sunset"]
 	for neighbor in nyc_neighbors:
 		var pos: Vector3 = neighbor.new if brooklyn else neighbor.old
 		neighbor.rig.position = pos
 		if neighbor.proxy: neighbor.proxy.position = pos
 	if env_ref and TODS.has(tod_name):
-		env_ref.fog_density = minf(.0035,TODS[tod_name]["fog_d"]) if brooklyn else TODS[tod_name]["fog_d"]
+		env_ref.fog_density = minf(.0017 if tod_name == "dusk" else .003,TODS[tod_name]["fog_d"]) if brooklyn else TODS[tod_name]["fog_d"]
 		env_ref.fog_light_color = Color(.63,.56,.66) if brooklyn else TODS[tod_name]["fog"]
 	if nyc_roof_plane: nyc_roof_plane.position.y = -.06 if brooklyn else 0.
 	for n in chalk_nodes: n.visible = brooklyn or tod_name == "dusk"
@@ -1069,6 +1072,10 @@ func build_world():
 	build_rain()
 	build_weatherfx()
 	build_floodlights()
+	rooftop_lighting = ROOFTOP_LIGHTING.new()
+	rooftop_lighting.name = "RooftopLighting"
+	add_child(rooftop_lighting)
+	rooftop_lighting.setup(self, env_ref, sun_light, skyline_groups[0], nyc.urban_roof)
 	build_scene_looks()
 
 func build_rain():
@@ -1576,20 +1583,14 @@ func set_facade_glow(tod: String):
 			facade_emit[gk][r3].albedo_color = tints2[r3] * warm2
 	var neon_on = tod == "sunset" or tod == "dusk" or tod == "night"
 	for n in neon_nodes:
-		n.visible = neon_on
-	var shafts_on = tod == "golden" or tod == "sunset" or tod == "dusk"
+		n.visible = neon_on and not skyline_groups[0].is_ancestor_of(n)
+	var shafts_on = skyline_i != 0 and tod in ["golden", "sunset", "dusk"]
 	for sh2 in shaft_nodes:
 		sh2.visible = shafts_on
 		# #149: golden-hour god rays read stronger (kept under the shimmer-safe cap)
 		(sh2.material_override as StandardMaterial3D).albedo_color.a = 0.16 if tod == "golden" else 0.09
 	if mote_batch: mote_batch.visible = tod == "golden"
 	if firefly_batch: firefly_batch.visible = tod == "dusk"
-	if env_ref != null:
-		var gl = tod == "dusk" or tod == "night"
-		env_ref.glow_enabled = gl
-		env_ref.glow_intensity = 0.7
-		env_ref.glow_bloom = 0.08
-		env_ref.glow_hdr_threshold = 1.0
 
 # window glow and neon are held steady (no flicker); only the tower beacons blink. Ticks at ~8 Hz
 func _flicker(delta: float):
@@ -1603,7 +1604,7 @@ func _flicker(delta: float):
 		for i in range(facade_mats.size()):
 			facade_mats[i].emission_energy_multiplier = tod_glow
 	for j in range(neon_nodes.size()):
-		neon_nodes[j].visible = (tod_name != "day" and tod_name != "golden")
+		neon_nodes[j].visible = tod_name in ["sunset", "dusk", "night"] and not skyline_groups[0].is_ancestor_of(neon_nodes[j])
 	for b2 in range(beacon_nodes.size()):
 		if is_instance_valid(beacon_nodes[b2]):
 			beacon_nodes[b2].visible = tod_name == "day" or (int(t * 1.4 + b2 * 0.7) % 2 == 0)
@@ -4838,6 +4839,7 @@ func update_scene_lod():
 
 func apply_quality(q: int):
 	quality = clamp(q, 0, 2)
+	if rooftop_lighting: rooftop_lighting.set_quality(quality)
 	# screen-space reflections on glass towers, HIGH only (#75): cheap and optional
 	if env_ref != null:
 		env_ref.ssr_enabled = quality == 2 and RenderingServer.get_current_rendering_method() == "forward_plus"
@@ -5353,7 +5355,7 @@ func _process(delta):
 			mn3.position = mo2["home"] + Vector3(sin(anim_t * 3.1 + mph) * mo2["r"], sin(anim_t * 4.3 + mph * 2.0) * 0.12, cos(anim_t * 2.7 + mph) * mo2["r"] * 0.6)
 	# #219: the rooftop ad panel drifts through a neon palette at night
 	if ad_panel != null and ad_mat != null:
-		ad_panel.visible = (tod_name != "day" and tod_name != "golden")
+		ad_panel.visible = skyline_i != 0 and tod_name in ["sunset", "dusk", "night"]
 		if ad_panel.visible:
 			ad_mat.albedo_color = Color.from_hsv(fmod(anim_t * 0.03, 1.0), 0.75, 1.0)
 			ad_mat.emission = ad_mat.albedo_color
@@ -7432,7 +7434,7 @@ var sky_mat: ProceduralSkyMaterial
 var sun_light: DirectionalLight3D
 var sunball_node: MeshInstance3D
 var sunball_mat: StandardMaterial3D
-var tod_name = "sunset"
+var tod_name = "day"
 var skyfx: Node3D
 var bat_team = "sun"
 var field_team = "kites"
@@ -8340,8 +8342,8 @@ func set_time_of_day(tod: String):
 	sun_light.light_energy = p["sun_e"]
 	sun_light.rotation_degrees = p["sun_rot"]
 	# #133: player shadows soften toward evening and go faint at night
-	sun_light.shadow_blur = {"day": 1.7, "golden": 2.4, "sunset": 2.6, "dusk": 3.0, "night": 3.2}.get(tod, 2.2)
-	sun_light.shadow_opacity = {"day": 0.78, "golden": 0.7, "sunset": 0.64, "dusk": 0.5, "night": 0.34}.get(tod, 0.7)
+	sun_light.shadow_blur = {"day": 1.55, "golden": 2.65, "sunset": 3.15, "dusk": 3.4, "night": 3.2}.get(tod, 2.2)
+	sun_light.shadow_opacity = {"day": 0.89, "golden": 0.8, "sunset": 0.82, "dusk": 0.68, "night": 0.42}.get(tod, 0.7)
 	if ui != null and ui.has_method("set_vignette"):
 		ui.set_vignette(tod)  # #157
 	sunball_node.visible = false
@@ -8367,6 +8369,7 @@ func set_time_of_day(tod: String):
 	apply_surfaces(tod)
 	_apply_nyc_look()
 	set_facade_glow(tod)
+	if rooftop_lighting: rooftop_lighting.apply_time(tod, p, string_bulbs)
 	if tod != "day":
 		# #137: standalone windows flick on one by one
 		var wi = 0
