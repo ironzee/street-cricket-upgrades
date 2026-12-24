@@ -415,10 +415,10 @@ func solve_address_pose(clip: String, beat: float, dt: float) -> void:
 				tap = maxf(tap, sin(PI * clampf((beat - mark + .16) / .16, 0.0, 1.0)))
 		elif game.state == game.BETWEEN:
 			tap = pow(maxf(0.0, sin(beat * TAU * 1.25)), 3.0) * .28
-	var down := basis_y(body * Vector3(.30, .953, .035), body.z)
+	var down := basis_y(body * Vector3(.35, .937, -.015), body.z)
 	var up := basis_y(body * Vector3(.86, -.44, -.07), body.z)
 	var rot := down.slerp(up, stance_lift).orthonormalized()
-	var toe := body * Vector3(-.179, 0, .100)
+	var toe := body * Vector3(-.244, 0, .106)
 	toe.y = floor_y + .006 + tap * .048 + gait_weight * .045
 	var grounded := toe - down.y * (BAT_TOE * ADDRESS_BAT_SCALE)
 	var back_hip := center + body * Vector3(-.105, .088, .164)

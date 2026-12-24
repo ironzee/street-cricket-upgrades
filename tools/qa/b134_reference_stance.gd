@@ -86,7 +86,7 @@ func run() -> void:
 	view = actor.get_meta("mixamo")
 	view.set_process(false)
 	var chest_side := Vector3(1.0, 0.0, -.13).normalized()
-	var bowler_side := Vector3(.24, 0.0, -1.0).normalized()
+	var bowler_side := Vector3(.45, 0.0, -1.0).normalized()
 	m.state = m.BOWL_RUNUP
 	m.bstyle = {"dur": 1.8}
 	m.runup_t = .45 * 1.8
