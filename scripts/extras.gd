@@ -56,19 +56,18 @@ func _slump(f: Node3D, delay: float):
 	tw.tween_property(f, "rotation_degrees:x", 0.0, 0.3)
 
 # kind: "six", "four", "wicket", "extra", "dot", "run"
-func react(kind: String):
+func react(kind: String, play_audio := true):
 	match kind:
 		"six":
-			m.sfx("roar", -5.0)
 			m.pigeon_flutter()
 			for i in range(m.fielders.size()):
 				_slump(m.fielders[i], 0.1 + 0.07 * i)
 		"four":
-			m.sfx("clap", -6.0)
 			for i in range(m.fielders.size()):
 				_slump(m.fielders[i], 0.15 + 0.05 * i)
 		"wicket":
-			m.sfx("groan", -7.0)
+			if play_audio:
+				m.sfx("groan", -7.0)
 			for i in range(m.fielders.size()):
 				_hop(m.fielders[i], 0.45, 2, 0.05 * i)
 			_hop(m.keeper, 0.5, 2, 0.0)

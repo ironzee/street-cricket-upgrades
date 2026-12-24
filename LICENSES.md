@@ -40,6 +40,7 @@ Update this in the same PR that brings anything new in.
 | art/menu_bg_*.jpg | Created for this project | Ours |
 | fonts/ | Bundled fonts | Verify per-font license before release |
 | Z's mockups and art sheets | Z | His, the target look |
+| b133 rigged players and flame bat | Ironzee, user-supplied; rigged with Mixamo | Runtime meshes used in Rooftop XI. Untouched originals are preserved privately. The game uses Rooftop XI cricket choreography on the Mixamo skeletons. |
 | story/data/raw/*.json | Cricsheet ball-by-ball records (https://cricsheet.org/) | [ODC-BY 1.0](https://opendatacommons.org/licenses/by/1-0/) (JSON), attribution required; [raw data notice](story/data/raw/NOTICE.md) |
 
 ## Rooftop audio replacement

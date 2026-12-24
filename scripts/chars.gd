@@ -278,6 +278,8 @@ static func set_role(k: Node3D, role: String):
 		play(k, "keeper_ready")
 
 static func apply_kit(k: Node3D, kit: Dictionary):
+	if k.has_meta("mixamo"):
+		k.get_meta("mixamo").apply_kit(kit)
 	if k.has_meta("teen"):
 		Teen.apply_kit(k.get_meta("model"), kit)
 		return
