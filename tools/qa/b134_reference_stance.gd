@@ -55,9 +55,9 @@ func measure(label: String) -> void:
 		var thigh: Vector3 = view.pose(side + "Leg").origin - view.pose(side + "UpLeg").origin
 		var shin: Vector3 = view.pose(side + "Foot").origin - view.pose(side + "Leg").origin
 		var hand: Transform3D = view.pose(side + "Hand")
-		var grip: Vector3 = bat * Vector3(0, view.TOP_GRIP if side == "Left" else view.BOTTOM_GRIP, 0)
+		var glove: Transform3D = view.bat_gloves[0 if side == "Left" else 1].transform
 		var knee := rad_to_deg(thigh.angle_to(shin))
-		var grip_error := (hand * Vector3(0,.047,0)).distance_to(grip)
+		var grip_error := hand.origin.distance_to(bat * glove * Vector3(view.CUFF_CENTER,0,0))
 		check(knee > 12.0 and knee < 34.0, "%s %s knee flex %.1f degrees" % [label, side, knee])
 		check(grip_error < .02, "%s %s glove stays on its grip" % [label, side])
 	check(absf(toe_world().y) < .045 if view.stance_lift < .01 else toe_world().y > 1.3, label + " blade toe is in the specified position")
