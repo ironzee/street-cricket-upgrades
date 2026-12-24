@@ -25,3 +25,9 @@ Day setting, keeper-only fade and ground-bird delivery regression (uses a throwa
 Native Compatibility screenshots during ball 1 and after the first actual wicket, plus the pause layout:
 
     XDG_DATA_HOME=$(mktemp -d) godot --audio-driver Dummy --fixed-fps 60 --resolution 1280x720 --path . --script tools/qa/b130_match_proof.gd -- --seed=20 --proof-dir=/tmp/rxi-proof
+
+### Integrated batter comparison
+
+The default batting rig uses `character/mixamo/batter-swing-clean.glb`. The source GLB is byte-for-byte the supplied asset. The blade shape is measured in the embedded handle's coordinate space and follows the sampled right-hand pose; the left arm is solved to the grip without reweighting either mesh. Use `?batter=classic` on the versioned web build or `-- --classic-batter` natively to compare with the b135 batter and contact path. This is a debug option, not access control.
+
+`godot --headless --path . --script res://tools/qa/b136_integrated_batter.gd` runs the seeded touch-to-contact proof and a 120 Hz capsule/grip check. For the four side-view PNGs, run the same QA script under a graphical display with `-- --proof=/absolute/output/path`.
