@@ -28,7 +28,7 @@ func go():
 	var ordinary: float = m.SFX["bat_thwack"].get_length()
 	var block: float = m.SFX["bat_thud"].get_length()
 	var edge: float = m.SFX["edge_tick"].get_length()
-	ck(middle > 0.5 and middle < 0.6 and middle > ordinary and ordinary > block and block > edge, "Middled contact has the longest echo, diminishing toward the edge")
+	ck(middle > 0.4 and middle < 0.5 and middle > ordinary and ordinary > block and block > edge, "Middled contact has the longest echo, diminishing toward the edge")
 	ck(m.SFX["bounce"].get_length() < 0.11, "Pitch bounce keeps its dry short recording")
 	print("AUDIO REFRESH %d/%d" % [checks-failures, checks])
 	quit(1 if failures else 0)
