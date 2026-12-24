@@ -1037,8 +1037,8 @@ func build_world():
 	if keeper.has_meta("chars"):
 		Chars.set_role(keeper, "keeper")
 	if MixamoPlayers.enabled():
-		MixamoPlayers.attach(batter, "batter")
-		MixamoPlayers.attach(nonstriker, "batter")
+		if not IntegratedBatter.attach(batter): MixamoPlayers.attach(batter, "batter")
+		if not IntegratedBatter.attach(nonstriker): MixamoPlayers.attach(nonstriker, "batter")
 		MixamoPlayers.attach(bowler, "bowler")
 		MixamoPlayers.attach(keeper, "keeper")
 		for f in fielders:
@@ -2350,6 +2350,7 @@ func build_props():
 		q.visible = false  # the sky shader paints the clouds now
 		clouds.append(q)
 
+const IntegratedBatter = preload("res://scripts/integrated_batter.gd")
 const MixamoPlayers = preload("res://scripts/mixamo_players.gd")
 const Chars = preload("res://scripts/chars.gd")
 var use_chars = true
@@ -3613,10 +3614,19 @@ func _on_swing(gesture_power: float = 0.0, gesture_loft: bool = false):
 	Chars.play_controlled(batter, locked_shot.clip)
 	var ap: AnimationPlayer = batter.get_meta("anim")
 	ap.seek(0.30, true)
-	var blade_z := (Chars.bat_transform(batter) * Chars.Teen.BLADE_CENTER).z
+	var imported := batter.get_meta("integrated_batter", null) as Node3D if batter.has_meta("integrated_batter") else null
+	if imported:
+		# Keep the swing input/risk clock. Pair its contact window with the
+		# normal crease plane; no change to the ball's flight or shot resolver.
+		locked_shot.zone_z = clampf(maxf(ball_pos.z, Z_CONTACT), Z_CONTACT, Z_STUMPS - .14)
+		locked_shot.timing = (ball_pos.z - Z_CONTACT) / maxf(1.0,ball_vel.z)
+		locked_shot.new_bat_target = integrated_contact_target(float(locked_shot.zone_z))
+		imported.sample(0.0, locked_shot.new_bat_target)
+	else:
+		var blade_z := (Chars.bat_transform(batter) * Chars.Teen.BLADE_CENTER).z
+		locked_shot.zone_z = clampf(maxf(ball_pos.z, blade_z), Z_CONTACT - 0.50, Z_STUMPS - 0.14)
+		locked_shot.timing = (ball_pos.z - blade_z) / maxf(1.0, ball_vel.z)
 	ap.seek(0.0, true)
-	locked_shot.zone_z = clampf(maxf(ball_pos.z, blade_z), Z_CONTACT - 0.50, Z_STUMPS - 0.14)
-	locked_shot.timing = (ball_pos.z - blade_z) / maxf(1.0, ball_vel.z)
 	bat_trail_t = 0.45
 	sfx("whoosh", -19.0, rng.randf_range(0.95, 1.05))
 
@@ -3634,7 +3644,12 @@ func advance_swing(d: float):
 		var lead := clampf(impact - remaining * 2.2, 0.0, impact - 0.006)
 		t = minf(maxf(t, lead), impact - 0.006)
 	ap.seek(t, true)
-	if locked_shot.made_contact and t < impact + 0.20:
+	var imported := batter.get_meta("integrated_batter", null) as Node3D if batter.has_meta("integrated_batter") else null
+	if imported:
+		if state == FLIGHT and not swing_missed:
+			locked_shot.new_bat_target = integrated_contact_target(float(locked_shot.zone_z))
+		imported.sample(t,locked_shot.get("new_bat_target",Vector3.INF))
+	elif locked_shot.made_contact and t < impact + 0.20:
 		var keep := 1.0 - smoothstep(impact, impact + 0.20, t)
 		var authored := Chars.bat_transform(batter) * Chars.Teen.BLADE_CENTER
 		var at: Vector3 = locked_shot.guide
@@ -3669,10 +3684,60 @@ func mark_swing_miss(shot: String):
 	show_timing(shot + "  PLAY AND MISS", COL.rust)
 	sfx("ooh",-14.0,.93)
 
+# This only positions the visual swing. The incoming ball is never moved to
+# the blade; new-model contact still requires an actual moving-box overlap.
+func integrated_contact_target(z: float) -> Vector3:
+	var t := clampf((z-ball_pos.z)/maxf(1.0,ball_vel.z),0.0,.20)
+	var gravity: float = ph.gravity_for(dd,bounced,true)
+	var at: Vector3 = ball_pos + ball_vel*t - Vector3.UP*.5*gravity*t*t
+	at.y = maxf(ph.BALL_RADIUS,at.y)
+	at.z = z
+	return at
+
+func try_integrated_contact(previous: Vector3, imported: Node3D) -> void:
+	var zone := float(locked_shot.zone_z)
+	if ball_pos.z < zone-.34: return
+	var incoming := ball_pos
+	var ap: AnimationPlayer = batter.get_meta("anim")
+	var t := ap.current_animation_position
+	var guide: Vector3 = locked_shot.new_bat_target
+	var hit := {}
+	var point := Vector3.ZERO
+	var hit_time := t
+	for i in range(5):
+		var u := i / 4.0
+		var probe := previous.lerp(incoming,u)
+		# The clip is synchronized at the front of the crease. Sample the
+		# section the bat sweeps while this particular ball substep passes.
+		var world_phase := .30+(probe.z-zone)/maxf(1.0,ball_vel.z)*2.2
+		var phase := clampf(world_phase,maxf(.225,t-.016),maxf(.30,t+.022))
+		if absf(probe.z-zone) > .46 or absf(float(locked_shot.timing)) > .37: continue
+		var bat_pose: Transform3D = imported.sample(phase,guide)
+		var candidate: Dictionary = imported.blade_hit(bat_pose,probe,ph.BALL_RADIUS)
+		if candidate.touch:
+			hit=candidate
+			point=probe
+			hit_time=phase
+			break
+	if not hit.is_empty():
+		ball_pos=point
+		ap.seek(hit_time,true)
+		locked_shot.made_contact=true
+		locked_shot.guide=guide
+		locked_shot.pose_center=imported.blade().origin
+		if not contact(hit): ball_pos=incoming
+	elif incoming.z > zone+.46:
+		mark_swing_miss(locked_shot.name)
+	else:
+		imported.sample(t,guide)
+
 # Do not move the ball to the animation. When the incoming substep crosses the
 # strike plane, adjust the arms within their reach and test the actual blade.
 func try_blade_contact(previous: Vector3):
 	if locked_shot.is_empty() or swing_missed or swing_age > 0.45:
+		return
+	if batter.has_meta("integrated_batter"):
+		try_integrated_contact(previous,batter.get_meta("integrated_batter"))
 		return
 	var zone: float = locked_shot.zone_z
 	if ball_pos.z < zone:
