@@ -21,3 +21,10 @@ The four full-quality originals belong in the separately authorized private arch
 The right-hand bone stores the supplied flame-bat transform in normalized local units. `scripts/mixamo_players.gd` solves the visible hands and the held-ball display without feeding any values back to the old blade, hand markers or game clocks. Bench models and officials are unchanged. Only kit-region vertices combined with cloth hues are eligible for tinting. The old on-field art is always available via the project setting `rooftop_xi/rigged_players`, `--legacy-players` on desktop or `?players=legacy` on web.
 
 Proof capture: `godot --audio-driver Dummy --resolution 1056x594 --path . -s res://tools/qa/b133_models.gd -- --proof=/tmp/b133-proof`. The proof script chooses close inspection angles outside the normal game camera and exercises the original hand, impact and keeper routines.
+
+For b134's bowler forearm and keeper pad tint, from the repository root run
+`python3 tools/player_art/b134_kit_masks.py` on the normalized files. It only
+updates per-vertex region weights. The material preserves texture resolution.
+`tools/qa/b134_motion.gd` samples the existing touch and chase mechanics with
+the Mixamo render rig. `--proof=/path` writes close-up proof frames when run
+with a display.
