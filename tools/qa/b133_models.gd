@@ -98,7 +98,7 @@ func run():
 	print("IDLE blade error=",blade_error(pat,batter)," left grip=",grip_error(pat)," old wrist ",pat.old("wrR").origin, " animation ",(batter.get_meta("anim") as AnimationPlayer).current_animation)
 	var bat_toe: Vector3 = pat.rig.global_transform * pat.pose("RightHand") * (pat.flame_bat as Node3D).transform * Vector3(0, -.655, 0)
 	print("Idle bat toe above roof: ", bat_toe.y)
-	check(bat_toe.y >= -.01 and bat_toe.y < .37 and grip_error(pat) < .07, "Upright guard keeps bat above the crease and both hands on the handle")
+	check(bat_toe.y >= -.01 and bat_toe.y < .38 and grip_error(pat) < .07, "Upright guard keeps bat above the crease and both hands on the handle")
 	if touchups:
 		await snap("01-arms-and-keeper-kit", batter.global_position + Vector3(-.22,1.60,1.00), Vector3(-4.8,.65,-3.10), 25.)
 		await snap_guard(batter)

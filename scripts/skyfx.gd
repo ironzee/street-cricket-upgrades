@@ -36,6 +36,9 @@ var meteor_to := Vector3.ZERO
 var night_now := false
 var t := 0.0
 var bird_mat: StandardMaterial3D
+var bird_time := "day"
+var bird_quality_high := true
+var delivery_in_progress := false
 
 static func dir_of(el: float, az: float) -> Vector3:
 	var e = deg_to_rad(el)
@@ -121,16 +124,30 @@ func apply(tod: String):
 	mat.set_shader_parameter("cl_cover", p["cover"])
 	mat.set_shader_parameter("cirrus_amt", p["cirrus"])
 	bird_mat.albedo_color = p["bird_col"]
-	for b in birds:
-		b["n"].visible = p["birds"]
-	for f in flock:
-		f["n"].visible = p["birds"]
-	for c2 in circlers:
-		c2["n"].visible = tod == "dusk"
+	bird_time = tod
+	_update_bird_visibility()
 	night_now = (tod == "night")
 	if meteor != null:
 		meteor.visible = false
 		meteor_t = 0.0
+
+func set_bird_quality(high: bool):
+	bird_quality_high = high
+	_update_bird_visibility()
+
+func set_delivery_in_progress(active: bool):
+	if delivery_in_progress == active: return
+	delivery_in_progress = active
+	_update_bird_visibility()
+
+func _update_bird_visibility():
+	var ambient: bool = P[bird_time]["birds"] and not delivery_in_progress
+	for b in birds:
+		b["n"].visible = ambient and bird_quality_high
+	for f in flock:
+		f["n"].visible = ambient
+	for c in circlers:
+		c["n"].visible = bird_time == "dusk" and not delivery_in_progress
 
 func _build_meteor():
 	# #216: a rare shooting star, night only - one quick streak, then gone

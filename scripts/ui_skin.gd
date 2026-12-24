@@ -14,7 +14,7 @@ var story_pause_rules: Label
 var _story_squad_visible := false
 
 # Web release cache tag, never displayed in-game.
-const BUILD_TAG := "batch-133"
+const BUILD_TAG := "batch-134"
 
 const Chars = preload("res://scripts/chars.gd")
 const TITLE_TIPS := [
@@ -976,6 +976,9 @@ var bowl_dir: DirSlider
 var bowl_pow: PowerBar
 var bowl_release: Control
 var field_panel: Control
+var batting_options: Control
+var batting_menu_button: Btn
+var challenge_pill: Pill
 var field_map: FieldMap
 var find_t = 0.0
 var find_found = 2
@@ -1371,6 +1374,8 @@ func build_hud():
 	oc_pill = mk_pill(sp, "", Vector2(240, 84), Vector2(240, 26), TEAL_D, 13, CREAM, Color(1, 1, 1, 0.6))
 	oc_pill.visible = false
 	s_live = mk_pill(sp, "LIVE", Vector2(348, 10), Vector2(76, 30), Color(0.78, 0.12, 0.10), 15, Color.WHITE, Color(1, 1, 1, 0.8))
+	challenge_pill = mk_pill(hud_c, "", Vector2(190, 14), Vector2(474, 36), TEAL_D, 16, CREAM, CREAM_D)
+	challenge_pill.hide()
 	# players strip under the wordmark (mockup top-left)
 	# 6-a-side lineup strip: one avatar per batter, striker ringed, out batters dimmed (squad_update)
 	squad_ring = ColorRect.new()
@@ -1433,10 +1438,12 @@ func build_hud():
 	# batting options (#53), house rule (#7) and powerplay chip (#13)
 	# UI pass: the option buttons live behind one MENU button so the field stays clean like the mockup
 	var opts = Control.new()
+	batting_options = opts
 	opts.position = Vector2(0, 172)
 	opts.visible = false
 	top_l.add_child(opts)
 	var menu_btn = mk_btn(top_l, "MENU", "teal_d", "", Vector2(14, 138), Vector2(80, 28), 13)
+	batting_menu_button = menu_btn
 	menu_btn.pressed.connect(func():
 		opts.visible = not opts.visible
 		menu_btn.text = "CLOSE" if opts.visible else "MENU"
@@ -1923,9 +1930,9 @@ func build_title():
 		m.flow.trainer_shot = ""
 		goto("")
 		m.flow._on_practice())
-	var train = mk_btn(st,"SHOT TRAINER","teal_d","",Vector2(609,410),Vector2(227,36),15)
+	var train = mk_btn(st,"SHOT TRAINER","teal_d","",Vector2(600, 432), Vector2(240, 32),15)
 	train.pressed.connect(func(): goto("trainer"))
-	art_btn = mk_btn(st, "BACKDROP: ART" if use_art else "BACKDROP: 3D", "teal_d", "", Vector2(690, 448), Vector2(150, 28), 12)
+	art_btn = mk_btn(st, "BACKDROP: ART" if use_art else "BACKDROP: 3D", "teal_d", "", Vector2(690, 66), Vector2(150, 28), 12)
 	art_btn.pressed.connect(func(): set_art(not use_art))
 	rules_button = mk_btn(st,"RULES: STREET","teal_d","",Vector2(15,12),Vector2(221,38),13)
 	rules_description = lab(st,"",13,CREAM,false,2)
@@ -1953,21 +1960,21 @@ func build_title():
 	team_story.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	build_team_pick(st)
 	# #167: daily challenge toggle, same challenge for everyone on a given day
-	daily_btn = mk_btn(st, "DAILY: OFF", "teal_d", "", Vector2(600, 388), Vector2(240, 38), 13)
+	daily_btn = mk_btn(st, "DAILY: OFF", "teal_d", "", Vector2(600, 372), Vector2(240, 32), 13)
 	daily_btn.pressed.connect(func():
 		m.daily_on = not m.daily_on
 		daily_btn.text = ("DAILY: " + m.daily_challenge().name) if m.daily_on else "DAILY: OFF"
 		sync_daily_badge())
 	# #182: gold badge showing today's challenge, visible even when the mode is off
 	daily_badge = lab(st, "", 11, Color(0.45, 0.32, 0.05), false)
-	daily_badge.position = Vector2(600, 427)
+	daily_badge.position = Vector2(600, 409)
 	daily_badge.size = Vector2(240, 18)
 	daily_badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	daily_badge.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	daily_badge.add_theme_stylebox_override("normal", U.sbox(Color(0.99, 0.80, 0.28), Color(0.99, 0.94, 0.82), 11, 2))
 	sync_daily_badge()
 	# Sound only: the chosen rooftop lighting does not change with the music.
-	amb_btn = mk_btn(st, "AMBIENT: OFF", "teal_d", "", Vector2(600, 344), Vector2(240, 32), 12)
+	amb_btn = mk_btn(st, "AMBIENT: OFF", "teal_d", "", Vector2(600, 335), Vector2(240, 32), 12)
 	amb_btn.pressed.connect(func():
 		m.meta.toggle_ambient_music()
 		sync_ambient_button())
@@ -2661,8 +2668,41 @@ func _story_session() -> Node:
 		return runtime
 	return null
 
+func reset_match_ui() -> void:
+	# Clear the abandoned match's display state, not its scorecard or rules.
+	for n in [hud_c, hud_l, hud_r, get_node("top_l"), get_node("top_r"), score_pill,
+		batting_options, banner, shot_chip, oc_pill, bnd_pill, fh_pill, pp_chip, challenge_pill,
+		bat_hint_left, bat_hint_right, card_overlay, glossary_panel, m.swipe_line,
+		m.field_bark, m.btn_run, m.chase_ticker]:
+		if is_instance_valid(n): n.hide()
+	for tw in [banner_tw, shot_chip_tw, m.timing_tw, m.bark_tw]:
+		if tw != null and tw.is_valid(): tw.kill()
+	show_bowl_hud(false)
+	hide_shot_wheel()
+	if is_instance_valid(hint_ov):
+		hint_ov.hide()
+		hint_ov.queue_free()
+		hint_ov = null
+	batting_menu_button.text = "MENU"
+	batting_menu_button.queue_redraw()
+	bat_hint_remaining = 0.0
+	oc_t = 0.0
+	bnd_t = 0.0
+	score_pop = 0.0
+	wkt_flash = 0.0
+	pill_back.bg = TEAMS.get(shield_s.kind, TEAMS.sun)[1]
+	pill_back.queue_redraw()
+	score_key.clear()
+	last_squad_key.clear()
+	for l in [m.hud_timing, m.hud_callout, m.chase_ticker, m.pause_score, m.pause_overs]:
+		l.text = ""
+	m.hud_timing.modulate.a = 0.0
+	m.hud_callout.modulate.a = 0.0
+	m.flow.hide_hud()
+	m.flow.set_free_hit(false)
+
 func _exit_pause_menu() -> void:
-	m.pause_panel.visible = false
+	m.pause_panel.hide()
 	m.sfx("tap", -10.0)
 	var runtime := _story_session()
 	if runtime != null:
@@ -2670,7 +2710,7 @@ func _exit_pause_menu() -> void:
 		var bonus: bool = not runtime.bonus_mode.is_empty()
 		var from_record: bool = runtime.is_authentic_replay()
 		runtime.abort()
-		m.flow.hide_hud()
+		reset_match_ui()
 		if bonus:
 			runtime.bonus_mode = ""
 			open_tournament()
@@ -2681,11 +2721,11 @@ func _exit_pause_menu() -> void:
 		return
 	if not m.flow.cup_match.is_empty():
 		m.bowl.abort_if_stuck()
-		m.flow.hide_hud()
+		reset_match_ui()
 		open_tournament()
 		return
 	m.bowl.abort_if_stuck()
-	m.flow.hide_hud()
+	reset_match_ui()
 	m.flow.open_setup()
 
 func build_match_card_overlay():
@@ -2995,7 +3035,7 @@ func _process(delta):
 		walls_btn.visible = not is_story
 		story_pause_settings.visible = not is_story
 		story_pause_rules.visible = is_story
-		m.pause_overs.visible = not is_story
+		m.pause_overs.visible = not is_story and not (m.bowl.active and m.bowl.challenge)
 		if is_story:
 			var needed := maxi(0, int(m.flow.chase_target) - int(m.runs))
 			var left := maxi(0, int(m.TOTAL_BALLS) - int(m.balls))
@@ -3039,10 +3079,17 @@ func _process(delta):
 	# #173: one-time how-to hints on a new player's first match
 	if hint_ov == null and (preview == "hints" or (show_hud and m.meta != null and m.meta.stats.get("matches", 0) == 0 and not m.meta.hints_seen and not is_story and not m.bowl.active and m.flow.mode != "practice" and m.balls == 0)):
 		build_hints()
-	for n in [hud_c, hud_l, hud_r, get_node("top_l"), get_node("top_r")]:
+	var challenge: bool = m.bowl.active and m.bowl.challenge
+	for n in [hud_c, hud_l, hud_r, get_node("top_r")]:
 		n.visible = show_hud
-	sync_scoreboard(show_hud)
-	m.squad_refresh()
+	get_node("top_l").visible = show_hud and not challenge
+	challenge_pill.visible = show_hud and challenge
+	if challenge:
+		set_hud_pill(challenge_pill, m.chase_ticker.text)
+		m.chase_ticker.modulate.a = 0.0
+	else:
+		sync_scoreboard(show_hud)
+		if show_hud: m.squad_refresh()
 	var to_get: int = int(score_key[3])-int(score_key[0]) if score_key.size()>3 else 0
 	var near_target := s_target.visible and to_get > 0 and to_get <= 12
 	if near_target:
@@ -3114,7 +3161,7 @@ func _process(delta):
 		shot = m.first_over_aim_hint() if show_hud else ""
 		hint_card.text = "AIM: " + shot
 		hint_card.visible = not shot.is_empty()
-	var prac = (fl.mode == "practice" and show_hud) or preview == "tutorial"
+	var prac = (fl.mode == "practice" and show_hud and not m.bowl.active) or preview == "tutorial"
 	if prac:
 		var step := 1 if m.balls <= 1 else (2 if m.balls <= 3 else 3)
 		var taught := "Swipe when the marker reaches green" if step == 1 else ("Swipe left or right to place the shot" if step == 2 else "Swipe long to loft it for a SIX")
@@ -3136,7 +3183,7 @@ func _process(delta):
 			tut_step.queue_redraw()
 			tut_stats.text = "SHOTS %d/%d\nBEST  %s" % [fl.prac_shots,fl.PRACTICE_BALLS,"-" if fl.prac_best == 0 else str(fl.prac_best)]
 	tut_group.visible = prac and show_hud
-	score_pill.visible = not prac
+	score_pill.visible = show_hud and not prac and not challenge
 	pause_btn.visible = not prac
 	_update_bat_hints(delta, show_hud)
 	# finding players sim

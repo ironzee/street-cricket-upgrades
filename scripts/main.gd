@@ -999,7 +999,7 @@ func build_world():
 	_apply_kit(umpire, um_kit)
 	Chars.set_role(umpire, "umpire")
 	Chars.play(umpire, "idle")
-	# #246: the square-leg umpire watches from square of the striker's crease - hands on knees while the ball is live, upright between balls
+	# The square-leg umpire watches upright from square of the striker's crease.
 	sq_umpire = build_kid(Color(0.94, 0.92, 0.86), true)
 	sq_umpire.position = Vector3(-8.0, 0, 8.0)
 	sq_umpire.scale = Vector3.ONE * 1.06
@@ -2788,7 +2788,10 @@ func _on_pause():
 		pause_score.text = "%s %d/%d (%s)" % [ui.match_team_name(), runs, wickets, over_text(balls)]
 		if pause_overs != null:
 			pause_overs.text = ex.overs_ticker_text()  # #166
-		if bowl.active:
+		if bowl.active and bowl.challenge:
+			pause_score.text = "STUMPS %d/%d  •  BALL %d/%d" % [bowl.ch_stumps, bowl.CH_NEED, bowl.r_balls, bowl.CH_BALLS]
+			pause_overs.text = ""
+		elif bowl.active:
 			pause_score.text = "%s %d/%d (%s)" % [ui.match_team_name(true),bowl.r_runs,bowl.r_wkts,over_text(bowl.r_balls)]
 			if bowl.target > 0: pause_score.text += "\n" + flow.required_text(bowl.target-bowl.r_runs,TOTAL_BALLS-bowl.r_balls)
 		elif flow.chasing:
@@ -3256,10 +3259,10 @@ func next_ball():
 	bowler.position = Vector3(0, 0, bstyle.z0)
 	bowler.rotation = Vector3.ZERO
 	hold_ball_with(bowler)
-	# #246: the square-leg umpire leans in, hands on knees, as the ball comes live
+	# The square-leg umpire follows the striker without taking the keeper stance.
 	if sq_umpire != null and is_instance_valid(sq_umpire) and sq_umpire.has_meta("chars") and flow.mode == "match":
 		_face_square_umpire(batter.position)
-		Chars.play(sq_umpire, "keeper_ready")
+		Chars.play(sq_umpire, "idle")
 	mynas_scatter()  # #222: the run-up flushes the mynas
 	# #241: the close ring edges in with the bowler's run-up, legs moving
 	var walkin := 0
@@ -4763,8 +4766,7 @@ func apply_quality(q: int):
 	update_scene_lod()
 	ghost_cap = 24 if quality == 2 else (12 if quality == 1 else 8)
 	if skyfx and is_instance_valid(skyfx):
-		for b in skyfx.birds:
-			b.visible = quality == 2
+		skyfx.set_bird_quality(quality == 2)
 	for i in range(rain_nodes.size()):
 		var st = rain_nodes[i]
 		if is_instance_valid(st):
@@ -5106,6 +5108,8 @@ func _process(delta):
 	# Ground birds stay out of the delivery image, including when the player bowls.
 	var live_state: int = prev_state if state == PAUSED else state
 	var delivery: bool = live_state in [BOWL_RUNUP, BOWL_ARM, FLIGHT, HITBALL] or (live_state == BOWLING and bowl.phase not in ["dir", "power", "gap", "none"])
+	if is_instance_valid(skyfx):
+		skyfx.set_delivery_in_progress(delivery)
 	for bird in mynas:
 		if not is_instance_valid(bird["n"]): continue
 		bird["n"].visible = not delivery

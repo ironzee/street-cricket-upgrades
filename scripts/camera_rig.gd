@@ -1,7 +1,7 @@
 extends Node
 # CAMERA SECTION (camera-follow): batting view at delivery, smooth ball-follow after a hit,
 # zoom out for long hits and run-chasing, short slow-mo punch-in on FOUR and SIX, pickup hold,
-# glide back to the batting view for the next ball. The bowling view (bowling.gd) owns its own camera.
+# glide back to the wide view for the next ball. Bowling uses the same post-hit tracking.
 var m
 var pos := Vector3.ZERO
 var look := Vector3.ZERO
@@ -135,13 +135,23 @@ var contact_kick := Vector3.ZERO
 
 # Presentation only. The incoming push uses the delivery clock, not camera
 # displacement, so neither physics nor the input time/coordinates are changed.
-const WIDE_POS := Vector3(-6.5, 6.7, 17.8)
-const WIDE_LOOK := Vector3(-0.4, 1.9, -2.4)
+const WIDE_POS := Vector3(-6.5, 6.7, 19.4)
+const WIDE_LOOK := Vector3(-0.4, 1.15, -0.6)
 const WIDE_FOV := 59.0
-const CREASE_POS := Vector3(-4.35, 3.25, 10.2)
+const CREASE_POS := Vector3(-5.10, 3.45, 10.2)
 const CREASE_LOOK := Vector3(-0.1, 0.57, 3.75)
 const CREASE_FOV := 43.0
 const CREASE_HOLD := 0.46
+const BOWL_WIDE_POS := Vector3(7.8, 6.5, -20.4)
+const BOWL_WIDE_LOOK := Vector3(0.0, 1.15, -3.0)
+const BOWL_WIDE_FOV := 62.0
+const BOWL_CLOSE_POS := Vector3(4.9, 3.15, -2.6)
+const BOWL_CLOSE_LOOK := Vector3(0.1, 0.88, 6.8)
+const BOWL_CLOSE_FOV := 39.0
+var bowling_release_z := 0.0
+var bowling_saw_hit := false
+var bowling_phase := ""
+
 var batting_view := false
 var release_seen := false
 var delivery_locked := false
@@ -152,9 +162,6 @@ var had_hit := false
 var terminal_t := 0.0
 var old_state := -1
 var wickets_at_release := 0
-var keeper_parts: Array[Dictionary] = []
-var keeper_faded: Node3D
-const PLAYER_KIT := preload("res://character/beach/player_kit.gdshader")
 var ball_overlay: BallSightline
 var track_layer: CanvasLayer
 var shot_view: ShotGraphic
@@ -218,7 +225,7 @@ func _incoming_target(dt: float):
 		pos = pos.lerp(Vector3(-7.6 + clampf(bye.x * 0.20, -5.0, 5.0), 6.9, clampf(bye.z + 6.0, 15.0, 24.0)), _damp(4.5, dt))
 		look = look.lerp(Vector3(bye.x * 0.52, 1.0, clampf(bye.z - 2.0, 6.0, 17.0)), _damp(5.5, dt))
 		fov = lerpf(fov, 63.0, _damp(3.5, dt))
-func _follow_target(dt: float, bp: Vector3):
+func _follow_target(dt: float, bp: Vector3, bowling := false):
 	if not seen_shot:
 		# Start from the exact incoming camera heading; no first-frame cut.
 		shot_entry = (look - pos).normalized() - (bp - pos).normalized()
@@ -227,6 +234,9 @@ func _follow_target(dt: float, bp: Vector3):
 		shot_age += dt
 	var blend := smoothstep(0.0, 0.42, shot_age)
 	var destination := Vector3(clampf(bp.x * 0.66 - 7.2, -17.0, 14.0), clampf(8.7 + bp.y * 0.52, 8.7, 15.0), clampf(bp.z * 0.70 + 14.5, -8.0, 21.0))
+	if bowling:
+		# Widen from the bowling end without cutting through the pitch to the batting camera.
+		destination = Vector3(clampf(bp.x * 0.65 + 8.0, -10.0, 17.0), clampf(8.2 + bp.y * 0.55, 8.2, 15.0), clampf(bp.z * 0.65 - 12.0, -21.0, 8.0))
 	pos = pos.lerp(destination, _damp(3.8, dt) * blend)
 	var axis := (bp - pos).normalized()
 	# Direct aim keeps the ball near center instead of chasing a lagging crop.
@@ -345,8 +355,57 @@ func _apply_broadcast_view():
 	m.cam.fov = fov
 	m.cam.look_at(look, Vector3.UP)
 
+func reset_bowling_camera():
+	pos = BOWL_WIDE_POS
+	look = BOWL_WIDE_LOOK
+	fov = BOWL_WIDE_FOV
+	bowling_phase = ""
+	bowling_saw_hit = false
+	_reset_shot()
+	_apply_broadcast_view()
+
+func _bowling_camera(dt: float):
+	var phase: String = m.bowl.phase
+	var bp: Vector3 = m.bowl.pos
+	if not reduce_motion:
+		match phase:
+			"dir", "power", "run", "arm":
+				if phase == "run" and bowling_phase != "run":
+					reset_bowling_camera()
+				var a := _damp(5.5, dt)
+				pos = pos.lerp(BOWL_WIDE_POS, a)
+				look = look.lerp(BOWL_WIDE_LOOK, a)
+				fov = lerpf(fov, BOWL_WIDE_FOV, a)
+			"fly":
+				if bowling_phase != "fly": bowling_release_z = bp.z
+				# Read the existing world-space flight; never change its clock or trajectory.
+				var zoom := smoothstep(bowling_release_z, m.Z_CONTACT - 0.6, bp.z)
+				pos = BOWL_WIDE_POS.lerp(BOWL_CLOSE_POS, zoom)
+				look = BOWL_WIDE_LOOK.lerp(BOWL_CLOSE_LOOK, zoom)
+				fov = lerpf(BOWL_WIDE_FOV, BOWL_CLOSE_FOV, zoom)
+			"hit":
+				bowling_saw_hit = true
+				_follow_target(dt, bp, true)
+			"keeper", "catch_settle", "gap":
+				# A short hold preserves a take/result, then go wide for the next delivery.
+				if phase == "gap" and m.bowl.t > (0.22 if bowling_saw_hit else 0.10):
+					var a := _damp(5.2, dt)
+					pos = pos.lerp(BOWL_WIDE_POS, a)
+					look = look.lerp(BOWL_WIDE_LOOK, a)
+					fov = lerpf(fov, BOWL_WIDE_FOV, a)
+	else:
+		pos = BOWL_WIDE_POS
+		look = BOWL_WIDE_LOOK
+		fov = BOWL_WIDE_FOV
+	bowling_phase = phase
+	_apply_broadcast_view()
+
 func _process(delta: float):
 	if m == null or m.state == m.PAUSED: return
+	if m.state == m.BOWLING and m.bowl.active:
+		_clear_shot_graphics()
+		_bowling_camera(minf(delta, 0.07))
+		return
 	if not uses_broadcast() or (is_instance_valid(m.rp) and m.rp.playing):
 		_clear_shot_graphics()
 		return
@@ -383,68 +442,39 @@ func _process(delta: float):
 		if m.state == m.FLIGHT and m.ball_live and not m.cam.is_position_behind(m.ball_pos):
 			_guard_callout(m.cam.unproject_position(m.ball_pos))
 
-func _keeper_fade(on: bool):
-	var keeper: Node3D = m.keeper
-	# Only this role can fade. Guard identity as well so a role swap can never
-	# leave an active batter, runner, or bowler with a faded material.
-	var eligible := is_instance_valid(keeper) and keeper not in [m.batter, m.nonstriker, m.bowler]
-	if eligible and keeper.has_meta("mixamo"):
-		keeper.get_meta("mixamo").fade_for_crease(on)
-		return
-	if on and eligible and keeper_faded == keeper:
-		return
-	for part in keeper_parts:
-		if not is_instance_valid(part.mesh): continue
-		if part.surface == -1 and part.mesh.material_override == part.fade:
-			part.mesh.material_override = part.base
-		elif part.surface >= 0 and part.mesh.get_surface_override_material(part.surface) == part.fade:
-			part.mesh.set_surface_override_material(part.surface, part.base)
-	keeper_parts.clear()
-	keeper_faded = null
-	if not on or not eligible:
-		return
-	keeper_faded = keeper
-	for mesh: MeshInstance3D in keeper.find_children("*", "MeshInstance3D", true, false):
-		if not mesh.mesh: continue
-		if mesh.material_override:
-			var base := mesh.material_override
-			var faded := _keeper_material(base)
-			if faded:
-				keeper_parts.append({"mesh": mesh, "surface": -1, "base": base, "fade": faded})
-				mesh.material_override = faded
-		else:
-			for i in mesh.mesh.get_surface_count():
-				var faded := _keeper_material(mesh.get_active_material(i))
-				if not faded: continue
-				keeper_parts.append({"mesh": mesh, "surface": i, "base": mesh.get_surface_override_material(i), "fade": faded})
-				mesh.set_surface_override_material(i, faded)
-
-func _keeper_material(base: Material) -> Material:
-	if base is ShaderMaterial and base.shader == PLAYER_KIT:
-		var faded := base.duplicate() as ShaderMaterial
-		faded.set_shader_parameter("crease_visibility", .24)
-		return faded
-	if base is StandardMaterial3D:
-		var faded := base.duplicate() as StandardMaterial3D
-		faded.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_HASH
-		faded.albedo_color.a *= .30
-		return faded
-	return null
-
-func _keeper_blocks_batter() -> bool:
-	# Test the actual segment to the striker, not merely overlap with the ball or wicket.
+func _keeper_blocks_batter(camera: Vector3) -> bool:
+	# Camera only: don't push the keeper out of the physics catch zone or fade him.
 	var keeper: Node3D = m.keeper
 	if not is_instance_valid(keeper) or not keeper.is_visible_in_tree(): return false
-	var camera: Vector3 = m.cam.global_position
 	var view: Node3D = keeper.get_meta("mixamo", keeper)
 	var feet := view.global_position
-	var bounds := Vector3(1.04, 2.50, .80) if view != keeper else Vector3(.76, 1.78, .60)
+	var bounds := Vector3(1.35, 2.10, 1.08) if view != keeper else Vector3(1.00, 1.78, .82)
 	var reach := AABB(feet - Vector3(bounds.x*.5, .03, bounds.z*.5), bounds)
 	for height: float in [.20, .68, 1.14, 1.64]:
-		var target: Vector3 = m.batter.global_position + Vector3.UP * height
-		if reach.intersects_segment(camera, target) != null:
-			return true
+		for x: float in [-.36, .0, .36]:
+			var target: Vector3 = m.batter.global_position + Vector3(x, height, 0.0)
+			if reach.intersects_segment(camera, target) != null:
+				return true
 	return false
+
+func _clear_keeper_sightline():
+	if not _keeper_blocks_batter(pos): return
+	# Search progressively wider rails without changing the interpolated camera
+	# target. Prefer the existing side on ties to preserve the broadcast angle.
+	var side := -1.0 if pos.x <= 0.0 else 1.0
+	var clear_pos := pos
+	for i in range(1, 17):
+		for preferred: float in [side, -side]:
+			var probe := pos + Vector3(preferred * 0.45 * i, 0.0, 0.0)
+			if not _keeper_blocks_batter(probe):
+				m.cam.position = probe
+				m.cam.look_at(look, Vector3.UP)
+				return
+	# Should only be needed for a late scramble close to the batter. Lift
+	# without making the gameplay keeper move or become translucent.
+	clear_pos.y += 2.0
+	m.cam.position = clear_pos
+	m.cam.look_at(look, Vector3.UP)
 
 func _blocks(player: Node3D, ball_world: Vector3, point: Vector2) -> bool:
 	if not is_instance_valid(player) or not player.visible: return false
@@ -459,9 +489,8 @@ func _blocks(player: Node3D, ball_world: Vector3, point: Vector2) -> bool:
 
 func _update_sightline(active: bool):
 	var draw_ball := false
-	var fade_keeper := false
 	if active:
-		fade_keeper = _keeper_blocks_batter()
+		_clear_keeper_sightline()
 		if m.ball_live and m.ball.visible and not m.cam.is_position_behind(m.ball_pos):
 			var point: Vector2 = m.cam.unproject_position(m.ball_pos)
 			var hit_keeper := _blocks(m.keeper, m.ball_pos, point)
@@ -480,7 +509,6 @@ func _update_sightline(active: bool):
 				ball_overlay.tint = m.ball.material_override.albedo_color if m.ball.material_override is StandardMaterial3D else Color(0.85,0.24,0.14)
 				ball_overlay.queue_redraw()
 	if is_instance_valid(ball_overlay): ball_overlay.visible = draw_ball
-	_keeper_fade(fade_keeper)
 
 func _broadcast_update(dt: float):
 	var st: int = m.state
@@ -516,6 +544,7 @@ func _broadcast_update(dt: float):
 			_return_wide(step, 3.1)
 	_apply_broadcast_view()
 	if st != m.HITBALL: _update_sightline(st in [m.BOWL_RUNUP, m.BOWL_ARM, m.FLIGHT])
+	if st == m.BETWEEN and terminal_t <= 0.0: _clear_keeper_sightline()
 	old_state = st
 
 func _return_wide(dt: float, rate: float):
@@ -532,7 +561,7 @@ func contact_nudge(hand: float):
 func _damp(rate: float, dt: float) -> float:
 	return 1.0 - exp(-rate * dt)
 
-# returns false while another system (bowling view) owns the camera
+# Main owns non-broadcast play; the bowling camera updates after its simulation.
 func update(dt: float, shake: Vector3) -> bool:
 	if uses_broadcast():
 		if not batting_view:
@@ -577,7 +606,7 @@ func update(dt: float, shake: Vector3) -> bool:
 		entry_track = false
 	if m.state == m.BOWLING:
 		was_bowling = true
-		return false
+		return true
 	if was_bowling:
 		was_bowling = false
 		pos = m.cam_base

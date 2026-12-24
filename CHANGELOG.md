@@ -1,5 +1,15 @@
 # Changelog (upgrade #231)
 
+## b134: Animation, camera and match polish
+
+- Pace the Mixamo feet using the ground each player actually covers. Drag to sidestep without turning away from the bowler. Keep the original movement, release, swing, and catch mechanics.
+- Stand the batter taller, keep both gloves on the flame bat, and tap beside the back foot. Keep the keeper's existing low catch, make the square-leg umpire stand up, and ease the close ring's waiting crouch.
+- Even out the bowler/fielders' arm tones, keep the existing batter and keeper skin masks, and tint the keeper's pads from his team's kit. No mesh or texture resolution was reduced.
+- Separate Daily and Today on the main menu. Clear the abandoned match HUD and show a dedicated stumps/balls tally for Bowling Challenge. Hands-off batting tests confirmed only valid extras score without bat contact; cricket scoring is unchanged.
+
+- Start bowling wide, zoom in as the delivery nears the striker, and widen while following the live ball after contact. Reduced-motion mode keeps the wide lens.
+- Keep the keeper opaque and separate the batting sightline with camera framing. Hide flying birds during either side's deliveries; restore them between balls.
+
 ## b133: Rigged players and flame bat
 
 - Use Z’s skinned batter, bowler, and keeper, with a shared bowler mesh for the fielders. Keep the previous player art available with `?players=legacy` (web) or `--legacy-players` (desktop).

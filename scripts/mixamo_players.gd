@@ -33,6 +33,14 @@ var hand_visual_ball: MeshInstance3D
 var logical_ball: MeshInstance3D
 var reach_weight := 0.0
 var far_pose_clock := 0.0
+var last_ground := Vector2.INF
+var gait_direction := Vector3.FORWARD * -1.0
+var gait_phase := 0.0
+var gait_weight := 0.0
+var gait_run := 0.0
+var gait_side := 0.0
+var gait_stride := .80
+var gait_speed := 0.0
 
 static func enabled() -> bool:
 	var on: bool = ProjectSettings.get_setting(FLAG, true)
@@ -98,7 +106,8 @@ func setup(k: Node3D, kind: String) -> bool:
 		kit_material.shader = KIT_SHADER
 		kit_material.set_shader_parameter("original", original.albedo_texture)
 		kit_material.set_shader_parameter("keeper", role == "keeper")
-		if role == "keeper":
+		kit_material.set_shader_parameter("field_kit", role in ["bowler", "fielder"])
+		if role in ["keeper", "bowler", "fielder"]:
 			kit_material.set_shader_parameter("arm_tone", Color(.69, .42, .26))
 		mi.set_surface_override_material(0, kit_material)
 	if role == "batter":
@@ -135,6 +144,7 @@ func apply_kit(kit: Dictionary) -> void:
 	if kit_material:
 		kit_material.set_shader_parameter("shirt", kit["shirt"])
 		kit_material.set_shader_parameter("pants", kit["pants"])
+		kit_material.set_shader_parameter("pad_accent", kit.get("stripe", kit["shirt"]))
 		kit_material.set_shader_parameter("recolor", true)
 
 func tint_shirt(color: Color) -> void:
@@ -246,6 +256,76 @@ func watch_catch(world_target: Vector3, weight: float) -> void:
 	var turn := Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, pitch) * (rest["Head"] as Transform3D).basis
 	put("Head", head.basis.slerp(turn, weight).orthonormalized())
 
+# The phase reads actual distance moved, not animation playback time or input.
+# One foot travels back exactly as fast as the actor moves while planted.
+# This has no root motion and does not pass inputs back to the game.
+func sample_gait(dt: float, clip: String, guard: bool) -> void:
+	var at := Vector2(actor.global_position.x, actor.global_position.z)
+	var motion := at - last_ground if last_ground.is_finite() else Vector2.ZERO
+	last_ground = at
+	var distance := motion.length()
+	var stepping := clip in ["run", "field_walk", "field_sprint", "bowl_wipe_walk"] or clip.begins_with("runup_")
+	if not guard and not stepping:
+		# The authored swing, release and catch are authoritative at impact.
+		gait_weight = 0.0
+		gait_speed = 0.0
+		return
+	if dt <= 0.0:
+		return
+	if distance > maxf(.55, dt * 21.0):
+		# Reset/teleport between balls. Do not stride across the reset.
+		gait_weight = 0.0
+		gait_phase = 0.0
+		gait_speed = 0.0
+		return
+	var rate := 1.0 - exp(-18.0 * dt)
+	gait_speed = lerpf(gait_speed, distance / dt, rate)
+	gait_weight = move_toward(gait_weight, smoothstep(.08, .64, gait_speed), dt * 10.0)
+	if gait_weight <= .001:
+		gait_phase = 0.0
+		return
+	if distance > .0003:
+		var local := rig.global_basis.inverse() * Vector3(motion.x, 0, motion.y)
+		local.y = 0
+		var step_direction := local.normalized()
+		if gait_direction.dot(step_direction) < -.35 or gait_weight <= .25:
+			gait_direction = step_direction
+		else:
+			gait_direction = gait_direction.lerp(step_direction, rate).normalized()
+	var side := absf(gait_direction.x) if guard else 0.0
+	gait_side = lerpf(gait_side, side, rate)
+	gait_run = lerpf(gait_run, smoothstep(1.7, 5.0, gait_speed) * (1.0 - gait_side), rate)
+	gait_stride = lerpf(lerpf(.84, 1.55, gait_run), .76, gait_side)
+	gait_phase = fposmod(gait_phase + distance / gait_stride, 1.0)
+
+func footstep(side: String, h: Vector3, guard: bool) -> void:
+	var foot := pose(side + "Foot")
+	var neutral: Transform3D = rest[side + "Foot"]
+	var phase := fposmod(gait_phase + (0.5 if side == "Right" else 0.0), 1.0)
+	var stand := lerpf(.59, .49, gait_run)
+	var swing := clampf((phase - stand) / (1.0 - stand), 0.0, 1.0)
+	var slide := stand * .5 - phase if phase <= stand else lerpf(-stand * .5, stand * .5, smoothstep(0.0, 1.0, swing))
+	var stride := gait_stride / rig.global_basis.x.length()
+	var height := sin(PI * swing) * lerpf(.048, .135, gait_run)
+	var from := Vector3.ZERO
+	if guard:
+		# Leave room for the pads when the batter is shuffling laterally.
+		from = Vector3(.080 if side == "Left" else -.080, 0.0, .020 if side == "Left" else -.020)
+	var target := neutral.origin + from + gait_direction * (slide * stride) + Vector3.UP * height
+	var toe := Basis(Vector3.RIGHT, sin(TAU * swing) * .26) * neutral.basis
+	var hint := h + Vector3(.11 if side == "Left" else -.11, -.26, .32)
+	fit_chain(side + "UpLeg", side + "Leg", side + "Foot", foot.origin.lerp(target, gait_weight), foot.basis.slerp(toe, gait_weight), true, hint)
+
+func look_to_bowler() -> void:
+	var bowler := actor.get_parent().get("bowler") as Node3D
+	if not is_instance_valid(bowler) or not bowler.is_inside_tree():
+		return
+	var head := pose("Head")
+	var point := (rig.global_transform.affine_inverse() * (bowler.global_position + Vector3.UP * 1.4)) - head.origin
+	var yaw := clampf(atan2(point.x, maxf(.1, point.z)), -.32, .32)
+	var pitch := clampf(-atan2(point.y, Vector2(point.x, point.z).length()), -.12, .10)
+	put("Head", Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, pitch) * (rest["Head"] as Transform3D).basis)
+
 func _process(dt: float) -> void:
 	if not is_visible_in_tree():
 		return
@@ -268,7 +348,9 @@ func sync(dt := 0.0) -> void:
 	# cricket release and keeper take. Source Mixamo sports clips stay archived.
 	var ap: AnimationPlayer = actor.get_meta("anim")
 	var clip := str(ap.current_animation)
-	var guard := role == "batter" and (clip.begins_with("bat_idle") or clip == "bat_backup_ready")
+	var guard := role == "batter" and (clip.begins_with("bat_idle") or clip in ["bat_backup_ready", "bat_tap", "bat_guard"])
+	var field_ready := role in ["fielder", "bowler"] and clip in ["keeper_ready", "field_set", "field_brake"]
+	sample_gait(dt, clip, guard)
 	var low_catch := role == "keeper" and ("keeper_take" in clip or "catch" in clip or "scoop" in clip or "gather" in clip)
 	var drive := 0.0
 	if role == "batter" and clip.ends_with("drive"):
@@ -278,16 +360,25 @@ func sync(dt := 0.0) -> void:
 	var root_rest: Transform3D = rest["Hips"]
 	var h := root_rest.origin
 	var ratio := legacy.scale.y / skin_scene.scale.y
-	h.y += -.076 if low_catch else (source_hip.origin.y - Chars.Teen.JOINT["hips"].y) * ratio * (.40 if guard else lerpf(1.0, .56, drive))
+	h.y += -.076 if low_catch else (source_hip.origin.y - Chars.Teen.JOINT["hips"].y) * ratio * (.12 if guard else (.23 if field_ready else lerpf(1.0, .56, drive)))
 	# Zero horizontal root motion. All run-up and chasing comes from gameplay.
 	rig.set_bone_pose_position(ids["Hips"], h)
-	var hip_turn := Basis(Vector3.UP, -.38) if guard else (Basis.IDENTITY if low_catch else source_hip.basis)
-	var torso_turn := Basis(Vector3.UP, -.52) * Basis(Vector3.RIGHT, .30) if guard else (Basis(Vector3.RIGHT, .19) if low_catch else old("spine").basis)
+	var hip_turn := Basis(Vector3.UP, -.31) if guard else (Basis.IDENTITY if low_catch else source_hip.basis)
+	var torso_turn := Basis(Vector3.UP, -.43) * Basis(Vector3.RIGHT, .126) if guard else (Basis(Vector3.RIGHT, .19) if low_catch else old("spine").basis)
+	if field_ready:
+		torso_turn = Basis(Vector3.RIGHT, .15)
+	if gait_weight > .001:
+		var lean := Basis(Vector3.RIGHT, lerpf(.08, .27, gait_run)) * Basis(Vector3.FORWARD, sin(gait_phase * TAU) * .052)
+		if guard:
+			lean = Basis(Vector3.UP, -.29) * Basis(Vector3.RIGHT, .14)
+		torso_turn = torso_turn.slerp(lean, gait_weight).orthonormalized()
 	if drive > .001:
 		torso_turn = Basis(Vector3.RIGHT, .18 * drive) * torso_turn
 	put("Hips", hip_turn * root_rest.basis)
 	put("Spine1", torso_turn * (rest["Spine1"] as Transform3D).basis)
 	put("Head", old("head").basis * (rest["Head"] as Transform3D).basis)
+	if guard:
+		look_to_bowler()
 	for sides in ARM_MAP:
 		var s: String = sides[0]
 		var old_side: String = sides[1]
@@ -296,15 +387,24 @@ func sync(dt := 0.0) -> void:
 		var wr := old("wr" + old_side)
 		# Start from a stable rest on every sample, avoiding accumulated roll.
 		put(s + "Arm", old("spine").basis * (rest[s + "Arm"] as Transform3D).basis)
-		point_bone(s + "Arm", s + "ForeArm", el.origin - up.origin)
+		var arm := el.origin - up.origin
+		var forearm := wr.origin - el.origin
+		if role in ["bowler", "fielder"] and gait_weight > .001:
+			var swing := sin(gait_phase * TAU) * (1.0 if s == "Left" else -1.0)
+			var pump := gait_direction * swing
+			arm = arm.normalized().lerp(Vector3(0.13 * (1.0 if s == "Left" else -1.0), -.91, 0.0) + pump * lerpf(.27, .69, gait_run), gait_weight)
+			forearm = forearm.normalized().lerp(Vector3(0, lerpf(-.82, -.52, gait_run), lerpf(.20, .66, gait_run)) + pump * .61, gait_weight)
+		point_bone(s + "Arm", s + "ForeArm", arm)
 		rig.set_bone_pose_rotation(ids[s + "ForeArm"], rig.get_bone_rest(ids[s + "ForeArm"]).basis.get_rotation_quaternion())
-		point_bone(s + "ForeArm", s + "Hand", wr.origin - el.origin)
+		point_bone(s + "ForeArm", s + "Hand", forearm)
 		rig.set_bone_pose_rotation(ids[s + "Hand"], rig.get_bone_rest(ids[s + "Hand"]).basis.get_rotation_quaternion())
 		var hip := old("hip" + old_side)
 		var knee := old("kn" + old_side)
 		put(s + "UpLeg", hip_turn * (rest[s + "UpLeg"] as Transform3D).basis)
 		var stance_sign := -1.0 if s == "Right" else 1.0
-		var thigh := Vector3(.14 * stance_sign, -.98, .18 + .09 * stance_sign) if guard else knee.origin - hip.origin
+		var thigh := Vector3(.14 * stance_sign, -.98, .18 + .09 * stance_sign) if guard or field_ready else knee.origin - hip.origin
+		if guard:
+			thigh = Vector3(.083 * stance_sign, -.994, .071 + .027 * stance_sign)
 		if low_catch:
 			thigh = Vector3(.34 * stance_sign, -.70, .68)
 		if drive > .001:
@@ -312,7 +412,9 @@ func sync(dt := 0.0) -> void:
 			thigh = thigh.normalized().lerp(front.normalized(), drive * .73)
 		point_bone(s + "UpLeg", s + "Leg", thigh)
 		rig.set_bone_pose_rotation(ids[s + "Leg"], rig.get_bone_rest(ids[s + "Leg"]).basis.get_rotation_quaternion())
-		var shin := Vector3(.09 * stance_sign, -.98, -.19 + .075 * stance_sign) if guard else -knee.basis.y
+		var shin := Vector3(.09 * stance_sign, -.98, -.19 + .075 * stance_sign) if guard or field_ready else -knee.basis.y
+		if guard:
+			shin = Vector3(.066 * stance_sign, -.995, -.073 + .021 * stance_sign)
 		if low_catch:
 			shin = Vector3(.06 * stance_sign, -.88, -.42)
 		if drive > .001:
@@ -327,6 +429,14 @@ func sync(dt := 0.0) -> void:
 	var floor_motion := minf(pose("LeftToeBase").origin.y - (rest["LeftToeBase"] as Transform3D).origin.y, pose("RightToeBase").origin.y - (rest["RightToeBase"] as Transform3D).origin.y)
 	h.y -= clampf(floor_motion, -.18, .11)
 	rig.set_bone_pose_position(ids["Hips"], h)
+	if gait_weight > .001:
+		var standing: Vector3 = root_rest.origin
+		standing.y -= lerpf(.033, .061, gait_run) + cos(gait_phase * TAU * 2.0) * lerpf(.008, .018, gait_run)
+		standing += Vector3.RIGHT * (sin(gait_phase * TAU) * .023 * gait_side)
+		h = h.lerp(standing, gait_weight)
+		rig.set_bone_pose_position(ids["Hips"], h)
+		footstep("Left", h, guard)
+		footstep("Right", h, guard)
 	if role == "batter":
 		var old_bat: Node3D = actor.get_meta("bat")
 		flame_bat.visible = old_bat.visible
@@ -337,9 +447,24 @@ func sync(dt := 0.0) -> void:
 			if guard:
 				# A quiet, upright cricket guard, with the bat poised low and the
 				# bat forward of the pad. This never changes the physics blade.
-				var breath := sin(ap.current_animation_position * 3.2) * .006
-				local = Vector3(.227, .208 + breath, .173)
-				turn = Basis(Vector3.FORWARD, -.67) * Basis(Vector3.RIGHT, .15) * Basis(Vector3.UP, .34)
+				var beat := ap.current_animation_position
+				var lift := 0.0
+				var touch_ground := 0.0
+				if clip == "bat_tap":
+					for mark: float in Chars.Teen.BAT_TAP_MARKS:
+						lift = maxf(lift, smoothstep(mark - .19, mark - .10, beat) * (1.0 - smoothstep(mark - .10, mark, beat)))
+						touch_ground = maxf(touch_ground, 1.0 - smoothstep(.0, .085, absf(beat - mark)))
+				var step_lift := gait_weight * (.033 + .016 * sin(TAU * gait_phase))
+				touch_ground *= 1.0 - gait_weight
+				lean_with_feet_planted(Vector3(0.0, -.092 * touch_ground, .037 * touch_ground))
+				local = Vector3(.230 + gait_weight * .035, .114 + .006 * sin(beat * 3.2) + .190 * lift + step_lift, .215 - .026 * touch_ground)
+				turn = Basis(Vector3.FORWARD, -.12 - gait_weight * .12 + .22 * lift) * Basis(Vector3.RIGHT, -.10) * Basis(Vector3.UP, .32)
+			elif gait_weight > .001:
+				# Carry the visible bat in both hands on the run, instead of
+				# retargeting the legacy plate swinging through the pads.
+				var carry := Vector3(.16, .38 + sin(TAU * gait_phase) * .035, .32)
+				local = local.lerp(carry, gait_weight)
+				turn = turn.slerp(Basis(Vector3.FORWARD, -.93) * Basis(Vector3.RIGHT, -.20), gait_weight).orthonormalized()
 			var wrist_turn := (turn * BAT_BASIS.inverse()).orthonormalized()
 			var attachment := BAT_POS + BAT_BASIS * (BLADE_CENTER * BAT_SCALE)
 			var wrist := local - wrist_turn * attachment
@@ -348,13 +473,16 @@ func sync(dt := 0.0) -> void:
 			var lean := deficit("Right", wrist)
 			lean += deficit("Left", lead) * .55
 			if guard:
-				lean.y = maxf(lean.y, -.052)
+				lean.y = maxf(lean.y, -.023)
+				lean = lean.limit_length(.061 + gait_weight * .082)
 			elif drive > .001:
 				lean.y = maxf(lean.y, lerpf(-.19, -.07, drive))
 			lean_with_feet_planted(lean.limit_length(.17 if guard else .23))
-			fit_arm("Right", wrist, wrist_turn, true, pose("RightForeArm").origin + Vector3(-.12, -.10, .05))
+			var right_elbow := pose("RightForeArm").origin + (Vector3(-.22, -.13, .16) if guard else Vector3(-.12, -.10, .05))
+			fit_arm("Right", wrist, wrist_turn, true, right_elbow)
 			var handle := pose("RightHand") * (BAT_POS + BAT_BASIS * Vector3(0.0, .10 * BAT_SCALE, 0.0))
-			fit_arm("Left", handle, wrist_turn, true, pose("LeftForeArm").origin + Vector3(.20, -.17, .03))
+			var left_elbow := pose("LeftForeArm").origin + (Vector3(.22, -.20, .15) if guard else Vector3(.20, -.17, .03))
+			fit_arm("Left", handle, wrist_turn, true, left_elbow)
 	else:
 		var firing := role == "bowler" and Chars.Teen.BOWL_ACTIONS.has(clip.trim_prefix("bowl_"))
 		var collecting := "keeper_take" in clip or "catch" in clip or "scoop" in clip or "gather" in clip
