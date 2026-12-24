@@ -326,6 +326,111 @@ func look_to_bowler() -> void:
 	var pitch := clampf(-atan2(point.y, Vector2(point.x, point.z).length()), -.12, .10)
 	put("Head", Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, pitch) * (rest["Head"] as Transform3D).basis)
 
+# The striker's two address poses are authored directly on the Mixamo rest
+# skeleton. Legacy clips below this section still own game timing and contact.
+var stance_lift := 0.0
+var stance_initialized := false
+var address_start: Array[Quaternion] = []
+var address_hip := Vector3.ZERO
+var address_bat := Transform3D.IDENTITY
+var was_address := false
+var starts_from_address := false
+const STANCE_BODY_YAW := -1.28
+const STANCE_FOOT_YAW := -PI * .5
+const BAT_TOE := -.655
+const ADDRESS_BAT_SCALE := .66
+const TOP_GRIP := .174
+const BOTTOM_GRIP := .078
+
+func is_address(clip: String) -> bool:
+	return clip.begins_with("bat_idle") or clip in ["bat_guard", "bat_tap", "bat_trigger"]
+
+func ready_weight(game: Node, clip: String, beat: float) -> float:
+	if game.bowl.active:
+		if game.bowl.phase == "run":
+			return smoothstep(.08, .66, game.bowl.t / maxf(.1, float(game.bowl.bstyle.get("dur", 1.0))))
+		return 1.0 if game.bowl.phase in ["arm", "fly"] else 0.0
+	if game.state == game.BOWL_RUNUP:
+		return smoothstep(.65, .90, beat) if clip == "bat_tap" else 0.0
+	return 1.0 if game.state in [game.BOWL_ARM, game.FLIGHT] else 0.0
+
+func basis_y(along: Vector3, face: Vector3) -> Basis:
+	var y := along.normalized()
+	var x := y.cross(face).normalized()
+	return Basis(x, y, x.cross(y).normalized())
+
+func pose_stance_leg(side: String, h: Vector3, body: Basis, floor_y: float) -> void:
+	var sign_side := 1.0 if side == "Left" else -1.0
+	var neutral: Transform3D = rest[side + "Foot"]
+	var angle := STANCE_FOOT_YAW - (.09 if side == "Left" else -.05)
+	var foot_turn := Basis(Vector3.UP, angle) * neutral.basis
+	# Feet split along the pitch, with toe lines crossing toward off-side.
+	var target := body * Vector3(sign_side * .108, 0, .002 + sign_side * .007)
+	target.y = neutral.origin.y + floor_y
+	var step := fposmod(gait_phase + (.5 if side == "Right" else 0.0), 1.0)
+	var plant := .57
+	var sweep := clampf((step - plant) / (1.0 - plant), 0.0, 1.0)
+	var toe_travel := plant * .5 - step if step <= plant else lerpf(-plant * .5, plant * .5, smoothstep(0.0, 1.0, sweep))
+	target += gait_direction * (gait_weight * toe_travel * gait_stride / rig.global_basis.x.length())
+	target.y += gait_weight * sin(PI * sweep) * .079
+	var hint := h + body * Vector3(sign_side * .085, -.23, .26)
+	put(side + "UpLeg", body * (rest[side + "UpLeg"] as Transform3D).basis)
+	rig.set_bone_pose_rotation(ids[side + "Leg"], rig.get_bone_rest(ids[side + "Leg"]).basis.get_rotation_quaternion())
+	fit_chain(side + "UpLeg", side + "Leg", side + "Foot", target, foot_turn, true, hint)
+
+func wrist_for_grip(side: String, grip: Vector3, face: Vector3, body: Basis) -> void:
+	var shoulder := pose(side + "Arm").origin
+	var palm_dir := (grip - shoulder).normalized()
+	var wrist := grip - palm_dir * .047
+	var hand_basis := basis_y(palm_dir, -face if side == "Right" else face)
+	var elbow := shoulder + body * Vector3(-.09 if side == "Right" else .10, -.12, .05)
+	put(side + "Arm", body * (rest[side + "Arm"] as Transform3D).basis)
+	rig.set_bone_pose_rotation(ids[side + "ForeArm"], rig.get_bone_rest(ids[side + "ForeArm"]).basis.get_rotation_quaternion())
+	fit_arm(side, wrist, hand_basis, true, elbow)
+
+func solve_address_pose(clip: String, beat: float, dt: float) -> void:
+	var game := actor.get_parent()
+	var goal := ready_weight(game, clip, beat)
+	stance_lift = move_toward(stance_lift, goal, dt * 4.8) if stance_initialized and dt > 0.0 else goal
+	stance_initialized = true
+	var body := Basis(Vector3.UP, STANCE_BODY_YAW)
+	var pelvis: Transform3D = rest["Hips"]
+	var floor_world := 0.0
+	var floor_y := (rig.global_transform.affine_inverse() * Vector3(actor.global_position.x, floor_world, actor.global_position.z)).y
+	var center := body * Vector3(0.0, 0.0, -.058)
+	center.y = pelvis.origin.y + floor_y - .006 + .001 * stance_lift
+	center += gait_direction * (gait_weight * sin(gait_phase * TAU) * .019)
+	rig.set_bone_pose_position(ids["Hips"], center)
+	put("Hips", body * Basis(Vector3.RIGHT, lerpf(.22, .15, stance_lift)) * pelvis.basis)
+	var hinge := body * Basis(Vector3.RIGHT, lerpf(.39, .25, stance_lift))
+	put("Spine1", hinge * (rest["Spine1"] as Transform3D).basis)
+	# Level gaze down the crease, not a head nod from the old clip.
+	put("Head", (rest["Head"] as Transform3D).basis)
+	pose_stance_leg("Left", center, body, floor_y)
+	pose_stance_leg("Right", center, body, floor_y)
+	var tap := 0.0
+	if stance_lift < .12 and gait_weight < .15:
+		if clip == "bat_tap":
+			for mark: float in Chars.Teen.BAT_TAP_MARKS:
+				tap = maxf(tap, sin(PI * clampf((beat - mark + .16) / .16, 0.0, 1.0)))
+		elif game.state == game.BETWEEN:
+			tap = pow(maxf(0.0, sin(beat * TAU * 1.25)), 3.0) * .28
+	var down := basis_y(body * Vector3(.30, .953, .035), body.z)
+	var up := basis_y(body * Vector3(.86, -.44, -.07), body.z)
+	var rot := down.slerp(up, stance_lift).orthonormalized()
+	var toe := body * Vector3(-.179, 0, .100)
+	toe.y = floor_y + .006 + tap * .048 + gait_weight * .045
+	var grounded := toe - down.y * (BAT_TOE * ADDRESS_BAT_SCALE)
+	var back_hip := center + body * Vector3(-.105, .088, .164)
+	var raised := back_hip - up.y * (BOTTOM_GRIP * ADDRESS_BAT_SCALE)
+	var bat := Transform3D(rot.scaled(Vector3.ONE * ADDRESS_BAT_SCALE), grounded.lerp(raised, stance_lift))
+	wrist_for_grip("Right", bat * Vector3(0.0, BOTTOM_GRIP, 0.0), rot.z, body)
+	wrist_for_grip("Left", bat * Vector3(0.0, TOP_GRIP, 0.0), rot.z, body)
+	# The held visual is exact in both address states. Strike frames switch
+	# back to the existing socket and original gameplay-aligned blade.
+	flame_bat.transform = pose("RightHand").affine_inverse() * bat
+	rig.force_update_all_bone_transforms()
+
 func _process(dt: float) -> void:
 	if not is_visible_in_tree():
 		return
@@ -348,6 +453,28 @@ func sync(dt := 0.0) -> void:
 	# cricket release and keeper take. Source Mixamo sports clips stay archived.
 	var ap: AnimationPlayer = actor.get_meta("anim")
 	var clip := str(ap.current_animation)
+	var game := actor.get_parent()
+	var live_striker: bool = role == "batter" and game.get("batter") == actor
+	var bowling_idle: bool = live_striker and game.bowl.active and clip == "idle"
+	var striker_idle: bool = live_striker and game.state in [game.BETWEEN, game.BOWL_RUNUP] and clip == "idle"
+	if live_striker and (is_address(clip) or bowling_idle or striker_idle):
+		sample_gait(dt, clip, true)
+		flame_bat.visible = bool(actor.get_meta("bat").visible)
+		solve_address_pose(clip, ap.current_animation_position, dt)
+		if address_start.is_empty():
+			address_start.resize(RIG_BONES.size())
+		for i in range(RIG_BONES.size()):
+			address_start[i] = rig.get_bone_pose_rotation(ids[RIG_BONES[i]])
+		address_hip = rig.get_bone_pose_position(ids["Hips"])
+		address_bat = pose("RightHand") * flame_bat.transform
+		was_address = true
+		starts_from_address = false
+		return
+	if was_address:
+		was_address = false
+		starts_from_address = dt > 0.0 and clip.begins_with("bat_") and not address_start.is_empty()
+	if role == "batter":
+		flame_bat.transform = Transform3D(BAT_BASIS.scaled(Vector3.ONE * BAT_SCALE), BAT_POS)
 	var guard := role == "batter" and (clip.begins_with("bat_idle") or clip in ["bat_backup_ready", "bat_tap", "bat_guard"])
 	var field_ready := role in ["fielder", "bowler"] and clip in ["keeper_ready", "field_set", "field_brake"]
 	sample_gait(dt, clip, guard)
@@ -509,4 +636,15 @@ func sync(dt := 0.0) -> void:
 					hand_visual_ball.global_position = rig.global_transform * ((l + r) * .5 + Vector3(0.0, .008, .033))
 				else:
 					hand_visual_ball.global_position = point
+	if starts_from_address:
+		var settle := smoothstep(0.0, .12, ap.current_animation_position)
+		if settle >= 1.0 or not clip.begins_with("bat_"):
+			starts_from_address = false
+		else:
+			var swing_bat := pose("RightHand") * flame_bat.transform
+			for i in range(RIG_BONES.size()):
+				var bone: int = ids[RIG_BONES[i]]
+				rig.set_bone_pose_rotation(bone, address_start[i].slerp(rig.get_bone_pose_rotation(bone), settle))
+			rig.set_bone_pose_position(ids["Hips"], address_hip.lerp(rig.get_bone_pose_position(ids["Hips"]), settle))
+			flame_bat.transform = pose("RightHand").affine_inverse() * address_bat.interpolate_with(swing_bat, settle)
 	rig.force_update_all_bone_transforms()

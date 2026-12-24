@@ -47,8 +47,10 @@ func toe(view: Node) -> Vector3:
 	return view.rig.global_transform * view.pose("RightHand") * view.flame_bat.transform * Vector3(0.0, -.655, 0.0)
 
 func hand_error(view: Node) -> float:
-	var handle: Vector3 = view.pose("RightHand") * view.flame_bat.transform * Vector3(0.0, .10, 0.0)
-	return (view.rig.global_basis * (view.pose("LeftHand").origin - handle)).length()
+	var bat: Transform3D = view.pose("RightHand") * view.flame_bat.transform
+	var top: Vector3 = view.pose("LeftHand") * Vector3(0.0, .047, 0.0)
+	var bottom: Vector3 = view.pose("RightHand") * Vector3(0.0, .047, 0.0)
+	return maxf(top.distance_to(bat * (Vector3.UP * view.TOP_GRIP)), bottom.distance_to(bat * (Vector3.UP * view.BOTTOM_GRIP)))
 
 func touch(position: Vector2, pressed: bool):
 	var e := InputEventScreenTouch.new()
@@ -99,14 +101,14 @@ func run():
 	var chest: Transform3D = view.pose("Spine1")
 	var spine_rest: Transform3D = view.rest.Spine1
 	var upright := (chest.basis * spine_rest.basis.inverse()).y
-	check(upright.y > .97, "Batter's torso is upright through the tap")
+	check(upright.y > .90 and upright.y < .98, "Batter leans slightly through the hips for the tap")
 	m.Chars.play_controlled(batter, "bat_idle")
 	view.sync()
 	for side in ["Left", "Right"]:
 		var thigh: Vector3 = view.pose(side + "Leg").origin - view.pose(side + "UpLeg").origin
 		var shin: Vector3 = view.pose(side + "Foot").origin - view.pose(side + "Leg").origin
 		var knee := rad_to_deg(thigh.angle_to(shin))
-		check(knee > 3.0 and knee < 23.0, "%s idle knee is only slightly bent: %.1f degrees" % [side, knee])
+		check(knee > 8.0 and knee < 35.0, "%s idle knee is only slightly bent: %.1f degrees" % [side, knee])
 	await snap("01-batter-stance", batter.position + Vector3(-.10, 1.20, .02), Vector3(-2.25, .77, -4.85), 30.0)
 	await capture_game_guard(batter)
 	m.Chars.play_controlled(batter, "bat_idle")
