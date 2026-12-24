@@ -1,6 +1,6 @@
 # Changelog (upgrade #231)
 
-## Unreleased: Bat contact audio
+## b132: Bat contact audio
 
 - Start the recorded willow-on-ball sound right at contact. Give middled drives a sharp willow TOK with a room tail blended into the strike. The echo gets shorter and quieter on ordinary hits, blocks and edges. Keep other sounds and play unchanged.
 
