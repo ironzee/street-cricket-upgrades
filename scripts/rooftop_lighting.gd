@@ -3,40 +3,33 @@ extends Node3D
 const CONCRETE := preload("res://art/lighting/concrete.gdshader")
 const WINDOW := preload("res://art/lighting/window.gdshader")
 const HAZE := preload("res://art/lighting/haze.gdshader")
-const RUNOFF := preload("res://art/lighting/runoff.gdshader")
-const REFLECTION_LAYER := 19
-# Away from the pitch, beside the cedar tank and the access shed.
-const RUNOFF_AT := Vector3(-11.50, 0.016, -9.68)
 
-var camera: Camera3D
 var environment: Environment
 var sun: DirectionalLight3D
 var haze: MeshInstance3D
-var runoff: MeshInstance3D
-var mirror: SubViewport
-var mirror_camera: Camera3D
-var mirror_environment: Environment
+var contact: MultiMeshInstance3D
+var game: Node3D
 var window_materials: Array[ShaderMaterial] = []
 var level := 1
 var brooklyn := true
-var golden_air := true
+var evening := false
 
-func setup(p_camera: Camera3D, p_environment: Environment, p_sun: DirectionalLight3D, city: Node3D, roof: Node3D) -> void:
-	camera = p_camera
+func setup(p_game: Node3D, p_environment: Environment, p_sun: DirectionalLight3D, city: Node3D, roof: Node3D) -> void:
+	game = p_game
 	environment = p_environment
 	sun = p_sun
 	environment.tonemap_mode = Environment.TONE_MAPPER_ACES
-	environment.tonemap_exposure = 1.02
-	environment.tonemap_white = 1.65
-	environment.adjustment_contrast = 1.035
-	environment.adjustment_saturation = 1.08
+	environment.tonemap_exposure = .91
+	environment.tonemap_white = 1.52
+	environment.adjustment_contrast = 1.09
+	environment.adjustment_saturation = 1.14
 	environment.ssao_radius = .65
-	environment.ssao_intensity = 1.15
+	environment.ssao_intensity = 1.35
 	environment.ssao_power = 1.05
 	environment.ssao_detail = .38
-	environment.glow_intensity = .62
+	environment.glow_intensity = .30
 	environment.glow_bloom = 0.0
-	environment.glow_hdr_threshold = 1.02
+	environment.glow_hdr_threshold = 1.17
 	environment.glow_hdr_scale = 1.10
 	# Match the soft source in the sunset art without changing the light direction.
 	sun.light_angular_distance = 1.8
@@ -47,7 +40,6 @@ func setup(p_camera: Camera3D, p_environment: Environment, p_sun: DirectionalLig
 		var mesh_node := node as MeshInstance3D
 		if not mesh_node.visible or mesh_node.mesh == null:
 			continue
-		mesh_node.set_layer_mask_value(REFLECTION_LAYER, true)
 		for i in mesh_node.mesh.get_surface_count():
 			var original := mesh_node.get_active_material(i) as StandardMaterial3D
 			if original == null or not original.resource_name.begins_with("glass-") or original.albedo_texture == null:
@@ -73,42 +65,61 @@ func setup(p_camera: Camera3D, p_environment: Environment, p_sun: DirectionalLig
 	haze.material_override = mist
 	add_child(haze)
 
-	var wet_plane := PlaneMesh.new()
-	wet_plane.size = Vector2(1.72, 1.02)
-	runoff = MeshInstance3D.new()
-	runoff.name = "CedarTankRunoff"
-	runoff.mesh = wet_plane
-	runoff.position = RUNOFF_AT
-	runoff.rotation_degrees.y = -14.0
-	runoff.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var water := ShaderMaterial.new()
-	water.shader = RUNOFF
-	runoff.material_override = water
-	roof.add_child(runoff)
+	_make_contact_shadows()
 
-	if DisplayServer.get_name() == "headless":
+func _make_contact_shadows() -> void:
+	# Ambient contact gradients stay readable even on the Low tier. Use one draw
+	# for all the characters and both wickets, with no extra lights or physics.
+	var gradient := Gradient.new()
+	gradient.offsets = PackedFloat32Array([0.0, .23, .55, .79, 1.0])
+	gradient.colors = PackedColorArray([Color(.10,.075,.11,.58), Color(.10,.075,.11,.46), Color(.10,.075,.11,.18), Color(.10,.075,.11,.035), Color(0,0,0,0)])
+	var fade := GradientTexture2D.new()
+	fade.width = 32
+	fade.height = 32
+	fade.fill = GradientTexture2D.FILL_RADIAL
+	fade.fill_from = Vector2(.5,.5)
+	fade.fill_to = Vector2(1,.5)
+	fade.gradient = gradient
+	var plane := PlaneMesh.new()
+	plane.size = Vector2.ONE
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.albedo_texture = fade
+	material.render_priority = 1
+	var instances := MultiMesh.new()
+	instances.transform_format = MultiMesh.TRANSFORM_3D
+	instances.mesh = plane
+	instances.instance_count = 12
+	contact = MultiMeshInstance3D.new()
+	contact.name = "CreaseContactShadows"
+	contact.multimesh = instances
+	contact.material_override = material
+	contact.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(contact)
+	_update_contacts()
+
+func _process(_delta: float) -> void:
+	_update_contacts()
+
+func _update_contacts() -> void:
+	if not contact or not is_instance_valid(game):
 		return
-	mirror = SubViewport.new()
-	mirror.name = "CedarRunoffPlanarReflection"
-	mirror.size = Vector2i(256, 144)
-	mirror.render_target_update_mode = SubViewport.UPDATE_DISABLED
-	mirror.positional_shadow_atlas_size = 0
-	add_child(mirror)
-	mirror_camera = Camera3D.new()
-	mirror_camera.cull_mask = 0
-	mirror_camera.set_cull_mask_value(REFLECTION_LAYER, true)
-	mirror_camera.environment = environment.duplicate() as Environment
-	mirror_environment = mirror_camera.environment
-	mirror_environment.glow_enabled = false
-	mirror_environment.ssao_enabled = false
-	# Keep this low-res viewport as raw scene color; main camera tone-maps once.
-	mirror_environment.adjustment_enabled = false
-	mirror_environment.tonemap_mode = Environment.TONE_MAPPER_LINEAR
-	mirror_environment.tonemap_exposure = 1.0
-	mirror.add_child(mirror_camera)
-	mirror_camera.make_current()
-	water.set_shader_parameter("mirror_atlas", mirror.get_texture())
-	RenderingServer.frame_pre_draw.connect(_update_mirror)
+	var mm := contact.multimesh
+	var actors: Array = [game.batter, game.nonstriker, game.bowler, game.keeper, game.umpire, game.sq_umpire] + game.fielders
+	for i in 10:
+		var player := actors[i] as Node3D if i < actors.size() else null
+		var p := player.global_position if is_instance_valid(player) and player.is_visible_in_tree() else Vector3(0,-10,0)
+		var scale := Vector3(.93, 1, .79) if p.y < .26 else Vector3(.63, 1, .54)
+		p.y = .012 if p.y > -5 else p.y
+		mm.set_instance_transform(i, Transform3D(Basis.from_scale(scale), p))
+	for i in 2:
+		var z: float = game.Z_STUMPS if i == 0 else game.Z_BOWL_STUMPS
+		var p := Vector3(0, .012, z)
+		var pieces: Array = game.stump_sets.get(z, [[],[]])[0]
+		if not pieces.is_empty() and (pieces[1].position - Vector3(0,.425,z)).length_squared() > .08:
+			p.y = -10.0
+		mm.set_instance_transform(10 + i, Transform3D(Basis.from_scale(Vector3(.81,1,.46)),p))
 
 func _apply_deck(deck: MultiMeshInstance3D) -> void:
 	var mesh := deck.multimesh.mesh
@@ -151,65 +162,28 @@ func set_venue(is_brooklyn: bool) -> void:
 	_refresh_visibility()
 
 func apply_time(tod: String, palette: Dictionary, bulbs: Array) -> void:
-	golden_air = tod != "day"
-	if brooklyn and tod in ["golden", "sunset"]:
-		# Keep the concrete warm and the teal/purple kits readable in shade.
-		environment.ambient_light_color = Color(.76, .78, .94)
-		environment.ambient_light_energy = .53
-		sun.light_color = Color(1.0, .83, .61)
-		sun.light_energy = 1.02
+	evening = tod in ["golden", "sunset", "dusk", "night"]
+	if tod == "dusk":
+		environment.ambient_light_color = Color(.72, .73, .88)
+		environment.ambient_light_energy = .58
+		sun.light_color = Color(1.0, .82, .73)
+		sun.light_energy = .68
 	var mist := haze.material_override as ShaderMaterial
-	var haze_color := {"day": Color(.64, .75, .89), "golden": Color(.76, .65, .60), "sunset": Color(.72, .54, .58), "dusk": Color(.61, .43, .61), "night": Color(.21, .27, .48)}
+	var haze_color := {"day": Color(.64, .75, .89), "golden": Color(.76, .65, .60), "sunset": Color(.72, .54, .58), "dusk": Color(.55, .48, .60), "night": Color(.21, .27, .48)}
 	mist.set_shader_parameter("mist", haze_color[tod])
 	mist.set_shader_parameter("sunlight_dir", sun.transform.basis.z)
-	mist.set_shader_parameter("density", .011 if tod in ["sunset", "dusk"] else .008)
-	var water := runoff.material_override as ShaderMaterial
-	water.set_shader_parameter("sky_low", palette.hor)
-	water.set_shader_parameter("sky_high", palette.top)
-	water.set_shader_parameter("caustics_light", .075 if tod in ["night", "dusk"] else .32)
+	mist.set_shader_parameter("density", .004 if tod == "dusk" else .006)
 	for pane in window_materials:
 		pane.set_shader_parameter("sky_low", palette.hor)
 		pane.set_shader_parameter("sky_high", palette.top)
 	for row in bulbs:
 		var material := (row.n as MeshInstance3D).material_override as StandardMaterial3D
 		material.emission_energy_multiplier = 2.4 if tod in ["golden", "sunset", "dusk"] else 1.8
-	if mirror_environment:
-		mirror_environment.ambient_light_color = environment.ambient_light_color
-		mirror_environment.ambient_light_energy = environment.ambient_light_energy
-		mirror_environment.fog_light_color = environment.fog_light_color
-		mirror_environment.fog_density = environment.fog_density
 	_refresh_visibility()
 
 func _refresh_visibility() -> void:
 	if not haze:
 		return
-	haze.visible = brooklyn and level >= 1
+	haze.visible = brooklyn and evening and level >= 1
 	environment.ssao_enabled = level == 2
-	environment.glow_enabled = golden_air and level >= 1
-
-func _update_mirror() -> void:
-	if not is_instance_valid(camera) or not is_instance_valid(runoff):
-		return
-	var viewport_size := camera.get_viewport().get_visible_rect().size
-	if viewport_size.x <= 0.0 or viewport_size.y <= 0.0:
-		return
-	var p := runoff.global_position
-	var screen := Rect2(Vector2.ZERO, viewport_size).grow(24.0)
-	var visible_water := brooklyn and level >= 1 and camera.global_position.y > p.y + .07 and not camera.is_position_behind(p) and screen.has_point(camera.unproject_position(p))
-	var water := runoff.material_override as ShaderMaterial
-	water.set_shader_parameter("mirror_live", visible_water)
-	mirror.render_target_update_mode = SubViewport.UPDATE_ALWAYS if visible_water else SubViewport.UPDATE_DISABLED
-	if not visible_water:
-		return
-	mirror.size = Vector2i(256, maxi(80, roundi(256.0 * viewport_size.y / viewport_size.x)))
-	mirror_camera.fov = camera.fov
-	mirror_camera.keep_aspect = camera.keep_aspect
-	mirror_camera.near = camera.near
-	mirror_camera.far = camera.far
-	var center := camera.global_position
-	center.y = 2.0 * p.y - center.y
-	var forward := -camera.global_basis.z
-	var up := camera.global_basis.y
-	forward.y = -forward.y
-	up.y = -up.y
-	mirror_camera.look_at_from_position(center, center + forward, up)
+	environment.glow_enabled = evening and level >= 1

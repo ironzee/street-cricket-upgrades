@@ -138,9 +138,9 @@ var contact_kick := Vector3.ZERO
 const WIDE_POS := Vector3(-6.5, 6.7, 17.8)
 const WIDE_LOOK := Vector3(-0.4, 1.9, -2.4)
 const WIDE_FOV := 59.0
-const CREASE_POS := Vector3(-2.58, 2.58, 10.45)
-const CREASE_LOOK := Vector3(-0.14, 1.33, 5.7)
-const CREASE_FOV := 44.0
+const CREASE_POS := Vector3(-3.86, 2.71, 10.18)
+const CREASE_LOOK := Vector3(0.0, 1.32, 4.85)
+const CREASE_FOV := 39.0
 const CREASE_HOLD := 0.46
 var batting_view := false
 var keeper_cached: Node3D
@@ -155,6 +155,7 @@ var old_state := -1
 var wickets_at_release := 0
 var keeper_parts: Array[Dictionary] = []
 var keeper_faded := false
+const PLAYER_KIT := preload("res://character/beach/player_kit.gdshader")
 var ball_overlay: BallSightline
 var track_layer: CanvasLayer
 var shot_view: ShotGraphic
@@ -197,11 +198,14 @@ class BallSightline extends Control:
 func uses_broadcast() -> bool:
 	return m != null and m.bowl != null and not m.bowl.active and m.state in [m.BOWL_RUNUP, m.BOWL_ARM, m.FLIGHT, m.HITBALL, m.BETWEEN]
 
+func _on_batting_side(value: Vector3) -> Vector3:
+	return Vector3(-value.x, value.y, value.z) if m.lefty else value
+
 func _runup_push(st: int):
 	var runup_length: float = maxf(0.1, float(m.bstyle.get("dur", 1.0)))
-	var t := smoothstep(0.0, runup_length * 0.92, float(m.runup_t)) if st == m.BOWL_RUNUP else 1.0
-	pos = approach_start_pos.lerp(CREASE_POS, t)
-	look = approach_start_look.lerp(CREASE_LOOK, t)
+	var t := smoothstep(0.0, runup_length * 0.87, float(m.runup_t)) if st == m.BOWL_RUNUP else 1.0
+	pos = approach_start_pos.lerp(_on_batting_side(CREASE_POS), t)
+	look = approach_start_look.lerp(_on_batting_side(CREASE_LOOK), t)
 	fov = lerpf(approach_start_fov, CREASE_FOV, t)
 
 func _incoming_target(dt: float):
@@ -389,7 +393,9 @@ func _keeper_fade(on: bool):
 		keeper_cached = m.keeper
 		for mesh: MeshInstance3D in m.keeper.find_children("*", "MeshInstance3D", true, false):
 			if not mesh.mesh: continue
-			if mesh.material_override is StandardMaterial3D:
+			if mesh.material_override is ShaderMaterial and mesh.material_override.shader == PLAYER_KIT:
+				keeper_parts.append({"mesh":mesh,"surface":-2})
+			elif mesh.material_override is StandardMaterial3D:
 				var material := mesh.material_override as StandardMaterial3D
 				var faded: StandardMaterial3D = material.duplicate()
 				faded.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -405,8 +411,12 @@ func _keeper_fade(on: bool):
 					keeper_parts.append({"mesh":mesh,"surface":i,"base":mesh.get_surface_override_material(i),"fade":faded})
 	for part in keeper_parts:
 		if not is_instance_valid(part.mesh): continue
-		if part.surface < 0: part.mesh.material_override = part.fade if on else part.base
-		else: part.mesh.set_surface_override_material(part.surface, part.fade if on else part.base)
+		if part.surface == -2:
+			part.mesh.set_instance_shader_parameter("crease_visibility", .24 if on else 1.0)
+		elif part.surface == -1:
+			part.mesh.material_override = part.fade if on else part.base
+		else:
+			part.mesh.set_surface_override_material(part.surface, part.fade if on else part.base)
 
 
 func _blocks(player: Node3D, ball_world: Vector3, point: Vector2) -> bool:
@@ -423,21 +433,35 @@ func _blocks(player: Node3D, ball_world: Vector3, point: Vector2) -> bool:
 func _update_sightline(active: bool):
 	var draw_ball := false
 	var fade_keeper := false
-	if active and m.ball_live and m.ball.visible and not m.cam.is_position_behind(m.ball_pos):
-		var point: Vector2 = m.cam.unproject_position(m.ball_pos)
-		fade_keeper = _blocks(m.keeper, m.ball_pos, point)
-		draw_ball = fade_keeper or _blocks(m.batter, m.ball_pos, point)
-		if draw_ball:
-			if not is_instance_valid(ball_overlay):
-				var layer := CanvasLayer.new()
-				layer.layer = 1
-				add_child(layer)
-				ball_overlay = BallSightline.new()
-				ball_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
-				layer.add_child(ball_overlay)
-			ball_overlay.center = point
-			ball_overlay.tint = m.ball.material_override.albedo_color if m.ball.material_override is StandardMaterial3D else Color(0.85,0.24,0.14)
-			ball_overlay.queue_redraw()
+	if active:
+		var batter_origin: Vector3 = m.batter.global_position
+		for height in [.20, .84, 1.46, 1.88]:
+			var target: Vector3 = batter_origin + Vector3.UP * float(height)
+			if _blocks(m.keeper, target, m.cam.unproject_position(target)):
+				fade_keeper = true
+				break
+		if not fade_keeper:
+			for dx in [-.20, 0.0, .20]:
+				var wicket := Vector3(dx, .60, m.Z_STUMPS)
+				if _blocks(m.keeper, wicket, m.cam.unproject_position(wicket)):
+					fade_keeper = true
+					break
+		if m.ball_live and m.ball.visible and not m.cam.is_position_behind(m.ball_pos):
+			var point: Vector2 = m.cam.unproject_position(m.ball_pos)
+			var hit_keeper := _blocks(m.keeper, m.ball_pos, point)
+			fade_keeper = fade_keeper or hit_keeper
+			draw_ball = hit_keeper or _blocks(m.batter, m.ball_pos, point) or _blocks(m.bowler, m.ball_pos, point) or _blocks(m.umpire, m.ball_pos, point)
+			if draw_ball:
+				if not is_instance_valid(ball_overlay):
+					var layer := CanvasLayer.new()
+					layer.layer = 1
+					add_child(layer)
+					ball_overlay = BallSightline.new()
+					ball_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+					layer.add_child(ball_overlay)
+				ball_overlay.center = point
+				ball_overlay.tint = m.ball.material_override.albedo_color if m.ball.material_override is StandardMaterial3D else Color(0.85,0.24,0.14)
+				ball_overlay.queue_redraw()
 	if is_instance_valid(ball_overlay): ball_overlay.visible = draw_ball
 	_keeper_fade(fade_keeper)
 
@@ -468,13 +492,13 @@ func _broadcast_update(dt: float):
 			terminal_t -= step
 			if not had_hit or m.wickets > wickets_at_release:
 				var a := _damp(3.5, step)
-				pos = pos.lerp(CREASE_POS, a)
-				look = look.lerp(CREASE_LOOK, a)
+				pos = pos.lerp(_on_batting_side(CREASE_POS), a)
+				look = look.lerp(_on_batting_side(CREASE_LOOK), a)
 				fov = lerpf(fov, CREASE_FOV, a)
 		else:
 			_return_wide(step, 3.1)
 	_apply_broadcast_view()
-	if st != m.HITBALL: _update_sightline(st == m.FLIGHT)
+	if st != m.HITBALL: _update_sightline(st in [m.BOWL_RUNUP, m.BOWL_ARM, m.FLIGHT])
 	old_state = st
 
 func _return_wide(dt: float, rate: float):
@@ -508,11 +532,15 @@ func update(dt: float, shake: Vector3) -> bool:
 		cine_t = 0.0
 		skippable = false
 		if reduce_motion:
-			_return_wide(minf(dt,0.07), 4.0)
-			m.cam.position = pos
-			m.cam.fov = fov
-			m.cam.look_at(look, Vector3.UP)
-			_update_sightline(m.state == m.FLIGHT or m.state == m.HITBALL)
+			# Reduced motion gets the clear crease camera without the animated push.
+			if m.state in [m.BOWL_RUNUP, m.BOWL_ARM, m.FLIGHT]:
+				pos = _on_batting_side(CREASE_POS)
+				look = _on_batting_side(CREASE_LOOK)
+				fov = CREASE_FOV
+			else:
+				_return_wide(minf(dt,0.07), 4.0)
+			_apply_broadcast_view()
+			_update_sightline(m.state in [m.BOWL_RUNUP, m.BOWL_ARM, m.FLIGHT, m.HITBALL])
 		else:
 			_broadcast_update(dt)
 		return true
