@@ -24,6 +24,6 @@ func go():
 	m.ui.amb_btn.pressed.emit()
 	meta.on_innings_start()
 	ck(not sound.playing and m.ui.amb_btn.text == "AMBIENT: OFF", "OFF stops the loop and stays off at innings start")
-	ck(m.SFX["bat_crack"].get_length() > 0.2 and m.SFX["bounce"].get_length() < 0.11, "Short recorded contact and pitch samples loaded")
+	ck(m.SFX["bat_crack"].get_length() > 0.08 and m.SFX["bat_crack"].get_length() < 0.13 and m.SFX["bounce"].get_length() < 0.11, "Short recorded contact and pitch samples loaded")
 	print("AUDIO REFRESH %d/%d" % [checks-failures, checks])
 	quit(1 if failures else 0)

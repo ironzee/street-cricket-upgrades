@@ -161,20 +161,31 @@ func _input(event: InputEvent):
 	if event.is_pressed() and (event is InputEventScreenTouch or event is InputEventMouseButton or event is InputEventKey):
 		start_ambient()
 
-func play_bat(q: float):
-	var nm = "bat_crack" if q >= 1.0 else ("bat_thwack" if q > 0.5 else "bat_thud")
-	m.sfx(nm, -4.0, m.rng.randf_range(0.94, 1.08))
-
-# Bat-face quality, a nick off the edge, and a strike on the pad each sound different.
-func play_contact(kind: String, quality: float):
-	match kind:
-		"edge": m.sfx("edge_tick", -7.0, m.rng.randf_range(0.97, 1.05))
-		"pad": m.sfx("pad_thump", -5.0, m.rng.randf_range(0.94, 1.02))
-		_:
-			if quality >= 0.90:
-				m.sfx("bat_crack", -2.5, m.rng.randf_range(0.89, 0.99))
-			else:
-				play_bat(minf(quality, 0.89))
+# Keep the listening grade separate from shot physics. A well-timed block or
+# glance should not make as much noise as a well-timed drive.
+func play_contact(kind: String, quality: float, shot_name := "", player_batting := true):
+	if kind not in ["hit", "edge", "pad"]:
+		return
+	# Preserve the one gameplay RNG draw already made for each player contact.
+	# The AI contact path remains deterministic and does not draw from this RNG.
+	if kind == "pad":
+		m.sfx("pad_thump", -5.0, m.rng.randf_range(0.94, 1.02) if player_batting else 1.0)
+		return
+	var pitch: float = m.rng.randf_range(0.985, 1.015) if player_batting else 1.0
+	if kind == "edge":
+		m.sfx("edge_tick", -1.0, pitch)
+		return
+	var grade := clampf(quality, 0.0, 1.0)
+	if shot_name in ["FORWARD DEFENCE", "BACK-FOOT DEFENCE"]:
+		grade = minf(grade, 0.45)
+	elif shot_name in ["LEG GLANCE", "PADDLE SWEEP"]:
+		grade = minf(grade, 0.82)
+	if grade >= 0.90:
+		m.sfx("bat_crack", remap(grade, 0.90, 1.0, -1.2, 0.0), pitch)
+	elif grade > 0.50:
+		m.sfx("bat_thwack", remap(grade, 0.50, 0.90, -2.5, -0.8), pitch)
+	else:
+		m.sfx("bat_thud", remap(grade, 0.0, 0.50, -4.0, -1.3), pitch)
 
 const TOD_CHOICES := ["day", "sunset", "dusk", "night"]
 var tod_mode := "day"

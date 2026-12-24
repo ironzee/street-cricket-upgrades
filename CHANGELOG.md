@@ -1,5 +1,9 @@
 # Changelog (upgrade #231)
 
+## Unreleased: Bat contact audio
+
+- Start the recorded willow-on-ball sound right at contact. Give middled drives a sharp crack, ordinary hits a lower thwack, blocks a soft knock and edges a short tick. Keep other sounds and play unchanged.
+
 ## b131: Batting visibility, daylight and pause-menu fixes
 
 - Keep both pause-menu columns and volume sliders inside the panel with matching side margins across phone sizes.

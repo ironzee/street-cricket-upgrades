@@ -47,8 +47,8 @@ Update this in the same PR that brings anything new in.
 | Files | Recording | Terms and edits |
 |---|---|---|
 | `sounds/ambient.ogg` | [Calm Loop](https://opengameart.org/content/calm-loop), wipics | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Level adjusted, mono Vorbis, crossfaded loop seam. |
-| `sounds/bat_crack.ogg`, `sounds/bat_thwack.ogg`, `sounds/bounce.ogg` | [Cricket (Sport)](https://freesound.org/people/OroborosNZ/sounds/141249/), OroborosNZ on freesound.org | CC0 1.0. Isolated contacts from the cricket-nets recording; filtered, level-adjusted and encoded as mono Vorbis. |
-| `sounds/bat_thud.ogg`, `sounds/edge_tick.ogg` | [Cricket ball bouncing on a bat](https://freesound.org/people/GH0STY_XD/sounds/594342/), GH0STY_XD on freesound.org | CC0 1.0. Isolated soft contacts from a 135 g cricket match ball on English willow and encoded as mono Vorbis. |
+| `sounds/bounce.ogg` | [Cricket (Sport)](https://freesound.org/people/OroborosNZ/sounds/141249/), OroborosNZ on freesound.org | CC0 1.0. Isolated cricket-nets pitch contact, filtered and encoded as mono Vorbis. |
+| `sounds/bat_crack.ogg`, `sounds/bat_thwack.ogg`, `sounds/bat_thud.ogg`, `sounds/edge_tick.ogg` | [Cricket ball bouncing on a bat](https://freesound.org/people/GH0STY_XD/sounds/594342/), GH0STY_XD on freesound.org | CC0 1.0. Real taps with a 135 g match ball on English willow. The three bat-face grades use the same source contact at 22.677 s in the HQ preview. The edge uses a shorter tap at 12.276 s. Trimmed, graded with EQ and gain, and encoded as mono Vorbis. |
 
 ## Beach Cricket fitted players
 

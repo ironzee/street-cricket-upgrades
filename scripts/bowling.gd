@@ -579,10 +579,7 @@ func arrive():
 		note = "PLAY AND MISS"
 		anim_bat_swing(res.name)
 		return
-	# Reuse the same recorded contact palette as player batting, without
-	# consuming the gameplay RNG just to vary a sound.
-	var key := "edge_tick" if res.type == "edge" else ("bat_crack" if res.quality >= 0.90 else ("bat_thwack" if res.quality > 0.5 else "bat_thud"))
-	m.sfx(key, -4.0 if key != "edge_tick" else -7.0, lerpf(0.96, 1.03, float(res.quality)))
+	m.meta.play_contact(res.type, res.quality, res.name, false)
 	vel = res.vel
 	var sp = Vector2(vel.x, vel.z).length()
 	hit_dir = Vector3(vel.x, 0.0, vel.z).normalized()
