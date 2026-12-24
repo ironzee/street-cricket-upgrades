@@ -86,6 +86,7 @@ static func _look(pal: PackedColorArray, mode: int) -> ShaderMaterial:
 	sm.shader = KIT_SHADER
 	sm.set_shader_parameter("pal",pal)
 	sm.set_shader_parameter("part_mode",mode)
+	sm.set_shader_parameter("crease_visibility", 1.0)
 	return sm
 
 static func _attach(sk: Skeleton3D, bone: String) -> BoneAttachment3D:

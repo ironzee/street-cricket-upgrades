@@ -138,12 +138,11 @@ var contact_kick := Vector3.ZERO
 const WIDE_POS := Vector3(-6.5, 6.7, 17.8)
 const WIDE_LOOK := Vector3(-0.4, 1.9, -2.4)
 const WIDE_FOV := 59.0
-const CREASE_POS := Vector3(-3.86, 2.56, 10.74)
-const CREASE_LOOK := Vector3(0.0, 0.97, 4.85)
-const CREASE_FOV := 39.0
+const CREASE_POS := Vector3(-4.35, 3.25, 10.2)
+const CREASE_LOOK := Vector3(-0.1, 0.57, 3.75)
+const CREASE_FOV := 43.0
 const CREASE_HOLD := 0.46
 var batting_view := false
-var keeper_cached: Node3D
 var release_seen := false
 var delivery_locked := false
 var approach_start_pos := Vector3.ZERO
@@ -154,7 +153,7 @@ var terminal_t := 0.0
 var old_state := -1
 var wickets_at_release := 0
 var keeper_parts: Array[Dictionary] = []
-var keeper_faded := false
+var keeper_faded: Node3D
 const PLAYER_KIT := preload("res://character/beach/player_kit.gdshader")
 var ball_overlay: BallSightline
 var track_layer: CanvasLayer
@@ -385,39 +384,62 @@ func _process(delta: float):
 			_guard_callout(m.cam.unproject_position(m.ball_pos))
 
 func _keeper_fade(on: bool):
-	if on == keeper_faded:
+	var keeper: Node3D = m.keeper
+	# Only this role can fade. Guard identity as well so a role swap can never
+	# leave an active batter, runner, or bowler with a faded material.
+	var eligible := is_instance_valid(keeper) and keeper not in [m.batter, m.nonstriker, m.bowler]
+	if on and eligible and keeper_faded == keeper:
 		return
-	keeper_faded = on
-	if on and is_instance_valid(m.keeper) and keeper_cached != m.keeper:
-		keeper_parts.clear()
-		keeper_cached = m.keeper
-		for mesh: MeshInstance3D in m.keeper.find_children("*", "MeshInstance3D", true, false):
-			if not mesh.mesh: continue
-			if mesh.material_override is ShaderMaterial and mesh.material_override.shader == PLAYER_KIT:
-				keeper_parts.append({"mesh":mesh,"surface":-2})
-			elif mesh.material_override is StandardMaterial3D:
-				var material := mesh.material_override as StandardMaterial3D
-				var faded: StandardMaterial3D = material.duplicate()
-				faded.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-				faded.albedo_color.a *= 0.33
-				keeper_parts.append({"mesh":mesh,"surface":-1,"base":material,"fade":faded})
-			elif not mesh.material_override:
-				for i in mesh.mesh.get_surface_count():
-					var material := mesh.get_active_material(i) as StandardMaterial3D
-					if not material: continue
-					var faded: StandardMaterial3D = material.duplicate()
-					faded.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-					faded.albedo_color.a *= 0.33
-					keeper_parts.append({"mesh":mesh,"surface":i,"base":mesh.get_surface_override_material(i),"fade":faded})
 	for part in keeper_parts:
 		if not is_instance_valid(part.mesh): continue
-		if part.surface == -2:
-			part.mesh.set_instance_shader_parameter("crease_visibility", .24 if on else 1.0)
-		elif part.surface == -1:
-			part.mesh.material_override = part.fade if on else part.base
+		if part.surface == -1 and part.mesh.material_override == part.fade:
+			part.mesh.material_override = part.base
+		elif part.surface >= 0 and part.mesh.get_surface_override_material(part.surface) == part.fade:
+			part.mesh.set_surface_override_material(part.surface, part.base)
+	keeper_parts.clear()
+	keeper_faded = null
+	if not on or not eligible:
+		return
+	keeper_faded = keeper
+	for mesh: MeshInstance3D in keeper.find_children("*", "MeshInstance3D", true, false):
+		if not mesh.mesh: continue
+		if mesh.material_override:
+			var base := mesh.material_override
+			var faded := _keeper_material(base)
+			if faded:
+				keeper_parts.append({"mesh": mesh, "surface": -1, "base": base, "fade": faded})
+				mesh.material_override = faded
 		else:
-			part.mesh.set_surface_override_material(part.surface, part.fade if on else part.base)
+			for i in mesh.mesh.get_surface_count():
+				var faded := _keeper_material(mesh.get_active_material(i))
+				if not faded: continue
+				keeper_parts.append({"mesh": mesh, "surface": i, "base": mesh.get_surface_override_material(i), "fade": faded})
+				mesh.set_surface_override_material(i, faded)
 
+func _keeper_material(base: Material) -> Material:
+	if base is ShaderMaterial and base.shader == PLAYER_KIT:
+		var faded := base.duplicate() as ShaderMaterial
+		faded.set_shader_parameter("crease_visibility", .24)
+		return faded
+	if base is StandardMaterial3D:
+		var faded := base.duplicate() as StandardMaterial3D
+		faded.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_HASH
+		faded.albedo_color.a *= .30
+		return faded
+	return null
+
+func _keeper_blocks_batter() -> bool:
+	# Test the actual segment to the striker, not merely overlap with the ball or wicket.
+	var keeper: Node3D = m.keeper
+	if not is_instance_valid(keeper) or not keeper.is_visible_in_tree(): return false
+	var camera: Vector3 = m.cam.global_position
+	var feet: Vector3 = keeper.global_position
+	var reach := AABB(feet - Vector3(.38,.03,.30), Vector3(.76,1.78,.60))
+	for height: float in [.20, .68, 1.14, 1.64]:
+		var target: Vector3 = m.batter.global_position + Vector3.UP * height
+		if reach.intersects_segment(camera, target) != null:
+			return true
+	return false
 
 func _blocks(player: Node3D, ball_world: Vector3, point: Vector2) -> bool:
 	if not is_instance_valid(player) or not player.visible: return false
@@ -434,23 +456,13 @@ func _update_sightline(active: bool):
 	var draw_ball := false
 	var fade_keeper := false
 	if active:
-		var batter_origin: Vector3 = m.batter.global_position
-		for height in [.20, .84, 1.46, 1.88]:
-			var target: Vector3 = batter_origin + Vector3.UP * float(height)
-			if _blocks(m.keeper, target, m.cam.unproject_position(target)):
-				fade_keeper = true
-				break
-		if not fade_keeper:
-			for dx in [-.20, 0.0, .20]:
-				var wicket := Vector3(dx, .60, m.Z_STUMPS)
-				if _blocks(m.keeper, wicket, m.cam.unproject_position(wicket)):
-					fade_keeper = true
-					break
+		fade_keeper = _keeper_blocks_batter()
 		if m.ball_live and m.ball.visible and not m.cam.is_position_behind(m.ball_pos):
 			var point: Vector2 = m.cam.unproject_position(m.ball_pos)
 			var hit_keeper := _blocks(m.keeper, m.ball_pos, point)
-			fade_keeper = fade_keeper or hit_keeper
-			draw_ball = hit_keeper or _blocks(m.batter, m.ball_pos, point) or _blocks(m.bowler, m.ball_pos, point) or _blocks(m.umpire, m.ball_pos, point)
+			# Keep the actual ball position readable if a foreground model covers it.
+			var bat_wicket := AABB(Vector3(-.30, 0.0, m.Z_STUMPS - .075), Vector3(.60, .95, .15))
+			draw_ball = bat_wicket.intersects_segment(m.cam.global_position, m.ball_pos) != null or hit_keeper or _blocks(m.batter, m.ball_pos, point) or _blocks(m.bowler, m.ball_pos, point) or _blocks(m.umpire, m.ball_pos, point)
 			if draw_ball:
 				if not is_instance_valid(ball_overlay):
 					var layer := CanvasLayer.new()
@@ -680,8 +692,6 @@ func pickup():
 func reset():
 	_reset_shot()
 	_update_sightline(false)
-	keeper_parts.clear()
-	keeper_cached = null
 	cine_t = 0.0
 	big_track = 0.0
 	entry_track = false

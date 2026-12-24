@@ -17,3 +17,11 @@ From the root after import:
     GODOT=godot tools/qa/seeded_gate.sh
 
 The pacing gate times native CPU frames during an actual practice delivery. It does not measure WebGL, mobile FPS or GPU frame time. The seeded comparison runs the same full playing-bowling and batting match on two fresh profiles.
+
+Day setting, keeper-only fade and ground-bird delivery regression (uses a throwaway profile):
+
+    XDG_DATA_HOME=$(mktemp -d) godot --headless --fixed-fps 60 --path . --script tools/qa/b130_visibility.gd -- --seed=20
+
+Native Compatibility screenshots during ball 1 and after the first actual wicket, plus the pause layout:
+
+    XDG_DATA_HOME=$(mktemp -d) godot --audio-driver Dummy --fixed-fps 60 --resolution 1280x720 --path . --script tools/qa/b130_match_proof.gd -- --seed=20 --proof-dir=/tmp/rxi-proof

@@ -13,7 +13,6 @@ var story_other_innings: Btn
 var story_pause_rules: Label
 var _story_squad_visible := false
 
-const BUILD_TAG := "batch-130"
 const Chars = preload("res://scripts/chars.gd")
 const TITLE_TIPS := [
 	"swipe early to drive straight",
@@ -747,7 +746,6 @@ var bnd_pill: Pill = null  # #161
 var bnd_t := 0.0  # #161
 var oc_pill: Pill = null  # #165
 var oc_t := 0.0  # #165
-var part_lbl: Label = null  # #164
 var u_t := 0.0  # #172
 var score_pop := 0.0  # #159
 var wkt_flash := 0.0  # #160
@@ -1247,16 +1245,6 @@ func setup(main_node: Node, root: Control):
 	grade_rect.color = Color(0, 0, 0, 0)
 	gl.add_child(grade_rect)
 	add_child(gl)
-	# build tag in the corner of every screen so any screenshot self-identifies its build (Z request)
-	var vb = Label.new()
-	vb.text = BUILD_TAG.replace("batch-", "b")
-	vb.add_theme_font_override("font", U.F_BODY)
-	vb.add_theme_font_size_override("font_size", 12)
-	vb.add_theme_color_override("font_color", Color(1, 1, 1, 0.45))
-	vb.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
-	vb.position = Vector2(8, -22)
-	vb.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	gl.add_child(vb)
 	set_team(team_kind())
 	for a in OS.get_cmdline_user_args():
 		if a == "--skin-art":
@@ -1388,9 +1376,6 @@ func build_hud():
 	top_l.add_child(squad_ring)
 	squad_ring.size = Vector2(30, 32)
 	squad_ring.position = Vector2(12, 44)
-	# #164: current pair's partnership, small under the squad strip
-	part_lbl = lab(top_l, "", 12, CREAM, false, 4)
-	part_lbl.position = Vector2(14, 106)
 	var styles = ["curly", "glasses", "braid", "cap", "long", "curly"]
 	var skins = [Color(0.80, 0.56, 0.40), Color(0.82, 0.60, 0.44), Color(0.76, 0.52, 0.36), Color(0.70, 0.48, 0.34), Color(0.84, 0.62, 0.46), Color(0.74, 0.50, 0.36)]
 	for i in range(6):
@@ -1700,7 +1685,7 @@ func set_team(kind: String):
 	# #77: color grading follows the team kit (tod grading is separate, via env)
 	if grade_rect:
 		var gc2 = TEAMS[kind][1]
-		grade_rect.color = Color(gc2.r, gc2.g, gc2.b, 0.07)
+		grade_rect.color = Color(gc2.r, gc2.g, gc2.b, 0.025)
 
 func show_bowl_hud(on: bool):
 	bowl_group.visible = on
@@ -2640,14 +2625,14 @@ func build_result_pause():
 	glos_btn.pressed.connect(func(): toggle_glossary())
 	sync_vol_btns.call_deferred()
 	sync_quality_btn()
-	var score_btn := mk_btn(st2,"CARD","teal_d","",Vector2(423,95),Vector2(92,30),14)
+	var score_btn := mk_btn(st2,"CARD","teal_d","",Vector2(234, 80),Vector2(80, 30),14)
 	score_btn.pressed.connect(func(): show_match_card())
 	var pg = RoundBtn.new()
 	story_pause_settings = pg
 	pg.icon = "gear"
 	pg.pressed.connect(func():
 		if _story_session() == null: m.meta.toggle_panel())
-	mk(st2, pg, Vector2(528, 100), Vector2(36, 36))
+	mk(st2, pg, Vector2(578, 77), Vector2(36, 36))
 	m.pause_panel = ps
 	_build_glossary(ps)
 	build_match_card_overlay()
@@ -2950,7 +2935,7 @@ func sync_scoreboard(show_hud: bool):
 		display_team = TEAMS.get(bat_kind, TEAMS.sun)[0]
 	var simulated_over: bool = m.story != null and m.story.is_simulated_over(b) and target > r and b < m.TOTAL_BALLS and m.state != m.RESULT
 	var authentic: bool = m.story != null and m.story.is_authentic_replay()
-	var key := [r,w,b,target,left,show_hud,opp,team_kind(),m.partnership_runs,display_team,simulated_over,drill,drill_result,authentic]
+	var key := [r,w,b,target,left,show_hud,opp,team_kind(),display_team,simulated_over,drill,drill_result,authentic]
 	if key == score_key: return
 	if not score_key.is_empty():
 		if r>score_key[0]: score_pop = 1.0
@@ -2976,7 +2961,6 @@ func sync_scoreboard(show_hud: bool):
 			need_lbl.text = m.story.simulated_over_label() + "\n" + need_lbl.text
 	s_live.visible = target == 0 and not opp and drill.is_empty()
 	m.chase_ticker.modulate.a = 0.0 if opp and show_hud else 1.0
-	if part_lbl: part_lbl.text = "PTR %d" % m.partnership_runs if show_hud else ""
 
 func _process(delta):
 	if m == null:
@@ -3166,8 +3150,8 @@ func _update_bat_hints(delta: float, show_hud: bool):
 	bat_hint_right.visible = show_it
 	if not show_it: return
 	bat_hint_remaining = maxf(0.0, bat_hint_remaining - delta)
-	bat_hint_left.position = size * Vector2(0.25,0.78) - bat_hint_left.size * 0.5
-	bat_hint_right.position = size * Vector2(0.75,0.78) - bat_hint_right.size * 0.5
+	bat_hint_left.position = size * (Vector2(0.34, 0.36) if lefty else Vector2(0.25, 0.78)) - bat_hint_left.size * 0.5
+	bat_hint_right.position = size * (Vector2(0.75, 0.78) if lefty else Vector2(0.66, 0.36)) - bat_hint_right.size * 0.5
 	bat_hint_left.text = "Swipe to hit" if lefty else "Drag to move"
 	bat_hint_right.text = "Drag to move" if lefty else "Swipe to hit"
 	bat_hint_left.modulate.a = clampf(bat_hint_remaining / 0.35, 0.0, 1.0)

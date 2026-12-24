@@ -220,12 +220,10 @@ func _overlay(kind: String):
 	var l1 = m.label("RUN-OUT REVIEW  •  " + kind_note.to_upper() if kind == "runout" else "REPLAY", 22, m.COL.gold, m.ui_root)
 	l1.position = Vector2(16, 3)
 	l1.name = "replay_l1"
-	var stamp = m.label(m.ui.BUILD_TAG.replace("batch-","b"), 12, m.COL.cream, m.ui_root)
-	stamp.position = Vector2(809,3)
 	var l2 = m.label("TAP TO SKIP", 16, Color(1, 1, 1, 0.85), m.ui_root)
 	l2.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	l2.position = Vector2(16, m.ui_root.size.y - 28)
-	ov = [top, bot, l1, l2, stamp]
+	ov = [top, bot, l1, l2]
 	for o in ov:
 		o.z_index = 100
 

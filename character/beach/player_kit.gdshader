@@ -11,8 +11,9 @@ uniform bool cover_hands = false;
 uniform bool cuff_style = false;
 // 0: fitted body; 1: fitted head; 2: hair, headgear, or gloves.
 uniform int part_mode = 0;
-// Leave all ordinary characters opaque; only the obstructing keeper is dithered.
-instance uniform float crease_visibility = 1.0;
+// Only a private keeper material may set this below 1.0.
+// A material uniform works in WebGL Compatibility without per-instance defaults.
+uniform float crease_visibility = 1.0;
 void fragment() {
 	if (crease_visibility < .99) {
 		float screen_pattern = fract(52.9829189 * fract(dot(floor(FRAGCOORD.xy), vec2(.06711056, .00583715))));

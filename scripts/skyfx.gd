@@ -1,30 +1,29 @@
 extends Node3D
 # Painterly sky for Rooftop XI: one sky shader (gradient, haze, sun/moon, stars,
-# two drifting cloud layers) plus a few cheap flying birds and kites.
+# two drifting cloud layers) plus a few cheap flying birds.
 # Hook: SkyFX.apply(tod_name). Pure procedural, no textures, light on phones.
 
 const P = {
 	"day": {"top": Color(0.13, 0.40, 0.90), "mid": Color(0.40, 0.66, 0.97), "hor": Color(0.80, 0.90, 1.0), "below": Color(0.7, 0.75, 0.8),
 		"sun_col": Color(1.0, 0.98, 0.88), "halo": Color(1.0, 0.95, 0.8), "sun_vis": 1.0, "halo_amt": 0.7, "sun_el": 34.0, "sun_az": 14.0, "sun_size": 0.045,
-		"moon": 0.0, "stars": 0.0, "lit": Color(1, 1, 1), "base": Color(0.93, 0.96, 1.0), "shadow": Color(0.60, 0.72, 0.92), "cover": 0.6, "cirrus": 0.65, "birds": true, "bird_col": Color(0.15, 0.17, 0.22), "kites": true},
+		"moon": 0.0, "stars": 0.0, "lit": Color(1, 1, 1), "base": Color(0.93, 0.96, 1.0), "shadow": Color(0.60, 0.72, 0.92), "cover": 0.6, "cirrus": 0.65, "birds": true, "bird_col": Color(0.15, 0.17, 0.22)},
 	"golden": {"top": Color(0.24, 0.46, 0.82), "mid": Color(0.82, 0.72, 0.70), "hor": Color(1.0, 0.80, 0.46), "below": Color(0.8, 0.6, 0.38),
 		"sun_col": Color(1.0, 0.90, 0.62), "halo": Color(1.0, 0.74, 0.30), "sun_vis": 1.0, "halo_amt": 1.3, "sun_el": 18.0, "sun_az": 14.0, "sun_size": 0.075,
-		"moon": 0.0, "stars": 0.0, "lit": Color(1.0, 0.92, 0.66), "base": Color(1.0, 0.88, 0.76), "shadow": Color(0.62, 0.50, 0.62), "cover": 0.75, "cirrus": 0.6, "birds": true, "bird_col": Color(0.22, 0.14, 0.12), "kites": true},
+		"moon": 0.0, "stars": 0.0, "lit": Color(1.0, 0.92, 0.66), "base": Color(1.0, 0.88, 0.76), "shadow": Color(0.62, 0.50, 0.62), "cover": 0.75, "cirrus": 0.6, "birds": true, "bird_col": Color(0.22, 0.14, 0.12)},
 	"sunset": {"top": Color(0.10, 0.38, 0.62), "mid": Color(0.98, 0.50, 0.22), "hor": Color(1.0, 0.72, 0.26), "below": Color(0.42, 0.24, 0.52),
 		"sun_col": Color(1.0, 0.90, 0.50), "halo": Color(1.0, 0.52, 0.10), "sun_vis": 1.0, "halo_amt": 1.5, "sun_el": 11.0, "sun_az": 16.0, "sun_size": 0.125,
-		"moon": 0.0, "stars": 0.0, "lit": Color(1.0, 0.84, 0.52), "base": Color(1.0, 0.70, 0.50), "shadow": Color(0.60, 0.38, 0.48), "cover": 0.42, "cirrus": 0.5, "birds": true, "bird_col": Color(0.25, 0.12, 0.14), "kites": true},  # UI pass D145: thinner, warmer sunset clouds
+		"moon": 0.0, "stars": 0.0, "lit": Color(1.0, 0.84, 0.52), "base": Color(1.0, 0.70, 0.50), "shadow": Color(0.60, 0.38, 0.48), "cover": 0.42, "cirrus": 0.5, "birds": true, "bird_col": Color(0.25, 0.12, 0.14)},  # UI pass D145: thinner, warmer sunset clouds
 	"dusk": {"top": Color(0.14, 0.12, 0.38), "mid": Color(0.62, 0.30, 0.55), "hor": Color(1.0, 0.50, 0.42), "below": Color(0.5, 0.25, 0.35),
 		"sun_col": Color(1.0, 0.55, 0.40), "halo": Color(1.0, 0.35, 0.30), "sun_vis": 0.64, "halo_amt": 0.50, "sun_el": 6.0, "sun_az": 14.0, "sun_size": 0.052,
-		"moon": 0.35, "stars": 0.25, "lit": Color(1.0, 0.60, 0.48), "base": Color(0.78, 0.40, 0.58), "shadow": Color(0.30, 0.20, 0.45), "cover": 0.55, "cirrus": 0.6, "birds": true, "bird_col": Color(0.12, 0.07, 0.15), "kites": false},
+		"moon": 0.35, "stars": 0.25, "lit": Color(1.0, 0.60, 0.48), "base": Color(0.78, 0.40, 0.58), "shadow": Color(0.30, 0.20, 0.45), "cover": 0.55, "cirrus": 0.6, "birds": true, "bird_col": Color(0.12, 0.07, 0.15)},
 	"night": {"top": Color(0.015, 0.03, 0.13), "mid": Color(0.05, 0.09, 0.28), "hor": Color(0.18, 0.22, 0.48), "below": Color(0.05, 0.06, 0.14),
 		"sun_col": Color(0, 0, 0), "halo": Color(0.25, 0.32, 0.65), "sun_vis": 0.0, "halo_amt": 0.0, "sun_el": -30.0, "sun_az": 8.0, "sun_size": 0.05,
-		"moon": 1.0, "stars": 1.0, "lit": Color(0.62, 0.70, 0.95), "base": Color(0.20, 0.26, 0.48), "shadow": Color(0.06, 0.09, 0.22), "cover": 0.4, "cirrus": 0.4, "birds": false, "bird_col": Color(0, 0, 0), "kites": false},
+		"moon": 1.0, "stars": 1.0, "lit": Color(0.62, 0.70, 0.95), "base": Color(0.20, 0.26, 0.48), "shadow": Color(0.06, 0.09, 0.22), "cover": 0.4, "cirrus": 0.4, "birds": false, "bird_col": Color(0, 0, 0)},
 }
 
 var mat: ShaderMaterial
 var base_pos := Vector3(-2.4, 4.8, 18.6)
 var birds: Array = []
-var kites: Array = []
 var flock: Array = []  # ledger #95: pigeon flock fly-by
 var wisps: Array = []  # ledger #96: rooftop steam wisps
 var circlers: Array = []  # ledger #154: birds circling at dusk
@@ -55,7 +54,6 @@ func setup(env: Environment, cam_pos: Vector3):
 	env.fog_sky_affect = 0.0
 	env.background_mode = Environment.BG_SKY
 	_build_birds()
-	_build_kites()
 	_build_flock()
 	_build_wisps()
 	_build_circlers()
@@ -100,31 +98,6 @@ func _build_birds():
 		add_child(b)
 		birds.append({"n": b, "r": r, "l": l, "ph": rng.randf() * 6.28, "sp": rng.randf_range(2.0, 3.6), "fl": rng.randf_range(5.0, 8.0)})
 
-func _build_kites():
-	var cols = [Color(0.95, 0.30, 0.35), Color(0.98, 0.80, 0.25), Color(0.30, 0.75, 0.85), Color(0.55, 0.35, 0.80)]
-	var pos = [Vector3(-34, 30, -96), Vector3(22, 38, -98), Vector3(44, 26, -94), Vector3(-8, 42, -99)]
-	for i in range(4):
-		var k = Node3D.new()
-		var body = MeshInstance3D.new()
-		body.mesh = _tri_mesh(PackedVector3Array([Vector3(0, 1.5, 0), Vector3(-1.0, 0, 0), Vector3(0, -1.5, 0), Vector3(0, 1.5, 0), Vector3(0, -1.5, 0), Vector3(1.0, 0, 0)]))
-		body.material_override = _unshaded(cols[i])
-		k.add_child(body)
-		var cross = MeshInstance3D.new()
-		cross.mesh = _tri_mesh(PackedVector3Array([Vector3(-0.07, 1.5, 0.01), Vector3(-0.07, -1.5, 0.01), Vector3(0.07, -1.5, 0.01), Vector3(-0.07, 1.5, 0.01), Vector3(0.07, -1.5, 0.01), Vector3(0.07, 1.5, 0.01)]))
-		cross.material_override = _unshaded(cols[i].darkened(0.4))
-		k.add_child(cross)
-		# tail: little bows hanging down
-		for j in range(5):
-			var bow = MeshInstance3D.new()
-			bow.mesh = _tri_mesh(PackedVector3Array([Vector3(-0.35, 0, 0), Vector3(0.35, 0.2, 0), Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0.35, -0.2, 0), Vector3(-0.35, 0, 0)]))
-			bow.material_override = _unshaded(cols[(i + j) % 4])
-			bow.position = Vector3(sin(j * 1.3) * 0.5, -1.9 - j * 0.75, 0)
-			k.add_child(bow)
-		k.scale = Vector3.ONE * 1.6
-		k.position = pos[i]
-		add_child(k)
-		kites.append({"n": k, "p0": pos[i], "ph": i * 1.7})
-
 func apply(tod: String):
 	if not P.has(tod) or mat == null:
 		return
@@ -150,8 +123,6 @@ func apply(tod: String):
 	bird_mat.albedo_color = p["bird_col"]
 	for b in birds:
 		b["n"].visible = p["birds"]
-	for k in kites:
-		k["n"].visible = p["kites"]
 	for f in flock:
 		f["n"].visible = p["birds"]
 	for c2 in circlers:
@@ -239,12 +210,6 @@ func _process(delta):
 		var f = sin(t * b["fl"] + b["ph"])
 		b["r"].rotation.z = f * 0.5 + 0.1
 		b["l"].rotation.z = -f * 0.5 - 0.1
-	for k in kites:
-		var n: Node3D = k["n"]
-		if not n.visible:
-			continue
-		n.position = k["p0"] + Vector3(sin(t * 0.4 + k["ph"]) * 2.5, cos(t * 0.55 + k["ph"]) * 1.5, 0)
-		n.rotation.z = sin(t * 0.8 + k["ph"]) * 0.18
 	for f in flock:
 		var fn: Node3D = f["n"]
 		if fn.visible:
