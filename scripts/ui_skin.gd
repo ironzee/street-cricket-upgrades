@@ -13,6 +13,9 @@ var story_other_innings: Btn
 var story_pause_rules: Label
 var _story_squad_visible := false
 
+# Web release cache tag, never displayed in-game.
+const BUILD_TAG := "batch-131"
+
 const Chars = preload("res://scripts/chars.gd")
 const TITLE_TIPS := [
 	"swipe early to drive straight",
@@ -2572,8 +2575,21 @@ func build_result_pause():
 	st2.offset_top = -240
 	st2.offset_bottom = 240
 	ps.add_child(st2)
+	# The centered 854x480 stage scales with the viewport. Derive both
+	# columns and the audio controls from the same panel insets.
+	var panel_rect := Rect2(217, 60, 420, 400)
+	var padding := 16.0
+	var gutter := 20.0
+	var column_width := (panel_rect.size.x - padding * 2.0 - gutter) / 2.0
+	var left_x := panel_rect.position.x + padding
+	var right_x := panel_rect.end.x - padding - column_width
+	var button_size := Vector2(column_width, 46)
+	var audio_inset := 46.0
+	var audio_width := column_width - audio_inset
+	var left_audio_x := left_x + audio_inset
+	var right_audio_x := right_x + audio_inset
 	var pn2 = Panel2.new()
-	mk(st2, pn2, Vector2(217, 60), Vector2(420, 400))
+	mk(st2, pn2, panel_rect.position, panel_rect.size)
 	mk_brush(st2, "PAUSED", Vector2(227, 64), Vector2(400, 60), 36, TEAL_D)
 	m.pause_score = lab(st2, "", 17, Color(0.14, 0.2, 0.22), false)
 	m.pause_score.position = Vector2(227, 128)
@@ -2585,21 +2601,21 @@ func build_result_pause():
 	m.pause_overs.size = Vector2(400, 34)
 	m.pause_overs.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	m.pause_overs.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	var pr = mk_btn(st2, "RESUME", "orange", "", Vector2(237, 180), Vector2(200, 46), 22)
+	var pr = mk_btn(st2, "RESUME", "orange", "", Vector2(left_x, 180), button_size, 22)
 	pr.pressed.connect(func(): m._on_pause())
-	story_pause_exit = mk_btn(st2, "MENU", "teal", "", Vector2(457, 180), Vector2(200, 46), 22)
+	story_pause_exit = mk_btn(st2, "MENU", "teal", "", Vector2(right_x, 180), button_size, 22)
 	story_pause_exit.pressed.connect(_exit_pause_menu)
-	sens_btn = mk_btn(st2, "SENS: NORMAL", "teal_d", "", Vector2(237, 240), Vector2(200, 46), 20)
+	sens_btn = mk_btn(st2, "SENS: NORMAL", "teal_d", "", Vector2(left_x, 240), button_size, 20)
 	sens_btn.pressed.connect(func(): cycle_sens())
-	lefty_btn = mk_btn(st2, "LEFTY: OFF", "teal_d", "", Vector2(457, 240), Vector2(200, 46), 20)
+	lefty_btn = mk_btn(st2, "LEFTY: OFF", "teal_d", "", Vector2(right_x, 240), button_size, 20)
 	lefty_btn.pressed.connect(func(): set_lefty(not lefty))
 	if lefty:
 		lefty_btn.text = "LEFTY: ON"
-	quality_btn = mk_btn(st2, "QUALITY: HIGH", "teal_d", "", Vector2(237, 296), Vector2(200, 46), 20)
+	quality_btn = mk_btn(st2, "QUALITY: HIGH", "teal_d", "", Vector2(left_x, 296), button_size, 20)
 	quality_btn.pressed.connect(func(): cycle_quality())
-	assist_btn = mk_btn(st2, "ASSIST: OFF", "teal_d", "", Vector2(457, 296), Vector2(200, 46), 20)
+	assist_btn = mk_btn(st2, "ASSIST: OFF", "teal_d", "", Vector2(right_x, 296), button_size, 20)
 	assist_btn.pressed.connect(func(): toggle_assist())
-	walls_btn = mk_btn(st2, "WALLS: ON", "teal_d", "", Vector2(237, 352), Vector2(200, 46), 20)
+	walls_btn = mk_btn(st2, "WALLS: ON", "teal_d", "", Vector2(left_x, 352), button_size, 20)
 	walls_btn.pressed.connect(func():
 		if _story_session() == null: toggle_walls())
 	story_pause_rules = lab(st2, "MATCH RULES LOCKED", 15, TEAL_D, false)
@@ -2610,29 +2626,29 @@ func build_result_pause():
 	story_pause_rules.hide()
 	# volume sliders (#176) with speaker state icons (#177)
 	mus_icon = SoundIcon.new()
-	mk(st2, mus_icon, Vector2(457, 355), Vector2(40, 40))
-	mus_sl = mk_slider(st2, Vector2(503, 367), Vector2(154, 22), true)
+	mk(st2, mus_icon, Vector2(right_x, 355), Vector2(40, 40))
+	mus_sl = mk_slider(st2, Vector2(right_audio_x, 367), Vector2(audio_width, 22), true)
 	mus_lbl = lab(st2, "", 13, Color(0.75, 0.85, 0.85), false)
-	mus_lbl.position = Vector2(503, 346)
-	mus_lbl.size = Vector2(154, 18)
+	mus_lbl.position = Vector2(right_audio_x, 346)
+	mus_lbl.size = Vector2(audio_width, 18)
 	sfx_icon = SoundIcon.new()
-	mk(st2, sfx_icon, Vector2(237, 411), Vector2(40, 40))
-	sfx_sl = mk_slider(st2, Vector2(283, 423), Vector2(154, 22), false)
+	mk(st2, sfx_icon, Vector2(left_x, 411), Vector2(40, 40))
+	sfx_sl = mk_slider(st2, Vector2(left_audio_x, 423), Vector2(audio_width, 22), false)
 	sfx_lbl = lab(st2, "", 13, Color(0.75, 0.85, 0.85), false)
-	sfx_lbl.position = Vector2(283, 402)
-	sfx_lbl.size = Vector2(154, 18)
-	var glos_btn = mk_btn(st2, "GLOSSARY", "teal_d", "", Vector2(457, 408), Vector2(200, 46), 20)
+	sfx_lbl.position = Vector2(left_audio_x, 402)
+	sfx_lbl.size = Vector2(audio_width, 18)
+	var glos_btn = mk_btn(st2, "GLOSSARY", "teal_d", "", Vector2(right_x, 408), button_size, 20)
 	glos_btn.pressed.connect(func(): toggle_glossary())
 	sync_vol_btns.call_deferred()
 	sync_quality_btn()
-	var score_btn := mk_btn(st2,"CARD","teal_d","",Vector2(234, 80),Vector2(80, 30),14)
+	var score_btn := mk_btn(st2,"CARD","teal_d","",Vector2(left_x, 80),Vector2(80, 30),14)
 	score_btn.pressed.connect(func(): show_match_card())
 	var pg = RoundBtn.new()
 	story_pause_settings = pg
 	pg.icon = "gear"
 	pg.pressed.connect(func():
 		if _story_session() == null: m.meta.toggle_panel())
-	mk(st2, pg, Vector2(578, 77), Vector2(36, 36))
+	mk(st2, pg, Vector2(panel_rect.end.x - padding - 36, 77), Vector2(36, 36))
 	m.pause_panel = ps
 	_build_glossary(ps)
 	build_match_card_overlay()
