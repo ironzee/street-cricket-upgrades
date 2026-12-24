@@ -5,6 +5,7 @@
 - Use Z’s skinned batter, bowler, and keeper, with a shared bowler mesh for the fielders. Keep the previous player art available with `?players=legacy` (web) or `--legacy-players` (desktop).
 - Keep the original shot and delivery clocks and gameplay rig. Drive cricket poses on the new Mixamo skeletons, fit both gloves to the flame bat, and keep the visual keeper farther back without moving the gameplay catch zone.
 - Preserve full texture resolution and original mesh geometry. Recolor kit areas only.
+- Even out the batter and keeper arm tones at the sleeve cuffs, match the keeper to his fielding kit, plant both feet in his catch crouch, and give the flame bat a clear silhouette in the batting guard.
 - Keep the bat knock and spoken shot name; remove crowd noise and achievement chirps from batting shots.
 
 ## b132: Bat contact audio

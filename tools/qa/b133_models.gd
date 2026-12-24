@@ -6,6 +6,7 @@ var out := ""
 var errors := 0
 var checks := 0
 var angles := true
+var touchups := false
 func _initialize() -> void: call_deferred("run")
 func check(ok: bool, detail: String) -> void:
 	checks += 1
@@ -20,6 +21,23 @@ func snap(label: String, focus: Vector3, offset: Vector3, fov := 34.0):
 	await process_frame
 	RenderingServer.force_draw(true)
 	assert(root.get_texture().get_image().save_png(out.path_join(label + ".png")) == OK)
+func snap_guard(actor: Node3D):
+	if out.is_empty() or DisplayServer.get_name() == "headless": return
+	# Intentionally use the normal in-game lens, then crop the output only.
+	m.cam.position = m.cam_base
+	m.cam.look_at(m.BAT_LOOK)
+	m.cam.fov = m.BAT_FOV
+	await process_frame
+	RenderingServer.force_draw(true)
+	var image := root.get_texture().get_image()
+	var center: Vector2 = m.cam.unproject_position(actor.global_position + Vector3(0, .90, 0))
+	center = center * Vector2(image.get_size()) / root.get_visible_rect().size
+	print("Guard reference center=",center," image=",image.get_size()," viewport=", root.get_visible_rect().size)
+	var size := Vector2i(400, 295)
+	var box := Rect2i(Vector2i(center) - size / 2, size).intersection(Rect2i(Vector2i.ZERO, image.get_size()))
+	var detail := image.get_region(box)
+	detail.resize(box.size.x * 2, box.size.y * 2, Image.INTERPOLATE_LANCZOS)
+	assert(detail.save_png(out.path_join("03-batting-camera-guard.png")) == OK)
 func grip_error(view: Node) -> float:
 	var sk: Skeleton3D = view.rig
 	var bat: Node3D = view.flame_bat
@@ -35,6 +53,7 @@ func run():
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--proof="): out = a.trim_prefix("--proof=")
 		if a == "--game-camera": angles = false
+		if a == "--touchups": touchups = true
 	if not out.is_empty(): DirAccess.make_dir_recursive_absolute(out)
 	m = load("res://scenes/main.tscn").instantiate()
 	root.add_child(m)
@@ -80,7 +99,11 @@ func run():
 	var bat_toe: Vector3 = pat.rig.global_transform * pat.pose("RightHand") * (pat.flame_bat as Node3D).transform * Vector3(0, -.655, 0)
 	print("Idle bat toe above roof: ", bat_toe.y)
 	check(bat_toe.y >= -.01 and bat_toe.y < .37 and grip_error(pat) < .07, "Upright guard keeps bat above the crease and both hands on the handle")
-	await snap("01-idle", batter.global_position + Vector3(-.1,1.13,-.2), Vector3(-2.6,1.05,-5.8), 32.)
+	if touchups:
+		await snap("01-arms-and-keeper-kit", batter.global_position + Vector3(-.22,1.60,1.00), Vector3(-4.8,.65,-3.10), 25.)
+		await snap_guard(batter)
+	else:
+		await snap("01-idle", batter.global_position + Vector3(-.1,1.13,-.2), Vector3(-2.6,1.05,-5.8), 32.)
 	var style: Dictionary = m.Chars.Teen.bowl_style("fast")
 	m.bowler.position = Vector3(0,0,-8.8)
 	m.begin_bowler_arm(style)
@@ -91,7 +114,7 @@ func run():
 	var hand: Vector3 = bow.rig.global_transform * bow.pose("LeftHand").origin
 	print("BOWLER wrist to release=", hand.distance_to(released), " wrist ",hand," release ",released)
 	check(hand.distance_to(released) < .14, "Bowler wrist is aligned with the real release position")
-	await snap("02-bowling-release", m.bowler.global_position + Vector3(.10,1.40,.1), Vector3(5.2,1.40,2.2), 37.)
+	if not touchups: await snap("02-bowling-release", m.bowler.global_position + Vector3(.10,1.40,.1), Vector3(5.2,1.40,2.2), 37.)
 	m.clear_held_ball()
 	m.ball.hide()
 	m.Chars.play_controlled(batter,"bat_cover_drive")
@@ -106,7 +129,7 @@ func run():
 	pat.sync()
 	print("CONTACT blade error=",blade_error(pat,batter)," left grip=",grip_error(pat)," game ball ",contact_pt)
 	check(blade_error(pat,batter) < .055 and grip_error(pat) < .05, "Ball and visible blade share the physical contact zone with left hand on handle")
-	await snap("03-bat-contact", batter.global_position + Vector3(-.24,1.18,-.3), Vector3(4.90,1.44,-4.50), 31.)
+	if not touchups: await snap("03-bat-contact", batter.global_position + Vector3(-.24,1.18,-.3), Vector3(4.90,1.44,-4.50), 31.)
 	m.ball.hide()
 	m.set_keeper_depth(false)
 	m.ball_pos = m.keeper.position + Vector3(.08,1.0,-.2)
@@ -119,7 +142,18 @@ func run():
 	print("KEEPER wrist to hold=",kw.distance_to(keep.hand_visual_ball.global_position)," wrist ",kw," ball ",keep.hand_visual_ball.global_position)
 	var palms: Vector3 = keep.rig.global_transform * ((keep.pose("LeftHand") * Vector3(0,.067,0) + keep.pose("RightHand") * Vector3(0,.067,0))*.5)
 	check(palms.distance_to(keep.hand_visual_ball.global_position) < .12 and not m.ball.visible, "Held-ball visual rests inside the gloves")
-	await snap("04-keeper-catch", m.keeper.global_position + Vector3(.05,1.05,.15), Vector3(-3.0,1.3,-4.3), 31.)
+	for side in ["Left", "Right"]:
+		var knee: Vector3 = keep.rig.global_transform * keep.pose(side + "Leg").origin
+		var toe: Vector3 = keep.rig.global_transform * keep.pose(side + "ToeBase").origin
+		print("Keeper changed crouch: ", side, " knee=",knee.y," toe=",toe.y)
+		check(knee.y > .36 and absf(toe.y) < .105, side + " knee clear of the roof and toe grounded")
+	var head: Transform3D = keep.pose("Head")
+	var head_rest: Transform3D = keep.rest["Head"]
+	var heading := (head.basis * head_rest.basis.inverse()).z.normalized()
+	check(heading.z > .91 and heading.y > -.25, "Helmet stays facing forward, eyes up")
+	check(keep.kit_material.get_shader_parameter("shirt") == m.KITS["monsoon"]["shirt"] and keep.kit_material.get_shader_parameter("pants") == m.KITS["monsoon"]["pants"], "Keeper uses his fielding team's shirt and trousers colors")
+	var keeper_label := "02-keeper-crouch" if touchups else "04-keeper-catch"
+	await snap(keeper_label, m.keeper.global_position + Vector3(.05,1.22,.15), Vector3(-2.8,1.02,-4.40), 31.)
 	print("MODEL CHECKS ",checks-errors,"/",checks)
 	m.queue_free()
 	await process_frame

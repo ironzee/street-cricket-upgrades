@@ -3,6 +3,7 @@ uniform sampler2D original : source_color, filter_linear_mipmap, repeat_disable;
 uniform vec4 shirt : source_color = vec4(1.0);
 uniform vec4 pants : source_color = vec4(1.0);
 uniform bool keeper = false;
+uniform vec4 arm_tone : source_color = vec4(0.74, 0.49, 0.34, 1.0);
 uniform bool recolor = false;
 uniform bool crease_fade = false;
 void fragment() {
@@ -12,15 +13,17 @@ void fragment() {
 		discard;
 	}
 	vec3 base = texture(original, UV).rgb;
-	// Baked kit-region weights are intersected with original cloth colors.
-	// This leaves orange skin, metal grille and pale padding pixel-for-pixel alone.
+	// Regions are baked against the unposed mesh, so cuffs do not slide.
+	// Strip the baked orange/grey patchwork on bare arms, retaining the
+	// mesh's actual lighting and a trace of texture detail.
+	float skin = smoothstep(0.40, 0.60, COLOR.b);
 	float teal = smoothstep(0.025, 0.17, min(base.g, base.b) - base.r);
-	float yellow = smoothstep(0.01, 0.16, (base.g - base.b) - 2.1 * max(0.0, base.r - base.g)) * smoothstep(0.23, 0.54, base.g);
-	float top = COLOR.r * max(teal, (keeper ? yellow : 0.0));
-	float bottom = COLOR.g * teal * (1.0 - top);
 	float value = dot(base, vec3(0.299, 0.587, 0.114));
-	vec3 top_color = shirt.rgb * clamp(value * 2.7 + 0.28, 0.38, 1.45);
-	vec3 bottom_color = pants.rgb * clamp(value * 2.8 + 0.23, 0.36, 1.45);
-	ALBEDO = recolor ? mix(mix(base, top_color, top), bottom_color, bottom) : base;
+	float top = smoothstep(0.33, 0.64, COLOR.r) * (keeper ? 1.0 : teal) * (1.0 - skin);
+	float bottom = (keeper ? COLOR.g : smoothstep(0.34, 0.66, COLOR.g) * teal) * (1.0 - top) * (1.0 - skin);
+	vec3 top_color = shirt.rgb * clamp(value * 1.50 + 0.65, 0.67, 1.46);
+	vec3 bottom_color = pants.rgb * clamp(value * 1.50 + 0.57, 0.60, 1.45);
+	vec3 clothing = recolor ? mix(mix(base, top_color, top), bottom_color, bottom) : base;
+	ALBEDO = mix(clothing, arm_tone.rgb * (0.94 + value * 0.12), skin);
 	ROUGHNESS = 0.91;
 }
