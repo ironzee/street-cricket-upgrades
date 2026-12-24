@@ -1036,6 +1036,13 @@ func build_world():
 		fielders.append(f)
 	if keeper.has_meta("chars"):
 		Chars.set_role(keeper, "keeper")
+	if MixamoPlayers.enabled():
+		MixamoPlayers.attach(batter, "batter")
+		MixamoPlayers.attach(nonstriker, "batter")
+		MixamoPlayers.attach(bowler, "bowler")
+		MixamoPlayers.attach(keeper, "keeper")
+		for f in fielders:
+			MixamoPlayers.attach(f, "fielder")
 	for f in fielders:
 		fielder_home.append(f.position)
 	# #92: heads track the ball (target bound after the ball is built)
@@ -2343,6 +2350,7 @@ func build_props():
 		q.visible = false  # the sky shader paints the clouds now
 		clouds.append(q)
 
+const MixamoPlayers = preload("res://scripts/mixamo_players.gd")
 const Chars = preload("res://scripts/chars.gd")
 var use_chars = true
 
@@ -3776,7 +3784,6 @@ func contact(hit: Dictionary) -> bool:
 		contact_shots()
 	move_marker(err)
 	meta.play_contact(res.type, res.quality, shot_name)
-	if edge_flag: sfx("ooh",-10.5,1.08)
 	if qa_log: print("  contact err=%dms q=%.2f aim=%.2f loft=%s shot=%s %s h=%.2f" % [int(err * 1000), q, ang, str(loft), res.name, res.type, ball_pos.y])
 
 	return true
@@ -3850,7 +3857,7 @@ func end_ball(r: int, wicket: bool, note: String):
 	for mark in [50, 100]:
 		if prev_runs < mark and runs >= mark:
 			show_callout("%d UP!" % mark, COL.gold)
-			sfx("cheer", -8.0)
+			if not contacted: sfx("cheer", -8.0)
 			_high_five()
 	if legal:
 		balls += 1
@@ -3899,7 +3906,7 @@ func end_ball(r: int, wicket: bool, note: String):
 	update_score_hud()
 	flow.on_ball_end(r, wicket)
 	if not story or not story.is_active():
-		meta.on_ball(bat_runs, wicket)
+		meta.on_ball(bat_runs, wicket, contacted)
 	state = BETWEEN
 	between_t = 0.0
 	if waiting_for_guard and flow.innings_done():
@@ -3916,7 +3923,7 @@ func end_ball(r: int, wicket: bool, note: String):
 		umpire_ruling("wide")
 		ex.react("extra")
 	elif wicket:
-		ex.react("wicket")
+		ex.react("wicket", not contacted)
 	elif run_extra == "LB" and r > 0:
 		umpire_ruling("leg_bye")
 	elif bat_runs == 6 and actual_boundary:
@@ -3938,7 +3945,6 @@ func end_ball(r: int, wicket: bool, note: String):
 		cam_rig.pickup()
 	if personal_mark > 0 and not wicket and flow.mode == "match":
 		show_callout("%s · %d" % [match_card.names[match_card.delivery_striker],personal_mark],COL.gold)
-		sfx("cheer",-8.0)
 		if not cam_rig.reduce_motion and not fast:
 			Chars.play_oneshot_then_idle(batter,"bat_twirl","bat_idle",1.1)
 			if nonstriker.visible: Chars.play_oneshot_then_idle(nonstriker,"clap","idle")
@@ -4004,7 +4010,7 @@ func end_ball(r: int, wicket: bool, note: String):
 		if personal_mark == 0 or wicket or flow.mode != "match" or not run_extra.is_empty() or cur_noball:
 			show_callout(run_line, run_cols[mini(r,3)])
 		if off_throw > 0: show_timing("%d RUNS • %d ON THE OVERTHROW" % [r,off_throw])
-		sfx("cheer", -16.0, 1.3)
+		if not contacted: sfx("cheer", -16.0, 1.3)
 		if runs_started:
 			# the batters set off at contact; just finish the strike swap here
 			runs_started = false
@@ -4829,7 +4835,6 @@ func _practice_target_check(v: Vector3):
 		if d2 < 2.3 and target_cool.get(key, -99.0) < Time.get_ticks_msec() / 1000.0 - 6.0:
 			target_cool[key] = Time.get_ticks_msec() / 1000.0
 			show_callout("TARGET SMASHED!", COL.gold)
-			sfx("cheer", -6.0)
 			spawn_confetti(ring.position + Vector3(0, 1.0, 0), 14, COL.gold)
 
 func set_lefty(v: bool):
@@ -5591,7 +5596,6 @@ func step_ball(d: float):
 					shake_t = 0.3
 					catch_cinematic(keeper)
 					show_callout("CAUGHT BEHIND!", COL.red)
-					sfx("ooh", -6.0)
 					end_ball(0, true, "caught behind")
 					return
 		if state == HITBALL:
@@ -5636,7 +5640,6 @@ func step_ball(d: float):
 					shake_t = 0.35
 					show_callout("SIX!", COL.gold)
 					cam_rig.big_hit_beat()
-					sfx("cheer", -6.0)
 					st_sixes += 1
 					st_best_dist = max(st_best_dist, Vector2(ball_pos.x, ball_pos.z - Z_CONTACT).length())
 					pigeon_flutter()
@@ -5654,7 +5657,6 @@ func step_ball(d: float):
 					show_callout("FOUR!", COL.teal)
 					spawn_reaction(["FOUR!", "YES!", "SHABASH!"][randi() % 3])
 					parapet_glow()
-					sfx("cheer", -12.0, 1.15)
 					st_fours += 1
 					st_best_dist = max(st_best_dist, Vector2(ball_pos.x, ball_pos.z - Z_CONTACT).length())
 					cancel_early_runs()
@@ -5855,7 +5857,6 @@ func advance_live_catch(dt: float):
 	if valid:
 		Chars.play(f, "celebrate", 1.0)
 		show_callout("ONE TIP, ONE HAND!" if house == 1 else ("ONE-BOUNCE CATCH!" if house == 2 else "CAUGHT!"), COL.red)
-		sfx("ooh", -6.0)
 		end_ball(0, true, "one-tip catch" if house == 1 else ("one-bounce catch" if house == 2 else "caught"))
 	else:
 		clear_held_ball()
@@ -8264,6 +8265,8 @@ func apply_gear():
 				pal[2] = kcols[meta.gear_kit]
 				model.set_meta("pal", pal)
 				model.get_meta("mat").set_shader_parameter("pal", pal)
+				if k.has_meta("mixamo"):
+					k.get_meta("mixamo").tint_shirt(kcols[meta.gear_kit])
 			elif k and k.has_meta("torso"):
 				k.get_meta("torso").material_override = mat(kcols[meta.gear_kit])
 

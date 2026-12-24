@@ -34,6 +34,12 @@ s = s.replace('<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>'
 # #199: branded loading splash + iOS PWA startup image (was the default engine splash)
 s = s.replace('<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="index.png" alt="">', '<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="splash.png" alt="">')
 s = s.replace('<link rel="apple-touch-icon" href="icon-180.png"/>', '<link rel="apple-touch-icon" href="icon-180.png"/>\n<link rel="apple-touch-startup-image" href="splash-portrait.png" media="(orientation: portrait)"/>\n<link rel="apple-touch-startup-image" href="splash.png" media="(orientation: landscape)"/>')
+# Use the existing Godot splash while the game pack and full-res kits load.
+# This never overlays gameplay: the engine owns the status container.
+s = s.replace('<progress id="status-progress"></progress>',
+              '<progress id="status-progress" aria-label="Loading Rooftop XI"></progress>')
+s = s.replace('<div id="status-notice"></div>',
+              '<div id="status-notice"></div><span id="rxi-load-label" role="status">Loading Rooftop XI…</span>')
 head = '''<link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -42,6 +48,8 @@ head = '''<link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#14233f">
 <style>
 html, body { position: fixed; inset: 0; width: 100%; height: 100%; height: 100dvh; overflow: hidden; background: #14233f; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+#rxi-load-label { position: absolute; left: 50%; bottom: 15%; transform: translateX(-50%); color: #fff1cc; white-space: nowrap; font: 650 14px system-ui, sans-serif; text-shadow: 0 2px 4px #182338; }
+#status-notice[style*="block"] ~ #rxi-load-label { display: none; }
 #canvas { position: fixed; inset: 0; width: 100vw; height: 100dvh; }
 </style>
 <script src="inject.js"></script>

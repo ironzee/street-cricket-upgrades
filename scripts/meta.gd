@@ -588,11 +588,11 @@ func _next_toast():
 	tw.tween_property(toast, "position:y", -60.0, 0.25)
 	tw.tween_callback(_next_toast)
 
-func unlock(id: String):
+func unlock(id: String, play_audio := true):
 	if unlocked.has(id):
 		return
 	unlocked.append(id)
-	m.sfx("whistle", -8.0, 1.3)
+	if play_audio: m.sfx("whistle", -8.0, 1.3)
 	show_toast("ACHIEVEMENT: " + ACH[id])
 	save_all()
 
@@ -603,27 +603,28 @@ func on_innings_start():
 	last_perfect = 0
 	start_ambient()
 
-func on_ball(r: int, wicket: bool):
+# Keep the unlock and toast, but do not play a whistle over a batting shot.
+func on_ball(r: int, wicket: bool, contacted := false):
 	if m.flow.mode == "practice":
 		return
 	if r >= 4:
 		boundary_run += 1
 		if boundary_run == 3:
 			show_toast("BOUNDARY STREAK x3!")
-			unlock("boundary_trio")
+			unlock("boundary_trio", not contacted)
 	elif r > 0 or wicket or r == 0:
 		boundary_run = 0
 	if r == 6:
-		unlock("first_six")
+		unlock("first_six", not contacted)
 		six_run += 1
 		if six_run >= 2:
-			unlock("two_sixes")
+			unlock("two_sixes", not contacted)
 	else:
 		six_run = 0
 	if m.st_perfect >= 5:
-		unlock("perfect_five")
+		unlock("perfect_five", not contacted)
 	if m.runs >= 30:
-		unlock("thirty")
+		unlock("thirty", not contacted)
 
 func on_practice():
 	unlock("practice_done")

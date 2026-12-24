@@ -1,5 +1,12 @@
 # Changelog (upgrade #231)
 
+## b133: Rigged players and flame bat
+
+- Use Z’s skinned batter, bowler, and keeper, with a shared bowler mesh for the fielders. Keep the previous player art available with `?players=legacy` (web) or `--legacy-players` (desktop).
+- Keep the original shot and delivery clocks and gameplay rig. Drive cricket poses on the new Mixamo skeletons, fit both gloves to the flame bat, and keep the visual keeper farther back without moving the gameplay catch zone.
+- Preserve full texture resolution and original mesh geometry. Recolor kit areas only.
+- Keep the bat knock and spoken shot name; remove crowd noise and achievement chirps from batting shots.
+
 ## b132: Bat contact audio
 
 - Start the recorded willow-on-ball sound right at contact. Give middled drives a sharp willow TOK with a room tail blended into the strike. The echo gets shorter and quieter on ordinary hits, blocks and edges. Keep other sounds and play unchanged.

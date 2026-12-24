@@ -388,6 +388,9 @@ func _keeper_fade(on: bool):
 	# Only this role can fade. Guard identity as well so a role swap can never
 	# leave an active batter, runner, or bowler with a faded material.
 	var eligible := is_instance_valid(keeper) and keeper not in [m.batter, m.nonstriker, m.bowler]
+	if eligible and keeper.has_meta("mixamo"):
+		keeper.get_meta("mixamo").fade_for_crease(on)
+		return
 	if on and eligible and keeper_faded == keeper:
 		return
 	for part in keeper_parts:
@@ -433,8 +436,10 @@ func _keeper_blocks_batter() -> bool:
 	var keeper: Node3D = m.keeper
 	if not is_instance_valid(keeper) or not keeper.is_visible_in_tree(): return false
 	var camera: Vector3 = m.cam.global_position
-	var feet: Vector3 = keeper.global_position
-	var reach := AABB(feet - Vector3(.38,.03,.30), Vector3(.76,1.78,.60))
+	var view: Node3D = keeper.get_meta("mixamo", keeper)
+	var feet := view.global_position
+	var bounds := Vector3(1.04, 2.50, .80) if view != keeper else Vector3(.76, 1.78, .60)
+	var reach := AABB(feet - Vector3(bounds.x*.5, .03, bounds.z*.5), bounds)
 	for height: float in [.20, .68, 1.14, 1.64]:
 		var target: Vector3 = m.batter.global_position + Vector3.UP * height
 		if reach.intersects_segment(camera, target) != null:

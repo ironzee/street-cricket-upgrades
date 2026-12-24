@@ -14,7 +14,7 @@ var story_pause_rules: Label
 var _story_squad_visible := false
 
 # Web release cache tag, never displayed in-game.
-const BUILD_TAG := "batch-132"
+const BUILD_TAG := "batch-133"
 
 const Chars = preload("res://scripts/chars.gd")
 const TITLE_TIPS := [
