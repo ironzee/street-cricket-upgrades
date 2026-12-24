@@ -48,9 +48,12 @@ func toe(view: Node) -> Vector3:
 
 func hand_error(view: Node) -> float:
 	var bat: Transform3D = view.pose("RightHand") * view.flame_bat.transform
-	var top: Vector3 = view.pose("LeftHand") * Vector3(0.0, .047, 0.0)
-	var bottom: Vector3 = view.pose("RightHand") * Vector3(0.0, .047, 0.0)
-	return maxf(top.distance_to(bat * (Vector3.UP * view.TOP_GRIP)), bottom.distance_to(bat * (Vector3.UP * view.BOTTOM_GRIP)))
+	var error := 0.0
+	for i in range(2):
+		var wrist: Vector3 = view.pose("LeftHand" if i == 0 else "RightHand").origin
+		var cuff: Vector3 = bat * view.bat_gloves[i].transform * Vector3(view.CUFF_CENTER,0,0)
+		error = maxf(error, wrist.distance_to(cuff))
+	return error
 
 func touch(position: Vector2, pressed: bool):
 	var e := InputEventScreenTouch.new()

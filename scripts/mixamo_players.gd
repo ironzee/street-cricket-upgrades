@@ -1,6 +1,7 @@
 extends Node3D
 ## Render-only Mixamo skin. The legacy rig is the authoring/physics rig:
 ## nothing in this node can move a gameplay actor, the hit zone, or the ball.
+const Glove = preload("res://scripts/batter_glove.gd")
 const Chars = preload("res://scripts/chars.gd")
 const KIT_SHADER = preload("res://character/mixamo/kit.gdshader")
 const DIRECTORY := "res://character/mixamo/"
@@ -28,6 +29,7 @@ var sr: Dictionary = {}
 var rest: Dictionary = {}
 var kit_material: ShaderMaterial
 var flame_bat: Node3D
+var bat_gloves: Array[MeshInstance3D] = []
 
 var hand_visual_ball: MeshInstance3D
 var logical_ball: MeshInstance3D
@@ -119,6 +121,11 @@ func setup(k: Node3D, kind: String) -> bool:
 		flame_bat.name = "FlameBat"
 		flame_bat.transform = Transform3D(BAT_BASIS.scaled(Vector3.ONE * BAT_SCALE), BAT_POS)
 		right.add_child(flame_bat)
+		for left in [true, false]:
+			var glove := Glove.make(left)
+			glove.name = "TopGlove" if left else "BottomGlove"
+			flame_bat.add_child(glove)
+			bat_gloves.append(glove)
 	else:
 		logical_ball = legacy.get_meta("hand_ball")
 		if logical_ball:
@@ -339,8 +346,9 @@ const STANCE_BODY_YAW := -1.28
 const STANCE_FOOT_YAW := -PI * .5
 const BAT_TOE := -.655
 const ADDRESS_BAT_SCALE := .66
-const TOP_GRIP := .174
-const BOTTOM_GRIP := .078
+const TOP_GRIP := .148
+const BOTTOM_GRIP := .052
+const CUFF_CENTER := .084
 
 func is_address(clip: String) -> bool:
 	return clip.begins_with("bat_idle") or clip in ["bat_guard", "bat_tap", "bat_trigger"]
@@ -378,15 +386,156 @@ func pose_stance_leg(side: String, h: Vector3, body: Basis, floor_y: float) -> v
 	rig.set_bone_pose_rotation(ids[side + "Leg"], rig.get_bone_rest(ids[side + "Leg"]).basis.get_rotation_quaternion())
 	fit_chain(side + "UpLeg", side + "Leg", side + "Foot", target, foot_turn, true, hint)
 
-func wrist_for_grip(side: String, grip: Vector3, face: Vector3, body: Basis) -> void:
+func glove_target(bat: Transform3D, side: String, body: Basis) -> Transform3D:
+	var left := side == "Left"
+	var center := bat * Vector3(0, TOP_GRIP if left else BOTTOM_GRIP, 0)
+	var axis := bat.basis.y.normalized()
+	var outside := body.x * (1.0 if left else -1.0)
 	var shoulder := pose(side + "Arm").origin
-	var palm_dir := (grip - shoulder).normalized()
-	var wrist := grip - palm_dir * .047
-	var hand_basis := basis_y(palm_dir, -face if side == "Right" else face)
-	var elbow := shoulder + body * Vector3(-.09 if side == "Right" else .10, -.12, .05)
-	put(side + "Arm", body * (rest[side + "Arm"] as Transform3D).basis)
-	rig.set_bone_pose_rotation(ids[side + "ForeArm"], rig.get_bone_rest(ids[side + "ForeArm"]).basis.get_rotation_quaternion())
-	fit_arm(side, wrist, hand_basis, true, elbow)
+	var cuff_ray := (shoulder - center).normalized() * .8 + outside * .64 - Vector3.UP * .48
+	var wrist_axis := (cuff_ray - axis * cuff_ray.dot(axis)).normalized()
+	if wrist_axis.length_squared() < .5:
+		wrist_axis = bat.basis.z.normalized()
+	var turn := Basis(wrist_axis, axis, wrist_axis.cross(axis).normalized())
+	return Transform3D(turn.scaled(Vector3.ONE * bat.basis.y.length()), center)
+
+func grip_elbow(shoulder: Vector3, wrist: Vector3, upper: float, lower: float, pole: Vector3) -> Vector3:
+	var delta := wrist - shoulder
+	var axis := delta.normalized()
+	var reach := clampf(delta.length(), absf(upper - lower) + .006, upper + lower - .004)
+	var base := (upper * upper + reach * reach - lower * lower) / (2.0 * reach)
+	var bend := (pole - axis * axis.dot(pole)).normalized()
+	if bend.length_squared() < .5:
+		bend = (Vector3.DOWN - axis * axis.dot(Vector3.DOWN)).normalized()
+	return shoulder + axis * base + bend * sqrt(maxf(0.0, upper * upper - base * base))
+
+func seg_distance(a: Vector3, b: Vector3, c: Vector3, d: Vector3) -> float:
+	var pair := Geometry3D.get_closest_points_between_segments(a, b, c, d)
+	return pair[0].distance_to(pair[1])
+
+func bat_clearance(bat: Transform3D, a: Vector3, b: Vector3, radius: float) -> float:
+	var toe := bat * Vector3(0, BAT_TOE, 0)
+	var splice := bat * Vector3(0, -.06, 0)
+	var knob := bat * Vector3(0, .20, 0)
+	var scale := bat.basis.y.length()
+	return minf(seg_distance(a, b, toe, splice) - (.047 * scale + radius), seg_distance(a, b, splice, knob) - (.0188 * scale + radius))
+
+# Evaluate both wrists and elbow poles as a pair, before any bones are written.
+# Capsules approximate the sleeves/pads; a grip is intentionally not an obstacle.
+func score_grip(bat: Transform3D, body: Basis, shoulders: Array[Vector3], lengths: Array[Vector2], hull: Array[Vector3]) -> Dictionary:
+	var gloves: Array[Transform3D] = []
+	var arms: Array[Vector3] = []
+	var wrists: Array[Vector3] = []
+	var reach_over := 0.0
+	var clearance := 2.0
+	for i in range(2):
+		var sign_side := 1.0 if i == 0 else -1.0
+		var side := "Left" if i == 0 else "Right"
+		var glove := glove_target(bat, side, body)
+		var wrist := glove * Vector3(CUFF_CENTER, 0, 0)
+		var pole := body.x * sign_side * .20 - Vector3.UP * .23 + body.z * .075
+		var elbow := grip_elbow(shoulders[i], wrist, lengths[i].x, lengths[i].y, pole)
+		var reach := wrist.distance_to(shoulders[i])
+		reach_over += maxf(0.0, reach - lengths[i].x - lengths[i].y + .005)
+		reach_over += maxf(0.0, absf(lengths[i].x - lengths[i].y) + .006 - reach)
+		clearance = minf(clearance, bat_clearance(bat, shoulders[i], elbow, .032))
+		clearance = minf(clearance, bat_clearance(bat, elbow, wrist, .025))
+		gloves.append(glove)
+		arms.append(elbow)
+		wrists.append(wrist)
+	var crossing := seg_distance(arms[0], wrists[0], arms[1], wrists[1]) - .044
+	for i in range(6):
+		clearance = minf(clearance, bat_clearance(bat, hull[i * 2], hull[i * 2 + 1], .094 if i == 0 else (.079 if i == 5 else (.068 if i % 2 == 1 else .062))))
+	return {"gloves": gloves, "elbows": arms, "wrists": wrists, "reach": reach_over, "clearance": clearance, "crossing": crossing,
+		"error": reach_over * 2.8 + maxf(0.0, -clearance) * 2.4 + maxf(0.0, -crossing) * 1.7}
+
+var grip_clearance := 0.0
+var grip_crossing := 0.0
+var grip_reach_error := 0.0
+var grip_adjustment := 0.0
+
+func hold_bat(desired: Transform3D, body: Basis, grounded := false) -> void:
+	var shoulders: Array[Vector3] = [pose("LeftArm").origin, pose("RightArm").origin]
+	var lengths: Array[Vector2] = []
+	var hull: Array[Vector3] = [pose("Hips").origin, shoulders[0].lerp(shoulders[1], .5)]
+	for side in ["Left", "Right"]:
+		var elbow := pose(side + "ForeArm").origin
+		lengths.append(Vector2(elbow.distance_to(pose(side + "Arm").origin), elbow.distance_to(pose(side + "Hand").origin)))
+		hull.append(pose(side + "UpLeg").origin)
+		hull.append(pose(side + "Leg").origin)
+		hull.append(pose(side + "Leg").origin)
+		hull.append(pose(side + "Foot").origin)
+	var head := pose("Head").origin
+	hull.append(head + Vector3.UP * .011)
+	hull.append(head + Vector3.UP * .082)
+	var bat := desired
+	var best := score_grip(bat, body, shoulders, lengths, hull)
+	# Pivot about the authored blade first. When that would still clip, find
+	# the smallest local offset that suits both wrists and the body envelope.
+	if float(best.error) > .0001 and not grounded:
+		var fixed := desired * BLADE_CENTER
+		var pivot := Basis.IDENTITY
+		var shift := Vector3.ZERO
+		var axes := [body.z.normalized(), body.x.normalized(), Vector3.UP]
+		var deltas := [body.z.normalized(), Vector3.UP, body.x.normalized()]
+		for step: float in [.24, .19, .15, .115, .090, .068, .050, .034, .022, .014, .008]:
+			if best.error < .00005: break
+			var next_pivot := pivot
+			var next_shift := shift
+			for j in range(12):
+				var side := 1.0 if j % 2 == 0 else -1.0
+				var k := j / 2
+				var q := pivot
+				var d := shift
+				if k < 3:
+					q = Basis(axes[k], step * side) * pivot
+				else:
+					d += deltas[k-3] * (step * .30 * side)
+				var basis := q * desired.basis
+				var trial := Transform3D(basis, fixed + d - basis * BLADE_CENTER)
+				var score := score_grip(trial, body, shoulders, lengths, hull)
+				score.error += q.get_rotation_quaternion().get_angle() * .006 + d.length() * .070
+				if score.error < best.error:
+					best = score
+					bat = trial
+					next_pivot = q
+					next_shift = d
+			pivot = next_pivot
+			shift = next_shift
+	# The original loosened-hand follow-through can put the shaft behind an
+	# elbow. If the small adjustment isn't enough, fan the blade around the
+	# middle of the two hands, rather than allowing it to cross the body.
+	if not grounded and (best.clearance < -.001 or best.crossing < -.001 or best.reach > .001):
+		var handle_mid := Vector3(0, (TOP_GRIP + BOTTOM_GRIP) * .5, 0)
+		var original := bat
+		var center := original * handle_mid
+		for axis in [body.x.normalized(), body.z.normalized(), Vector3.UP]:
+			for angle in [.16, -.16, .30, -.30, .48, -.48, .67, -.67]:
+				for away in [0.0, .038, -.038, .076]:
+					var basis := Basis(axis, angle) * original.basis
+					var trial := Transform3D(basis, center + body.z * away - basis * handle_mid)
+					var score := score_grip(trial, body, shoulders, lengths, hull)
+					var deviation := (trial * BLADE_CENTER).distance_to(desired * BLADE_CENTER)
+					var candidate: float = score.error * 4.0 + deviation * .035
+					var incumbent: float = (maxf(0,-best.clearance)*2.4+maxf(0,-best.crossing)*1.7+best.reach*2.8)*4.0 + (bat * BLADE_CENTER).distance_to(desired * BLADE_CENTER)*.035
+					if candidate < incumbent:
+						best = score
+						bat = trial
+	grip_clearance = best.clearance
+	grip_crossing = best.crossing
+	grip_reach_error = best.reach
+	grip_adjustment = (bat * BLADE_CENTER).distance_to(desired * BLADE_CENTER)
+	for i in range(2):
+		var side := "Left" if i == 0 else "Right"
+		var glove: Transform3D = best.gloves[i]
+		var wrist: Vector3 = best.wrists[i]
+		var elbow: Vector3 = best.elbows[i]
+		var hand_basis := basis_y(-glove.basis.x, glove.basis.z)
+		put(side + "Arm", body * (rest[side + "Arm"] as Transform3D).basis)
+		rig.set_bone_pose_rotation(ids[side + "ForeArm"], rig.get_bone_rest(ids[side + "ForeArm"]).basis.get_rotation_quaternion())
+		fit_arm(side, wrist, hand_basis, true, elbow)
+		bat_gloves[i].transform = bat.affine_inverse() * glove
+	flame_bat.transform = pose("RightHand").affine_inverse() * bat
 
 func solve_address_pose(clip: String, beat: float, dt: float) -> void:
 	var game := actor.get_parent()
@@ -420,15 +569,12 @@ func solve_address_pose(clip: String, beat: float, dt: float) -> void:
 	var rot := down.slerp(up, stance_lift).orthonormalized()
 	var toe := body * Vector3(-.244, 0, .106)
 	toe.y = floor_y + .006 + tap * .048 + gait_weight * .045
-	var grounded := toe - down.y * (BAT_TOE * ADDRESS_BAT_SCALE)
+	var scale := lerpf(.749, ADDRESS_BAT_SCALE, stance_lift)
+	var grounded := toe - down.y * (BAT_TOE * scale)
 	var back_hip := center + body * Vector3(-.105, .088, .164)
-	var raised := back_hip - up.y * (BOTTOM_GRIP * ADDRESS_BAT_SCALE)
-	var bat := Transform3D(rot.scaled(Vector3.ONE * ADDRESS_BAT_SCALE), grounded.lerp(raised, stance_lift))
-	wrist_for_grip("Right", bat * Vector3(0.0, BOTTOM_GRIP, 0.0), rot.z, body)
-	wrist_for_grip("Left", bat * Vector3(0.0, TOP_GRIP, 0.0), rot.z, body)
-	# The held visual is exact in both address states. Strike frames switch
-	# back to the existing socket and original gameplay-aligned blade.
-	flame_bat.transform = pose("RightHand").affine_inverse() * bat
+	var raised := back_hip - up.y * (.078 * ADDRESS_BAT_SCALE)
+	var bat := Transform3D(rot.scaled(Vector3.ONE * scale), grounded.lerp(raised, stance_lift))
+	hold_bat(bat, body, stance_lift < .06)
 	rig.force_update_all_bone_transforms()
 
 func _process(dt: float) -> void:
@@ -647,4 +793,7 @@ func sync(dt := 0.0) -> void:
 				rig.set_bone_pose_rotation(bone, address_start[i].slerp(rig.get_bone_pose_rotation(bone), settle))
 			rig.set_bone_pose_position(ids["Hips"], address_hip.lerp(rig.get_bone_pose_position(ids["Hips"]), settle))
 			flame_bat.transform = pose("RightHand").affine_inverse() * address_bat.interpolate_with(swing_bat, settle)
+	if role == "batter" and flame_bat.visible:
+		var actor_body := pose("Spine1").basis.orthonormalized()
+		hold_bat(pose("RightHand") * flame_bat.transform, actor_body)
 	rig.force_update_all_bone_transforms()

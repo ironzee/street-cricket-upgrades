@@ -42,8 +42,12 @@ func grip_error(view: Node) -> float:
 	var sk: Skeleton3D = view.rig
 	var bat: Node3D = view.flame_bat
 	var connector: Transform3D = sk.get_bone_global_pose(sk.find_bone("mixamorigRightHand")) * bat.transform
-	var handle := connector * Vector3(0.0, .10, 0.0)
-	return (sk.global_basis * (view.pose("LeftHand").origin - handle)).length()
+	var distance := 0.0
+	for i in range(2):
+		var hand: Vector3 = view.pose("LeftHand" if i == 0 else "RightHand").origin
+		var cuff: Vector3 = connector * view.bat_gloves[i].transform * Vector3(view.CUFF_CENTER, 0, 0)
+		distance = maxf(distance, (sk.global_basis * (hand-cuff)).length())
+	return distance
 func blade_error(view: Node, actor: Node3D) -> float:
 	var sk: Skeleton3D = view.rig
 	var xform := sk.global_transform * sk.get_bone_global_pose(sk.find_bone("mixamorigRightHand")) * (view.flame_bat as Node3D).transform
@@ -86,8 +90,7 @@ func run():
 	m.Chars.play_controlled(m.batter, "bat_cover_drive")
 	pat.sync()
 	var socket: BoneAttachment3D = pat.flame_bat.get_parent()
-	var grip_xf: Transform3D = pat.flame_bat.transform
-	check(socket.bone_name == "mixamorigRightHand" and grip_xf.origin.is_equal_approx(pat.BAT_POS) and grip_xf.basis.get_scale().is_equal_approx(Vector3.ONE*.58) and absf(grip_xf.basis.orthonormalized().get_rotation_quaternion().dot(pat.BAT_ROT.normalized())) > .999999, "Swing keeps the supplied right-hand bat socket transform")
+	check(socket.bone_name == "mixamorigRightHand" and pat.bat_gloves.size() == 2 and pat.bat_gloves[0].get_parent() == pat.flame_bat and pat.bat_gloves[1].get_parent() == pat.flame_bat, "Two rigid grip meshes share the supplied flame bat socket")
 	var batter: Node3D = m.batter
 	m.set_keeper_depth(true)
 	m.Chars.play_controlled(batter,"bat_idle")
@@ -100,9 +103,7 @@ func run():
 	print("IDLE blade error=",blade_error(pat,batter)," left grip=",grip_error(pat)," old wrist ",pat.old("wrR").origin, " animation ",(batter.get_meta("anim") as AnimationPlayer).current_animation)
 	var bat_toe: Vector3 = pat.rig.global_transform * pat.pose("RightHand") * (pat.flame_bat as Node3D).transform * Vector3(0, -.655, 0)
 	print("Idle bat toe above roof: ", bat_toe.y)
-	var waiting_bat: Transform3D = pat.pose("RightHand") * (pat.flame_bat as Node3D).transform
-	var waiting_glove: Vector3 = pat.pose("LeftHand") * (Vector3.UP * .047)
-	check(bat_toe.y >= -.01 and bat_toe.y < .08 and waiting_glove.distance_to(waiting_bat * (Vector3.UP * pat.TOP_GRIP)) < .027, "Waiting guard keeps the blade on the crease and both hands on the handle")
+	check(bat_toe.y >= -.01 and bat_toe.y < .08 and grip_error(pat) < .020, "Waiting guard keeps the blade on the crease and both wrists at the cuffs")
 	if touchups:
 		await snap("01-arms-and-keeper-kit", batter.global_position + Vector3(-.22,1.60,1.00), Vector3(-4.8,.65,-3.10), 25.)
 		await snap_guard(batter)
