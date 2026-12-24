@@ -1,5 +1,11 @@
 # Changelog (upgrade #231)
 
+## b137: Batter stance, grip, and pads
+
+- Base the waiting and ready poses on the supplied batter motion. Rest the bat toe by the back foot, lift toward the stumps, and keep both gloves on the supplied bat through contact.
+- Tuck the waiting elbow, fix the right sleeve weights on a separate in-game copy, and use white pads in the game. Keep the original model and bat untouched.
+- Keep controls, camera, delivery timing, ball physics, and scoring unchanged. Verify a real swipe against the moving blade and rerun the hands-off scoring test.
+
 ## b134: Animation, camera and match polish
 
 - Pace the Mixamo feet using the ground each player actually covers. Drag to sidestep without turning away from the bowler. Keep the original movement, release, swing, and catch mechanics.

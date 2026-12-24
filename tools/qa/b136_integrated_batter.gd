@@ -3,6 +3,7 @@ var m: Node
 var actor: Node3D
 var view: Node3D
 var out := ""
+var proof_pair := false
 var failures := 0
 func _initialize(): call_deferred("run")
 func check(ok: bool, msg: String) -> void:
@@ -10,10 +11,11 @@ func check(ok: bool, msg: String) -> void:
 	if not ok: failures += 1
 func snap(label: String) -> void:
 	if out.is_empty() or DisplayServer.get_name()=="headless": return
+	if proof_pair and label not in ["01-waiting", "04-contact"]: return
 	# Inspection camera only: skip foreground actors and transient particles
 	# so fingers, blade and the ball at the recorded impact can be seen.
 	var hidden: Array[Node3D] = []
-	for other in [m.nonstriker,m.keeper,m.aim_ring]:
+	for other in [m.nonstriker,m.keeper,m.aim_ring,m.bowler,m.umpire,m.sq_umpire]+m.fielders:
 		if other and other.visible:
 			other.hide()
 			hidden.append(other)
@@ -23,21 +25,22 @@ func snap(label: String) -> void:
 				if fx.visible:
 					fx.hide()
 					hidden.append(fx)
-	var focus := actor.global_position+Vector3.UP*1.42
-	m.cam.position=focus+Vector3(5.74,.45,-.40)
-	m.cam.look_at(focus)
-	m.cam.fov=38.0
-	await process_frame
-	RenderingServer.force_draw(true)
-	var img := root.get_texture().get_image()
-	var center: Vector2 = m.cam.unproject_position(focus)* Vector2(img.get_size())/root.get_visible_rect().size
-	var box:=Vector2i(810,680)
-	assert(img.get_region(Rect2i(Vector2i(center)-box/2,box).intersection(Rect2i(Vector2i.ZERO,img.get_size()))).save_png(out.path_join(label+".png"))==OK)
+	var focus := actor.global_position+Vector3.UP*1.43
+	for entry in [["front",Vector3(5.65,.42,-.77)],["side",Vector3(.40,.52,-5.57)]]:
+		m.cam.position=focus+entry[1]
+		m.cam.look_at(focus)
+		m.cam.fov=37.0
+		await process_frame
+		RenderingServer.force_draw(true)
+		var img := root.get_texture().get_image()
+		var center: Vector2 = m.cam.unproject_position(focus)*Vector2(img.get_size())/root.get_visible_rect().size
+		var box:=Vector2i(720,710)
+		assert(img.get_region(Rect2i(Vector2i(center)-box/2,box).intersection(Rect2i(Vector2i.ZERO,img.get_size()))).save_png(out.path_join(label+"-"+entry[0]+".png"))==OK)
 	for node in hidden: node.show()
 func capsule(a: Vector3,b: Vector3,c: Vector3,d: Vector3,r: float) -> float:
 	var pp := Geometry3D.get_closest_points_between_segments(a,b,c,d)
 	return pp[0].distance_to(pp[1])-r
-func clearance() -> Vector2:
+func clearance(verbose := false) -> Vector2:
 	var pose: Transform3D = view.handle_pose()
 	var heel := pose * Vector3(0,.18,-.037)
 	var tip: Vector3 = pose * view.CLUB_TOE
@@ -51,13 +54,16 @@ func clearance() -> Vector2:
 		var r: float = chain[2]
 		worst.x = minf(worst.x,capsule(heel,tip,a,b,r+.028))
 		if chain[1].ends_with("Hand"): b = a.lerp(b,.66)
-		worst.y = minf(worst.y,capsule(handle,splice,a,b,r+.010))
+		var space := capsule(handle,splice,a,b,r+.010)
+		if verbose and space < 0.0: print("  handle near ",chain[0]," ",chain[1]," margin ",space)
+		worst.y = minf(worst.y,space)
 	return worst
 func report(label: String):
-	print(label," blade ",view.blade().origin," toe ",view.rig.global_transform*view.handle_pose()*view.CLUB_TOE," left error ",view.left_error," clearance ",clearance())
+	print(label," blade ",view.blade().origin," toe ",view.rig.global_transform*view.handle_pose()*view.CLUB_TOE," left error ",view.left_error," clearance ",clearance()," arm angles ",view.arm_quality)
 func run():
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--proof="): out=a.trim_prefix("--proof=")
+		if a=="--proof-pair": proof_pair=true
 	if not out.is_empty(): DirAccess.make_dir_recursive_absolute(out)
 	RenderingServer.render_loop_enabled=false
 	m=load("res://scenes/main.tscn").instantiate()
@@ -78,12 +84,15 @@ func run():
 	view.set_process(false)
 	m.state=m.BETWEEN
 	view.address(0)
+	var toe: Vector3 = view.rig.global_transform * view.handle_pose() * view.CLUB_TOE
+	check(absf(toe.y-actor.position.y)<.018,"Waiting bat toe rests at ground level")
+	check(minf(clearance().x,clearance().y)>0.0,"Waiting blade and handle clear the body envelope")
 	report("STANCE")
-	await snap("01-stance")
+	await snap("01-waiting")
 	m.state=m.BOWL_ARM
 	view.address(0)
 	report("READY")
-	await snap("01b-ready")
+	await snap("02-ready")
 	check(view.left_error < .004, "Left hand reaches its handle anchor at address")
 	check((view.bone("Hips").basis.x as Vector3).z > .96, "Stance is side-on to the bowler")
 	for side in ["Left","Right"]:
@@ -126,7 +135,7 @@ func run():
 			did_back=true
 			m.ball.position=m.ball_pos
 			report("BACKSWING")
-			await snap("02-backswing")
+			await snap("03-backswing")
 	check(did_back and actor.position.is_equal_approx(saved_actor),"Backswing plays without moving the game actor")
 	check(m.contacted and m.state==m.HITBALL,"Moving blade actually strikes the seeded live ball")
 	print("seeded contact ",m.ball_pos," t=",view.last_time," ",m.shot_name)
@@ -138,12 +147,12 @@ func run():
 		var exact: Dictionary = view.blade_hit(view.blade(),m.ball_pos,m.ph.BALL_RADIUS)
 		check(exact.touch and view.left_error < .008,"Contact uses the exact visible blade and both grips")
 		report("CONTACT")
-		await snap("03-contact")
+		await snap("04-contact")
 		while view.last_time<.52 and m.state==m.HITBALL:
 			m.advance_swing(m.LIVE_TICK)
 		m.ball.hide()
 		report("FOLLOW THROUGH")
-		await snap("04-follow-through")
+		await snap("05-follow-through")
 	for x in [-.45,0.0,.45]:
 		for y in [.36,.72,1.05,1.45,1.85]:
 			var pt := Vector3(x,y,6.2)
@@ -154,16 +163,17 @@ func run():
 	var min_clear := Vector2(1,1)
 	var collision_count := 0
 	var max_error := 0.0
-	for i in range(85):
-		var t := i/120.0
+	for i in range(169):
+		var t := i/240.0
 		view.sample(t,Vector3(.30,1.04,6.20))
 		var cc := clearance()
 		if minf(cc.x,cc.y) < 0.0:
 			collision_count+=1
+			clearance(true)
 			print("CLIP ",t," ",cc," internal ",view.grip_clearance," cross ",view.grip_crossing)
 		min_clear=min_clear.min(cc)
 		max_error=maxf(max_error,view.left_error)
-	check(collision_count==0 and max_error < .009,"120 Hz guided swing allows no sampled capsule intersections and both hands reach the grip")
+	check(collision_count==0 and max_error < .009,"240 Hz guided swing allows no sampled capsule intersections and both hands reach the grip")
 	print("SWEEP ",min_clear," collisions ",collision_count," grip ",max_error)
 	m.queue_free()
 	await process_frame
