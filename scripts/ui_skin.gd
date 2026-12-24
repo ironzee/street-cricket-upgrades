@@ -13,7 +13,7 @@ var story_other_innings: Btn
 var story_pause_rules: Label
 var _story_squad_visible := false
 
-const BUILD_TAG := "batch-129"
+const BUILD_TAG := "batch-130"
 const Chars = preload("res://scripts/chars.gd")
 const TITLE_TIPS := [
 	"swipe early to drive straight",

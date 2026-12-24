@@ -1,6 +1,6 @@
 # Changelog (upgrade #231)
 
-## Unreleased: Rooftop lighting review
+## b130: Rooftop lighting pass
 
 - Give the Brooklyn court textured concrete with procedural variation, normal and roughness detail, and material occlusion. High quality adds screen-space AO.
 - Soften directional shadows, add Fresnel light on player silhouettes and use a diffuse-wrap approximation for skin scattering.

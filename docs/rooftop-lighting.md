@@ -1,6 +1,6 @@
 # Rooftop lighting review
 
-This is a render-only pass for the existing Godot 4.7.2 Compatibility project. It preserves input, the game camera, the pitch, weather rules and collision. The preview keeps the current build stamp until it is released.
+This is a render-only pass for the existing Godot 4.7.2 Compatibility project. It preserves input, the game camera, the pitch, weather rules and collision. The lighting test release is tagged b130.
 
 | Technique | Where to look |
 | --- | --- |
