@@ -21,8 +21,8 @@ func setup(p_game: Node3D, p_environment: Environment, p_sun: DirectionalLight3D
 	environment.tonemap_mode = Environment.TONE_MAPPER_ACES
 	environment.tonemap_exposure = .91
 	environment.tonemap_white = 1.52
-	environment.adjustment_contrast = 1.09
-	environment.adjustment_saturation = 1.14
+	environment.adjustment_contrast = 1.16
+	environment.adjustment_saturation = 1.19
 	environment.ssao_radius = .65
 	environment.ssao_intensity = 1.35
 	environment.ssao_power = 1.05
@@ -72,7 +72,7 @@ func _make_contact_shadows() -> void:
 	# for all the characters and both wickets, with no extra lights or physics.
 	var gradient := Gradient.new()
 	gradient.offsets = PackedFloat32Array([0.0, .23, .55, .79, 1.0])
-	gradient.colors = PackedColorArray([Color(.10,.075,.11,.58), Color(.10,.075,.11,.46), Color(.10,.075,.11,.18), Color(.10,.075,.11,.035), Color(0,0,0,0)])
+	gradient.colors = PackedColorArray([Color(.10,.075,.10,.82), Color(.10,.075,.10,.69), Color(.10,.075,.10,.34), Color(.10,.075,.10,.09), Color(0,0,0,0)])
 	var fade := GradientTexture2D.new()
 	fade.width = 32
 	fade.height = 32
@@ -86,7 +86,7 @@ func _make_contact_shadows() -> void:
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	material.albedo_texture = fade
-	material.render_priority = 1
+	material.render_priority = 3
 	var instances := MultiMesh.new()
 	instances.transform_format = MultiMesh.TRANSFORM_3D
 	instances.mesh = plane
@@ -110,16 +110,16 @@ func _update_contacts() -> void:
 	for i in 10:
 		var player := actors[i] as Node3D if i < actors.size() else null
 		var p := player.global_position if is_instance_valid(player) and player.is_visible_in_tree() else Vector3(0,-10,0)
-		var scale := Vector3(.93, 1, .79) if p.y < .26 else Vector3(.63, 1, .54)
-		p.y = .012 if p.y > -5 else p.y
+		var scale := Vector3(1.14, 1, .94) if p.y < .26 else Vector3(.63, 1, .54)
+		p.y = .029 if p.y > -5 else p.y
 		mm.set_instance_transform(i, Transform3D(Basis.from_scale(scale), p))
 	for i in 2:
 		var z: float = game.Z_STUMPS if i == 0 else game.Z_BOWL_STUMPS
-		var p := Vector3(0, .012, z)
+		var p := Vector3(0, .029, z)
 		var pieces: Array = game.stump_sets.get(z, [[],[]])[0]
 		if not pieces.is_empty() and (pieces[1].position - Vector3(0,.425,z)).length_squared() > .08:
 			p.y = -10.0
-		mm.set_instance_transform(10 + i, Transform3D(Basis.from_scale(Vector3(.81,1,.46)),p))
+		mm.set_instance_transform(10 + i, Transform3D(Basis.from_scale(Vector3(.97,1,.56)),p))
 
 func _apply_deck(deck: MultiMeshInstance3D) -> void:
 	var mesh := deck.multimesh.mesh

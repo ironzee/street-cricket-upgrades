@@ -92,7 +92,8 @@ func load_all():
 		gear_kit = cfg.get_value("gear", "kit", "")
 		print("[meta] loaded stats %s unlocked=%d" % [str(stats), unlocked.size()])
 		m.ex.set_difficulty(cfg.get_value("settings", "level", "NORMAL")) if m.ex else null
-		tod_mode = cfg.get_value("settings", "tod", "auto")
+		var saved_tod: String = cfg.get_value("settings", "tod", "day")
+		tod_mode = saved_tod if saved_tod in TOD_CHOICES else "day"
 		team_kind = cfg.get_value("settings", "team", "sun")
 		weather_mode = cfg.get_value("settings", "weather", "auto")
 		rules_preset = clampi(int(cfg.get_value("settings","rules_preset",0)),0,2)
@@ -175,7 +176,8 @@ func play_contact(kind: String, quality: float):
 			else:
 				play_bat(minf(quality, 0.89))
 
-var tod_mode := "auto"      # auto, day, sunset, dusk, night
+const TOD_CHOICES := ["day", "sunset", "dusk", "night"]
+var tod_mode := "day"
 var team_kind := "sun"
 var trial_ball := false
 var retire_limit := 0
@@ -197,7 +199,6 @@ func last_man_allowed() -> bool:
 
 var bounce_rule := 0 # Standard catch, one tip with one hand, one bounce with either hand
 var weather_mode := "auto"  # auto (team-based), clear, rain
-var session_tod := "day"
 var tod_btn: Button = null
 var wx_btn: Button = null
 var bat_btn: Button = null
@@ -482,8 +483,8 @@ func _cycle_level():
 	refresh_panel()
 
 func _cycle_tod():
-	var order = ["auto", "day", "sunset", "dusk", "night"]
-	tod_mode = order[(order.find(tod_mode) + 1) % order.size()]
+	tod_mode = TOD_CHOICES[(TOD_CHOICES.find(tod_mode) + 1) % TOD_CHOICES.size()]
+	save_all()
 	m.sfx("tap", -12.0)
 	_apply_tod()
 	refresh_panel()
@@ -496,10 +497,7 @@ func _cycle_wx():
 	refresh_panel()
 
 func _apply_tod():
-	if tod_mode == "auto":
-		m.set_time_of_day(session_tod)
-	else:
-		m.set_time_of_day(tod_mode)
+	m.set_time_of_day(tod_mode)
 
 func _apply_weather():
 	if weather_mode == "auto":
@@ -530,8 +528,9 @@ func clear_field():
 	cfg.save(PATH)
 
 func _apply_modes():
-	session_tod = m.tod_name
-	_apply_tod()
+	# Honor an explicit local/web preview (and don't override a loading story).
+	if m.tod_name == "day" and (m.story == null or not m.story.is_active()):
+		_apply_tod()
 	_apply_weather()
 	refresh_panel()
 

@@ -190,7 +190,7 @@ func _share_card_build() -> SubViewport:
 	div.size = Vector2(800, 4)
 	vp.add_child(div)
 	_card_lab(vp, result_stats.text, 34, Color(0.55, 0.85, 0.80), Rect2(80, 650, 920, 480))
-	_card_lab(vp, "rooftopxi-200-eb1ad210.surge.sh  -  " + ui.BUILD_TAG, 28, Color(0.65, 0.70, 0.75), Rect2(0, 1260, 1080, 40))
+	_card_lab(vp, "ROOFTOP XI", 28, Color(0.65, 0.70, 0.75), Rect2(0, 1260, 1080, 40))
 	return vp
 
 func share_card():
@@ -277,7 +277,6 @@ var cloths: Array = []
 var pennants: Array = []  # #234: parapet pennants flutter {n, ph}
 var anim_meshes_extra: Array = []  # #234: animated meshes kept out of merge_flush
 var night_warmup := 0.0  # #233: seconds since the floodlights switched on
-var kid_kite: Node3D = null  # #232: kid-flown kite over the crowd roof
 var pigeons: Array = []
 const FxPool = preload("res://scripts/fx_pool.gd")
 var trail_pool: RefCounted
@@ -864,8 +863,6 @@ func _apply_nyc_look():
 	if peepal: peepal.visible = not brooklyn
 	if crowd_3d: crowd_3d.position = Vector3(-16.4,1.,-5.) if brooklyn else Vector3(-14.5,8.34,-9.5)
 	for n in nyc_old_decor: n.visible = not brooklyn
-	for n in shaft_nodes: n.visible = not brooklyn and tod_name in ["golden", "sunset", "dusk"]
-	for n in cshadow_nodes: n.visible = not brooklyn and tod_name in ["day","golden","sunset"]
 	for neighbor in nyc_neighbors:
 		var pos: Vector3 = neighbor.new if brooklyn else neighbor.old
 		neighbor.rig.position = pos
@@ -1090,7 +1087,7 @@ func build_rain():
 		rain_nodes.append(st)
 
 func build_weatherfx():
-	# batch-81: fireflies, cloud shadows, lightning, puddles, rainbow, heat haze
+	# Weather visuals: fireflies, lightning and rainbow
 	var holder = Node3D.new()
 	add_child(holder)
 	# The same 12 instances remain in a single surface throughout the match.
@@ -1098,25 +1095,6 @@ func build_weatherfx():
 		firefly_base.append(Vector3(-17.0+i*3.0+randf()*1.5,1.3+randf()*.9,-18.6+randf()*.8))
 	firefly_batch = ambient_batch(firefly_base,Color(.8,1,.5,.85))
 	firefly_batch.hide()
-	# #144: soft cloud-shadow patches drifting across the skyline
-	for i in range(4):
-		var cs = MeshInstance3D.new()
-		var q = QuadMesh.new()
-		q.size = Vector2(9.0 + i * 2.5, 5.0 + i)
-		cs.mesh = q
-		cs.material_override = mat(Color(0.08, 0.10, 0.18), false, true, 0.13)
-		cs.position = Vector3(-30.0 + i * 16.0, 8.0 + i * 1.5, -20.9)
-		holder.add_child(cs)
-		cshadow_nodes.append(cs)
-	var css = MeshInstance3D.new()
-	var qs = QuadMesh.new()
-	qs.size = Vector2(11.0, 6.0)
-	css.mesh = qs
-	css.material_override = mat(Color(0.08, 0.10, 0.18), false, true, 0.13)
-	css.position = Vector3(20.9, 9.0, -6.0)
-	css.rotation_degrees.y = -90
-	holder.add_child(css)
-	cshadow_nodes.append(css)
 	# #145: rare distant lightning flash during monsoon matches
 	lightning_flash = MeshInstance3D.new()
 	var lq = QuadMesh.new()
@@ -1127,16 +1105,6 @@ func build_weatherfx():
 	lightning_flash.position = Vector3(0, 14, -42)
 	lightning_flash.visible = false
 	holder.add_child(lightning_flash)
-	# #146: puddles spread on the roof while it rains
-	for pp in [Vector3(-6, 0.03, 2), Vector3(5, 0.03, -3), Vector3(10, 0.03, 6), Vector3(-9, 0.03, -8), Vector3(2, 0.03, 10)]:
-		var pd = add_sphere(holder, 1.1, pp, Color(0.10, 0.13, 0.20), false)
-		pd.scale = Vector3(1.0, 0.03, 0.7 + randf() * 0.5)
-		var pm = mat(Color(0.10, 0.13, 0.20), false, false, 0.0)
-		pm.metallic = 0.85
-		pm.roughness = 0.08
-		pd.material_override = pm
-		pd.visible = false
-		puddle_nodes.append(pd)
 	# #147: rainbow over the skyline when the sun is out in a monsoon match
 	var img = Image.create(128, 64, false, Image.FORMAT_RGBA8)
 	var rcols = [Color(1, 0.2, 0.2), Color(1, 0.6, 0.1), Color(1, 0.95, 0.2), Color(0.3, 0.85, 0.3), Color(0.25, 0.55, 1.0), Color(0.6, 0.35, 0.9)]
@@ -1162,42 +1130,6 @@ func build_weatherfx():
 	rainbow_node.position = Vector3(6, 11, -44)
 	rainbow_node.visible = false
 	holder.add_child(rainbow_node)
-	# #148: heat shimmer rising off the pitch on hot days
-	var himg = Image.create(32, 128, false, Image.FORMAT_RGBA8)
-	for hy in range(128):
-		for hx in range(32):
-			var w = sin(hy * 0.25 + sin(hx * 0.5) * 2.0) * 0.5 + 0.5
-			var fade = 1.0 - abs(hy / 127.0 - 0.5) * 2.0
-			himg.set_pixel(hx, hy, Color(1.0, 0.95, 0.85, w * fade * 0.10))
-	var htex = ImageTexture.create_from_image(himg)
-	# #153: rare sun glint sweep across the glass at sunset
-	glint_quad = MeshInstance3D.new()
-	var gq = QuadMesh.new()
-	gq.size = Vector2(5.0, 0.5)
-	glint_quad.mesh = gq
-	var gqm = mat(Color(1.0, 0.95, 0.8), true, true, 0.0)
-	gqm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	glint_quad.material_override = gqm
-	glint_quad.position = Vector3(-35.0, 10.5, -20.8)
-	glint_quad.rotation_degrees.z = 25.0
-	glint_quad.visible = false
-	holder.add_child(glint_quad)
-	for hz in [-2.0, 3.0]:
-		var hm = MeshInstance3D.new()
-		var hq = QuadMesh.new()
-		hq.size = Vector2(3.4, 2.6)
-		hm.mesh = hq
-		var hmat = StandardMaterial3D.new()
-		hmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		hmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		hmat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-		hmat.albedo_texture = htex
-		hmat.uv1_scale = Vector3(1.0, 2.0, 1.0)
-		hm.material_override = hmat
-		hm.position = Vector3(0, 1.3, hz)
-		hm.visible = false
-		holder.add_child(hm)
-		haze_nodes.append(hm)
 
 func build_floodlights():
 	# #151: roof floodlight rigs for night matches; #152: subtle flare streaks on the heads
@@ -1384,8 +1316,6 @@ var drip_meshes: Array = []  # #214: keeps drip streaks out of merge_flush
 var bush_nodes: Array = []  # #218: planter bushes bob {n, y0, ph}
 var bush_meshes: Array = []  # #218: keeps bobbing bushes out of merge_flush
 var moth_nodes: Array = []  # #217: specks around the lantern strings {n, home, ph, r}
-var ad_panel: MeshInstance3D = null  # #219: cycling rooftop ad panel
-var ad_mat: StandardMaterial3D = null
 var beacon_sweep: Node3D = null  # #220: rotating night beam on the crane
 var bowling_follow_tw: Tween = null
 var bowler_walk_tw: Tween = null  # #221: bowler jogs back to his mark
@@ -1581,14 +1511,8 @@ func set_facade_glow(tod: String):
 	for gk in [2, 3]:
 		for r3 in range(4):
 			facade_emit[gk][r3].albedo_color = tints2[r3] * warm2
-	var neon_on = tod == "sunset" or tod == "dusk" or tod == "night"
 	for n in neon_nodes:
-		n.visible = neon_on and not skyline_groups[0].is_ancestor_of(n)
-	var shafts_on = skyline_i != 0 and tod in ["golden", "sunset", "dusk"]
-	for sh2 in shaft_nodes:
-		sh2.visible = shafts_on
-		# #149: golden-hour god rays read stronger (kept under the shimmer-safe cap)
-		(sh2.material_override as StandardMaterial3D).albedo_color.a = 0.16 if tod == "golden" else 0.09
+		n.visible = tod in ["sunset", "dusk", "night"] and not skyline_groups[0].is_ancestor_of(n)
 	if mote_batch: mote_batch.visible = tod == "golden"
 	if firefly_batch: firefly_batch.visible = tod == "dusk"
 
@@ -1603,8 +1527,6 @@ func _flicker(delta: float):
 	if t >= win_ramp_until:  # #137: do not stomp the dusk light-up ramp
 		for i in range(facade_mats.size()):
 			facade_mats[i].emission_energy_multiplier = tod_glow
-	for j in range(neon_nodes.size()):
-		neon_nodes[j].visible = tod_name in ["sunset", "dusk", "night"] and not skyline_groups[0].is_ancestor_of(neon_nodes[j])
 	for b2 in range(beacon_nodes.size()):
 		if is_instance_valid(beacon_nodes[b2]):
 			beacon_nodes[b2].visible = tod_name == "day" or (int(t * 1.4 + b2 * 0.7) % 2 == 0)
@@ -1873,14 +1795,11 @@ func _building(x: float, z: float, w: float, h: float, row: int, sgn: float):
 				_box_m(self, Vector3(0.4, 0.6, 0.03), Vector3(bx - 0.3, by + 0.88, fz2), mat(lc), false)
 				_box_m(self, Vector3(0.4, 0.6, 0.03), Vector3(bx + 0.3, by + 0.88, fz2), mat(lc.lightened(0.3)), false)
 	if row >= 1 and rng.randf() < 0.4 and h > 4.0:
-		# neon sign on the face that looks at the roof
-		var nc = [Color(1.0, 0.25, 0.55), Color(0.2, 0.9, 1.0), Color(1.0, 0.7, 0.2), Color(0.55, 1.0, 0.45), Color(0.75, 0.35, 1.0), Color(1.0, 0.45, 0.30)][rng.randi() % 6]
-		var vertical = rng.randf() < 0.5
-		var nz = z - sgn * (d / 2.0 + 0.30)
-		var nx = cx + rng.randf_range(-w * 0.3, w * 0.3)
-		var nsz = Vector3(0.8, 3.6, 0.14) if vertical else Vector3(3.4, 0.95, 0.14)
-		var nb = _box_m(self, nsz, Vector3(nx, rng.randf_range(2.5, max(2.6, h - 1.5)), nz), glow_mat(nc), false)
-		neon_nodes.append(nb)
+		# Advance the layout RNG as before; no freestanding sign on the facade.
+		rng.randi()
+		rng.randf()
+		rng.randf_range(-w * 0.3, w * 0.3)
+		rng.randf_range(2.5, max(2.6, h - 1.5))
 	if row >= 2 and not glass and int(abs(x) * 2.9 + h) % 4 == 3:
 		# ledger #83: yagi TV antenna, hash-placed
 		var ax2 = cx + w * 0.12
@@ -2072,41 +1991,15 @@ func _hero_pencil(x: float, zm: float, sgn: float, hh: float):
 	_box_m(self, Vector3(2.2, 1.4, 2.6), Vector3(x, hh + 0.7, z), fm)
 
 func _billboards(x: float, zm: float, sgn: float):
-	# Times Square style stacked neon billboards on a near building face
+	# Broad building at the front of the legacy skyline
 	var z = sgn * zm
 	_box_m(self, Vector3(13.0, 16.0, 6.0), Vector3(x, 8.0, z), facade_emit[0][3])
-	var fz = z - sgn * 3.3
-	var cols = [Color(1.0, 0.25, 0.55), Color(0.2, 0.9, 1.0), Color(1.0, 0.7, 0.2), Color(0.55, 1.0, 0.45), Color(1.0, 0.35, 0.25), Color(0.7, 0.5, 1.0)]
+	# Keep the building, without layered sign panels floating in front of it.
 	for i in range(6):
-		var bw = rng.randf_range(2.2, 4.2)
-		var bh = rng.randf_range(0.9, 1.8)
-		var sp = Vector3(x + rng.randf_range(-3.0, 3.0), 2.0 + i * rng.randf_range(1.7, 2.3), fz)
-		var slab = _box_m(self, Vector3(bw, bh, 0.18), sp, glow_c(cols[i % cols.size()]), false)
-		# UI pass E: dark frame and two "text" bars so the signs read as signs, not flat slabs
-		var dk = mat(Color(0.12, 0.10, 0.14))
-		# #99 fix: the frame belongs BEHIND the glow slab (+sgn); at -sgn it sat on the roof side and hid the slab, so the signs read dark
-		_box_m(self, Vector3(bw + 0.35, bh + 0.35, 0.12), sp + Vector3(0, 0, sgn * 0.10), dk, false)
-		for bi in range(2):
-			_box_m(self, Vector3(bw * (0.7 - 0.25 * bi), bh * 0.14, 0.26), sp + Vector3(-bw * 0.1 * bi, bh * (0.18 - 0.36 * bi), -sgn * 0.26), dk, false)
-		if i % 3 == 0:
-			# ledger #99: badge disc style
-			add_sphere(self, min(bw, bh) * 0.32, sp + Vector3(bw * 0.25, bh * 0.1, -sgn * 0.28), Color(0.95, 0.92, 0.88))
-		elif i % 3 == 1:
-			# ledger #99: extra stacked bar style
-			_box_m(self, Vector3(bw * 0.45, bh * 0.14, 0.26), sp + Vector3(bw * 0.18, -bh * 0.34, -sgn * 0.26), dk, false)
-		else:
-			# ledger #99: heavy top-border style
-			_box_m(self, Vector3(bw + 0.5, 0.14, 0.16), sp + Vector3(0, bh * 0.5 + 0.16, -sgn * 0.12), dk, false)
-		neon_nodes.append(slab)  # UI pass: signs only light up at sunset/dusk/night, no rainbow slabs in daylight
-	# #219: one ad panel on the sign face slowly cycles its glow color at night
-	var adp = Node3D.new()
-	adp.position = Vector3(x, 13.5, fz - sgn * 0.5)
-	add_child(adp)
-	ad_panel = add_box(adp, Vector3(4.6, 2.0, 0.16), Vector3.ZERO, Color(0.2, 0.9, 1.0))
-	ad_mat = mat(Color(0.2, 0.9, 1.0), true, true)
-	ad_panel.material_override = ad_mat
-	var nb = _box_m(self, Vector3(4.6, 2.2, 0.2), Vector3(x, 13.5, fz), glow_mat(Color(1.0, 0.85, 0.3)), false)
-	neon_nodes.append(nb)
+		rng.randf_range(2.2, 4.2)
+		rng.randf_range(0.9, 1.8)
+		rng.randf_range(-3.0, 3.0)
+		rng.randf_range(1.7, 2.3)
 
 func _build_traffic(sgn: float):
 	# #79: live traffic far below - headlights one way, taillights the other
@@ -2246,7 +2139,7 @@ func make_roof_texture() -> ImageTexture:
 			# worn concrete pitch strip between the two stump ends, lighter than the brick floor
 			if abs(wx) < 1.55 and wz > -8.4 and wz < 8.8:
 				var edge = clamp((1.55 - abs(wx)) / 0.35, 0.0, 1.0)
-				var wear = 0.5 + 0.5 * sin(wz * 1.7 + wx * 3.0) * sin(wz * 0.43)
+				var wear = 0.5 + 0.16 * sin(wx * 0.84) * cos(wz * 0.42)
 				var sr = 0.70 + 0.10 * wear + 0.05 * n
 				var sg = 0.62 + 0.09 * wear + 0.05 * n
 				var sb = 0.50 + 0.07 * wear + 0.05 * n
@@ -4866,8 +4759,6 @@ func apply_quality(q: int):
 	if skyfx and is_instance_valid(skyfx):
 		for b in skyfx.birds:
 			b.visible = quality == 2
-		for k in skyfx.kites:
-			k.visible = quality >= 1
 	for i in range(rain_nodes.size()):
 		var st = rain_nodes[i]
 		if is_instance_valid(st):
@@ -4996,12 +4887,6 @@ func _process(delta):
 		lod_t = .20
 		update_scene_lod()
 	update_ambient_particles()
-	for cs2 in cshadow_nodes:
-		cs2.visible = skyline_i != 0 and ["day", "golden", "sunset"].has(tod_name)
-		if cs2.visible:
-			cs2.position.x += delta * 0.55
-			if cs2.position.x > 38.0:
-				cs2.position.x = -38.0
 	if rain_on:
 		lightning_t -= delta
 		if lightning_t <= 0.0:
@@ -5011,20 +4896,7 @@ func _process(delta):
 			if randf() < 0.35:
 				get_tree().create_timer(0.25).timeout.connect(func(): lightning_flash.visible = true)
 				get_tree().create_timer(0.33).timeout.connect(func(): lightning_flash.visible = false)
-	for pd2 in puddle_nodes:
-		var pm3 = pd2.material_override as StandardMaterial3D
-		if rain_on:
-			pd2.visible = true
-			pm3.albedo_color.a = min(0.85, pm3.albedo_color.a + delta * 0.25)
-		else:
-			pm3.albedo_color.a = max(0.0, pm3.albedo_color.a - delta * 0.5)
-			if pm3.albedo_color.a <= 0.01:
-				pd2.visible = false
 	rainbow_node.visible = rain_on and ["day", "golden", "sunset"].has(tod_name)
-	for hz2 in haze_nodes:
-		hz2.visible = tod_name == "day" and not rain_on
-		if hz2.visible:
-			(hz2.material_override as StandardMaterial3D).uv1_offset.y -= delta * 0.35
 	# #233: floodlights warm up with a staggered flicker when night falls
 	var night_now2 = tod_name == "night"
 	night_warmup = (night_warmup + delta) if night_now2 else 0.0
@@ -5037,20 +4909,6 @@ func _process(delta):
 			fn2.visible = wt > 0.0 and (wt > 1.6 or fmod(wt * 7.0 + i * 0.5, 1.0) > 0.45)
 		else:
 			fn2.visible = true
-	if tod_name == "sunset":
-		glint_t -= delta
-		if glint_t <= 0.0:
-			glint_t = randf_range(15.0, 25.0)
-			glint_active = true
-	if glint_active:
-		glint_quad.visible = true
-		glint_quad.position.x += delta * 28.0
-		var ga = 1.0 - abs(glint_quad.position.x / 35.0)
-		(glint_quad.material_override as StandardMaterial3D).albedo_color.a = 0.4 * clamp(ga, 0.0, 1.0)
-		if glint_quad.position.x > 35.0:
-			glint_active = false
-			glint_quad.visible = false
-			glint_quad.position.x = -35.0
 	if ambient_cycle:
 		ambient_t += delta
 		if ambient_t >= 8.0:
@@ -5240,15 +5098,14 @@ func _process(delta):
 	for i in range(pennants.size()):
 		var pn = pennants[i]
 		pn["n"].rotation.z = 0.78 + sin(anim_t * 2.4 + pn["ph"]) * 0.30 * gust_mult()
-	# #232: the kid's kite bobs and tugs on its string over the crowd roof
-	if kid_kite != null:
-		kid_kite.position.y = 11.5 + sin(anim_t * 0.9) * 0.35
-		kid_kite.position.x = -16.5 + sin(anim_t * 0.53 + 1.2) * 0.5
-		kid_kite.rotation.z = sin(anim_t * 0.7 + 0.5) * 0.12
-	# #222: mynas peck at the outfield while they are on the ground
-	for m in mynas:
-		if not m["flying"] and is_instance_valid(m["n"]):
-			m["n"].rotation.x = 0.5 * pow(maxf(0.0, sin(anim_t * 2.1 + m["ph"])), 3.0)
+	# Ground birds stay out of the delivery image, including when the player bowls.
+	var live_state: int = prev_state if state == PAUSED else state
+	var delivery: bool = live_state in [BOWL_RUNUP, BOWL_ARM, FLIGHT, HITBALL] or (live_state == BOWLING and bowl.phase not in ["dir", "power", "gap", "none"])
+	for bird in mynas:
+		if not is_instance_valid(bird["n"]): continue
+		bird["n"].visible = not delivery
+		if not bird["flying"]:
+			bird["n"].rotation.x = 0.5 * pow(maxf(0.0, sin(anim_t * 2.1 + bird["ph"])), 3.0)
 	# #223: the charpai dog raises its head in a slow doze cycle, tail thumps while up
 	if dog_head != null and is_instance_valid(dog_head):
 		var d_lift = maxf(0.0, sin(anim_t * 0.45)) * (0.35 if (cam_rig != null and cam_rig.reduce_motion) else 1.0)
@@ -5279,6 +5136,7 @@ func _process(delta):
 		else:
 			crow_node.position = CROW_HOME
 			crow_node.rotation.y = 2.4
+		crow_node.visible = not (delivery and flying)
 		var flap = sin(anim_t * 14.0) * 0.7 if flying else 0.12
 		crow_wing_l.rotation.z = flap
 		crow_wing_r.rotation.z = -flap
@@ -5353,12 +5211,6 @@ func _process(delta):
 		if bulbs_on:
 			var mph = mo2["ph"]
 			mn3.position = mo2["home"] + Vector3(sin(anim_t * 3.1 + mph) * mo2["r"], sin(anim_t * 4.3 + mph * 2.0) * 0.12, cos(anim_t * 2.7 + mph) * mo2["r"] * 0.6)
-	# #219: the rooftop ad panel drifts through a neon palette at night
-	if ad_panel != null and ad_mat != null:
-		ad_panel.visible = skyline_i != 0 and tod_name in ["sunset", "dusk", "night"]
-		if ad_panel.visible:
-			ad_mat.albedo_color = Color.from_hsv(fmod(anim_t * 0.03, 1.0), 0.75, 1.0)
-			ad_mat.emission = ad_mat.albedo_color
 	# #220: crane beacon beam sweeps the skyline at night
 	if beacon_sweep != null:
 		beacon_sweep.visible = (tod_name == "night")
@@ -7440,21 +7292,14 @@ var bat_team = "sun"
 var field_team = "kites"
 var night_nodes: Array = []
 var string_bulbs: Array = []
-var shaft_nodes: Array = []
 var mote_batch: MultiMeshInstance3D
 var mote_base: Array = []
 var firefly_batch: MultiMeshInstance3D
 var firefly_base: Array = []
-var cshadow_nodes: Array = []
-var puddle_nodes: Array = []
-var haze_nodes: Array = []
 var rainbow_node: MeshInstance3D = null
 var lightning_flash: MeshInstance3D = null
 var lightning_t := 8.0
 var flood_nodes: Array = []
-var glint_quad: MeshInstance3D = null
-var glint_t := 6.0
-var glint_active := false
 var ambient_cycle := false
 var ambient_t := 0.0
 var ambient_i := 0
@@ -7468,7 +7313,7 @@ var tex_cache = {}
 
 const TODS = {
 	"day": {"top": Color(0.24, 0.52, 0.94), "hor": Color(0.78, 0.88, 1.0), "gh": Color(0.80, 0.86, 0.94), "gb": Color(0.42, 0.44, 0.52),
-		"sun_col": Color(1.0, 0.97, 0.9), "sun_e": 0.78, "amb": Color(0.78, 0.83, 0.95), "amb_e": 0.5, "fog": Color(0.68, 0.80, 0.97), "fog_d": 0.003,
+		"sun_col": Color(1.0, 0.97, 0.9), "sun_e": 0.97, "amb": Color(0.73, 0.79, 0.92), "amb_e": 0.40, "fog": Color(0.68, 0.80, 0.97), "fog_d": 0.003,
 		"disc": false, "disc_col": Color(1, 1, 0.9), "cloud": Color(1, 1, 1), "cloud_a": 0.85, "night": false, "sun_rot": Vector3(-50, 170, 0)},
 	"golden": {"top": Color(0.42, 0.60, 0.82), "hor": Color(1.0, 0.86, 0.58), "gh": Color(0.85, 0.64, 0.40), "gb": Color(0.30, 0.20, 0.22),
 		"sun_col": Color(1.0, 0.90, 0.68), "sun_e": 0.95, "amb": Color(0.72, 0.72, 0.90), "amb_e": 0.45, "fog": Color(1.0, 0.80, 0.52), "fog_d": 0.0058,
@@ -7660,22 +7505,6 @@ func build_dressing_extras():
 	add_box(self, Vector3(0.9, 0.06, 0.05), bk0 + Vector3(0, 0.48, 0), Color(0.80, 0.30, 0.20)).rotation_degrees.z = -12.0
 	add_box(self, Vector3(0.05, 0.45, 0.05), bk0 + Vector3(0.55, 0.55, 0), Color(0.80, 0.30, 0.20)).rotation_degrees.z = -8.0
 	add_box(self, Vector3(0.30, 0.05, 0.05), bk0 + Vector3(0.58, 0.78, 0), Color(0.20, 0.20, 0.22))
-	# UI pass D146-175: soft light shafts over the skyline at golden/sunset/dusk
-	for i in range(3):
-		var sm2 = StandardMaterial3D.new()
-		sm2.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		sm2.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		sm2.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-		sm2.albedo_color = Color(1.0, 0.75, 0.45, 0.09)
-		var pm = PlaneMesh.new()
-		pm.size = Vector2(4.0, 15.0)
-		var shf = MeshInstance3D.new()
-		shf.mesh = pm
-		shf.material_override = sm2
-		shf.position = Vector3(-7.0 + i * 7.5, 11.0, -19.5)
-		shf.rotation_degrees = Vector3(0, 0, -18.0)
-		add_child(shf)
-		shaft_nodes.append(shf)
 	# right-side laundry line, visible from the batting camera
 	var r1 = Vector3(ROOF_HALF - 1.2, 0, -7.0)
 	var r2 = Vector3(ROOF_HALF - 1.2, 0, 3.0)
@@ -8342,8 +8171,8 @@ func set_time_of_day(tod: String):
 	sun_light.light_energy = p["sun_e"]
 	sun_light.rotation_degrees = p["sun_rot"]
 	# #133: player shadows soften toward evening and go faint at night
-	sun_light.shadow_blur = {"day": 1.55, "golden": 2.65, "sunset": 3.15, "dusk": 3.4, "night": 3.2}.get(tod, 2.2)
-	sun_light.shadow_opacity = {"day": 0.89, "golden": 0.8, "sunset": 0.82, "dusk": 0.68, "night": 0.42}.get(tod, 0.7)
+	sun_light.shadow_blur = {"day": 2.25, "golden": 2.65, "sunset": 3.15, "dusk": 3.4, "night": 3.2}.get(tod, 2.2)
+	sun_light.shadow_opacity = {"day": 0.96, "golden": 0.8, "sunset": 0.82, "dusk": 0.68, "night": 0.42}.get(tod, 0.7)
 	if ui != null and ui.has_method("set_vignette"):
 		ui.set_vignette(tod)  # #157
 	sunball_node.visible = false
@@ -8529,8 +8358,8 @@ func make_strip_tex() -> ImageTexture:
 			var u = (x + 0.5) / w * 2.0 - 1.0
 			var n = fract2(sin(x * 12.9898 + y * 78.233) * 43758.5453)
 			var edge = clamp((1.0 - abs(u)) / 0.22, 0.0, 1.0)
-			var wear = 0.5 + 0.5 * sin(y * 0.21 + u * 3.0) * sin(y * 0.07)
-			var c = Color(0.80 + 0.06 * wear + 0.04 * n, 0.72 + 0.06 * wear + 0.04 * n, 0.60 + 0.05 * wear + 0.04 * n, 0.72 * edge)
+			var wear = 0.5 + 0.15 * cos(u * PI) * cos(y * 0.024)
+			var c = Color(0.60 + 0.06 * wear + 0.035 * n, 0.52 + 0.055 * wear + 0.035 * n, 0.43 + 0.05 * wear + 0.035 * n, 0.90 * edge)
 			if abs(abs(u) - 0.90) < 0.035:
 				c = Color(0.97, 0.95, 0.90, 0.9)
 			img.set_pixel(x, y, c)
@@ -8619,7 +8448,7 @@ func build_rooftop_set():
 	add_box(dog_head, Vector3(0.10, 0.06, 0.06), Vector3(0.16, -0.02, 0), Color(0.55, 0.38, 0.22))
 	dog_tail = add_box(dg, Vector3(0.20, 0.04, 0.04), Vector3(-0.30, 0.12, 0), dcol)
 	# #222: mynas pottering on the outfield scatter when the bowler runs in
-	for mspot in [Vector3(4.5, 0.0, -2.0), Vector3(-2.5, 0.0, 5.5), Vector3(7.5, 0.0, 3.5)]:
+	for mspot in [Vector3(4.5, 0.0, -2.0), Vector3(-6.5, 0.0, 5.5), Vector3(7.5, 0.0, 3.5)]:
 		var mn = Node3D.new()
 		mn.position = mspot
 		mn.rotation.y = randf() * TAU
@@ -8678,20 +8507,6 @@ func build_rooftop_set():
 		for gi in range(3):
 			add_sphere(nyc_legacy_garden, 0.22, Vector3(gx - 0.5 + gi * 0.5, 7.66, -12.4), Color(0.25, 0.55, 0.25))
 	add_cyl(nyc_legacy_garden, 0.09, 0.35, Vector3(-16.6, 7.32, -12.2), Color(0.60, 0.60, 0.65))
-	# #232: a kid on the crowd roof flies a kite - it bobs and tugs on its string
-	kid_kite = Node3D.new()
-	add_child(kid_kite)
-	kid_kite.position = Vector3(-16.5, 11.5, -10.5)
-	var kf = add_box(kid_kite, Vector3(0.55, 0.75, 0.02), Vector3(0, 0, 0), Color(0.95, 0.45, 0.20))
-	kf.rotation.z = PI / 4.0
-	var kc = add_box(kid_kite, Vector3(0.06, 0.72, 0.03), Vector3(0, 0, 0.01), Color(0.98, 0.92, 0.85))
-	kc.rotation.z = PI / 4.0
-	for bi in range(4):
-		var bcol = Color(0.30, 0.60, 0.85) if bi % 2 == 0 else Color(0.98, 0.92, 0.85)
-		add_box(kid_kite, Vector3(0.10, 0.06, 0.02), Vector3(0.03 * (bi % 2 * 2 - 1), -0.55 - bi * 0.16, 0), bcol)
-	var ks2 = add_cyl(kid_kite, 0.015, 4.4, Vector3(0.5, -2.6, 0.4), Color(0.92, 0.92, 0.88))
-	ks2.rotation.z = -0.19
-	ks2.rotation.x = 0.18
 	# #231: a tyre swing hangs off the krishnachura branch and sways
 	swing_node = Node3D.new()
 	add_child(swing_node)

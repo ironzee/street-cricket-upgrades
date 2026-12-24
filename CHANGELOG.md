@@ -1,5 +1,13 @@
 # Changelog (upgrade #231)
 
+## b131: Batting visibility, daylight and pause-menu fixes
+
+- Keep both pause-menu columns and volume sliders inside the panel with matching side margins across phone sizes.
+- Keep the striker, non-striker and bowler opaque on Compatibility/WebGL. Only apply a private fade material to a keeper who crosses the camera-to-batter line. Lift and angle the batting camera to separate the foreground stumps from the batter and the ball.
+- Default the time setting to Day, including upgrades from the old Auto setting; keep Dusk selectable. Increase daytime contrast and strengthen soft contact shadows under players and wickets.
+- Remove pitch ripple and detached sky effects in every venue. Keep ground birds away while either side bowls.
+- Remove partnership and build stamps from the on-screen HUD and move the pause actions clear of the title. Leave batting drag and swipe controls unchanged.
+
 ## b130: Rooftop lighting pass
 
 - Give the Brooklyn court textured concrete with procedural variation, normal and roughness detail, and material occlusion. High quality adds screen-space AO.

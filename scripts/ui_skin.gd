@@ -13,7 +13,9 @@ var story_other_innings: Btn
 var story_pause_rules: Label
 var _story_squad_visible := false
 
-const BUILD_TAG := "batch-130"
+# Web release cache tag, never displayed in-game.
+const BUILD_TAG := "batch-131"
+
 const Chars = preload("res://scripts/chars.gd")
 const TITLE_TIPS := [
 	"swipe early to drive straight",
@@ -747,7 +749,6 @@ var bnd_pill: Pill = null  # #161
 var bnd_t := 0.0  # #161
 var oc_pill: Pill = null  # #165
 var oc_t := 0.0  # #165
-var part_lbl: Label = null  # #164
 var u_t := 0.0  # #172
 var score_pop := 0.0  # #159
 var wkt_flash := 0.0  # #160
@@ -1247,16 +1248,6 @@ func setup(main_node: Node, root: Control):
 	grade_rect.color = Color(0, 0, 0, 0)
 	gl.add_child(grade_rect)
 	add_child(gl)
-	# build tag in the corner of every screen so any screenshot self-identifies its build (Z request)
-	var vb = Label.new()
-	vb.text = BUILD_TAG.replace("batch-", "b")
-	vb.add_theme_font_override("font", U.F_BODY)
-	vb.add_theme_font_size_override("font_size", 12)
-	vb.add_theme_color_override("font_color", Color(1, 1, 1, 0.45))
-	vb.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
-	vb.position = Vector2(8, -22)
-	vb.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	gl.add_child(vb)
 	set_team(team_kind())
 	for a in OS.get_cmdline_user_args():
 		if a == "--skin-art":
@@ -1388,9 +1379,6 @@ func build_hud():
 	top_l.add_child(squad_ring)
 	squad_ring.size = Vector2(30, 32)
 	squad_ring.position = Vector2(12, 44)
-	# #164: current pair's partnership, small under the squad strip
-	part_lbl = lab(top_l, "", 12, CREAM, false, 4)
-	part_lbl.position = Vector2(14, 106)
 	var styles = ["curly", "glasses", "braid", "cap", "long", "curly"]
 	var skins = [Color(0.80, 0.56, 0.40), Color(0.82, 0.60, 0.44), Color(0.76, 0.52, 0.36), Color(0.70, 0.48, 0.34), Color(0.84, 0.62, 0.46), Color(0.74, 0.50, 0.36)]
 	for i in range(6):
@@ -1700,7 +1688,7 @@ func set_team(kind: String):
 	# #77: color grading follows the team kit (tod grading is separate, via env)
 	if grade_rect:
 		var gc2 = TEAMS[kind][1]
-		grade_rect.color = Color(gc2.r, gc2.g, gc2.b, 0.07)
+		grade_rect.color = Color(gc2.r, gc2.g, gc2.b, 0.025)
 
 func show_bowl_hud(on: bool):
 	bowl_group.visible = on
@@ -2587,8 +2575,21 @@ func build_result_pause():
 	st2.offset_top = -240
 	st2.offset_bottom = 240
 	ps.add_child(st2)
+	# The centered 854x480 stage scales with the viewport. Derive both
+	# columns and the audio controls from the same panel insets.
+	var panel_rect := Rect2(217, 60, 420, 400)
+	var padding := 16.0
+	var gutter := 20.0
+	var column_width := (panel_rect.size.x - padding * 2.0 - gutter) / 2.0
+	var left_x := panel_rect.position.x + padding
+	var right_x := panel_rect.end.x - padding - column_width
+	var button_size := Vector2(column_width, 46)
+	var audio_inset := 46.0
+	var audio_width := column_width - audio_inset
+	var left_audio_x := left_x + audio_inset
+	var right_audio_x := right_x + audio_inset
 	var pn2 = Panel2.new()
-	mk(st2, pn2, Vector2(217, 60), Vector2(420, 400))
+	mk(st2, pn2, panel_rect.position, panel_rect.size)
 	mk_brush(st2, "PAUSED", Vector2(227, 64), Vector2(400, 60), 36, TEAL_D)
 	m.pause_score = lab(st2, "", 17, Color(0.14, 0.2, 0.22), false)
 	m.pause_score.position = Vector2(227, 128)
@@ -2600,21 +2601,21 @@ func build_result_pause():
 	m.pause_overs.size = Vector2(400, 34)
 	m.pause_overs.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	m.pause_overs.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	var pr = mk_btn(st2, "RESUME", "orange", "", Vector2(237, 180), Vector2(200, 46), 22)
+	var pr = mk_btn(st2, "RESUME", "orange", "", Vector2(left_x, 180), button_size, 22)
 	pr.pressed.connect(func(): m._on_pause())
-	story_pause_exit = mk_btn(st2, "MENU", "teal", "", Vector2(457, 180), Vector2(200, 46), 22)
+	story_pause_exit = mk_btn(st2, "MENU", "teal", "", Vector2(right_x, 180), button_size, 22)
 	story_pause_exit.pressed.connect(_exit_pause_menu)
-	sens_btn = mk_btn(st2, "SENS: NORMAL", "teal_d", "", Vector2(237, 240), Vector2(200, 46), 20)
+	sens_btn = mk_btn(st2, "SENS: NORMAL", "teal_d", "", Vector2(left_x, 240), button_size, 20)
 	sens_btn.pressed.connect(func(): cycle_sens())
-	lefty_btn = mk_btn(st2, "LEFTY: OFF", "teal_d", "", Vector2(457, 240), Vector2(200, 46), 20)
+	lefty_btn = mk_btn(st2, "LEFTY: OFF", "teal_d", "", Vector2(right_x, 240), button_size, 20)
 	lefty_btn.pressed.connect(func(): set_lefty(not lefty))
 	if lefty:
 		lefty_btn.text = "LEFTY: ON"
-	quality_btn = mk_btn(st2, "QUALITY: HIGH", "teal_d", "", Vector2(237, 296), Vector2(200, 46), 20)
+	quality_btn = mk_btn(st2, "QUALITY: HIGH", "teal_d", "", Vector2(left_x, 296), button_size, 20)
 	quality_btn.pressed.connect(func(): cycle_quality())
-	assist_btn = mk_btn(st2, "ASSIST: OFF", "teal_d", "", Vector2(457, 296), Vector2(200, 46), 20)
+	assist_btn = mk_btn(st2, "ASSIST: OFF", "teal_d", "", Vector2(right_x, 296), button_size, 20)
 	assist_btn.pressed.connect(func(): toggle_assist())
-	walls_btn = mk_btn(st2, "WALLS: ON", "teal_d", "", Vector2(237, 352), Vector2(200, 46), 20)
+	walls_btn = mk_btn(st2, "WALLS: ON", "teal_d", "", Vector2(left_x, 352), button_size, 20)
 	walls_btn.pressed.connect(func():
 		if _story_session() == null: toggle_walls())
 	story_pause_rules = lab(st2, "MATCH RULES LOCKED", 15, TEAL_D, false)
@@ -2625,29 +2626,29 @@ func build_result_pause():
 	story_pause_rules.hide()
 	# volume sliders (#176) with speaker state icons (#177)
 	mus_icon = SoundIcon.new()
-	mk(st2, mus_icon, Vector2(457, 355), Vector2(40, 40))
-	mus_sl = mk_slider(st2, Vector2(503, 367), Vector2(154, 22), true)
+	mk(st2, mus_icon, Vector2(right_x, 355), Vector2(40, 40))
+	mus_sl = mk_slider(st2, Vector2(right_audio_x, 367), Vector2(audio_width, 22), true)
 	mus_lbl = lab(st2, "", 13, Color(0.75, 0.85, 0.85), false)
-	mus_lbl.position = Vector2(503, 346)
-	mus_lbl.size = Vector2(154, 18)
+	mus_lbl.position = Vector2(right_audio_x, 346)
+	mus_lbl.size = Vector2(audio_width, 18)
 	sfx_icon = SoundIcon.new()
-	mk(st2, sfx_icon, Vector2(237, 411), Vector2(40, 40))
-	sfx_sl = mk_slider(st2, Vector2(283, 423), Vector2(154, 22), false)
+	mk(st2, sfx_icon, Vector2(left_x, 411), Vector2(40, 40))
+	sfx_sl = mk_slider(st2, Vector2(left_audio_x, 423), Vector2(audio_width, 22), false)
 	sfx_lbl = lab(st2, "", 13, Color(0.75, 0.85, 0.85), false)
-	sfx_lbl.position = Vector2(283, 402)
-	sfx_lbl.size = Vector2(154, 18)
-	var glos_btn = mk_btn(st2, "GLOSSARY", "teal_d", "", Vector2(457, 408), Vector2(200, 46), 20)
+	sfx_lbl.position = Vector2(left_audio_x, 402)
+	sfx_lbl.size = Vector2(audio_width, 18)
+	var glos_btn = mk_btn(st2, "GLOSSARY", "teal_d", "", Vector2(right_x, 408), button_size, 20)
 	glos_btn.pressed.connect(func(): toggle_glossary())
 	sync_vol_btns.call_deferred()
 	sync_quality_btn()
-	var score_btn := mk_btn(st2,"CARD","teal_d","",Vector2(423,95),Vector2(92,30),14)
+	var score_btn := mk_btn(st2,"CARD","teal_d","",Vector2(left_x, 80),Vector2(80, 30),14)
 	score_btn.pressed.connect(func(): show_match_card())
 	var pg = RoundBtn.new()
 	story_pause_settings = pg
 	pg.icon = "gear"
 	pg.pressed.connect(func():
 		if _story_session() == null: m.meta.toggle_panel())
-	mk(st2, pg, Vector2(528, 100), Vector2(36, 36))
+	mk(st2, pg, Vector2(panel_rect.end.x - padding - 36, 77), Vector2(36, 36))
 	m.pause_panel = ps
 	_build_glossary(ps)
 	build_match_card_overlay()
@@ -2950,7 +2951,7 @@ func sync_scoreboard(show_hud: bool):
 		display_team = TEAMS.get(bat_kind, TEAMS.sun)[0]
 	var simulated_over: bool = m.story != null and m.story.is_simulated_over(b) and target > r and b < m.TOTAL_BALLS and m.state != m.RESULT
 	var authentic: bool = m.story != null and m.story.is_authentic_replay()
-	var key := [r,w,b,target,left,show_hud,opp,team_kind(),m.partnership_runs,display_team,simulated_over,drill,drill_result,authentic]
+	var key := [r,w,b,target,left,show_hud,opp,team_kind(),display_team,simulated_over,drill,drill_result,authentic]
 	if key == score_key: return
 	if not score_key.is_empty():
 		if r>score_key[0]: score_pop = 1.0
@@ -2976,7 +2977,6 @@ func sync_scoreboard(show_hud: bool):
 			need_lbl.text = m.story.simulated_over_label() + "\n" + need_lbl.text
 	s_live.visible = target == 0 and not opp and drill.is_empty()
 	m.chase_ticker.modulate.a = 0.0 if opp and show_hud else 1.0
-	if part_lbl: part_lbl.text = "PTR %d" % m.partnership_runs if show_hud else ""
 
 func _process(delta):
 	if m == null:
@@ -3166,8 +3166,8 @@ func _update_bat_hints(delta: float, show_hud: bool):
 	bat_hint_right.visible = show_it
 	if not show_it: return
 	bat_hint_remaining = maxf(0.0, bat_hint_remaining - delta)
-	bat_hint_left.position = size * Vector2(0.25,0.78) - bat_hint_left.size * 0.5
-	bat_hint_right.position = size * Vector2(0.75,0.78) - bat_hint_right.size * 0.5
+	bat_hint_left.position = size * (Vector2(0.34, 0.36) if lefty else Vector2(0.25, 0.78)) - bat_hint_left.size * 0.5
+	bat_hint_right.position = size * (Vector2(0.75, 0.78) if lefty else Vector2(0.66, 0.36)) - bat_hint_right.size * 0.5
 	bat_hint_left.text = "Swipe to hit" if lefty else "Drag to move"
 	bat_hint_right.text = "Drag to move" if lefty else "Swipe to hit"
 	bat_hint_left.modulate.a = clampf(bat_hint_remaining / 0.35, 0.0, 1.0)
