@@ -2,7 +2,7 @@
 
 ## Unreleased: Bat contact audio
 
-- Start the recorded willow-on-ball sound right at contact. Give middled drives a sharp crack, ordinary hits a lower thwack, blocks a soft knock and edges a short tick. Keep other sounds and play unchanged.
+- Start the recorded willow-on-ball sound right at contact. Give middled drives a sharp willow TOK with a short room echo. The echo gets shorter and quieter on ordinary hits, blocks and edges. Keep other sounds and play unchanged.
 
 ## b131: Batting visibility, daylight and pause-menu fixes
 
