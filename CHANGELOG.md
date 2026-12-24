@@ -1,5 +1,9 @@
 # Changelog (upgrade #231)
 
+## b132: Bat contact audio
+
+- Start the recorded willow-on-ball sound right at contact. Give middled drives a sharp willow TOK with a room tail blended into the strike. The echo gets shorter and quieter on ordinary hits, blocks and edges. Keep other sounds and play unchanged.
+
 ## b131: Batting visibility, daylight and pause-menu fixes
 
 - Keep both pause-menu columns and volume sliders inside the panel with matching side margins across phone sizes.

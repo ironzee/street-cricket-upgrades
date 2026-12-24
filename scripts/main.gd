@@ -3775,7 +3775,7 @@ func contact(hit: Dictionary) -> bool:
 	if shot_contact_dir != "":
 		contact_shots()
 	move_marker(err)
-	meta.play_contact(res.type, res.quality)
+	meta.play_contact(res.type, res.quality, shot_name)
 	if edge_flag: sfx("ooh",-10.5,1.08)
 	if qa_log: print("  contact err=%dms q=%.2f aim=%.2f loft=%s shot=%s %s h=%.2f" % [int(err * 1000), q, ang, str(loft), res.name, res.type, ball_pos.y])
 
