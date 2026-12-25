@@ -3,7 +3,7 @@ extends Node3D
 ## The invisible blade box is expressed in the asset's RightHand/handle space.
 const ASSET = preload("res://character/mixamo/batter-swing-game-sleeve.glb")
 const PAD_ALBEDO = preload("res://character/materials/integrated_batter_white_pads.png")
-const BONES := ["Hips", "Spine1", "Head", "LeftArm", "RightArm", "LeftShoulder", "RightShoulder", "LeftForeArm", "RightForeArm", "LeftHand", "RightHand", "LeftUpLeg", "RightUpLeg", "LeftLeg", "RightLeg", "LeftFoot", "RightFoot", "LeftToeBase", "RightToeBase"]
+const BONES := ["Hips", "Spine", "Spine1", "Spine2", "Head", "LeftArm", "RightArm", "LeftShoulder", "RightShoulder", "LeftForeArm", "RightForeArm", "LeftHand", "RightHand", "LeftUpLeg", "RightUpLeg", "LeftLeg", "RightLeg", "LeftFoot", "RightFoot", "LeftToeBase", "RightToeBase"]
 const BLADE_CENTER := Vector3(-.00108, .35269, -.07257)
 const BLADE_HALF := Vector3(.04060, .17795, .02480)
 const BLADE_TILT := -.2051
@@ -42,6 +42,23 @@ var bake_ref_valid := false
 var address_track: Array = []
 var swing_track: Array = []
 static var poses: Dictionary = {}
+static var orthodox: Dictionary = {}
+const ORTHODOX_FILE := "res://character/materials/orthodox_v2_motion.json"
+const MOTION_STRIDE := 104 # 52 little-endian signed samples per frame
+const MOTION_UNITS := 8192.0
+var orthodox_address_t := 0.0
+var orthodox_phase := 0.0
+var orthodox_mix := 0.0
+var orthodox_data := PackedByteArray()
+var orthodox_elbow_left := Vector3.ZERO
+var orthodox_elbow_right := Vector3.ZERO
+var orthodox_address_track: Array = []
+var orthodox_baking := false
+var orthodox_guard := false
+var orthodox_preceding := Transform3D.IDENTITY
+var orthodox_has_preceding := false
+const ORTHODOX_GRIP_FILE := "res://character/materials/orthodox_v2_address.json"
+static var orthodox_grips: Array = []
 const ARM_KEYS := ["RightArm","RightForeArm","RightHand","LeftArm","LeftForeArm","LeftHand"]
 ## Address: 49 lift samples of local ARM_KEYS rotations. Swing: 85 rig-local handle poses at 120 Hz.
 ## Both tables store quaternions in x, y, z, w order.
@@ -96,6 +113,17 @@ func setup(k: Node3D) -> bool:
 	if poses.is_empty() and FileAccess.file_exists(POSE_FILE):
 		var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(POSE_FILE))
 		if data is Dictionary: poses=data
+	if orthodox.is_empty() and FileAccess.file_exists(ORTHODOX_FILE):
+		var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(ORTHODOX_FILE))
+		if data is Dictionary and data.get("rate") == 60 and data.get("stride") == 52 and data.get("units") == int(MOTION_UNITS):
+			for key in ["stance", "drive"]:
+				var bytes := Marshalls.base64_to_raw(data[key].data)
+				if bytes.size() == int(data[key].samples)*MOTION_STRIDE:
+					orthodox[key]=bytes
+	if orthodox_grips.is_empty() and FileAccess.file_exists(ORTHODOX_GRIP_FILE):
+		var baked: Variant=JSON.parse_string(FileAccess.get_file_as_string(ORTHODOX_GRIP_FILE))
+		if baked is Array and baked.size()==97 and baked[0] is Array and baked[0].size()==10: orthodox_grips=baked
+	orthodox_address_track=orthodox_grips
 	address_track=poses.get("address",[])
 	swing_track=poses.get("swing",[])
 	process_priority = 80
@@ -350,6 +378,9 @@ func grip_base_cost(handle: Transform3D, neutral: Transform3D, target: Vector3, 
 	var d := handle.origin.distance_to(neutral.origin)
 	var dr := handle.basis.get_rotation_quaternion().angle_to(neutral.basis.get_rotation_quaternion())
 	var continuity := 0.0
+	if orthodox_baking and orthodox_guard and orthodox_has_preceding:
+		var prior_angle := orthodox_preceding.basis.get_rotation_quaternion().angle_to(handle.basis.get_rotation_quaternion())
+		continuity+=maxf(0.0,prior_angle-.04)*9.5+orthodox_preceding.origin.distance_to(handle.origin)*20.0
 	if bake_ref_valid:
 		var angle := bake_ref.basis.get_rotation_quaternion().angle_to(handle.basis.get_rotation_quaternion())
 		var limit := 1.18 if last_time < 0.0 else 2.15
@@ -360,12 +391,16 @@ func grip_base_cost(handle: Transform3D, neutral: Transform3D, target: Vector3, 
 		var right := handle*wrist_from_handle.origin
 		var left := left_wrist(handle,fit_left_shoulder)
 		continuity += (maxf(0.,.115-(right-fit_chest).dot(fit_front))+maxf(0.,.105-(left-fit_chest).dot(fit_front)))*fit_front_load
-	return continuity+d*.25+dr*.025+goal_penalty(handle,target,guide_weight)+maxf(0,.003-toe)*3.0+(absf(.006-toe)*7.0 if ground_toe else 0.0)
+	var floor_cost := maxf(0.,.012-toe)*155.0 if orthodox_mix>0.0 and not shot_shape.is_empty() else maxf(0,.003-toe)*3.0
+	return continuity+d*.25+dr*.025+goal_penalty(handle,target,guide_weight)+floor_cost+(absf(.006-toe)*7.0 if ground_toe else 0.0)
 
 func shaft_penalty(clearance: float) -> float:
+	if orthodox_guard: return maxf(0.,.015-clearance)*245.0
 	return maxf(0.,(.010 if not shot_shape.is_empty() else .004)-clearance)*(215.0 if not shot_shape.is_empty() and last_time>.38 else (76.0 if not shot_shape.is_empty() else 40.0))
 
 func grip_cost(base: float, evaluation: Array) -> float:
+	if orthodox_guard:
+		return base+shaft_penalty(evaluation[0])+maxf(0.0,.010-evaluation[1])*80.+evaluation[2]*85.0+evaluation[4]
 	var crossing := maxf(0.,.008-evaluation[1])*57.0 if not shot_shape.is_empty() else maxf(0.,.003-evaluation[1])*13.0
 	return base+shaft_penalty(evaluation[0])+crossing+evaluation[2]*4.0+evaluation[4]
 
@@ -375,6 +410,9 @@ var grip_crossing := 0.0
 func fit_grip(requested: Transform3D, addressing := false, ground_toe := false, guide := Vector3.INF, steer := 0.0) -> void:
 	var right_hint := bone("RightForeArm").origin
 	var left_hint := bone("LeftForeArm").origin
+	if orthodox_mix > 0.0:
+		right_hint=right_hint.lerp(bone("RightArm").origin+orthodox_elbow_right*.082,orthodox_mix)
+		left_hint=left_hint.lerp(bone("LeftArm").origin+orthodox_elbow_left*.082,orthodox_mix)
 	if addressing:
 		# Let the elbows drop from the clip's baseball carry into the cricket address.
 		right_hint.y-=.046 if ground_toe else .031
@@ -397,7 +435,7 @@ func fit_grip(requested: Transform3D, addressing := false, ground_toe := false, 
 	if not addressing and not bake_active and not from_corridor:
 		# Keep the follow-through on the chest side of the shoulders rather
 		# than letting the legacy finish pull the handle into the crossing arms.
-		if not shot_shape.is_empty():
+		if not shot_shape.is_empty() and shot_name != "straight_drive":
 			var follow_space := smoothstep(.385,.485,last_time)*(1.0-.15*smoothstep(.60,.70,last_time))
 			handle.origin+=body.z*(.25*follow_space)+Vector3.UP*(.016*follow_space)
 		var lead_space := smoothstep(.205,.228,last_time)*(1.0-smoothstep(.237,.269,last_time))
@@ -545,7 +583,7 @@ func fit_grip(requested: Transform3D, addressing := false, ground_toe := false, 
 						cost=candidate
 						handle=trial
 						evaluated=result
-	if evaluated[0] < (.004 if not shot_shape.is_empty() and last_time>.38 else 0.):
+	if evaluated[0] < (.010 if orthodox_guard else (.004 if not shot_shape.is_empty() and last_time>.38 else 0.)):
 		var start := handle
 		# The torso corridor sometimes needs rotation and translation together.
 		# Look around the current grip, preserving the clip's shoulder poses.
@@ -618,6 +656,7 @@ func address(dt: float) -> void:
 	last_guide = Vector3.INF
 	shot_anim = null
 	shot_shape = []
+	orthodox_mix = 0.0
 	var game := actor.get_parent()
 	var desired := 0.0
 	if game.get("batter") == actor:
@@ -662,6 +701,67 @@ func address(dt: float) -> void:
 	turn=Basis(turn.y,-.60*smoothstep(.10,1.0,pose_lift))*turn
 	var toe := yaw * Vector3(-.104,.006,.147)
 	var target_handle := (toe-bat_down*CLUB_TOE).lerp(yaw*Vector3(-.079,.557,.155),pose_lift)
+	if orthodox.has("stance") and not bake_active and pose_lift < 1.0:
+		orthodox_address_t=fposmod(orthodox_address_t+dt,1.8)
+		orthodox_track("stance",orthodox_address_t)
+		var weight := 1.0-smoothstep(.08,.98,pose_lift)
+		orthodox_body(weight,stride_weight)
+		var stance_handle := orthodox_handle()
+		stance_handle.origin.y += maxf(0.0,.012-(stance_handle*CLUB_TOE).y)
+		var ready_face := basis_y(Vector3(.03,.8865,-.4617),Vector3(.6891,.3163,.6520))
+		var ready_handle := Transform3D(ready_face,Vector3(-.1368,.5289,-.0343))
+		# Lift about the bent elbows on a backward arc, then roll the blade
+		# into the existing b139 run-up pose as it rises toward the stumps.
+		var raise_mix := smoothstep(.02,1.0,pose_lift)
+		var shaft := stance_handle.basis.y.slerp(ready_face.y,raise_mix).normalized()
+		var rotate := Basis(Quaternion(stance_handle.basis.y,shaft))*stance_handle.basis
+		var raised := Basis(Quaternion(stance_handle.basis.y,ready_face.y))*stance_handle.basis
+		var roll := raised.z.signed_angle_to(ready_face.z,ready_face.y)
+		var grip := stance_handle.origin.lerp(ready_handle.origin,raise_mix)
+		grip.x-=.087*sin(PI*raise_mix)
+		grip.y+=.038*sin(PI*raise_mix)
+		var request := Transform3D(Basis(shaft,roll*smoothstep(.28,1.0,raise_mix))*rotate,grip)
+		if orthodox_address_track.size()==97 and not orthodox_baking:
+			var between := pose_lift*96.
+			var row := int(between)
+			var span := between-row
+			var a: Array=orthodox_address_track[row]
+			var b: Array=orthodox_address_track[row+1]
+			# Interpolate the rigid handle and elbow guides first. Local arm
+			# twists can have two equivalent branches; blending them would send
+			# the bat through the body between otherwise valid baked poses.
+			var r := bone("RightArm").origin
+			var l := bone("LeftArm").origin
+			var origin := vector_row(a[6]).lerp(vector_row(b[6]),span)+(r+l)*.5
+			var orientation := Basis(array_quat(a[7]).slerp(array_quat(b[7]),span))
+			var held := couple(Transform3D(orientation,origin),r,l,reach("Right"),reach("Left"),10)
+			var right := held*wrist_from_handle
+			var left := left_target(held,l)
+			for i in range(6):
+				rig.set_bone_pose_rotation(ids[ARM_KEYS[i]],array_quat(a[i] if span<.5 else b[i]))
+			cached_stance_arm("Right",right,r+vector_row(a[8]).lerp(vector_row(b[8]),span),held)
+			cached_stance_arm("Left",left,l+vector_row(a[9]).lerp(vector_row(b[9]),span),held)
+			var right_elbow := bone("RightForeArm").origin
+			var left_elbow := bone("LeftForeArm").origin
+			var r_room := minf(shaft_space(held,r,right_elbow,.032),shaft_space(held,right_elbow,right.origin,.025,true))
+			var l_room := minf(shaft_space(held,l,left_elbow,.032),shaft_space(held,left_elbow,left.origin,.025,true))
+			if minf(r_room,l_room)<.004:
+				orthodox_guard=true
+				fit_grip(held,true,false)
+				orthodox_guard=false
+			else:
+				left_error=bone("LeftHand").origin.distance_to(left.origin)
+				measure_arms()
+		else:
+			orthodox_guard=pose_lift>.035
+			fit_grip(request,true,false)
+			if orthodox_baking:
+				orthodox_preceding=handle_pose()
+				orthodox_has_preceding=true
+			orthodox_guard=false
+		orthodox_mix=0.0
+		rig.force_update_all_bone_transforms()
+		return
 	var address_key := roundi(lift*48.)
 	if not bake_active and address_track.size()==49:
 		var phase := clampf(lift*48.,0.,48.)
@@ -687,6 +787,113 @@ func address(dt: float) -> void:
 		address_cache[address_key]=pose
 	left_error=bone("LeftHand").origin.distance_to(left_target(handle_pose(),bone("LeftArm").origin).origin)
 	rig.force_update_all_bone_transforms()
+
+# Only keyed motion enters the game. The existing skeleton, glove bind pose,
+# shape of the blade and the attachment inside the right glove are unchanged.
+func orthodox_track(key: String, seconds: float) -> void:
+	orthodox_data=orthodox[key]
+	orthodox_phase=clampf(seconds*60.0,0.0,float(orthodox_data.size()/MOTION_STRIDE-1))
+
+func motion_vec(offset: int) -> Vector3:
+	var a := int(orthodox_phase)*MOTION_STRIDE+offset*2
+	var b := mini(a+MOTION_STRIDE,orthodox_data.size()-MOTION_STRIDE+offset*2)
+	var u := orthodox_phase-floorf(orthodox_phase)
+	var p := Vector3(orthodox_data.decode_s16(a),orthodox_data.decode_s16(a+2),orthodox_data.decode_s16(a+4))
+	var q := Vector3(orthodox_data.decode_s16(b),orthodox_data.decode_s16(b+2),orthodox_data.decode_s16(b+4))
+	return p.lerp(q,u)/MOTION_UNITS
+
+func motion_quat(offset: int) -> Quaternion:
+	var a := int(orthodox_phase)*MOTION_STRIDE+offset*2
+	var b := mini(a+MOTION_STRIDE,orthodox_data.size()-MOTION_STRIDE+offset*2)
+	var p := Quaternion(orthodox_data.decode_s16(a),orthodox_data.decode_s16(a+2),orthodox_data.decode_s16(a+4),orthodox_data.decode_s16(a+6)).normalized()
+	var q := Quaternion(orthodox_data.decode_s16(b),orthodox_data.decode_s16(b+2),orthodox_data.decode_s16(b+4),orthodox_data.decode_s16(b+6)).normalized()
+	return p.slerp(q,orthodox_phase-floorf(orthodox_phase))
+
+func motion_rotation(key: String, target: Basis, weight: float) -> void:
+	global_rotation(key,bone(key).basis.orthonormalized().slerp(target,weight).orthonormalized())
+
+func motion_point(v: Vector3) -> Vector3:
+	return Vector3(v.x*.61,v.y*.58+.002,v.z*.61-.019)
+
+func orthodox_body(weight: float, walking := 0.0, step_in := 0.0, follow_in := 0.0) -> void:
+	orthodox_mix=weight
+	orthodox_elbow_left=motion_vec(39)
+	orthodox_elbow_right=motion_vec(42)
+	var feet := [bone("LeftFoot"),bone("RightFoot")]
+	set_origin("Hips",bone("Hips").origin.lerp(motion_point(motion_vec(0))+Vector3.RIGHT*follow_in,weight))
+	motion_rotation("Hips",Basis(motion_quat(3)),weight)
+	motion_rotation("Spine",Basis(motion_quat(7)),weight*.74)
+	motion_rotation("Spine1",Basis(motion_quat(11)),weight*.89)
+	motion_rotation("Spine2",Basis(motion_quat(11)),weight*.85)
+	motion_rotation("Head",Basis(motion_quat(15)),weight)
+	var yaw := Basis(Vector3.UP,-PI/2.0)
+	for i in range(2):
+		var side := "Left" if i==0 else "Right"
+		var foot := side+"Foot"
+		var authored: Transform3D=feet[i]
+		var src := motion_vec(19+3*i)
+		var position := motion_point(src)
+		position.x+=step_in if i==0 else 0.0
+		position.y=(rest[foot] as Transform3D).origin.y+(src.y-.11)*.58
+		var orientation := Basis(motion_quat(25+4*i))*yaw*(rest[foot] as Transform3D).basis
+		var knee := bone(side+"Leg").origin.lerp(motion_point(motion_vec(33+3*i))+Vector3.RIGHT*lerpf(follow_in,step_in if i==0 else 0.0,.47),weight)
+		var foot_weight := weight*(1.0-walking*.92)
+		fit_chain(side+"UpLeg",side+"Leg",foot,authored.origin.lerp(position,foot_weight),authored.basis.slerp(orientation,foot_weight).orthonormalized(),knee)
+	ground()
+
+func orthodox_handle() -> Transform3D:
+	var grip := motion_point(motion_vec(45))
+	grip.y-=.022
+	return Transform3D(Basis(motion_quat(48)),grip)
+
+func orthodox_drive_time(t: float) -> float:
+	# Map the source landmarks onto the existing shot clock: backlift,
+	# plant, impact, checked finish, and return. Never retime blade probes.
+	if t < .155: return lerpf(.25,.50,t/.155)
+	if t < .219: return lerpf(.50,.686,(t-.155)/.064)
+	if t < .284: return lerpf(.686,.746,(t-.219)/.065)
+	if t < .502: return lerpf(.746,1.04,(t-.284)/.218)
+	return lerpf(1.04,1.85,smoothstep(.57,.72,t))
+
+func orthodox_drive_handle(t: float, guide: Vector3, follow_in: float) -> Transform3D:
+	var wanted := orthodox_handle()
+	if guide.is_finite():
+		var target := rig.global_transform.affine_inverse()*guide
+		var approach := (rig.global_basis.inverse()*Vector3.FORWARD).normalized()
+		var correction := target+approach*.095/model_scale-wanted*BLADE_CENTER
+		var w := smoothstep(.184,.235,t)*(1.0-smoothstep(.329,.40,t))
+		wanted.origin+=correction.limit_length(.40)*w
+	# Carry the grip with the weight transfer after impact. The source's
+	# checked finish is above shoulder height, not across the front pad.
+	var finish := smoothstep(.362,.461,t)*(1.0-smoothstep(.578,.70,t))
+	wanted.origin.x += follow_in*.88*finish
+	wanted.origin.y += .018*finish
+	wanted.origin.y+=maxf(0.0,.018-(wanted*CLUB_TOE).y)
+	return shot_initial_handle.interpolate_with(wanted,smoothstep(.0,.066,t))
+
+func vector_row(v: Array) -> Vector3:
+	return Vector3(v[0],v[1],v[2])
+
+func cached_stance_arm(side: String, wrist: Transform3D, pole: Vector3, held: Transform3D) -> void:
+	var shoulder := bone(side+"Arm").origin
+	var elbow := bone(side+"ForeArm").origin
+	var lengths := Vector2(elbow.distance_to(shoulder),bone(side+"Hand").origin.distance_to(elbow))
+	var e := elbow_for(shoulder,wrist.origin,pole,lengths)
+	var shaft_room := minf(shaft_space(held,shoulder,e,.032),shaft_space(held,e,wrist.origin,.025,true))
+	if shaft_room < .006:
+		var axis := (wrist.origin-shoulder).normalized()
+		var preferred := e-shoulder
+		var best := INF
+		for i in range(1,24):
+			for side_sign: float in [-1.0,1.0]:
+				var turn := i*.12*side_sign
+				var trial := shoulder+Basis(axis,turn)*preferred
+				var s := minf(shaft_space(held,shoulder,trial,.032),shaft_space(held,trial,wrist.origin,.025,true))
+				var cost := maxf(0.0,.007-s)*80.0+absf(turn)+maxf(0.0,trial.y-shoulder.y+.01)*12.
+				if cost<best:
+					best=cost
+					e=trial
+	arm(side,wrist.origin,wrist.basis,e)
 
 func array_quat(q: Array) -> Quaternion:
 	return Quaternion(q[0],q[1],q[2],q[3]).normalized()
@@ -828,14 +1035,30 @@ func sample(t: float, guide := Vector3.INF) -> Transform3D:
 		for i in range(rig.get_bone_count()):
 			rig.set_bone_pose_rotation(i,address_rotations[i].slerp(rig.get_bone_pose_rotation(i),blend))
 		set_origin("Hips",address_hip.lerp(bone("Hips").origin,blend))
-	retarget_body(t)
-	ground()
+	orthodox_mix=0.0
+	var straight := not bake_active and shot_name == "straight_drive" and orthodox.has("drive")
+	var follow_in := 0.0
+	if straight:
+		orthodox_track("drive",orthodox_drive_time(t))
+		var step_in := 0.0
+		if guide.is_finite():
+			var ball := rig.global_transform.affine_inverse()*guide
+			var authored_line := -.20
+			var across := clampf((ball.x-authored_line)*.80,0.0,.22)
+			# Add the sideways part to the source lead-foot step while it is
+			# already in the air, then keep the foot on that marked spot.
+			step_in=across*.87*smoothstep(.10,.219,t)*(1.0-smoothstep(.57,.74,t))
+			follow_in=across*smoothstep(.147,.245,t)*(1.0-smoothstep(.52,.70,t))
+		orthodox_body(smoothstep(.0,.07,t)*.95,0.0,step_in,follow_in)
+	else:
+		retarget_body(t)
+		ground()
 	var weight := smoothstep(.18,.285,t)*(1.0-smoothstep(.322,.392,t))
 	if not bake_active and swing_track.size()>=85:
 		weight*=smoothstep(.182,.263,t)*(1.0-smoothstep(.319,.39,t))
 	var authored := handle_pose()
 	if not bake_active and swing_track.size()>=85:
-		authored=retarget_handle(t,track_pose(t),guide)
+		authored=orthodox_drive_handle(t,guide,follow_in) if straight else retarget_handle(t,track_pose(t),guide)
 		bake_ref=authored
 		bake_ref_valid=true
 	fit_grip(authored,false,false,guide,weight)

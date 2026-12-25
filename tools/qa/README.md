@@ -41,3 +41,7 @@ The default batting rig uses `character/mixamo/batter-swing-game-sleeve.glb`. It
 `godot --headless --path . --script res://tools/qa/b139_batting_reach.gd` checks 60 seeded CPU deliveries across both batting hands and all three ball types. It samples the unimpeded trajectory at the batting plane, then uses real drag and swipe inputs and checks the sampled blade at actual contact. It also checks eight named trainer shots for blade contact, both grips, and sampled body clearance at 240 Hz. The capsule checks are an approximation of the meshes.
 
 For the waiting and ready stances and the eight contact poses, run under a graphical display with `--rendering-method gl_compatibility --resolution 1280x800 -- --shots-only --proof=/absolute/output/path`. The inspection angles do not change the gameplay camera.
+
+### Orthodox v2 motion
+
+`godot --headless --path . --script res://tools/qa/b140_orthodox_retarget.gd` checks the stance and ready transition, a real front-foot straight drive from the trainer, and 240 Hz blade/handle clearance and grip. To capture front and side proofs, use the same script with `--rendering-method gl_compatibility --resolution 1120x800` under a graphical display and put `-- --proof=/absolute/output/path` after the script argument. Run the b139 reach gate as well to check the other batting shots and the 60 feeds.

@@ -1,5 +1,10 @@
 # Changelog (upgrade #231)
 
+## b140: Orthodox batting stance and front-foot straight drive
+
+- Retarget only the supplied Orthodox v2 stance and front-foot straight drive. Keep the current batter, textures, bat, and two-handed grip. The drive uses its existing gameplay clock and still hits on the moving blade.
+- Keep the other batting shots, drag and swipe controls, camera, feed settings, scoring, and original asset files unchanged.
+
 ## b139: Shot variety and reachable batting feeds
 
 - Use the selected shot's legacy movement as the body reference for the integrated batter. Add distinct bat paths and follow-throughs, keep both hands on the supplied bat, and keep contact on the moving blade.
