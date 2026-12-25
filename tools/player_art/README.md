@@ -28,3 +28,7 @@ updates per-vertex region weights. The material preserves texture resolution.
 `tools/qa/b134_motion.gd` samples the existing touch and chase mechanics with
 the Mixamo render rig. `--proof=/path` writes close-up proof frames when run
 with a display.
+
+### Orthodox v2 animation-only retarget
+
+Run `python tools/player_art/extract_orthodox_anims.py /path/to/Orthodox-Batsman-v2.glb` (NumPy and SciPy), then `godot --headless --path . --script tools/player_art/bake_orthodox_address.gd`. The clip reader selects only the named stance and straight drive. It reads the joint and bat-attachment animation channels and writes quantized 60 Hz pose data. Nothing from the source meshes, skin, materials, textures, or image buffers is written to the game. Keep the supplied GLB outside the Godot project. The ready transition bake stores only target-rig arm rotations, grip poses and elbow guides. Do not replace the current batter model or bat.

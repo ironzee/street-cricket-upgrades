@@ -4,6 +4,8 @@ var actor: Node3D
 var view: Node3D
 var out := ""
 var proof_pair := false
+var proof_field_of_view := 40.0
+var proof_crop := Vector2i(790,755)
 var failures := 0
 func _initialize(): call_deferred("run")
 func check(ok: bool, msg: String) -> void:
@@ -29,12 +31,12 @@ func snap(label: String) -> void:
 	for entry in [["front",Vector3(5.65,.42,-.77)],["side",Vector3(.40,.52,-5.57)]]:
 		m.cam.position=focus+entry[1]
 		m.cam.look_at(focus)
-		m.cam.fov=40.0
+		m.cam.fov=proof_field_of_view
 		await process_frame
 		RenderingServer.force_draw(true)
 		var img := root.get_texture().get_image()
 		var center: Vector2 = m.cam.unproject_position(focus)*Vector2(img.get_size())/root.get_visible_rect().size
-		var box:=Vector2i(790,755)
+		var box:=proof_crop
 		assert(img.get_region(Rect2i(Vector2i(center)-box/2,box).intersection(Rect2i(Vector2i.ZERO,img.get_size()))).save_png(out.path_join(label+"-"+entry[0]+".png"))==OK)
 	for node in hidden: node.show()
 func capsule(a: Vector3,b: Vector3,c: Vector3,d: Vector3,r: float) -> float:
