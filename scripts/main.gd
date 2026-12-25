@@ -3621,7 +3621,7 @@ func _on_swing(gesture_power: float = 0.0, gesture_loft: bool = false):
 		locked_shot.zone_z = clampf(maxf(ball_pos.z, Z_CONTACT), Z_CONTACT, Z_STUMPS - .14)
 		locked_shot.timing = (ball_pos.z - Z_CONTACT) / maxf(1.0,ball_vel.z)
 		locked_shot.new_bat_target = integrated_contact_target(float(locked_shot.zone_z))
-		imported.sample(0.0, locked_shot.new_bat_target)
+		imported.begin_swing()
 	else:
 		var blade_z := (Chars.bat_transform(batter) * Chars.Teen.BLADE_CENTER).z
 		locked_shot.zone_z = clampf(maxf(ball_pos.z, blade_z), Z_CONTACT - 0.50, Z_STUMPS - 0.14)
@@ -3648,7 +3648,8 @@ func advance_swing(d: float):
 	if imported:
 		if state == FLIGHT and not swing_missed:
 			locked_shot.new_bat_target = integrated_contact_target(float(locked_shot.zone_z))
-		imported.sample(t,locked_shot.get("new_bat_target",Vector3.INF))
+		# Only blade probes need a pose inside the fixed physics loop. The
+		# batter driver updates the ordinary swing once per rendered frame.
 	elif locked_shot.made_contact and t < impact + 0.20:
 		var keep := 1.0 - smoothstep(impact, impact + 0.20, t)
 		var authored := Chars.bat_transform(batter) * Chars.Teen.BLADE_CENTER
@@ -3728,8 +3729,6 @@ func try_integrated_contact(previous: Vector3, imported: Node3D) -> void:
 		if not contact(hit): ball_pos=incoming
 	elif incoming.z > zone+.46:
 		mark_swing_miss(locked_shot.name)
-	else:
-		imported.sample(t,guide)
 
 # Do not move the ball to the animation. When the incoming substep crosses the
 # strike plane, adjust the arms within their reach and test the actual blade.

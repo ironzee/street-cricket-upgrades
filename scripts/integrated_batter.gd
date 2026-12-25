@@ -1,5 +1,5 @@
 extends Node3D
-## Z's original skinned bat and handle. Neither mesh nor weighting is edited.
+## Original rigid bat and handle on the game-only sleeve-weight variant.
 ## The invisible blade box is expressed in the asset's RightHand/handle space.
 const ASSET = preload("res://character/mixamo/batter-swing-game-sleeve.glb")
 const PAD_ALBEDO = preload("res://character/materials/integrated_batter_white_pads.png")
@@ -22,6 +22,7 @@ var clip: StringName
 var ids: Dictionary = {}
 var rest: Dictionary = {}
 var handle_from_wrist: Transform3D
+var wrist_from_handle: Transform3D
 var lift := 0.0
 var model_scale := 1.0
 var following := false
@@ -76,6 +77,7 @@ func setup(k: Node3D) -> bool:
 	var handle := scene.find_child("handle_core", true, false) as Node3D
 	if not handle: return false
 	handle_from_wrist = handle.transform
+	wrist_from_handle = handle_from_wrist.affine_inverse()
 	for bone in BONES:
 		var i := rig.find_bone("mixamorig" + bone)
 		if i < 0: return false
@@ -254,45 +256,76 @@ func arm_cost(s: Vector3, e: Vector3, w: Transform3D, hint: Vector3, arm_i: int)
 	var hinge := (w.origin-e).normalized().angle_to(w.basis*WRIST_FORWARD[arm_i])
 	return (maxf(0.,.99-bend)+maxf(0.,bend-2.40))*.22+maxf(0.,hinge-.68)*.17+maxf(0.,hinge-1.22)*.42+e.distance_to(hint)*.15
 
-func fit_targets(bat: Transform3D, shoulders: Array[Vector3], lengths: Array[Vector2], hints: Array[Vector3], hull: Array) -> Array:
+# Reuse the four transformed bat endpoints for the entire candidate. The
+# wrist reach tests need only a point, not the two-axis grip orientation.
+func left_wrist(handle: Transform3D, shoulder: Vector3) -> Vector3:
+	var grip := handle * LEFT_GRIP
+	var shaft := handle.basis.y.normalized()
+	var ray := shoulder-grip
+	var outward := (ray-shaft*ray.dot(shaft)).normalized()
+	if outward.length_squared() < .5: outward=handle.basis.x
+	return grip+outward*.043
+
+func fixed_shaft_space(heel: Vector3, tip: Vector3, end: Vector3, splice: Vector3, a: Vector3, b: Vector3, r: float, partial := false) -> float:
+	return minf(capsule(heel,tip,a,b,r+.028),capsule(end,splice,a,a.lerp(b,.66) if partial else b,r+.010))
+
+const ELBOW_NARROW := [-.52,-.26,.26,.52]
+const ELBOW_WIDE := [-1.25,-.93,-.63,-.34,-.16,.16,.34,.63,.93,1.25]
+
+func fit_targets(bat: Transform3D, shoulders: Array[Vector3], lengths: Array[Vector2], hints: Array[Vector3], hull: Array, budget := INF) -> Array:
 	var elbows: Array[Vector3] = []
-	var right := bat*handle_from_wrist.affine_inverse()
+	var right := bat*wrist_from_handle
 	var left := left_target(bat,shoulders[1])
-	var wrists := [right.origin,left.origin]
-	var turns := [right,left]
+	var wrists: Array[Transform3D] = [right,left]
+	var heel := bat*Vector3(0,.18,-.037)
+	var tip := bat*CLUB_TOE
+	var end := bat*Vector3(0,-.060,0)
+	var splice := bat*Vector3(0,.112,-.023)
 	var clearance := 1.0
+	# Body clearance can rule out expensive elbow searches on this candidate.
+	for i in range(0,hull.size(),3):
+		clearance=minf(clearance,fixed_shaft_space(heel,tip,end,splice,hull[i],hull[i+1],hull[i+2]))
+		if maxf(0.,.004-clearance)*40.0 > budget:
+			return []
 	var pose_cost := 0.0
 	for i in range(2):
 		var s := shoulders[i]
-		var w: Vector3 = wrists[i]
+		var w := wrists[i].origin
 		var e := elbow_for(s,w,hints[i],lengths[i])
-		var articulated := minf(shaft_space(bat,s,e,.032),shaft_space(bat,e,w,.025,true))
+		var articulated := minf(fixed_shaft_space(heel,tip,end,splice,s,e,.032),fixed_shaft_space(heel,tip,end,splice,e,w,.025,true))
 		var axis := (w-s).normalized()
 		var corner := e
-		var best_cost := arm_cost(s,e,turns[i],hints[i],i)+maxf(0.,.008-articulated)*9.0
-		for yaw: float in [-1.25,-.93,-.63,-.34,-.16,.16,.34,.63,.93,1.25] if articulated < .009 else ([-.52,-.26,.26,.52] if best_cost > .003 else []):
+		var natural_cost := arm_cost(s,e,wrists[i],hints[i],i)
+		var best_cost := natural_cost+maxf(0.,.008-articulated)*9.0
+		for yaw: float in ELBOW_WIDE if articulated < .009 else (ELBOW_NARROW if best_cost > .003 else []):
 			var trial := s+Basis(axis,yaw)*(corner-s)
-			var space := minf(shaft_space(bat,s,trial,.032),shaft_space(bat,trial,w,.025,true))
-			var cost := arm_cost(s,trial,turns[i],hints[i],i)+maxf(0.,.008-space)*9.0+absf(yaw)*.006
+			var trial_cost := arm_cost(s,trial,wrists[i],hints[i],i)
+			var yaw_cost := absf(yaw)*.006
+			# A nonnegative clearance penalty cannot make this elbow cheaper.
+			if trial_cost+yaw_cost >= best_cost:
+				continue
+			var space := minf(fixed_shaft_space(heel,tip,end,splice,s,trial,.032),fixed_shaft_space(heel,tip,end,splice,trial,w,.025,true))
+			var cost := trial_cost+maxf(0.,.008-space)*9.0+yaw_cost
 			if cost < best_cost:
 				best_cost=cost
+				natural_cost=trial_cost
 				e=trial
 				articulated=space
 		elbows.append(e)
-		pose_cost+=arm_cost(s,e,turns[i],hints[i],i)
+		pose_cost+=natural_cost
 		clearance=minf(clearance,articulated)
-	for i in range(0,hull.size(),3):
-		clearance=minf(clearance,shaft_space(bat,hull[i],hull[i+1],hull[i+2]))
-	var crossed := capsule(elbows[0],wrists[0],elbows[1],wrists[1],.039)
-	var reach_over := maxf(0.0,shoulders[0].distance_to(wrists[0])-lengths[0].x-lengths[0].y+.002)+maxf(0.0,shoulders[1].distance_to(wrists[1])-lengths[1].x-lengths[1].y+.002)
+		if maxf(0.,.004-clearance)*40.0+pose_cost > budget:
+			return []
+	var crossed := capsule(elbows[0],right.origin,elbows[1],left.origin,.039)
+	var reach_over := maxf(0.0,shoulders[0].distance_to(right.origin)-lengths[0].x-lengths[0].y+.002)+maxf(0.0,shoulders[1].distance_to(left.origin)-lengths[1].x-lengths[1].y+.002)
 	return [clearance,crossed,reach_over,elbows,pose_cost]
 
 func couple(bat: Transform3D,rs: Vector3,ls: Vector3,rr: float,lr: float,passes: int) -> Transform3D:
-	var offset := handle_from_wrist.affine_inverse().origin
+	var offset := wrist_from_handle.origin
 	for i in range(passes):
 		var d1 := bat*offset-rs
 		if d1.length() > rr: bat.origin+=d1.limit_length(rr)-d1
-		var d2 := left_target(bat,ls).origin-ls
+		var d2 := left_wrist(bat,ls)-ls
 		if d2.length() > lr: bat.origin+=d2.limit_length(lr)-d2
 	return bat
 
@@ -302,7 +335,7 @@ func goal_penalty(handle: Transform3D, guide: Vector3, weight: float) -> float:
 	var local := b.affine_inverse()*guide
 	return maxf(0.0,(local-local.clamp(-BLADE_HALF,BLADE_HALF)).length()-.035)*5.5*weight
 
-func grip_cost(handle: Transform3D, neutral: Transform3D, evaluation: Array, target: Vector3, guide_weight: float, ground_toe: bool) -> float:
+func grip_base_cost(handle: Transform3D, neutral: Transform3D, target: Vector3, guide_weight: float, ground_toe: bool) -> float:
 	var toe := (handle*CLUB_TOE).y
 	var d := handle.origin.distance_to(neutral.origin)
 	var dr := handle.basis.get_rotation_quaternion().angle_to(neutral.basis.get_rotation_quaternion())
@@ -313,7 +346,10 @@ func grip_cost(handle: Transform3D, neutral: Transform3D, evaluation: Array, tar
 		continuity=angle*.18+maxf(0.,angle-.14)*(limit if bake_active else 1.48)+bake_ref.origin.distance_to(handle.origin)*(.80 if bake_active else .38)
 	if bake_active:
 		continuity+=handle.basis.y.angle_to(neutral.basis.y)*(2.75 if last_time<0.0 and bake_ref_valid else .13)
-	return continuity+maxf(0,.004-evaluation[0])*40.0+maxf(0,.003-evaluation[1])*13.0+evaluation[2]*4.0+evaluation[4]+d*.25+dr*.025+goal_penalty(handle,target,guide_weight)+maxf(0,.003-toe)*3.0+(absf(.006-toe)*7.0 if ground_toe else 0.0)
+	return continuity+d*.25+dr*.025+goal_penalty(handle,target,guide_weight)+maxf(0,.003-toe)*3.0+(absf(.006-toe)*7.0 if ground_toe else 0.0)
+
+func grip_cost(base: float, evaluation: Array) -> float:
+	return base+maxf(0,.004-evaluation[0])*40.0+maxf(0,.003-evaluation[1])*13.0+evaluation[2]*4.0+evaluation[4]
 
 var grip_clearance := 0.0
 var grip_crossing := 0.0
@@ -337,7 +373,7 @@ func fit_grip(requested: Transform3D, addressing := false, ground_toe := false, 
 	var ls := bone("LeftArm").origin
 	var rr := reach("Right")-(.007 if ground_toe else 0.0)
 	var lr := reach("Left")
-	var wrist_adjust := handle_from_wrist.affine_inverse()
+	var wrist_adjust := wrist_from_handle
 	var target_rig := rig.global_transform.affine_inverse() * guide if guide.is_finite() else Vector3.INF
 	var from_corridor := not addressing and not bake_active and last_time >= 20./120. and last_time <= 34./120.
 	if not addressing and not bake_active and not from_corridor:
@@ -361,7 +397,7 @@ func fit_grip(requested: Transform3D, addressing := false, ground_toe := false, 
 		var right: Transform3D = handle*wrist_adjust
 		var d1 := right.origin-rs
 		if d1.length() > rr: handle.origin += d1.limit_length(rr)-d1
-		var d2 := left_target(handle,ls).origin-ls
+		var d2 := left_wrist(handle,ls)-ls
 		if d2.length() > lr: handle.origin += d2.limit_length(lr)-d2
 	var shoulders: Array[Vector3] = [rs,ls]
 	var lengths: Array[Vector2] = []
@@ -380,7 +416,7 @@ func fit_grip(requested: Transform3D, addressing := false, ground_toe := false, 
 		hull.append_array([bone(side+"UpLeg").origin,bone(side+"Leg").origin,.057,bone(side+"Leg").origin,bone(side+"Foot").origin,.052])
 	var neutral_handle := handle if last_time>.21 and last_time<.254 else requested
 	var evaluated := fit_targets(handle,shoulders,lengths,hints,hull)
-	var cost := grip_cost(handle,neutral_handle,evaluated,target_rig,steer,ground_toe)
+	var cost := grip_cost(grip_base_cost(handle,neutral_handle,target_rig,steer,ground_toe),evaluated)
 	if cost > .0003 and (not from_corridor or minf(evaluated[0],evaluated[1]) < .002 or steer > .85):
 		var axes := [Vector3.UP,body.z.normalized(),body.x.normalized()]
 		var pivot := CLUB_TOE if ground_toe else (BLADE_CENTER if steer>.75 else LEFT_GRIP)
@@ -390,8 +426,13 @@ func fit_grip(requested: Transform3D, addressing := false, ground_toe := false, 
 			trial.basis=Basis(start_roll.basis.y,roll)*start_roll.basis
 			trial.origin=start_roll*pivot-trial.basis*pivot
 			trial=couple(trial,rs,ls,rr,lr,6)
-			var result := fit_targets(trial,shoulders,lengths,hints,hull)
-			var candidate := grip_cost(trial,neutral_handle,result,target_rig,steer,ground_toe)
+			var base := grip_base_cost(trial,neutral_handle,target_rig,steer,ground_toe)
+			if base > cost + .0000001:
+				continue
+			var result := fit_targets(trial,shoulders,lengths,hints,hull,cost-base+.0000001)
+			if result.is_empty():
+				continue
+			var candidate := grip_cost(base,result)
 			if candidate < cost:
 				cost=candidate
 				handle=trial
@@ -407,8 +448,13 @@ func fit_grip(requested: Transform3D, addressing := false, ground_toe := false, 
 				else:
 					trial.origin+=axes[(i-6)/2]*(step*.27*v)
 				trial=couple(trial,rs,ls,rr,lr,5)
-				var result := fit_targets(trial,shoulders,lengths,hints,hull)
-				var candidate_cost := grip_cost(trial,neutral_handle,result,target_rig,steer,ground_toe)
+				var base := grip_base_cost(trial,neutral_handle,target_rig,steer,ground_toe)
+				if base > cost + .0000001:
+					continue
+				var result := fit_targets(trial,shoulders,lengths,hints,hull,cost-base+.0000001)
+				if result.is_empty():
+					continue
+				var candidate_cost := grip_cost(base,result)
 				if candidate_cost < cost:
 					cost=candidate_cost
 					handle=trial
@@ -423,8 +469,13 @@ func fit_grip(requested: Transform3D, addressing := false, ground_toe := false, 
 					var basis := Basis(axis,angle)*start.basis
 					var trial := Transform3D(basis,anchor+body.z*step-basis*LEFT_GRIP)
 					trial=couple(trial,rs,ls,rr,lr,8)
-					var result := fit_targets(trial,shoulders,lengths,hints,hull)
-					var candidate := grip_cost(trial,neutral_handle,result,target_rig,steer,ground_toe)
+					var base := grip_base_cost(trial,neutral_handle,target_rig,steer,ground_toe)
+					if base > cost + .0000001:
+						continue
+					var result := fit_targets(trial,shoulders,lengths,hints,hull,cost-base+.0000001)
+					if result.is_empty():
+						continue
+					var candidate := grip_cost(base,result)
 					if candidate < cost:
 						cost=candidate
 						handle=trial
@@ -437,8 +488,13 @@ func fit_grip(requested: Transform3D, addressing := false, ground_toe := false, 
 			for direction: Vector3 in [body.x,-body.x,body.z,-body.z,Vector3.UP,Vector3.DOWN]:
 				var trial := start.translated(direction*step)
 				trial=couple(trial,rs,ls,rr,lr,8)
-				var result := fit_targets(trial,shoulders,lengths,hints,hull)
-				var candidate := grip_cost(trial,neutral_handle,result,target_rig,steer,ground_toe)
+				var base := grip_base_cost(trial,neutral_handle,target_rig,steer,ground_toe)
+				if base > cost + .0000001:
+					continue
+				var result := fit_targets(trial,shoulders,lengths,hints,hull,cost-base+.0000001)
+				if result.is_empty():
+					continue
+				var candidate := grip_cost(base,result)
 				if candidate < cost:
 					cost=candidate
 					handle=trial
@@ -451,8 +507,13 @@ func fit_grip(requested: Transform3D, addressing := false, ground_toe := false, 
 					var orientation := Basis(axis,turn_angle)*start.basis
 					var trial := Transform3D(orientation,start*LEFT_GRIP+body.z*shift-orientation*LEFT_GRIP)
 					trial=couple(trial,rs,ls,rr,lr,9)
-					var result := fit_targets(trial,shoulders,lengths,hints,hull)
-					var candidate := grip_cost(trial,neutral_handle,result,target_rig,steer,ground_toe)
+					var base := grip_base_cost(trial,neutral_handle,target_rig,steer,ground_toe)
+					if base > cost + .0000001:
+						continue
+					var result := fit_targets(trial,shoulders,lengths,hints,hull,cost-base+.0000001)
+					if result.is_empty():
+						continue
+					var candidate := grip_cost(base,result)
 					if candidate < cost:
 						cost=candidate
 						handle=trial
@@ -468,8 +529,13 @@ func fit_grip(requested: Transform3D, addressing := false, ground_toe := false, 
 				for shift: Vector3 in [body.z*.08,body.z*.13,body.x*.09,-body.x*.09,Vector3.UP*.09,Vector3.DOWN*.07]:
 					var trial := Transform3D(orientation,pivot+shift-orientation*LEFT_GRIP)
 					trial=couple(trial,rs,ls,rr,lr,10)
-					var result := fit_targets(trial,shoulders,lengths,hints,hull)
-					var candidate := grip_cost(trial,neutral_handle,result,target_rig,steer,ground_toe)
+					var base := grip_base_cost(trial,neutral_handle,target_rig,steer,ground_toe)
+					if base > cost + .0000001 and evaluated[0] >= 0.0:
+						continue
+					var result := fit_targets(trial,shoulders,lengths,hints,hull,INF if evaluated[0] < 0.0 else cost-base+.0000001)
+					if result.is_empty():
+						continue
+					var candidate := grip_cost(base,result)
 					if candidate < cost or (evaluated[0] < 0.0 and result[0] > .002):
 						cost=candidate
 						handle=trial
@@ -604,17 +670,20 @@ func track_pose(t: float) -> Transform3D:
 	var b: Array=swing_track[j]
 	return Transform3D(Basis(array_quat(a[1]).slerp(array_quat(b[1]),phase-i)),Vector3(a[0][0],a[0][1],a[0][2]).lerp(Vector3(b[0][0],b[0][1],b[0][2]),phase-i))
 
+func begin_swing() -> void:
+	if following: return
+	address_rotations.clear()
+	for i in range(rig.get_bone_count()): address_rotations.append(rig.get_bone_pose_rotation(i))
+	address_hip = bone("Hips").origin
+	swing.play(clip,0.0,0.0)
+	swing.advance(0.0)
+	following = true
+
 func sample(t: float, guide := Vector3.INF) -> Transform3D:
 	if is_equal_approx(last_time,t) and last_guide == guide: return blade()
 	last_time = t
 	last_guide = guide
-	if not following:
-		address_rotations.clear()
-		for i in range(rig.get_bone_count()): address_rotations.append(rig.get_bone_pose_rotation(i))
-		address_hip = bone("Hips").origin
-		swing.play(clip,0.0,0.0)
-		swing.advance(0.0)
-		following = true
+	begin_swing()
 	var clip_t := lerpf(.43,1.12,t/.20) if t < .20 else (lerpf(1.12,CLIP_CONTACT,(t-.20)/.10) if t<CLOCK_CONTACT else lerpf(CLIP_CONTACT,CLIP_FINISH,clampf((t-CLOCK_CONTACT)/.40,0,1)))
 	swing.seek(clip_t,true)
 	var h := bone("Hips").origin
@@ -639,6 +708,9 @@ func sample(t: float, guide := Vector3.INF) -> Transform3D:
 	return blade()
 
 func _process(dt: float) -> void:
+	update_visible_pose(dt)
+
+func update_visible_pose(dt: float) -> void:
 	var game := actor.get_parent()
 	if not actor.is_visible_in_tree(): return
 	if game.get("batter") == actor and not game.locked_shot.is_empty() and game.state in [game.FLIGHT,game.HITBALL] and original_anim.current_animation == game.locked_shot.clip:
