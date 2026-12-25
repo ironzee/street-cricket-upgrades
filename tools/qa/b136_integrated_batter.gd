@@ -131,6 +131,7 @@ func run():
 			did_swing=true
 			check(m.shot_accepted and not m.locked_shot.is_empty(),"Real touch drag triggers the imported swing")
 		m.advance_live_clock(m.LIVE_TICK)
+		view.update_visible_pose(m.LIVE_TICK)
 		if did_swing and not did_back and view.last_time>=.131:
 			did_back=true
 			m.ball.position=m.ball_pos
@@ -150,6 +151,7 @@ func run():
 		await snap("04-contact")
 		while view.last_time<.52 and m.state==m.HITBALL:
 			m.advance_swing(m.LIVE_TICK)
+			view.update_visible_pose(m.LIVE_TICK)
 		m.ball.hide()
 		report("FOLLOW THROUGH")
 		await snap("05-follow-through")

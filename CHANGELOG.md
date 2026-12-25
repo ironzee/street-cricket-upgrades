@@ -1,5 +1,10 @@
 # Changelog (upgrade #231)
 
+## b138: Batting performance
+
+- Avoid redundant swing-pose solves during the fixed physics loop. Keep every blade-to-ball probe and draw the swing once per rendered frame.
+- Reuse geometry and rule out grip candidates that cannot beat the current fit. Keep the b137 stance, grip, controls, camera, ball physics, and scoring.
+
 ## b137: Batter stance, grip, and pads
 
 - Base the waiting and ready poses on the supplied batter motion. Rest the bat toe by the back foot, lift toward the stumps, and keep both gloves on the supplied bat through contact.
