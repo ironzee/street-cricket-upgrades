@@ -3,6 +3,7 @@
 - Restrict the retargeted bank to Pull Shot and Square Cut. Keep the b140 motion for all other shots.
 - Keep both hands aligned to the moving handle by checking both arms at every sample. Guide the blade along separate, smooth translation and turn arcs through the crowded swing and return phases.
 - Verify both stances and both shots at 960 Hz, including blade contact, grip separation, body clearance, the down-cut finish, and motion continuity.
+- Ease the Pull Shot inside-line correction in just before contact, which removes a snap seen on deliveries slightly inside the trainer line.
 
 # Changelog (upgrade #231)
 

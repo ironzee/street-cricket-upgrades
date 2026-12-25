@@ -1031,6 +1031,10 @@ func apply_cricket_path(t: float,guide: Vector3,recover: float) -> void:
 		var incoming := rig.global_transform.affine_inverse()*guide
 		shift=(incoming-base_guide)*guide_weight
 		shift.z*=.90
+		# An inside-line correction eased in during the crowded downswing
+		# snaps the elbow fit. Bring it in just before contact instead.
+		if shot_name=="pull" and shift.x<0.:
+			shift.x*=smoothstep(.234,.254,t)
 		held.origin+=shift
 	if t < .065: held=shot_initial_handle.interpolate_with(held,smoothstep(.0,.065,t))
 	if t >= defensive_stop_at:
