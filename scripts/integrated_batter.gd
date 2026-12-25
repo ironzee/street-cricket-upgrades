@@ -254,7 +254,9 @@ func angle_at(a: Vector3, b: Vector3, c: Vector3) -> float:
 func arm_cost(s: Vector3, e: Vector3, w: Transform3D, hint: Vector3, arm_i: int) -> float:
 	var bend := angle_at(s,e,w.origin)
 	var hinge := (w.origin-e).normalized().angle_to(w.basis*WRIST_FORWARD[arm_i])
-	return (maxf(0.,.99-bend)+maxf(0.,bend-2.40))*.22+maxf(0.,hinge-.68)*.17+maxf(0.,hinge-1.22)*.42+e.distance_to(hint)*.15
+	var base := (maxf(0.,.99-bend)+maxf(0.,bend-2.40))*.22+maxf(0.,hinge-.68)*.17+maxf(0.,hinge-1.22)*.42+e.distance_to(hint)*.15
+	if not shot_shape.is_empty(): base+=maxf(0.,.94-bend)*.9+maxf(0.,hinge-1.01)*.81+maxf(0.,bend-2.57)*.72
+	return base
 
 # Reuse the four transformed bat endpoints for the entire candidate. The
 # wrist reach tests need only a point, not the two-axis grip orientation.
@@ -285,7 +287,7 @@ func fit_targets(bat: Transform3D, shoulders: Array[Vector3], lengths: Array[Vec
 	# Body clearance can rule out expensive elbow searches on this candidate.
 	for i in range(0,hull.size(),3):
 		clearance=minf(clearance,fixed_shaft_space(heel,tip,end,splice,hull[i],hull[i+1],hull[i+2]))
-		if maxf(0.,.004-clearance)*40.0 > budget:
+		if shaft_penalty(clearance) > budget:
 			return []
 	var pose_cost := 0.0
 	for i in range(2):
@@ -296,7 +298,8 @@ func fit_targets(bat: Transform3D, shoulders: Array[Vector3], lengths: Array[Vec
 		var axis := (w-s).normalized()
 		var corner := e
 		var natural_cost := arm_cost(s,e,wrists[i],hints[i],i)
-		var best_cost := natural_cost+maxf(0.,.008-articulated)*9.0
+		var arm_clearance_cost := 24.0 if not shot_shape.is_empty() and last_time>.38 else 9.0
+		var best_cost := natural_cost+maxf(0.,.008-articulated)*arm_clearance_cost
 		for yaw: float in ELBOW_WIDE if articulated < .009 else (ELBOW_NARROW if best_cost > .003 else []):
 			var trial := s+Basis(axis,yaw)*(corner-s)
 			var trial_cost := arm_cost(s,trial,wrists[i],hints[i],i)
@@ -305,7 +308,7 @@ func fit_targets(bat: Transform3D, shoulders: Array[Vector3], lengths: Array[Vec
 			if trial_cost+yaw_cost >= best_cost:
 				continue
 			var space := minf(fixed_shaft_space(heel,tip,end,splice,s,trial,.032),fixed_shaft_space(heel,tip,end,splice,trial,w,.025,true))
-			var cost := trial_cost+maxf(0.,.008-space)*9.0+yaw_cost
+			var cost := trial_cost+maxf(0.,.008-space)*arm_clearance_cost+yaw_cost
 			if cost < best_cost:
 				best_cost=cost
 				natural_cost=trial_cost
@@ -314,7 +317,7 @@ func fit_targets(bat: Transform3D, shoulders: Array[Vector3], lengths: Array[Vec
 		elbows.append(e)
 		pose_cost+=natural_cost
 		clearance=minf(clearance,articulated)
-		if maxf(0.,.004-clearance)*40.0+pose_cost > budget:
+		if shaft_penalty(clearance)+pose_cost > budget:
 			return []
 	var crossed := capsule(elbows[0],right.origin,elbows[1],left.origin,.039)
 	var reach_over := maxf(0.0,shoulders[0].distance_to(right.origin)-lengths[0].x-lengths[0].y+.002)+maxf(0.0,shoulders[1].distance_to(left.origin)-lengths[1].x-lengths[1].y+.002)
@@ -330,10 +333,17 @@ func couple(bat: Transform3D,rs: Vector3,ls: Vector3,rr: float,lr: float,passes:
 	return bat
 
 func goal_penalty(handle: Transform3D, guide: Vector3, weight: float) -> float:
-	if not guide.is_finite() or weight < .8: return 0.0
+	if not guide.is_finite() or (weight < .8 and shot_shape.is_empty()): return 0.0
 	var b := handle*Transform3D(Basis(Vector3.RIGHT,BLADE_TILT),BLADE_CENTER)
 	var local := b.affine_inverse()*guide
-	return maxf(0.0,(local-local.clamp(-BLADE_HALF,BLADE_HALF)).length()-.035)*5.5*weight
+	var distance := (local-local.clamp(-BLADE_HALF,BLADE_HALF)).length()
+	if not shot_shape.is_empty(): return maxf(0.,distance-.025)*27.0*weight
+	return maxf(0.0,distance-.035)*5.5*weight
+
+var fit_front := Vector3.ZERO
+var fit_chest := Vector3.ZERO
+var fit_left_shoulder := Vector3.ZERO
+var fit_front_load := 0.0
 
 func grip_base_cost(handle: Transform3D, neutral: Transform3D, target: Vector3, guide_weight: float, ground_toe: bool) -> float:
 	var toe := (handle*CLUB_TOE).y
@@ -346,10 +356,18 @@ func grip_base_cost(handle: Transform3D, neutral: Transform3D, target: Vector3, 
 		continuity=angle*.18+maxf(0.,angle-.14)*(limit if bake_active else 1.48)+bake_ref.origin.distance_to(handle.origin)*(.80 if bake_active else .38)
 	if bake_active:
 		continuity+=handle.basis.y.angle_to(neutral.basis.y)*(2.75 if last_time<0.0 and bake_ref_valid else .13)
+	if fit_front_load > 0.0:
+		var right := handle*wrist_from_handle.origin
+		var left := left_wrist(handle,fit_left_shoulder)
+		continuity += (maxf(0.,.115-(right-fit_chest).dot(fit_front))+maxf(0.,.105-(left-fit_chest).dot(fit_front)))*fit_front_load
 	return continuity+d*.25+dr*.025+goal_penalty(handle,target,guide_weight)+maxf(0,.003-toe)*3.0+(absf(.006-toe)*7.0 if ground_toe else 0.0)
 
+func shaft_penalty(clearance: float) -> float:
+	return maxf(0.,(.010 if not shot_shape.is_empty() else .004)-clearance)*(215.0 if not shot_shape.is_empty() and last_time>.38 else (76.0 if not shot_shape.is_empty() else 40.0))
+
 func grip_cost(base: float, evaluation: Array) -> float:
-	return base+maxf(0,.004-evaluation[0])*40.0+maxf(0,.003-evaluation[1])*13.0+evaluation[2]*4.0+evaluation[4]
+	var crossing := maxf(0.,.008-evaluation[1])*57.0 if not shot_shape.is_empty() else maxf(0.,.003-evaluation[1])*13.0
+	return base+shaft_penalty(evaluation[0])+crossing+evaluation[2]*4.0+evaluation[4]
 
 var grip_clearance := 0.0
 var grip_crossing := 0.0
@@ -377,10 +395,15 @@ func fit_grip(requested: Transform3D, addressing := false, ground_toe := false, 
 	var target_rig := rig.global_transform.affine_inverse() * guide if guide.is_finite() else Vector3.INF
 	var from_corridor := not addressing and not bake_active and last_time >= 20./120. and last_time <= 34./120.
 	if not addressing and not bake_active and not from_corridor:
+		# Keep the follow-through on the chest side of the shoulders rather
+		# than letting the legacy finish pull the handle into the crossing arms.
+		if not shot_shape.is_empty():
+			var follow_space := smoothstep(.385,.485,last_time)*(1.0-.15*smoothstep(.60,.70,last_time))
+			handle.origin+=body.z*(.25*follow_space)+Vector3.UP*(.016*follow_space)
 		var lead_space := smoothstep(.205,.228,last_time)*(1.0-smoothstep(.237,.269,last_time))
 		handle.origin+=body.z*.055*lead_space
 	for pass_i in range(12 if target_rig.is_finite() and steer > 0.0 else 6):
-		if target_rig.is_finite() and steer > 0.0 and (not from_corridor or steer > .85):
+		if target_rig.is_finite() and steer > 0.0 and shot_shape.is_empty() and (not from_corridor or steer > .85):
 			# Present the blade in front of the incoming delivery. A fixed approach
 			# plane avoids a 180-degree wrist flip when the blade normal changes sign.
 			var normal := (rig.global_basis*requested.basis.z).normalized()
@@ -406,6 +429,10 @@ func fit_grip(requested: Transform3D, addressing := false, ground_toe := false, 
 		var elbow := bone(side+"ForeArm").origin
 		lengths.append(Vector2(elbow.distance_to(bone(side+"Arm").origin),elbow.distance_to(bone(side+"Hand").origin)))
 	var torso := bone("Spine1").origin
+	fit_front = Vector3(body.z.x,0,body.z.z).normalized()
+	fit_chest = torso
+	fit_left_shoulder = ls
+	fit_front_load = 0.0 if shot_shape.is_empty() else 13.*smoothstep(.155,.229,last_time)*(1.-smoothstep(.35,.45,last_time))
 	var head := bone("Head").origin
 	if not addressing and last_time>.52:
 		var lower_hands := .085*smoothstep(.52,.62,last_time)
@@ -417,7 +444,7 @@ func fit_grip(requested: Transform3D, addressing := false, ground_toe := false, 
 	var neutral_handle := handle if last_time>.21 and last_time<.254 else requested
 	var evaluated := fit_targets(handle,shoulders,lengths,hints,hull)
 	var cost := grip_cost(grip_base_cost(handle,neutral_handle,target_rig,steer,ground_toe),evaluated)
-	if cost > .0003 and (not from_corridor or minf(evaluated[0],evaluated[1]) < .002 or steer > .85):
+	if cost > .0003 and (not from_corridor or minf(evaluated[0],evaluated[1]) < .002 or steer > .85 or (not shot_shape.is_empty() and steer>.6)):
 		var axes := [Vector3.UP,body.z.normalized(),body.x.normalized()]
 		var pivot := CLUB_TOE if ground_toe else (BLADE_CENTER if steer>.75 else LEFT_GRIP)
 		var start_roll := handle
@@ -518,7 +545,7 @@ func fit_grip(requested: Transform3D, addressing := false, ground_toe := false, 
 						cost=candidate
 						handle=trial
 						evaluated=result
-	if evaluated[0] < .0:
+	if evaluated[0] < (.004 if not shot_shape.is_empty() and last_time>.38 else 0.):
 		var start := handle
 		# The torso corridor sometimes needs rotation and translation together.
 		# Look around the current grip, preserving the clip's shoulder poses.
@@ -589,6 +616,8 @@ func address(dt: float) -> void:
 	following = false
 	last_time = -1
 	last_guide = Vector3.INF
+	shot_anim = null
+	shot_shape = []
 	var game := actor.get_parent()
 	var desired := 0.0
 	if game.get("batter") == actor:
@@ -670,8 +699,114 @@ func track_pose(t: float) -> Transform3D:
 	var b: Array=swing_track[j]
 	return Transform3D(Basis(array_quat(a[1]).slerp(array_quat(b[1]),phase-i)),Vector3(a[0][0],a[0][1],a[0][2]).lerp(Vector3(b[0][0],b[0][1],b[0][2]),phase-i))
 
-func begin_swing() -> void:
+# Retarget the chosen classic clip's motion, rather than playing one swing at
+# every swipe. The source rig supplies the shoulder/roll reference; the shared
+# handle solver keeps the supplied bat and both hands in the same pose.
+const SHOT_SHAPES := {
+	"straight_drive": [Vector3(.39,-.87,.30),Vector3(.12,.92,.38),.09],
+	"off_drive": [Vector3(.08,-.88,.46),Vector3(-.41,.81,.42),.085],
+	"cover_drive": [Vector3(.34,-.79,.48),Vector3(-.67,.65,.36),.105],
+	"square_drive": [Vector3(.60,-.51,.61),Vector3(-.72,.54,.39),.10],
+	"on_drive": [Vector3(.59,-.74,.32),Vector3(.57,.76,.32),.089],
+	"flick": [Vector3(.65,-.65,.35),Vector3(.64,.69,.28),.08],
+	"glance": [Vector3(.46,-.83,.36),Vector3(.59,-.70,.42),.074],
+	"cut": [Vector3(.44,-.19,.88),Vector3(-.75,.24,.61),.062],
+	"late_cut": [Vector3(.38,-.31,.87),Vector3(-.78,-.10,.61),.06],
+	"back_punch": [Vector3(-.38,-.77,.50),Vector3(-.50,.65,.56),.072],
+	"pull": [Vector3(.79,-.09,.60),Vector3(.90,.30,.30),.08],
+	"hook": [Vector3(.64,.21,.74),Vector3(.78,.49,.38),.075],
+	"defend": [Vector3(.34,-.93,.16),Vector3(-.05,-.99,.12),.065],
+	"back_defend": [Vector3(.13,-.78,.61),Vector3(.10,-.66,.74),.065],
+	"sweep": [Vector3(.64,-.57,.52),Vector3(.93,.17,.31),.055],
+	"paddle_sweep": [Vector3(.62,-.55,.56),Vector3(.80,.06,.51),.053],
+	"reverse_sweep": [Vector3(-.65,-.53,.55),Vector3(-.87,.28,.37),.053],
+	"slog": [Vector3(.72,-.35,.62),Vector3(.57,.73,.34),.083],
+	"loft": [Vector3(.46,-.49,.74),Vector3(.08,.94,.30),.085],
+	"ramp": [Vector3(.28,-.55,.79),Vector3(.24,.74,.62),.078],
+}
+var shot_anim: Animation
+var shot_name := ""
+var shot_shape: Array = []
+var shot_hip_track := -1
+var shot_spine_track := -1
+var shot_head_track := -1
+var shot_hips_rot := -1
+var shot_initial_handle := Transform3D.IDENTITY
+
+func retarget_body(t: float) -> void:
+	if not shot_anim or shot_shape.is_empty(): return
+	var phase := minf(t,shot_anim.length)
+	var blend := smoothstep(.035,.145,t)
+	var hip_sample := shot_anim.position_track_interpolate(shot_hip_track,phase)-shot_anim.position_track_interpolate(shot_hip_track,.0)
+	var crouch := maxf(-.23,hip_sample.y*.55) if shot_name.contains("sweep") else maxf(-.14,hip_sample.y*.44)
+	var hip := bone("Hips")
+	var foot_l := bone("LeftFoot")
+	var foot_r := bone("RightFoot")
+	var pelvis := shot_anim.rotation_track_interpolate(shot_hips_rot,phase).get_euler()
+	var torso := shot_anim.rotation_track_interpolate(shot_spine_track,phase).get_euler()
+	var eyes := shot_anim.rotation_track_interpolate(shot_head_track,phase).get_euler()
+	set_origin("Hips",hip.origin+Vector3(hip_sample.x*.24,crouch,hip_sample.z*.32)*blend)
+	global_rotation("Hips",Basis(Vector3.UP,pelvis.y*.40*blend)*hip.basis)
+	var spine := bone("Spine1")
+	var turn := Basis(Vector3.UP,clampf(torso.y,-.75,.80)*.62*blend)
+	var lean := Basis(Vector3.RIGHT,clampf(torso.x-.23,-.50,.60)*.40*blend)
+	global_rotation("Spine1",turn*lean*spine.basis)
+	var head := bone("Head")
+	global_rotation("Head",Basis(Vector3.UP,clampf(eyes.y,-.85,.85)*.24*blend)*head.basis)
+	# Keep both shoes braced on the rendered pitch while the retargeted hips
+	# shift weight. The existing lower-leg chain keeps full bone lengths.
+	var stride := Vector3(hip_sample.x*.23,0,hip_sample.z*.30)*blend
+	fit_chain("LeftUpLeg","LeftLeg","LeftFoot",foot_l.origin+stride,foot_l.basis,bone("LeftLeg").origin)
+	fit_chain("RightUpLeg","RightLeg","RightFoot",foot_r.origin-stride*.25,foot_r.basis,bone("RightLeg").origin)
+
+func retarget_handle(t: float, handle: Transform3D, guide: Vector3) -> Transform3D:
+	if shot_shape.is_empty(): return handle
+	var axis: Vector3 = shot_shape[0]
+	var finish: Vector3 = shot_shape[1]
+	var close := smoothstep(.165,.272,t)
+	var follow := smoothstep(.306,.59,t)
+	var desired_axis := axis.normalized().slerp(finish.normalized(),follow)
+	# Blend the shaft and turn the face separately. Quaternion blending the
+	# whole grip can swing the toe the wrong way to avoid rolling the face.
+	var influence := close*(.86 if shot_name.contains("defend") else .83)
+	var shaft := handle.basis.y.slerp(desired_axis,influence).normalized()
+	var source_face := Basis(Quaternion(handle.basis.y,shaft))*handle.basis.z
+	var face := Vector3(0,.19,.98)
+	var desired_face := (face-shaft*face.dot(shaft)).normalized()
+	var twist := clampf(source_face.signed_angle_to(desired_face,shaft),-.70,.70)*influence
+	var roll := Basis(shaft,twist)*basis_y(shaft,source_face)
+	var center := handle*BLADE_CENTER
+	var changed := Transform3D(roll,center-roll*BLADE_CENTER)
+	if shot_name == "straight_drive":
+		var direct := basis_y(desired_axis,Vector3(0,.19,.98))
+		roll=handle.basis.slerp(direct,close*.76).orthonormalized()
+		changed=Transform3D(roll,center-roll*BLADE_CENTER)
+	if guide.is_finite():
+		var in_rig := rig.global_transform.affine_inverse()*guide
+		var forward := (rig.global_basis.inverse()*Vector3.FORWARD).normalized()
+		var margin: float = float(shot_shape[2])/model_scale
+		var catch_weight := (smoothstep(.226,.276,t) if shot_name == "straight_drive" else smoothstep(.217,.263,t))*(1.-smoothstep(.314,.366,t))
+		changed.origin=changed.origin.lerp(in_rig+forward*margin-roll*BLADE_CENTER,catch_weight*.94)
+	var since_start := smoothstep(.0,.112,t)
+	return shot_initial_handle.interpolate_with(changed,since_start)
+
+func set_shot_clip(locked_clip: String) -> void:
+	last_time = -1.0
+	shot_anim=null
+	shot_shape=[]
+	shot_name=locked_clip.trim_prefix("bat_")
+	if locked_clip != "" and original_anim.has_animation(locked_clip) and SHOT_SHAPES.has(shot_name):
+		shot_anim=original_anim.get_animation(locked_clip)
+		shot_shape=SHOT_SHAPES[shot_name]
+		shot_hip_track=shot_anim.find_track("Skeleton3D:hips",Animation.TYPE_POSITION_3D)
+		shot_hips_rot=shot_anim.find_track("Skeleton3D:hips",Animation.TYPE_ROTATION_3D)
+		shot_spine_track=shot_anim.find_track("Skeleton3D:spine",Animation.TYPE_ROTATION_3D)
+		shot_head_track=shot_anim.find_track("Skeleton3D:head",Animation.TYPE_ROTATION_3D)
+
+func begin_swing(locked_clip := "") -> void:
 	if following: return
+	if not locked_clip.is_empty(): set_shot_clip(locked_clip)
+	shot_initial_handle=handle_pose()
 	address_rotations.clear()
 	for i in range(rig.get_bone_count()): address_rotations.append(rig.get_bone_pose_rotation(i))
 	address_hip = bone("Hips").origin
@@ -693,13 +828,14 @@ func sample(t: float, guide := Vector3.INF) -> Transform3D:
 		for i in range(rig.get_bone_count()):
 			rig.set_bone_pose_rotation(i,address_rotations[i].slerp(rig.get_bone_pose_rotation(i),blend))
 		set_origin("Hips",address_hip.lerp(bone("Hips").origin,blend))
+	retarget_body(t)
 	ground()
 	var weight := smoothstep(.18,.285,t)*(1.0-smoothstep(.322,.392,t))
 	if not bake_active and swing_track.size()>=85:
 		weight*=smoothstep(.182,.263,t)*(1.0-smoothstep(.319,.39,t))
 	var authored := handle_pose()
 	if not bake_active and swing_track.size()>=85:
-		authored=track_pose(t)
+		authored=retarget_handle(t,track_pose(t),guide)
 		bake_ref=authored
 		bake_ref_valid=true
 	fit_grip(authored,false,false,guide,weight)

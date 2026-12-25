@@ -35,3 +35,9 @@ The default batting rig uses `character/mixamo/batter-swing-game-sleeve.glb`. It
 ### Batting performance and parity
 
 `godot --headless --path . --script res://tools/qa/b138_batting_performance.gd` runs 12 actual touch swipes across four seeded deliveries and simulated 30/60 FPS. For a baseline comparison, use the same script with `--path` aimed at a clean, imported b137 checkout and give `--script` the benchmark file's absolute path. Compare `CASE` lines for outcomes and `BENCH` lines for the CPU costs. Use a fresh `XDG_DATA_HOME` for each run. GPU cost and phone FPS are not measured.
+
+### Shot and delivery reach
+
+`godot --headless --path . --script res://tools/qa/b139_batting_reach.gd` checks 60 seeded CPU deliveries across both batting hands and all three ball types. It samples the unimpeded trajectory at the batting plane, then uses real drag and swipe inputs and checks the sampled blade at actual contact. It also checks eight named trainer shots for blade contact, both grips, and sampled body clearance at 240 Hz. The capsule checks are an approximation of the meshes.
+
+For the waiting and ready stances and the eight contact poses, run under a graphical display with `--rendering-method gl_compatibility --resolution 1280x800 -- --shots-only --proof=/absolute/output/path`. The inspection angles do not change the gameplay camera.

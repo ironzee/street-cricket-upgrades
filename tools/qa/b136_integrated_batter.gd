@@ -29,12 +29,12 @@ func snap(label: String) -> void:
 	for entry in [["front",Vector3(5.65,.42,-.77)],["side",Vector3(.40,.52,-5.57)]]:
 		m.cam.position=focus+entry[1]
 		m.cam.look_at(focus)
-		m.cam.fov=37.0
+		m.cam.fov=40.0
 		await process_frame
 		RenderingServer.force_draw(true)
 		var img := root.get_texture().get_image()
 		var center: Vector2 = m.cam.unproject_position(focus)*Vector2(img.get_size())/root.get_visible_rect().size
-		var box:=Vector2i(720,710)
+		var box:=Vector2i(790,755)
 		assert(img.get_region(Rect2i(Vector2i(center)-box/2,box).intersection(Rect2i(Vector2i.ZERO,img.get_size()))).save_png(out.path_join(label+"-"+entry[0]+".png"))==OK)
 	for node in hidden: node.show()
 func capsule(a: Vector3,b: Vector3,c: Vector3,d: Vector3,r: float) -> float:
@@ -104,10 +104,22 @@ func run():
 	m.meta.hints_seen=true
 	m.flow.force_defaults(true)
 	m.flow.user_bats_first=true
-	m.rng.seed=42
+	m.rng.seed=139822
 	m.flow.launch_match()
+	# The CPU feed now targets arrival at the crease, rather than pitch mark.
+	# Keep this a real match ball; line up with its predicted crossing first.
+	m.rng.seed=139822
+	m.ball_kind=0
+	m.balls=0
 	m.next_ball()
+	actor=m.batter
+	view=actor.get_meta("integrated_batter")
+	view.set_process(false)
+	m.animate_bowler_arm(m.bstyle,float(m.bstyle.release))
 	m.deliver()
+	var feed: Dictionary = m.ph.inbound_sample(m.dd,m.ball_pos,m.delivery_launch,m.ball_kind,m.surface_at,m.Z_CONTACT)
+	actor.position = Vector3(feed.point.x+.12,actor.position.y,6.775)
+	view.address(0)
 	check(m.state==m.FLIGHT and m.locked_shot.is_empty(), "A real delivery starts with no bat swing")
 	var saved_actor: Vector3 = actor.position
 	var overlay := root.get_visible_rect().size
@@ -117,7 +129,7 @@ func run():
 	down.pressed=true
 	var drag:=InputEventScreenDrag.new()
 	drag.index=22
-	drag.position=down.position-Vector2(52,18)
+	drag.position=down.position+Vector2(sin(.75),-cos(.75))*46.0
 	# Walk the seeded physical ball into the existing timing window. The
 	# swipe below is the same one the live touch handler accepts.
 	var did_swing := false
@@ -125,9 +137,14 @@ func run():
 	var tick_count := 0
 	while m.state==m.FLIGHT and tick_count<280:
 		tick_count+=1
-		if not did_swing and m.ball_pos.z>=3.78:
+		if not did_swing and m.ball_pos.z>=m.Z_CONTACT-maxf(1.,m.ball_vel.z)*.080:
 			m._begin_bat_event(down)
 			m._owned_bat_event(drag)
+			var up := InputEventScreenTouch.new()
+			up.index=22
+			up.position=drag.position
+			up.pressed=false
+			m._owned_bat_event(up)
 			did_swing=true
 			check(m.shot_accepted and not m.locked_shot.is_empty(),"Real touch drag triggers the imported swing")
 		m.advance_live_clock(m.LIVE_TICK)

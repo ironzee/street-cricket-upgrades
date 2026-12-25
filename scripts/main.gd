@@ -3097,7 +3097,7 @@ func planned_over_delivery(over: int) -> Dictionary:
 		keeper_over = over
 		over_deliveries.clear()
 		over_spin = (over == 1 or margin >= 0.34) and margin < 0.72
-	var chosen: Dictionary = ph.roll_over_delivery(over, ceili(TOTAL_BALLS / 6.0), ex.diff_i, over_spin, over_deliveries)
+	var chosen: Dictionary = ph.roll_over_delivery(over, ceili(TOTAL_BALLS / 6.0), ex.diff_i, over_spin, over_deliveries, true)
 	over_deliveries.append(chosen.type)
 	return chosen
 
@@ -3425,16 +3425,8 @@ func deliver():
 		held_hb.visible = false
 		held_hb = null
 	use_swipe_ang = false
-	var line_r = rng.randf()
-	var x_t: float
-	if line_r < 0.60:
-		x_t = rng.randf_range(-0.30, 0.30)
-	elif line_r < 0.85:
-		x_t = rng.randf_range(0.50, 1.00)
-	else:
-		x_t = rng.randf_range(-1.00, -0.50)
-	var len_r = rng.randf()
-	var z_t = 4.6 if len_r < 0.35 else (2.6 if len_r < 0.75 else 0.9)
+	var x_t := 0.0
+	var z_t := 0.0
 	# EXTRAS: wides and no-balls (match mode only; practice stays clean)
 	cur_wide = false
 	cur_noball = false
@@ -3462,13 +3454,16 @@ func deliver():
 	if cur_wide:
 		dd.x_t = x_t
 		dd.swing = 0.0
-	elif flow.mode != "match" or true:
-		x_t = dd.x_t
+	elif not dd.has("strike_x"):
+		dd = ph.batting_feed(dd, -1.0 if lefty else 1.0)
+		x_t = dd.strike_x
+	else:
+		x_t = dd.strike_x
 	ball_pos = bowler_release_point()
 	inbound_clock = 0.0
-	delivery_launch = ph.launch(dd, ball_pos, ball_kind)
+	delivery_launch = ph.fit_batting_feed(dd, ball_pos, ball_kind, surface_at)
 	ball_vel = delivery_launch.vel
-	var pred: Vector3 = ph.predict_at_stumps(dd, ball_pos, ball_kind, surface_at)
+	var pred: Vector3 = ph.inbound_sample(dd,ball_pos,delivery_launch,ball_kind,surface_at,Z_STUMPS).point if dd.has("strike_x") else ph.predict_at_stumps(dd, ball_pos, ball_kind, surface_at)
 	ball_rolling = false
 	seam_spin = Vector3.ZERO
 	stump_bound = abs(pred.x) < 0.38
@@ -3597,8 +3592,8 @@ func _on_swing(gesture_power: float = 0.0, gesture_loft: bool = false):
 	var line := clampf(ball_pos.x + ball_vel.x * to_plane, -2.0, 2.0)
 	var h := clampf(ball_pos.y + ball_vel.y * to_plane - 0.5 * ph.gravity_for(dd, bounced, true) * to_plane * to_plane, 0.16, 2.6)
 	if not bounced and to_plane > 0.04:
-		line = float(dd.get("x_t", line))
-		h = float(dd.get("h_c", h))
+		line = float(dd.get("strike_x", dd.get("x_t", line)))
+		h = float(dd.get("strike_y", dd.get("h_c", h)))
 	var chosen: String = ph.choose_shot(aim, want_loft, tapped, dd, h, line * hand, block_mode, point_field_is_up(hand))
 	if flow.mode == "practice" and flow.trainer_matches(aim,want_loft,tapped):
 		chosen = flow.trainer_shot
@@ -3621,7 +3616,7 @@ func _on_swing(gesture_power: float = 0.0, gesture_loft: bool = false):
 		locked_shot.zone_z = clampf(maxf(ball_pos.z, Z_CONTACT), Z_CONTACT, Z_STUMPS - .14)
 		locked_shot.timing = (ball_pos.z - Z_CONTACT) / maxf(1.0,ball_vel.z)
 		locked_shot.new_bat_target = integrated_contact_target(float(locked_shot.zone_z))
-		imported.begin_swing()
+		imported.begin_swing(String(locked_shot.clip))
 	else:
 		var blade_z := (Chars.bat_transform(batter) * Chars.Teen.BLADE_CENTER).z
 		locked_shot.zone_z = clampf(maxf(ball_pos.z, blade_z), Z_CONTACT - 0.50, Z_STUMPS - 0.14)
@@ -7278,6 +7273,8 @@ func _promote_swipe_loft():
 	shot_kind = clip
 	Chars.play_controlled(batter, locked_shot.clip)
 	ap.seek(phase, true)
+	if batter.has_meta("integrated_batter"):
+		batter.get_meta("integrated_batter").set_shot_clip(String(locked_shot.clip))
 
 func _bat_drag_update(delta: float):
 	if not batting_gestures_active():
