@@ -561,6 +561,8 @@ func trainer_feed(hand: float) -> Dictionary:
 	delivery.h_c = float(v[3])
 	delivery.z_t = m.ph.LENGTHS[v[1]][0]
 	delivery.kmh = 86.0 if v[0] != "fast" else 125.0
+	delivery.strike_x = clampf(float(v[2]),-.59,.69)*hand
+	m.ph.limit_batting_height(delivery)
 	return delivery
 
 func trainer_matches(aim: float, loft: bool, tapped: bool) -> bool:

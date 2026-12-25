@@ -1,5 +1,11 @@
 # Changelog (upgrade #231)
 
+## b139: Shot variety and reachable batting feeds
+
+- Use the selected shot's legacy movement as the body reference for the integrated batter. Add distinct bat paths and follow-throughs, keep both hands on the supplied bat, and keep contact on the moving blade.
+- Lift the bat back and up during the run-up. Keep the original model and bat files untouched.
+- Aim normal CPU deliveries at the batting plane: 65% around the stumps, 25% just outside off, and 10% leg side. Cap incoming height for each length; reserve bouncers and wides for rare deliveries. Leave swipe and drag controls, gameplay camera, swing timing, and scoring rules in place.
+
 ## b138: Batting performance
 
 - Avoid redundant swing-pose solves during the fixed physics loop. Keep every blade-to-ball probe and draw the swing once per rendered frame.

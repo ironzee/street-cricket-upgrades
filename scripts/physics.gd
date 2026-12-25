@@ -116,6 +116,7 @@ var wx_grip := 1.0
 var wx_swing := 1.0
 var wx_turn := 1.0
 var wear := 0.0
+var batting_bouncer_in := 0
 
 func make_delivery(type_key: String, length_key := "", line_key := "") -> Dictionary:
 	var t = TYPES[type_key]
@@ -143,7 +144,7 @@ func roll_delivery(over_i: int, total_overs: int, diff_i: int) -> Dictionary:
 	var key = pick_weighted(phase_weights(over_i, total_overs, diff_i))
 	return make_delivery(key)
 
-func roll_over_delivery(over: int, overs: int, difficulty: int, spin: bool, prior: Array = []) -> Dictionary:
+func roll_over_delivery(over: int, overs: int, difficulty: int, spin: bool, prior: Array = [], for_player := false) -> Dictionary:
 	var weights := phase_weights(over, overs, difficulty)
 	for k in weights.keys():
 		if (k in ["offspin", "legspin", "googly", "doosra", "carrom"]) != spin:
@@ -160,14 +161,48 @@ func roll_over_delivery(over: int, overs: int, difficulty: int, spin: bool, prio
 		weights[k] *= pow(mult, prior.count(k))
 	if prior.size() >= 2 and prior[-1] == prior[-2]:
 		weights.erase(prior[-1])
+	if for_player:
+		weights.erase("bouncer")
+		# Keep the first bouncer unpredictable and let only a pace bowler
+		# serve it. Count the spin overs toward the interval too.
+		if batting_bouncer_in == 0: batting_bouncer_in = rng.randi_range(4,24)
+		batting_bouncer_in = maxi(1,batting_bouncer_in-1) if spin else batting_bouncer_in-1
+		if batting_bouncer_in <= 0:
+			batting_bouncer_in = rng.randi_range(21,27)
+			return make_delivery("bouncer")
+		var key := pick_weighted(weights)
+		var lengths: Dictionary = TYPES[key].len.duplicate()
+		lengths.erase("bouncer")
+		return make_delivery(key,pick_weighted(lengths))
 	return make_delivery(pick_weighted(weights))
+
+# Regular CPU deliveries to the player. These refer to the batting plane,
+# not the pitch mark; a spinner can pitch away from the line it arrives on.
+func batting_feed(d: Dictionary, hand: float) -> Dictionary:
+	var line := rng.randf()
+	if line < .65:
+		d.line = "stumps"
+		d.strike_x = rng.randf_range(-.23,.26)*hand
+	elif line < .90:
+		d.line = "off"
+		d.strike_x = rng.randf_range(.38,.69)*hand
+	else:
+		d.line = "leg"
+		d.strike_x = rng.randf_range(-.59,-.36)*hand
+	limit_batting_height(d)
+	return d
+
+func limit_batting_height(d: Dictionary) -> void:
+	var cap := 1.50 if d.length=="bouncer" else (1.30 if d.length=="short" else 1.12)
+	d.strike_y = clampf(float(d.h_c),.18,cap-.028)
+	d.strike_cap = cap
 
 # Keep genuine wides and their scoring. For the player, reserve them for
 # the very ends of the aim meter; normal variation cannot push an ordinary
 # tap near off stump into a wide. Same curve for marker and release.
 const WIDE_LINE_X := 1.35
 const USER_BOWL_LINE_JITTER := 0.025
-const BOT_WIDE_CHANCE := 0.02
+const BOT_WIDE_CHANCE := 0.008
 
 static func aimed_bowling_line(direction: float) -> float:
 	var d := clampf(direction, -1.0, 1.0)
@@ -223,6 +258,59 @@ func launch(d: Dictionary, release: Vector3, kind := 0) -> Dictionary:
 	return {"pos": release, "vel": Vector3(vx, vy, v), "ax": ax, "tp": tp, "z_release": release.z,
 		"grip": d.grip * wx_grip, "turn": d.turn * wx_turn * (1.0 + wear * 0.8) * float(model.turn) + wear_kick,
 		"bounce_vy": (ct - BALL_RADIUS + 0.5 * GRAV * tc * tc) / tc if d.z_t < Z_CONTACT else 3.0}
+
+# Match the live inbound integrator at release. The ball is never clamped
+# or teleported during flight; only the release aim and first bounce are tuned.
+func inbound_sample(d: Dictionary, release: Vector3, start: Dictionary, kind: int, lookup: Callable, plane: float) -> Dictionary:
+	var pos := release
+	var vel: Vector3 = start.vel
+	var bounced := false
+	var rolling := false
+	var air_ticks := 0
+	const DT := 1.0/240.0
+	for i in range(1300):
+		var prior := pos
+		var where: String = lookup.call(pos+vel*DT) if lookup.is_valid() else "mat"
+		if rolling:
+			var slow := roll(vel,where,kind,DT)
+			pos += (vel+slow)*(.5*DT)
+			vel = slow
+		else:
+			vel = integrate_air(pos,vel,d,start,kind,DT,true,not bounced)
+			pos += vel*DT
+			if pos.y <= BALL_RADIUS and vel.y < 0.0:
+				pos.y = BALL_RADIUS
+				vel = bounce(d,start,vel,where,kind,not bounced)
+				if bounced and vel.y<.66: rolling=true
+				bounced=true
+		if bounced: air_ticks+=1
+		if pos.z >= plane:
+			var u := clampf((plane-prior.z)/maxf(.0001,pos.z-prior.z),0.0,1.0)
+			return {"point":prior.lerp(pos,u),"time":(i+u)*DT,"after":maxf(.02,(air_ticks-1+u)*DT)}
+	return {"point":pos,"time":5.42,"after":.02}
+
+func fit_batting_feed(d: Dictionary, release: Vector3, kind: int, lookup: Callable) -> Dictionary:
+	var start := launch(d,release,kind)
+	if not d.has("strike_x"): return start
+	var want := Vector2(d.strike_x,d.strike_y)
+	var best := start.duplicate()
+	var min_error := INF
+	for i in range(5):
+		var at := inbound_sample(d,release,start,kind,lookup,Z_CONTACT)
+		var point: Vector3 = at.point
+		var xerr := want.x-point.x
+		var yerr := want.y-point.y
+		var error := absf(xerr)+absf(yerr)*.8+maxf(0.,point.y-float(d.strike_cap))*30.0
+		if error<min_error:
+			min_error=error
+			best=start.duplicate()
+		if absf(xerr)<.003 and absf(yerr)<.006: break
+		var v: Vector3 = start.vel
+		v.x += xerr/maxf(.3,at.time)*1.05
+		start.vel=v
+		var gain := maxf(.065,float(at.after)*float(BALL_MODELS[kind].delivery))
+		start.bounce_vy=maxf(.33,float(start.bounce_vy)+clampf(yerr/gain,-2.75,2.75))
+	return best
 
 func gravity_for(d: Dictionary, bounced: bool, flying: bool) -> float:
 	return float(d.get("g_pre", GRAV)) if flying and not bounced else GRAV
