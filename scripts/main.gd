@@ -3722,6 +3722,7 @@ func try_integrated_contact(previous: Vector3, imported: Node3D) -> void:
 		locked_shot.guide=guide
 		locked_shot.pose_center=imported.blade().origin
 		if not contact(hit): ball_pos=incoming
+		else: imported.brake_on_blade(hit_time) # visual only, after scoring accepts the overlap
 	elif incoming.z > zone+.46:
 		mark_swing_miss(locked_shot.name)
 

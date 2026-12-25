@@ -1,5 +1,11 @@
 # Changelog (upgrade #231)
 
+## b141: Five retargeted batting shots
+
+- Retarget Cover Drive, Forward Defence, Pull Shot, Square Cut and Sweep from the supplied motion. Start at the v2 backlift. Trim the source reset, shorten the attack pause, check the defence on the actual hit pose, and finish the square cut down.
+- Keep the current batter, original bat, Orthodox v2 stance and straight drive, and all other shots. Very low cover drives retain their prior motion where the longer bat cannot follow the new path. Ball contact still uses the moving blade.
+- No changes to swipe or drag controls, gameplay camera, delivery or shot timing, or scoring rules.
+
 ## b140: Orthodox batting stance and front-foot straight drive
 
 - Retarget only the supplied Orthodox v2 stance and front-foot straight drive. Keep the current batter, textures, bat, and two-handed grip. The drive uses its existing gameplay clock and still hits on the moving blade.

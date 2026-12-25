@@ -43,6 +43,10 @@ var address_track: Array = []
 var swing_track: Array = []
 static var poses: Dictionary = {}
 static var orthodox: Dictionary = {}
+static var cricket_bank: Dictionary = {}
+static var cricket_paths: Dictionary = {}
+const CRICKET_PATH_FILE := "res://character/materials/cricket_grip_track.json"
+const CRICKET_BANK_FILE := "res://character/materials/cricket_motion_bank.json"
 const ORTHODOX_FILE := "res://character/materials/orthodox_v2_motion.json"
 const MOTION_STRIDE := 104 # 52 little-endian signed samples per frame
 const MOTION_UNITS := 8192.0
@@ -123,6 +127,23 @@ func setup(k: Node3D) -> bool:
 	if orthodox_grips.is_empty() and FileAccess.file_exists(ORTHODOX_GRIP_FILE):
 		var baked: Variant=JSON.parse_string(FileAccess.get_file_as_string(ORTHODOX_GRIP_FILE))
 		if baked is Array and baked.size()==97 and baked[0] is Array and baked[0].size()==10: orthodox_grips=baked
+	if cricket_bank.is_empty() and FileAccess.file_exists(CRICKET_BANK_FILE):
+		var bank: Variant = JSON.parse_string(FileAccess.get_file_as_string(CRICKET_BANK_FILE))
+		if bank is Dictionary and bank.get("rate") == 60 and bank.get("stride") == 52 and bank.get("units") == int(MOTION_UNITS):
+			for key in bank.clips:
+				var entry: Dictionary = bank.clips[key]
+				var size := int(entry.samples)*MOTION_STRIDE
+				var raw := Marshalls.base64_to_raw(entry.data).decompress(size,FileAccess.COMPRESSION_DEFLATE)
+				if raw.size() == size:
+					cricket_bank[key] = raw
+	if cricket_paths.is_empty() and FileAccess.file_exists(CRICKET_PATH_FILE):
+		var clean: Variant=JSON.parse_string(FileAccess.get_file_as_string(CRICKET_PATH_FILE))
+		if clean is Dictionary and clean.get("rate")==240 and clean.get("units")==10000:
+			for key in clean.clips:
+				var entry: Dictionary=clean.clips[key]
+				var size := int(entry.samples)*26
+				var raw := Marshalls.base64_to_raw(entry.data).decompress(size,FileAccess.COMPRESSION_DEFLATE)
+				if raw.size()==size: cricket_paths[key]=[raw,vector_row(entry.guide)]
 	orthodox_address_track=orthodox_grips
 	address_track=poses.get("address",[])
 	swing_track=poses.get("swing",[])
@@ -385,6 +406,8 @@ func grip_base_cost(handle: Transform3D, neutral: Transform3D, target: Vector3, 
 		var angle := bake_ref.basis.get_rotation_quaternion().angle_to(handle.basis.get_rotation_quaternion())
 		var limit := 1.18 if last_time < 0.0 else 2.15
 		continuity=angle*.18+maxf(0.,angle-.14)*(limit if bake_active else 1.48)+bake_ref.origin.distance_to(handle.origin)*(.80 if bake_active else .38)
+	if path_correction:
+		continuity+=bake_ref.basis.get_rotation_quaternion().angle_to(handle.basis.get_rotation_quaternion())*6.5+bake_ref.origin.distance_to(handle.origin)*18.0
 	if bake_active:
 		continuity+=handle.basis.y.angle_to(neutral.basis.y)*(2.75 if last_time<0.0 and bake_ref_valid else .13)
 	if fit_front_load > 0.0:
@@ -402,6 +425,8 @@ func grip_cost(base: float, evaluation: Array) -> float:
 	if orthodox_guard:
 		return base+shaft_penalty(evaluation[0])+maxf(0.0,.010-evaluation[1])*80.+evaluation[2]*85.0+evaluation[4]
 	var crossing := maxf(0.,.008-evaluation[1])*57.0 if not shot_shape.is_empty() else maxf(0.,.003-evaluation[1])*13.0
+	if path_correction:
+		return base+maxf(0.,.010-evaluation[0])*420.+maxf(0.,.010-evaluation[1])*170.+evaluation[2]*100.+evaluation[4]*.24
 	return base+shaft_penalty(evaluation[0])+crossing+evaluation[2]*4.0+evaluation[4]
 
 var grip_clearance := 0.0
@@ -435,7 +460,7 @@ func fit_grip(requested: Transform3D, addressing := false, ground_toe := false, 
 	if not addressing and not bake_active and not from_corridor:
 		# Keep the follow-through on the chest side of the shoulders rather
 		# than letting the legacy finish pull the handle into the crossing arms.
-		if not shot_shape.is_empty() and shot_name != "straight_drive":
+		if not path_correction and not shot_shape.is_empty() and shot_name != "straight_drive":
 			var follow_space := smoothstep(.385,.485,last_time)*(1.0-.15*smoothstep(.60,.70,last_time))
 			handle.origin+=body.z*(.25*follow_space)+Vector3.UP*(.016*follow_space)
 		var lead_space := smoothstep(.205,.228,last_time)*(1.0-smoothstep(.237,.269,last_time))
@@ -791,7 +816,10 @@ func address(dt: float) -> void:
 # Only keyed motion enters the game. The existing skeleton, glove bind pose,
 # shape of the blade and the attachment inside the right glove are unchanged.
 func orthodox_track(key: String, seconds: float) -> void:
-	orthodox_data=orthodox[key]
+	motion_track(orthodox[key],seconds)
+
+func motion_track(data: PackedByteArray, seconds: float) -> void:
+	orthodox_data=data
 	orthodox_phase=clampf(seconds*60.0,0.0,float(orthodox_data.size()/MOTION_STRIDE-1))
 
 func motion_vec(offset: int) -> Vector3:
@@ -871,6 +899,122 @@ func orthodox_drive_handle(t: float, guide: Vector3, follow_in: float) -> Transf
 	wanted.origin.y+=maxf(0.0,.018-(wanted*CLUB_TOE).y)
 	return shot_initial_handle.interpolate_with(wanted,smoothstep(.0,.066,t))
 
+func cricket_time(t: float) -> float:
+	# Use the existing strike clock. At .30 an attacking clip is between
+	# the poses on either side of its source stall, not sitting on it.
+	if shot_name == "defend":
+		if t < .30: return lerpf(.36,.6833,smoothstep(.12,.30,t))
+		return .6833
+	if t < .30:
+		var u := clampf((t-.105)/.195,0.0,1.0)
+		return lerpf(22.0,41.5,u*u*(2.0-u))/60.
+	if t < .51:
+		var u := (t-.30)/.21
+		return (41.5+21.0*u+10.5*u*u-14.0*u*u*u)/60.
+	return 59./60.
+
+func cricket_handle(t: float, guide: Vector3, recovery: float, stance: Transform3D) -> Transform3D:
+	var old := retarget_handle(t,track_pose(t),guide)
+	var next := orthodox_handle()
+	# Keep the established overlap envelope at impact; play the borrowed
+	# approach and follow-through around it without changing the ball path.
+	var window := smoothstep(.145,.224,t)*(1.0-smoothstep(.330,.403,t))
+	var amount := smoothstep(.07,.19,t)*(.88-.88*window)
+	var lower := smoothstep(.317,.484,t)
+	if shot_name == "cut":
+		# The source blade lifts at the finish. Keep its across-body arc but
+		# drive the toe downward to finish below the line of impact.
+		var shaft := next.basis.y
+		var down := Vector3(shaft.x,minf(shaft.y,-.58),shaft.z).normalized()
+		var axis := shaft.slerp(down,lower)
+		next.basis = Basis(Quaternion(shaft,axis))*next.basis
+		next.origin.y -= .09*lower
+	var shaft := old.basis.y.slerp(next.basis.y,amount).normalized()
+	var from_old := Basis(Quaternion(old.basis.y,shaft))*old.basis.z
+	var from_next := Basis(Quaternion(next.basis.y,shaft))*next.basis.z
+	var turn := from_old.signed_angle_to(from_next,shaft)*amount
+	var face := Basis(shaft,turn)*basis_y(shaft,from_old)
+	var center := (old*BLADE_CENTER).lerp(next*BLADE_CENTER,amount)
+	var wanted := Transform3D(face,center-face*BLADE_CENTER)
+	wanted = shot_initial_handle.interpolate_with(wanted,smoothstep(.04,.155,t))
+	wanted = wanted.interpolate_with(stance,recovery)
+	wanted.origin.y+=maxf(0.0,.014-(wanted*CLUB_TOE).y)
+	return wanted
+
+func path_number(raw: PackedByteArray, index: int) -> float:
+	return raw.decode_s16(index*2)/10000.
+
+func path_pose(key: String, t: float) -> Array:
+	var raw: PackedByteArray=cricket_paths[key][0]
+	var phase := clampf(t*240.0,0.,float(raw.size()/26-1))
+	var i:=int(phase)*13
+	var j:=mini(i+13,raw.size()/2-13)
+	var u:=phase-floorf(phase)
+	var pt := func(a: int, k: int) -> Vector3:
+		return Vector3(path_number(raw,a+k),path_number(raw,a+k+1),path_number(raw,a+k+2))
+	var aq:=Quaternion(path_number(raw,i+3),path_number(raw,i+4),path_number(raw,i+5),path_number(raw,i+6)).normalized()
+	var bq:=Quaternion(path_number(raw,j+3),path_number(raw,j+4),path_number(raw,j+5),path_number(raw,j+6)).normalized()
+	return [Transform3D(Basis(aq.slerp(bq,u)),pt.call(i,0).lerp(pt.call(j,0),u)),pt.call(i,7).lerp(pt.call(j,7),u),pt.call(i,10).lerp(pt.call(j,10),u)]
+
+var path_correction := false
+func apply_cricket_path(t: float,guide: Vector3,recover: float) -> void:
+	var pose := path_pose(shot_name,t)
+	var base_guide: Vector3=cricket_paths[shot_name][1]
+	var shift := Vector3.ZERO
+	var held: Transform3D=pose[0]
+	var reh: Vector3=pose[1]
+	var leh: Vector3=pose[2]
+	var guide_weight := smoothstep(.09,.231,t)*(1.0-smoothstep(.315,.485,t))
+	if guide.is_finite():
+		var incoming := rig.global_transform.affine_inverse()*guide
+		shift=(incoming-base_guide)*guide_weight
+		shift.z*=.90
+		held.origin+=shift
+	if t < .065: held=shot_initial_handle.interpolate_with(held,smoothstep(.0,.065,t))
+	if t >= defensive_stop_at:
+		# Work from the actual contact pose and rotate around the shaft's
+		# safest arc instead of rolling across a quaternion hemisphere.
+		var stance_mark: Transform3D=path_pose(shot_name,.75)[0]
+		var shaft := defensive_stop.basis.y.slerp(stance_mark.basis.y,recover).normalized()
+		var first := Basis(Quaternion(defensive_stop.basis.y,shaft))*defensive_stop.basis.z
+		var dest := Basis(Quaternion(stance_mark.basis.y,shaft))*stance_mark.basis.z
+		var roll := first.signed_angle_to(dest,shaft)*smoothstep(.23,1.0,recover)
+		var room := bone("Spine1").basis.z.normalized()*.048*sin(recover*PI)
+		held=Transform3D(Basis(shaft,roll)*basis_y(shaft,first),defensive_stop.origin.lerp(stance_mark.origin,recover)+room)
+		reh=bone("RightForeArm").origin.lerp(reh,recover)
+		leh=bone("LeftForeArm").origin.lerp(leh,recover)
+	held.origin.y+=maxf(0.0,.021-(held*CLUB_TOE).y)
+	var rs := bone("RightArm").origin
+	var ls := bone("LeftArm").origin
+	var rr := reach("Right")
+	var lr := reach("Left")
+	held=couple(held,rs,ls,rr,lr,14)
+	var right := held*wrist_from_handle
+	var left := left_target(held,ls)
+	var shoulders: Array[Vector3] = [rs,ls]
+	var lengths: Array[Vector2] = []
+	for side in ["Right","Left"]:
+		var elbow := bone(side+"ForeArm").origin
+		lengths.append(Vector2(elbow.distance_to(bone(side+"Arm").origin),elbow.distance_to(bone(side+"Hand").origin)))
+	var hints: Array[Vector3] = [reh+shift*.35,leh+shift*.35]
+	var torso := bone("Spine1").origin
+	var head := bone("Head").origin
+	var hull := [bone("Hips").origin,torso,.095,torso,torso+Vector3.UP*.065,.099,head,head+Vector3.UP*.074,.092]
+	for side in ["Left","Right"]:
+		hull.append_array([bone(side+"UpLeg").origin,bone(side+"Leg").origin,.057,bone(side+"Leg").origin,bone(side+"Foot").origin,.052])
+	var fit := fit_targets(held,shoulders,lengths,hints,hull)
+	if minf(fit[0],fit[1]) < .002 or fit[2]>.001:
+		bake_ref=held
+		bake_ref_valid=true
+		path_correction=true
+		fit_grip(held,false,false,guide,guide_weight*.62)
+		path_correction=false
+		return
+	arm("Right",right.origin,right.basis,fit[3][0])
+	arm("Left",left.origin,left.basis,fit[3][1])
+	left_error=bone("LeftHand").origin.distance_to(left.origin)
+	measure_arms()
+
 func vector_row(v: Array) -> Vector3:
 	return Vector3(v[0],v[1],v[2])
 
@@ -939,6 +1083,20 @@ var shot_spine_track := -1
 var shot_head_track := -1
 var shot_hips_rot := -1
 var shot_initial_handle := Transform3D.IDENTITY
+var defensive_stop_at := INF
+var low_cover_fallback := false
+var cover_line_known := false
+var defensive_stop := Transform3D.IDENTITY
+var defensive_body: Array[Quaternion] = []
+var defensive_hip := Vector3.ZERO
+
+func brake_on_blade(contact_time: float) -> void:
+	if shot_name != "defend" or not cricket_bank.has("defend"): return
+	defensive_stop_at=contact_time
+	defensive_stop=handle_pose()
+	defensive_body.clear()
+	for i in range(rig.get_bone_count()): defensive_body.append(rig.get_bone_pose_rotation(i))
+	defensive_hip=bone("Hips").origin
 
 func retarget_body(t: float) -> void:
 	if not shot_anim or shot_shape.is_empty(): return
@@ -999,6 +1157,9 @@ func retarget_handle(t: float, handle: Transform3D, guide: Vector3) -> Transform
 
 func set_shot_clip(locked_clip: String) -> void:
 	last_time = -1.0
+	defensive_stop_at=INF
+	low_cover_fallback=false
+	cover_line_known=false
 	shot_anim=null
 	shot_shape=[]
 	shot_name=locked_clip.trim_prefix("bat_")
@@ -1026,6 +1187,13 @@ func sample(t: float, guide := Vector3.INF) -> Transform3D:
 	last_time = t
 	last_guide = guide
 	begin_swing()
+	if shot_name=="cover_drive" and not cover_line_known and guide.is_finite():
+		# The new clip cannot safely get its longer blade under very low
+		# deliveries. Keep the existing cover-drive pose for that case.
+		low_cover_fallback=(rig.global_transform.affine_inverse()*guide).y<.208
+		cover_line_known=true
+	var new_clip := not low_cover_fallback and cricket_bank.has(shot_name)
+	if new_clip: rig.reset_bone_poses()
 	var clip_t := lerpf(.43,1.12,t/.20) if t < .20 else (lerpf(1.12,CLIP_CONTACT,(t-.20)/.10) if t<CLOCK_CONTACT else lerpf(CLIP_CONTACT,CLIP_FINISH,clampf((t-CLOCK_CONTACT)/.40,0,1)))
 	swing.seek(clip_t,true)
 	var h := bone("Hips").origin
@@ -1037,6 +1205,9 @@ func sample(t: float, guide := Vector3.INF) -> Transform3D:
 		set_origin("Hips",address_hip.lerp(bone("Hips").origin,blend))
 	orthodox_mix=0.0
 	var straight := not bake_active and shot_name == "straight_drive" and orthodox.has("drive")
+	var motion: PackedByteArray = PackedByteArray() if straight or bake_active or not new_clip else cricket_bank.get(shot_name,PackedByteArray())
+	var recover := smoothstep(.555,.742,t)
+	var stance := Transform3D.IDENTITY
 	var follow_in := 0.0
 	if straight:
 		orthodox_track("drive",orthodox_drive_time(t))
@@ -1052,16 +1223,43 @@ func sample(t: float, guide := Vector3.INF) -> Transform3D:
 		orthodox_body(smoothstep(.0,.07,t)*.95,0.0,step_in,follow_in)
 	else:
 		retarget_body(t)
+		if not motion.is_empty():
+			motion_track(motion,cricket_time(t))
+			var near_contact := smoothstep(.155,.226,t)*(1.0-smoothstep(.335,.405,t))
+			var back := -.055*smoothstep(.14,.44,t) if shot_name == "cut" else 0.0
+			orthodox_body(smoothstep(.07,.186,t)*(.82-.82*near_contact),0.0,0.0,back)
+			if t >= defensive_stop_at:
+				for i in range(rig.get_bone_count()): rig.set_bone_pose_rotation(i,defensive_body[i])
+				set_origin("Hips",defensive_hip)
+			if recover > 0.0:
+				var saved_phase := orthodox_phase
+				orthodox_track("stance",orthodox_address_t)
+				orthodox_body(recover)
+				stance=orthodox_handle()
+				motion_track(motion,saved_phase/60.)
 		ground()
 	var weight := smoothstep(.18,.285,t)*(1.0-smoothstep(.322,.392,t))
 	if not bake_active and swing_track.size()>=85:
 		weight*=smoothstep(.182,.263,t)*(1.0-smoothstep(.319,.39,t))
 	var authored := handle_pose()
 	if not bake_active and swing_track.size()>=85:
-		authored=orthodox_drive_handle(t,guide,follow_in) if straight else retarget_handle(t,track_pose(t),guide)
+		if straight: authored=orthodox_drive_handle(t,guide,follow_in)
+		elif t >= defensive_stop_at:
+			# A successful soft block is checked on the exact moving blade
+			# pose that hit, then eases away with the body during recovery.
+			authored=defensive_stop.interpolate_with(stance,recover)
+			if recover == 0.0:
+				rig.force_update_all_bone_transforms()
+				return blade()
+			weight=0.0
+		elif not motion.is_empty(): authored=cricket_handle(t,guide,recover,stance)
+		else: authored=retarget_handle(t,track_pose(t),guide)
 		bake_ref=authored
 		bake_ref_valid=true
-	fit_grip(authored,false,false,guide,weight)
+	if not motion.is_empty() and cricket_paths.has(shot_name):
+		apply_cricket_path(t,guide,recover)
+	else:
+		fit_grip(authored,false,false,guide,weight)
 	if not bake_active: bake_ref_valid=false
 	rig.force_update_all_bone_transforms()
 	return blade()
