@@ -347,9 +347,10 @@ func fit_targets(bat: Transform3D, shoulders: Array[Vector3], lengths: Array[Vec
 		var axis := (w-s).normalized()
 		var corner := e
 		var natural_cost := arm_cost(s,e,wrists[i],hints[i],i)
-		var arm_clearance_cost := 24.0 if not shot_shape.is_empty() and last_time>.38 else 9.0
+		var arm_clearance_cost := 135.0 if fitting_cricket_path else (24.0 if not shot_shape.is_empty() and last_time>.38 else 9.0)
 		var best_cost := natural_cost+maxf(0.,.008-articulated)*arm_clearance_cost
-		for yaw: float in ELBOW_WIDE if articulated < .009 else (ELBOW_NARROW if best_cost > .003 else []):
+		var angles: Array = [-1.86,-1.60,-1.39,-1.19,-1.00,-.82,-.65,-.50,-.36,-.23,-.11,.11,.23,.36,.50,.65,.82,1.00,1.19,1.39,1.60,1.86] if fitting_cricket_path and articulated<.014 else (ELBOW_WIDE if articulated < .009 else (ELBOW_NARROW if best_cost > .003 else []))
+		for yaw: float in angles:
 			var trial := s+Basis(axis,yaw)*(corner-s)
 			var trial_cost := arm_cost(s,trial,wrists[i],hints[i],i)
 			var yaw_cost := absf(yaw)*.006
@@ -370,6 +371,8 @@ func fit_targets(bat: Transform3D, shoulders: Array[Vector3], lengths: Array[Vec
 			return []
 	var crossed := capsule(elbows[0],right.origin,elbows[1],left.origin,.039)
 	var reach_over := maxf(0.0,shoulders[0].distance_to(right.origin)-lengths[0].x-lengths[0].y+.002)+maxf(0.0,shoulders[1].distance_to(left.origin)-lengths[1].x-lengths[1].y+.002)
+	if path_correction:
+		reach_over+=maxf(0.,absf(lengths[0].x-lengths[0].y)+.004-shoulders[0].distance_to(right.origin))+maxf(0.,absf(lengths[1].x-lengths[1].y)+.004-shoulders[1].distance_to(left.origin))
 	return [clearance,crossed,reach_over,elbows,pose_cost]
 
 func couple(bat: Transform3D,rs: Vector3,ls: Vector3,rr: float,lr: float,passes: int) -> Transform3D:
@@ -379,6 +382,21 @@ func couple(bat: Transform3D,rs: Vector3,ls: Vector3,rr: float,lr: float,passes:
 		if d1.length() > rr: bat.origin+=d1.limit_length(rr)-d1
 		var d2 := left_wrist(bat,ls)-ls
 		if d2.length() > lr: bat.origin+=d2.limit_length(lr)-d2
+	return bat
+
+# The exact two-hand fit must stay away from full extension and from
+# folding a wrist inside the difference between the two arm-bone lengths.
+func correct_coupled_distance(bat: Transform3D, shoulders: Array[Vector3], lengths: Array[Vector2], max_r: Vector2) -> Transform3D:
+	var min_r := Vector2(absf(lengths[0].x-lengths[0].y),absf(lengths[1].x-lengths[1].y))+Vector2(.011,.011)
+	for i in range(12):
+		var right := bat*wrist_from_handle.origin-shoulders[0]
+		var left := left_wrist(bat,shoulders[1])-shoulders[1]
+		var error_right := clampf(right.length(),min_r.x,max_r.x)-right.length()
+		var error_left := clampf(left.length(),min_r.y,max_r.y)-left.length()
+		if absf(error_right)+absf(error_left)<.0001: break
+		bat.origin+=right.normalized()*error_right
+		left=left_wrist(bat,shoulders[1])-shoulders[1]
+		bat.origin+=left.normalized()*(clampf(left.length(),min_r.y,max_r.y)-left.length())
 	return bat
 
 func goal_penalty(handle: Transform3D, guide: Vector3, weight: float) -> float:
@@ -630,12 +648,18 @@ func fit_grip(requested: Transform3D, addressing := false, ground_toe := false, 
 						cost=candidate
 						handle=trial
 						evaluated=result
+	if path_correction:
+		var snapped := correct_coupled_distance(handle,shoulders,lengths,Vector2(rr,lr))
+		var final_fit := fit_targets(snapped,shoulders,lengths,hints,hull)
+		if minf(final_fit[0],final_fit[1]) > .001 and final_fit[2] < .0001:
+			handle=snapped
+			evaluated=final_fit
 	var final_right: Transform3D = handle*wrist_adjust
 	var elbows: Array = evaluated[3]
 	arm("Right",final_right.origin,final_right.basis,elbows[0])
 	var left := left_target(handle_pose(),ls)
 	arm("Left",left.origin,left.basis,elbows[1])
-	if not addressing:
+	if not addressing and not path_correction:
 		tuck_back_elbow(.64*smoothstep(.245,.274,last_time)*(1.0-smoothstep(.306,.355,last_time)))
 	left_error = bone("LeftHand").origin.distance_to(left.origin)
 	grip_clearance=evaluated[0]
@@ -957,6 +981,44 @@ func path_pose(key: String, t: float) -> Array:
 	return [Transform3D(Basis(aq.slerp(bq,u)),pt.call(i,0).lerp(pt.call(j,0),u)),pt.call(i,7).lerp(pt.call(j,7),u),pt.call(i,10).lerp(pt.call(j,10),u)]
 
 var path_correction := false
+var fitting_cricket_path := false
+# Wrist and blade turn start at different points in these corridors. Do not
+# smooth only the rendered bat: the same pose also supplies the live blade.
+const CUT_CLEARANCE_ARCS := [
+	[.16486793756485,.23934930562973,-.03168854862452,-.01994852721691,.01078111305833,-.78390026092529,-.43490538001060,.12789508700371,.19769719243050,.27079284191132],
+]
+const PULL_CLEARANCE_ARCS := [
+	[0.15253058075905,0.23561275005341,0.01274914294481,0.01286053657532,0.01806896179914,-0.69701993465424,0.22973430156708,0.37668225169182,0.,0.],
+	[0.35293927590549,0.46634856067598,-0.0882343467474,0.09824400806427,-0.04978349435329,-1.22130336081982,1.67530853509903,1.19608127379417,0.14503437280655,0.14140775799751],
+	[.599,.674,0.,-.025,0.,-.35,-.30,0.,0.,0.],
+]
+func slide_clear_of_body(held: Transform3D, hull: Array, shoulders: Array[Vector3], lengths: Array[Vector2], reach_limits: Vector2, bias: Vector3) -> Transform3D:
+	# Prefer a small translation off the body before considering a different
+	# bat orientation. Preserve the authored face whenever both wrists can reach.
+	var start := held.origin
+	for j in range(9):
+		var correction := Vector3.ZERO
+		var deepest := 0.0
+		for k in range(0,hull.size(),3):
+			var limb_a: Vector3 = hull[k]
+			var limb_b: Vector3 = hull[k+1]
+			var r: float = hull[k+2]
+			for section in range(2):
+				var a: Vector3 = held*(Vector3(0,.18,-.037) if section==0 else Vector3(0,-.060,0))
+				var b: Vector3 = held*(CLUB_TOE if section==0 else Vector3(0,.112,-.023))
+				var nearest := Geometry3D.get_closest_points_between_segments(a,b,limb_a,limb_b)
+				var normal := nearest[0]-nearest[1]
+				var depth := r+(.028 if section==0 else .010)+.011-normal.length()
+				if depth <= deepest: continue
+				deepest=depth
+				correction=(normal.normalized()+bias*.18).normalized()*depth
+		if deepest <= .00007: break
+		held.origin+=correction
+		held.origin.y+=maxf(0.,.015-(held*CLUB_TOE).y)
+		held.origin=start+(held.origin-start).limit_length(.105)
+		held=correct_coupled_distance(held,shoulders,lengths,reach_limits)
+	return held
+
 func apply_cricket_path(t: float,guide: Vector3,recover: float) -> void:
 	var pose := path_pose(shot_name,t)
 	var base_guide: Vector3=cricket_paths[shot_name][1]
@@ -964,7 +1026,7 @@ func apply_cricket_path(t: float,guide: Vector3,recover: float) -> void:
 	var held: Transform3D=pose[0]
 	var reh: Vector3=pose[1]
 	var leh: Vector3=pose[2]
-	var guide_weight := smoothstep(.09,.231,t)*(1.0-smoothstep(.315,.485,t))
+	var guide_weight := smoothstep(.205,.235,t)*(1.0-smoothstep(.297,.352,t))
 	if guide.is_finite():
 		var incoming := rig.global_transform.affine_inverse()*guide
 		shift=(incoming-base_guide)*guide_weight
@@ -983,25 +1045,47 @@ func apply_cricket_path(t: float,guide: Vector3,recover: float) -> void:
 		held=Transform3D(Basis(shaft,roll)*basis_y(shaft,first),defensive_stop.origin.lerp(stance_mark.origin,recover)+room)
 		reh=bone("RightForeArm").origin.lerp(reh,recover)
 		leh=bone("LeftForeArm").origin.lerp(leh,recover)
+	for bridge: Array in PULL_CLEARANCE_ARCS if shot_name=="pull" else (CUT_CLEARANCE_ARCS if shot_name=="cut" else []):
+		if t<=float(bridge[0]) or t>=float(bridge[1]): continue
+		var a: Transform3D=path_pose(shot_name,bridge[0])[0]
+		var b: Transform3D=path_pose(shot_name,bridge[1])[0]
+		var p := (t-float(bridge[0]))/(float(bridge[1])-float(bridge[0]))
+		var turn_lead := float(bridge[8])
+		var shift_lead := float(bridge[9])
+		var u := smoothstep(0.,1.,p+shift_lead*sin(p*PI))
+		var turn_u := smoothstep(0.,1.,p+turn_lead*sin(p*PI))
+		var w := pow(sin(p*PI),2.)
+		var plain := a.interpolate_with(b,turn_u)
+		plain.origin=a.origin.lerp(b.origin,u)
+		var y := plain.basis.y.normalized()
+		var next_y := (y+Vector3(bridge[5],bridge[6],bridge[7])*w).normalized()
+		plain.basis=Basis(Quaternion(y,next_y))*plain.basis
+		plain.origin+=Vector3(bridge[2],bridge[3],bridge[4])*w+shift
+		var seam := smoothstep(0.,.14,p)*(1.0-smoothstep(.86,1.,p))
+		held=held.interpolate_with(plain,seam)
 	held.origin.y+=maxf(0.0,.021-(held*CLUB_TOE).y)
 	var rs := bone("RightArm").origin
 	var ls := bone("LeftArm").origin
 	var rr := reach("Right")
 	var lr := reach("Left")
 	held=couple(held,rs,ls,rr,lr,14)
-	var right := held*wrist_from_handle
-	var left := left_target(held,ls)
 	var shoulders: Array[Vector3] = [rs,ls]
 	var lengths: Array[Vector2] = []
 	for side in ["Right","Left"]:
 		var elbow := bone(side+"ForeArm").origin
 		lengths.append(Vector2(elbow.distance_to(bone(side+"Arm").origin),elbow.distance_to(bone(side+"Hand").origin)))
+	held=correct_coupled_distance(held,shoulders,lengths,Vector2(rr,lr))
+	var right := held*wrist_from_handle
+	var left := left_target(held,ls)
 	var hints: Array[Vector3] = [reh+shift*.35,leh+shift*.35]
 	var torso := bone("Spine1").origin
 	var head := bone("Head").origin
 	var hull := [bone("Hips").origin,torso,.095,torso,torso+Vector3.UP*.065,.099,head,head+Vector3.UP*.074,.092]
 	for side in ["Left","Right"]:
 		hull.append_array([bone(side+"UpLeg").origin,bone(side+"Leg").origin,.057,bone(side+"Leg").origin,bone(side+"Foot").origin,.052])
+	held=slide_clear_of_body(held,hull,shoulders,lengths,Vector2(rr,lr),bone("Spine1").basis.z.normalized())
+	right=held*wrist_from_handle
+	left=left_target(held,ls)
 	var fit := fit_targets(held,shoulders,lengths,hints,hull)
 	if minf(fit[0],fit[1]) < .002 or fit[2]>.001:
 		bake_ref=held
@@ -1257,7 +1341,9 @@ func sample(t: float, guide := Vector3.INF) -> Transform3D:
 		bake_ref=authored
 		bake_ref_valid=true
 	if not motion.is_empty() and cricket_paths.has(shot_name):
+		fitting_cricket_path=true
 		apply_cricket_path(t,guide,recover)
+		fitting_cricket_path=false
 	else:
 		fit_grip(authored,false,false,guide,weight)
 	if not bake_active: bake_ref_valid=false

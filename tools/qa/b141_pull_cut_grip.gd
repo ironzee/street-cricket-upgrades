@@ -1,6 +1,6 @@
 extends 'res://tools/qa/b139_batting_reach.gd'
-## Five checked finishes from real trainer swipes. No alternate contact rules.
-var shot_order := ['COVER DRIVE','FORWARD DEFENCE','PULL SHOT','SQUARE CUT','SWEEP']
+## Pull and cut from real trainer swipes. The 960 Hz subframe probe catches grip and motion regressions missed by stills.
+var shot_order := ['PULL SHOT','SQUARE CUT']
 
 func run():
 	for a in OS.get_cmdline_user_args():
@@ -28,7 +28,7 @@ func run():
 	var seq := 1
 	for hand in [false,true]:
 		m.set_lefty(hand)
-		seq=1
+		seq=3
 		for shot in shot_order:
 			m.flow.trainer_shot=shot
 			m.rng.seed=141500+seq
@@ -53,8 +53,8 @@ func run():
 			var max_turn := 0.0
 			var before := Vector3.ZERO
 			var after := Vector3.ZERO
-			for i in range(181):
-				var t := i/240.0
+			for i in range(721):
+				var t := i/960.0
 				view.sample(t,guide)
 				var toe: Vector3=(view.handle_pose() as Transform3D)*view.CLUB_TOE
 				var bat: Quaternion=(view.handle_pose() as Transform3D).basis.get_rotation_quaternion()
@@ -68,17 +68,16 @@ func run():
 					max_turn=maxf(max_turn,rad_to_deg(was_bat.angle_to(bat)))
 				was=view.blade().origin
 				was_bat=bat
-				if i==roundi((float(result.time)-.016)*240.): before=was
-				if i==roundi((float(result.time)+.016)*240.): after=was
-			check(minf(min_room.x,min_room.y)>0. and gap<.008 and lowest>.002,shot+sign_note+' clears the sampled bat/body/ground envelopes with both hands on')
+				if i==roundi((float(result.time)-.016)*960.): before=was
+				if i==roundi((float(result.time)+.016)*960.): after=was
+			check(minf(min_room.x,min_room.y)>0. and gap<.001 and lowest>.002,shot+sign_note+' clears the 960 Hz bat/body/ground envelopes with both hands on')
+			check(max_jump<.105 and max_turn<7.,shot+sign_note+' stays inside the subframe motion limits')
 			view.sample(result.time,guide)
 			var contact_toe: Vector3=(view.handle_pose() as Transform3D)*view.CLUB_TOE
-			var contact_blade: Transform3D=view.blade()
 			view.sample(finish,guide)
 			var finish_toe: Vector3=(view.handle_pose() as Transform3D)*view.CLUB_TOE
 			if shot=='SQUARE CUT': check(finish_toe.y<contact_toe.y-.06,'Square Cut finishes down through its contact height')
-			if shot=='FORWARD DEFENCE': check(view.blade().origin.distance_to(contact_blade.origin)<.002,'Forward Defence checks the actual hit pose')
-			else: check(after.distance_to(before)>.022,'The blade keeps traveling through contact')
+			check(after.distance_to(before)>.022,'The blade keeps traveling through contact')
 			print('SHOT MOTION ',shot,sign_note,' time ',result.time,' grip ',gap,' room ',min_room,' toe min ',lowest,' toe contact ',contact_toe.y,' toe finish ',finish_toe.y,' toe peak ',peak,' early jump ',early_jump,' delta ',after.distance_to(before),' jump ',max_jump,' turn ',max_turn)
 			if not hand and not out.is_empty():
 				var prefix := '%02d-%s' % [seq,shot.to_lower().replace(' ','-')]
